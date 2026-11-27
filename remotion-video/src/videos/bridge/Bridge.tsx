@@ -53,7 +53,7 @@ const ReAdvance: React.FC = () => {
   const { advance } = useThree();
   useEffect(() => {
     const h = delayRender("post re-advance");
-    const id = requestAnimationFrame(() => { advance(performance.now()); continueRender(h); });
+    const id = requestAnimationFrame(() => { advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); continueRender(h); }); });
     return () => { cancelAnimationFrame(id); continueRender(h); };
   }, [f, advance]);
   return null;
