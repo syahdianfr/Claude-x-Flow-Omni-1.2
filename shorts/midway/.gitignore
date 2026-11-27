@@ -1,3 +1,6 @@
 # VO audio stays local (public repo); regenerate wavs from voice.mp3
 voice/*.mp3
 voice/*.wav
+audio/*.wav
+audio/__pycache__/
+preview/*.m4a
