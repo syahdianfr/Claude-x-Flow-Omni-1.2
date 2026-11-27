@@ -174,3 +174,13 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
   No GPU here: use `chromiumOptions: { gl: "swangle" }` if ANGLE fails.
 - `references/frames/` and `references/sheets/` (private study images) are NOT committed because this repo is public.
   They live only in the local install `~/.claude/skills/cartoon-3d-short/references/`. Never push them.
+- Lessons from "Midway" (2026-11-27, CPU-only container):
+  - On Remotion 4.0.544, drive the postprocessing `EffectComposer` yourself in a `useEffect` keyed on `useCurrentFrame()`
+    (`composer.setSize(...); composer.render()`), not `@react-three/postprocessing` / `useFrame` (blank frames).
+  - Final render: `--gl=swangle --concurrency 1`. With `--concurrency 4` about a third of the frames came out as tiled
+    garbage (a repeated top-left patch), and 1 tab was faster anyway (~3.4 s vs ~5 s per 1440x2560 frame).
+  - 2K vertical: `--scale=1.3333333333333333` (a shorter decimal gives a non-integer height) and `--timeout=300000`
+    (the scene build exceeds the 30 s default). Render in resumable chunks of ~270 frames; background tasks stop at 2 h.
+  - Scan every chunk for broken frames before muxing (`python3 badscan.py chunk.mp4 <first frame>`: a frame that matches
+    itself shifted by 1/8 of the height is the tiled defect) and look at a contact sheet of every 72nd frame.
+  - A merged-geometry `Batch.build(parent)` must build into a fresh `Group` per set; returning the shared root hides the world.
