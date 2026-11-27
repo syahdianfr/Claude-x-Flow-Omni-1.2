@@ -1,0 +1,3 @@
+# VO audio stays local (public repo); regenerate wavs from voice.mp3
+voice/*.mp3
+voice/*.wav
