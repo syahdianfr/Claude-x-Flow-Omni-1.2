@@ -42,7 +42,7 @@ export class World {
   private sets: Record<string, THREE.Object3D> = {};
   private carriers: THREE.Object3D[] = []; private escorts: THREE.Object3D[] = [];
   private planes: Record<PlaneKind, THREE.Object3D[]> = { zero: [], kate: [], scout: [], tbd: [], sbd: [] };
-  private scars: THREE.Object3D;
+  private scars: THREE.Object3D; private farIsland: THREE.Object3D;
   private trolleys: { g: THREE.Object3D; kind: "bomb" | "torp" }[] = [];
   private pile: THREE.Object3D[] = [];
   private bombDrop: THREE.Object3D; private egg: THREE.Mesh;
@@ -96,6 +96,9 @@ export class World {
     for (const e of ESCORTS) { const g = warship(e.len, e.us); g.position.set(...e.pos); g.rotation.y = e.yaw; R.add(g); this.escorts.push(g); }
     this.sets.island = buildIsland(R);
     this.scars = islandScars(R);
+    // Midway as a far speck on the horizon ahead of the fleet (shot 3 only)
+    this.farIsland = buildIsland(new THREE.Group());
+    this.farIsland.position.set(60 + 4000 * 0.8, 0, -820); this.farIsland.scale.setScalar(0.8); R.add(this.farIsland);
     this.sets.basement = buildBasement(R);
     this.sets.hangar = buildHangar(R);
     this.sets.bedroom = buildBedroom(R);
@@ -157,6 +160,7 @@ export class World {
     const sunDir = this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    this.sun.castShadow = !indoor; // closed rooms: the ceiling would shadow everything; N.L shading + contact blobs only
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, indoor ? 40 : 160);
     this.sun.position.copy(focus).addScaledVector(sunDir, 400); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
@@ -200,7 +204,8 @@ export class World {
     U.wShade.value.set(...wc.shade); U.wTime.value = t;
     U.wScroll.value.set(0, s.set === "sea" ? -7 * t : -0.4 * t);
     // ---- set visibility ----
-    this.sets.island.visible = s.set === "island" || id === 3;
+    this.sets.island.visible = s.set === "island";
+    this.farIsland.visible = id === 3;
     this.scars.visible = (id === 6 && t > 18.3) || id === 7;
     for (const k of ["basement", "hangar", "bedroom", "kitchen"]) this.sets[k].visible = s.set === k;
     const sea = s.set === "sea";

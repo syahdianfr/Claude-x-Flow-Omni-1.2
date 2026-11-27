@@ -110,7 +110,8 @@ const roundelTex = (us: boolean) => {
 const ROUNDEL: Record<string, THREE.Material> = {};
 const roundelMat = (us: boolean) => (ROUNDEL[us ? "us" : "jp"] ??= lam("roundel" + us, () => ({ map: roundelTex(us), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })));
 const lathe = (prof: [number, number][], seg = 14) => {
-  const g = new THREE.LatheGeometry(prof.map(([r, z]) => new THREE.Vector2(r, z)), seg);
+  // the profiles are written nose -> tail with z negated, which flips the winding: reverse so the faces point outward
+  const g = new THREE.LatheGeometry(prof.slice().reverse().map(([r, z]) => new THREE.Vector2(r, z)), seg);
   g.rotateX(-Math.PI / 2); // lathe axis y -> -z (nose forward)
   return g.toNonIndexed();
 };

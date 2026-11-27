@@ -67,7 +67,7 @@ export const SCOUT_V: V3 = [52, 0, -8];
 export const scout = (t: number) => fly(SCOUT0, SCOUT_V, 25.2, t);
 /** American torpedo planes skimming in from +x toward Kaga (shot 13) */
 export const TBD_V: V3 = [-46, 0, -6];
-export const tbd = (i: number, t: number): V3 => add(fly([520, 11, 90], TBD_V, 32.3, t), [i * 26, (i % 2) * 2, i * 15]);
+export const tbd = (i: number, t: number): V3 => add(fly([380, 11, 90], TBD_V, 32.3, t), [i * 26, (i % 2) * 2, i * 15]);
 /** Zero fighters diving after them (shots 13-15) */
 export const zero = (i: number, t: number, t0: number, from: V3, to: V3, dur: number): V3 => {
   const u = clamp01((t - t0 - i * 0.25) / dur), k = u * u * (3 - 2 * u);
@@ -175,18 +175,18 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 2 Nagumo MS on the bridge platform; closer + roll on "changing his mind"
   2: [
-    { f: 86, s: (f) => dolly(rel(N, 1.8, 1.0, -6.2), rel(N, 0.15, 1.45, 0), pushK(f, 86, 0.0025), { fov: 38 }) },
-    { f: 112, dur: 22, s: (f) => dolly(rel(N, 1.0, 1.2, -4.4), rel(N, 0.25, 1.6, 0), pushK(f, 112, 0.003, 0.006, 30), { fov: 36, roll: 0.045 }) },
+    { f: 86, s: (f) => dolly(rel(N, 1.8, 1.75, -6.2), rel(N, 0.15, 1.35, 0), pushK(f, 86, 0.0025), { fov: 38 }) },
+    { f: 112, dur: 22, s: (f) => dolly(rel(N, 1.0, 1.85, -4.4), rel(N, 0.25, 1.5, 0), pushK(f, 112, 0.003, 0.006, 30), { fov: 36, roll: 0.045 }) },
   ],
   // 3 the fleet: wide aerial, then low over Akagi's bow toward the far island ("Midway" punch)
   3: [
     { f: 165, s: (f) => dolly([210, 125, 300], [-15, 0, -30], pushK(f, 165, 0.002), { fov: 44 }) },
-    { f: 255, cut: true, s: (f) => zoom([7, DECK + 3.4, -63], [10, 6, -600], 40, pushK(f, 255, 0.0018, 0.007, 30), { roll: 0.03 }) },
-    { f: W(10.39) - 6, dur: 2, s: (f) => zoom([7, DECK + 3.4, -63], [14, 4, -900], 40, pushK(f, 255, 0.0018) * pushK(f, W(10.39) - 6, 0.0, 0.012, 30), { roll: 0.03 }) },
+    { f: 255, cut: true, s: (f) => zoom([5, DECK + 3.2, -36], [12, 8, -600], 40, pushK(f, 255, 0.0018, 0.007, 30), { roll: 0.03 }) },
+    { f: W(10.39) - 6, dur: 2, s: (f) => zoom([5, DECK + 3.2, -36], [14, 6, -900], 40, pushK(f, 255, 0.0018) * pushK(f, W(10.39) - 6, 0.0, 0.012, 30), { roll: 0.03 }) },
   ],
   // 4 codebreakers in the basement: MS of the boss, push on "already know"
   4: [
-    { f: 328, s: (f) => dolly(rel(B, 0.9, 1.55, 4.6), rel(B, 0, 1.35, 0), pushK(f, 328, 0.0025, 0.006, 30), { fov: 38 }) },
+    { f: 328, s: (f) => dolly(rel(B, 0.9, 1.75, 4.4), rel(B, 0, 1.25, 0), pushK(f, 328, 0.0025, 0.006, 30), { fov: 38 }) },
   ],
   // 5 Midway radioman fakes the message; glide to the (perfectly fine) water machine on "water machine"
   5: [
@@ -195,23 +195,23 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 6 dawn raid: formation passes over the island, bursts below
   6: [
-    { f: 512, s: (f) => dolly(rel(ISLAND, 210, 150, 190), rel(ISLAND, 20, 30, 0), pushK(f, 512, 0.002), { fov: 42, roll: 0.03 }) },
+    { f: 512, s: (f) => { const p = kate(0, T(f)); return dolly(add(p, [58, 24, 14]), lerp3(add(p, [-20, -20, 0]), rel(ISLAND, -20, 0, 0), 0.5), pushK(f, 512, 0.002), { fov: 44, roll: 0.03 }); } },
   ],
   // 7 the strike leader in his cockpit radios back: the camera rides beside the lead Kate
   7: [
-    { f: 600, s: (f) => { const p = kate(0, T(f)); return dolly(add(p, [2.2, 1.0, 6.6]), add(p, [0.6, 0.9, 0]), pushK(f, 600, 0.003, 0.007, 28), { fov: 38, roll: -0.04 }); } },
+    { f: 600, s: (f) => { const p = kate(0, T(f)); return dolly(add(p, [2.0, 1.8, 10.5]), add(p, [0.4, 0.6, 0]), pushK(f, 600, 0.003, 0.007, 28), { fov: 38, roll: -0.04 }); } },
   ],
   // 8 Nagumo orders (same platform, wider and lower)
   8: [
-    { f: 652, s: (f) => dolly(rel(N, -1.6, 0.6, -6.0), rel(N, 0, 1.6, 0), pushK(f, 652, 0.003, 0.006, 28), { fov: 38, roll: -0.04 }) },
+    { f: 652, s: (f) => dolly(rel(N, -1.6, 1.7, -6.0), rel(N, 0, 1.4, 0), pushK(f, 652, 0.003, 0.006, 28), { fov: 38, roll: -0.04 }) },
   ],
   // 9 hangar: torpedoes off, bombs on
   9: [
-    { f: 690, s: (f) => dolly(rel(H, 9.5, 2.3, 11), rel(H, 1.5, 1.2, 0), pushK(f, 690, 0.0025), { fov: 42 }) },
+    { f: 690, s: (f) => dolly(rel(H, 9.5, 2.6, 12), rel(H, 1.0, 1.0, 1), pushK(f, 690, 0.0025), { fov: 42 }) },
   ],
   // 10 the late scout above the clouds, then straight down at the Americans on "spots"
   10: [
-    { f: 756, s: (f) => { const p = scout(T(f)); return dolly(add(p, [-3, 1.2, 9.5]), add(p, [0.8, 1.0, 0]), pushK(f, 756, 0.0025), { fov: 38, roll: 0.035 }); } },
+    { f: 756, s: (f) => { const p = scout(T(f)); return dolly(add(p, [-2.5, 1.9, 12.5]), add(p, [0.6, 0.6, 0]), pushK(f, 756, 0.0025), { fov: 38, roll: 0.035 }); } },
     { f: W(27.02) - 2, cut: true, s: (f) => dolly(rel(ENTERPRISE, -60, 300, 230), rel(ENTERPRISE, 0, 0, 0), pushK(f, W(27.02), 0.002, 0.008, 25), { fov: 40 }) },
   ],
   // 11 hangar chaos: everything back
@@ -224,12 +224,12 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 13 torpedo planes low over the waves toward Kaga; Zeros pounce
   13: [
-    { f: 970, s: (f) => dolly([300, 6.5, 40], [180, 12, 70], pushK(f, 970, 0.0018), { fov: 42 }) },
-    { f: W(34.2), cut: true, s: (f) => dolly([210, 18, 120], [150, 6, 60], pushK(f, W(34.2), 0.003), { fov: 40, roll: 0.04 }) },
+    { f: 970, s: (f) => dolly([205, 6.5, 52], [330, 12, 88], pushK(f, 970, 0.0018), { fov: 42 }) },
+    { f: W(34.2), cut: true, s: (f) => dolly([250, 15, 150], [305, 5, 96], pushK(f, W(34.2), 0.003), { fov: 40, roll: 0.04 }) },
   ],
   // 14 luckily: every Zero swoops down to wave height
   14: [
-    { f: 1092, s: (f) => dolly([150, 7, -40], [118, 34, -95], pushK(f, 1092, 0.002), { fov: 44, roll: -0.03 }) },
+    { f: 1092, s: (f) => dolly([165, 7, -30], [128, 62, -92], pushK(f, 1092, 0.002), { fov: 46, roll: -0.03 }) },
   ],
   // 15 unluckily: tilt up from the low Zeros to the empty sky
   15: [
@@ -238,7 +238,7 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 16 dive bombers above the clouds: ride beside the lead, he points down
   16: [
-    { f: 1272, s: (f) => { const p = sbd(0, T(f)); return dolly(add(p, [8.5, 1.6, -1.5]), add(p, [0.4, 1.0, -0.6]), pushK(f, 1272, 0.0025), { fov: 38, roll: 0.035 }); } },
+    { f: 1272, s: (f) => { const p = sbd(0, T(f)); return dolly(add(p, [11.5, 1.9, -2.0]), add(p, [0.3, 0.6, -0.8]), pushK(f, 1272, 0.0025), { fov: 38, roll: 0.035 }); } },
   ],
   // 17 looking down past the formation at the lagging destroyer's wake, which points at the fleet
   17: [
@@ -279,7 +279,7 @@ const CAMS: Record<number, Key[]> = {
   ],
   // 25 an egg in a pot, the timer dings on "egg"
   25: [
-    { f: 2094, s: (f) => dolly(rel(K, 0.35, 1.32, 0.95), rel(K, 0, 0.98, 0), pushK(f, 2094, 0.003, 0.007, 30), { fov: 40 }) },
+    { f: 2094, s: (f) => dolly(rel(K, 0.3, 1.62, 0.62), rel(K, 0.02, 1.06, -0.1), pushK(f, 2094, 0.003, 0.007, 30), { fov: 40 }) },
   ],
 };
 
@@ -311,7 +311,7 @@ export const DOF: Dof[] = [
   { f: 0, cInf: 0 }, // hook aerial
   { f: 86, cInf: 13, focus: () => rel(N, 0.1, 1.75, 0) }, // Nagumo MS: eyes
   { f: 165, cInf: 0 }, // fleet aerial
-  { f: 255, cInf: 6 }, // bow, far island soft
+  { f: 255, cInf: 3 }, // bow, far island barely soft
   { f: 332, cInf: 12 }, // basement MS
   { f: 389, cInf: 10, focus: () => rel(RADIOMAN, 0, 1.75, 0) }, // radioman
   { f: W(15.9), dur: 26, cInf: 10 }, // tank (focus = look)

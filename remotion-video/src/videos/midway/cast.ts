@@ -166,7 +166,7 @@ const pilots = (out: Stage, cam: CamInfo, t: number, seats: Seat[], id: number) 
     if (id === 16 && lead) fo = { ...fo, expr: t > 44.1 - LEAD ? "grin" : "stern", prop: t > 44.1 - LEAD ? "point" : null, facing: 1 };
     if ((id === 13 || id === 14 || id === 15) && !us) fo = { ...fo, expr: "grin" };
     if (id === 13 && us) fo = { ...fo, expr: "stern" };
-    out.places.push(person(cam, { i, o, okey: us ? "usp" : "jpp" }, s.pos[0], s.pos[1] - 1.05 * s.scale, s.pos[2], front, fo, {}, 0.62 * s.scale));
+    out.places.push(person(cam, { i, o, okey: us ? "usp" : "jpp" }, s.pos[0], s.pos[1] - 0.28 * s.scale, s.pos[2], front, fo, {}, 0.75 * s.scale));
   }
 };
 
