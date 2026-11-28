@@ -1,0 +1,5 @@
+# VO / mix audio stays local (public repo); regenerate from shorts/nusantara
+assets/audio/*.wav
+.hyperframes/artifacts/
+renders/
+node_modules/
