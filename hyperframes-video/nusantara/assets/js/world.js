@@ -17163,6 +17163,86 @@
       return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
     }
   };
+  var TorusGeometry = class _TorusGeometry extends BufferGeometry {
+    /**
+     * Constructs a new torus geometry.
+     *
+     * @param {number} [radius=1] - Radius of the torus, from the center of the torus to the center of the tube.
+     * @param {number} [tube=0.4] - Radius of the tube. Must be smaller than `radius`.
+     * @param {number} [radialSegments=12] - The number of radial segments.
+     * @param {number} [tubularSegments=48] - The number of tubular segments.
+     * @param {number} [arc=Math.PI*2] - Central angle in radians.
+     * @param {number} [thetaStart=0] - Start of the tubular sweep in radians.
+     * @param {number} [thetaLength=Math.PI*2] - Length of the tubular sweep in radians.
+     */
+    constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI * 2) {
+      super();
+      this.type = "TorusGeometry";
+      this.parameters = {
+        radius,
+        tube,
+        radialSegments,
+        tubularSegments,
+        arc,
+        thetaStart,
+        thetaLength
+      };
+      radialSegments = Math.floor(radialSegments);
+      tubularSegments = Math.floor(tubularSegments);
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      const center = new Vector3();
+      const vertex2 = new Vector3();
+      const normal = new Vector3();
+      for (let j = 0; j <= radialSegments; j++) {
+        const v = thetaStart + j / radialSegments * thetaLength;
+        for (let i = 0; i <= tubularSegments; i++) {
+          const u = i / tubularSegments * arc;
+          vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
+          vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
+          vertex2.z = tube * Math.sin(v);
+          vertices.push(vertex2.x, vertex2.y, vertex2.z);
+          center.x = radius * Math.cos(u);
+          center.y = radius * Math.sin(u);
+          normal.subVectors(vertex2, center).normalize();
+          normals.push(normal.x, normal.y, normal.z);
+          uvs.push(i / tubularSegments);
+          uvs.push(j / radialSegments);
+        }
+      }
+      for (let j = 1; j <= radialSegments; j++) {
+        for (let i = 1; i <= tubularSegments; i++) {
+          const a = (tubularSegments + 1) * j + i - 1;
+          const b = (tubularSegments + 1) * (j - 1) + i - 1;
+          const c = (tubularSegments + 1) * (j - 1) + i;
+          const d = (tubularSegments + 1) * j + i;
+          indices.push(a, b, d);
+          indices.push(b, c, d);
+        }
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @return {TorusGeometry} A new instance.
+     */
+    static fromJSON(data) {
+      return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc, data.thetaStart, data.thetaLength);
+    }
+  };
   function cloneUniforms(src) {
     const dst = {};
     for (const u in src) {
@@ -37739,8 +37819,8 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
     sky: "#dcecff",
     ground: "#b49a78",
     hemiI: 0.55,
-    bias: -25e-5,
-    normalBias: 0.015,
+    bias: -4e-4,
+    normalBias: 0.03,
     grade: "day"
   };
   var LIGHTS = {
@@ -37749,9 +37829,9 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
     golden: {
       az: 20,
       el: 9,
-      lit: [1.5, 0.74, 0.32],
-      shade: [0.16, 0.16, 0.31],
-      lift: [0.04, 0.06, 0.17],
+      lit: [1.5, 0.76, 0.34],
+      shade: [0.22, 0.18, 0.28],
+      lift: [0.05, 0.05, 0.13],
       lambert: 0.35,
       sideK: 0.82,
       term: 0.08,
@@ -38675,6 +38755,13 @@ void main() {
   var BONNET = "#e9cf8f";
   var BONNET_BRIM = "#d6b46a";
   var hatBehind = (p, o, H, cx, hc, light, thick, ow, side) => {
+    if (o.hat === "selendang") {
+      const c = o.cap ?? "#f3e6d6", u = 2 * H.a / 100, HH = 2 * H.b;
+      const drape = [[cx - H.a * 0.9, hc - 0.2 * HH], [cx - H.a * 1.35, hc + 0.75 * HH], [cx + H.a * 1.35, hc + 0.75 * HH], [cx + H.a * 0.9, hc - 0.2 * HH], [cx, hc - 0.55 * HH]];
+      p.shadedFill(drape, c, mul(c, SH_CLOTH), light, H.a * 1.3);
+      p.poly(drape, null, ow * 0.8);
+      return;
+    }
     if (o.hat === "hijab" || o.hat === "veil") {
       const c = o.cap ?? "#3f6f8a", u = 2 * H.a / 100, HH = 2 * H.b;
       const drop = o.hat === "hijab" ? 0.62 : 0.5;
@@ -38805,11 +38892,11 @@ void main() {
       } else for (let i = 1; i < 4; i++) p.stroke(R([[cx - wb * 0.9, yb - ht * i / 4], [cx + wb * 0.9, yb - ht * i / 4]]), 1.2 * u, mix(col2, INK, 0.25));
       p.poly(body, null, ow);
     } else if (o.hat === "turban" || o.hat === "pagri") {
-      const c = o.cap ?? "#f4f1e8", yb = crown + 0.3 * HH, w0 = 0.56 * W, ht = o.hat === "pagri" ? 0.38 * HH : 0.33 * HH;
+      const c = o.cap ?? "#f4f1e8", yb = crown + 0.3 * HH, w0 = o.hat === "pagri" ? 0.6 * W : 0.56 * W, ht = o.hat === "pagri" ? 0.3 * HH : 0.33 * HH;
       const pts = [];
       for (let i = 0; i <= 24; i++) {
         const t = i / 24, ang = Math.PI * (1 + t);
-        pts.push([cx + w0 * Math.cos(ang), yb + ht * Math.sin(ang) * (o.hat === "pagri" ? 1.05 : 1)]);
+        pts.push([cx + w0 * Math.cos(ang), yb + ht * Math.sin(ang)]);
       }
       pts.push([cx + w0, yb + 0.03 * HH], [cx - w0, yb + 0.03 * HH]);
       const body = R(pts);
@@ -38817,10 +38904,6 @@ void main() {
       for (let k = 1; k <= 3; k++) {
         const yy = yb - ht * (0.22 * k), xx = w0 * Math.sqrt(Math.max(0, 1 - (0.22 * k) ** 2)) * 0.97;
         p.stroke(R(curve([cx - xx, yy + 0.02 * HH], [cx + (k % 2 ? 8 : -8) * u, yy - 0.05 * HH], [cx + xx, yy + 0.02 * HH])), 1.5 * u, mix(c, INK, 0.35));
-      }
-      if (o.hat === "pagri") {
-        const [kx, ky] = R([[cx + 0.1 * W * (facing || 1), yb - ht * 0.55]])[0];
-        p.ell(kx, ky, 7 * u, 9 * u, shade(c, 0.85), 1.8 * u);
       }
       p.poly(body, null, ow);
     } else if (o.hat === "iket" || o.hat === "udeng") {
@@ -38832,7 +38915,7 @@ void main() {
       if (arc.length > 2) {
         p.shadedFill(arc, c, mul(c, SH_FELT), light, H.a, 0.35);
         if (iket) p.clip(arc, () => {
-          for (let i = 0; i < 18; i++) p.dot(cx - 0.45 * W + i % 6 * 0.18 * W, crown + 0.06 * HH + Math.floor(i / 6) * 0.09 * HH, 2.4 * u, mix(c, "#e8c87a", 0.6));
+          for (let i = 0; i < 18; i++) p.dot(cx - 0.45 * W + i % 6 * 0.18 * W, crown + 0.06 * HH + Math.floor(i / 6) * 0.09 * HH, 2.2 * u, mix(c, "#e8c87a", 0.32));
         });
         p.poly(arc, null, ow);
       }
@@ -38843,7 +38926,7 @@ void main() {
     } else if (o.hat === "tengkolok") {
       const c = o.cap ?? "#e3b23c", yb = crown + 0.3 * HH, w0 = 0.52 * W;
       const band = R([[cx - w0, yb], [cx - w0 * 0.98, yb - 0.16 * HH], [cx + w0 * 0.98, yb - 0.16 * HH], [cx + w0, yb]]);
-      const peak = R([[cx - 0.5 * W, yb - 0.13 * HH], [cx - 0.12 * W, yb - 0.33 * HH], [cx + 0.3 * W, yb - 0.5 * HH], [cx + 0.42 * W, yb - 0.36 * HH], [cx + 0.5 * W, yb - 0.12 * HH]]);
+      const peak = R(curve([cx - 0.52 * W, yb - 0.1 * HH], [cx - 0.05 * W, yb - 0.5 * HH], [cx + 0.34 * W, yb - 0.62 * HH], 12).concat([[cx + 0.42 * W, yb - 0.44 * HH], [cx + 0.52 * W, yb - 0.1 * HH]]));
       p.shadedFill(peak, c, mul(c, SH_CLOTH), light, w0, 0.4);
       p.poly(peak, null, ow);
       for (const k of [0.25, 0.5, 0.75]) p.stroke(R([[cx - 0.45 * W + 0.8 * W * k, yb - 0.16 * HH], [cx - 0.2 * W + 0.55 * W * k, yb - 0.3 * HH - 0.16 * HH * k]]), 1.6 * u, "#a8701e");
@@ -38873,7 +38956,7 @@ void main() {
       p.poly(inner, null, 2.4 * u);
       p.poly(outer, null, ow);
       if (o.band) p.band(R([[cx - rx * 0.9, fy - ry * 0.86], [cx + rx * 0.9, fy - ry * 0.86]]), o.band, 3 * u, 0.6 * u);
-    } else if (o.hat === "sanggul") {
+    } else if (o.hat === "sanggul" || o.hat === "selendang") {
       const c = o.hair ?? "#2a1d18", cut = crown + 0.36 * HH, n = hp.length, keep = (_x2, y) => y < cut;
       const [bx, by] = R([[cx + (side ? -0.42 : 0.42) * W * (side ? 1 : 0), hc - 0.02 * HH]])[0];
       if (side) p.ell(bx - 0.08 * W, by + 0.1 * HH, 0.2 * W, 0.16 * HH, c, ow * 0.8);
@@ -38887,6 +38970,14 @@ void main() {
       if (o.band) {
         const [fx, fy] = R([[cx + 0.3 * W, crown + 0.16 * HH]])[0];
         p.ell(fx, fy, 6 * u, 6 * u, o.band, 1.6 * u);
+      }
+      if (o.hat === "selendang") {
+        for (let i = -2; i <= 2; i++) {
+          const [sx, sy] = R([[cx + i * 0.11 * W, crown + 0.05 * HH - 0.02 * HH * (2 - Math.abs(i))]])[0];
+          p.poly([[sx - 5 * u, sy + 4 * u], [sx, sy - 9 * u], [sx + 5 * u, sy + 4 * u]], "#e2b84a", 1.4 * u);
+        }
+        const c2 = o.cap ?? "#f3e6d6";
+        p.stroke(R(curve([cx - 0.5 * W, hc - 0.02 * HH], [cx, crown - 0.04 * HH], [cx + 0.5 * W, hc - 0.02 * HH])), 6 * u, c2);
       }
     } else if (o.hat === "bonnet") {
       const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
@@ -38925,13 +39016,19 @@ void main() {
     const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
     const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
     const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-    const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+    const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "cross" ? sole - 0.3 * HH : sole - Bd.legs * HH + bob;
     const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
     const thick = thickAngle(light), ow = 5 * u;
     const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
     const legW = 5.8 * u, footW = 7.5 * u;
     p.rot = null;
-    if (mode === "sit") {
+    if (mode === "cross") {
+      const lapC = o.dress ?? o.pants;
+      const lap = ellPts(300, sole - 0.14 * HH, 0.82 * W, 0.17 * HH);
+      p.gradFill(lap, lapC, mul(lapC, SH_CLOTH), light);
+      p.poly(lap, null, 5 * u);
+      for (const side of [-1, 1]) p.ell(300 + side * 0.3 * W, sole - 0.06 * HH, 0.11 * W, 0.05 * HH, skin, 2.4 * u);
+    } else if (mode === "sit") {
       for (const side of [-1, 1]) {
         const h = [300 + side * 15 * u, hipY], k = [300 + side * 36 * u, hipY + 0.2 * HH], f = [300 + side * 44 * u, sole - 8 * u];
         p.stroke(curve(h, k, f), legW, legCol);
@@ -38965,7 +39062,7 @@ void main() {
     const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1 * Math.sin(two * phase) : 0;
     const A2 = tilt + sway;
     p.rot = A2 ? [rad(A2), 300, hipY] : null;
-    const dress = !!o.dress && mode !== "sit" && mode !== "fall";
+    const dress = !!o.dress && mode !== "sit" && mode !== "fall" && mode !== "cross";
     const T2 = {
       a: Bd.tw / 2 * W / 1.06,
       b: 0.5 * (torsoBot - (chin - 0.25 * HH)),
@@ -38988,10 +39085,10 @@ void main() {
     const R0 = [300 + 47 * u, torsoBot + 0.12 * HH], R1 = [300 + 64 * u, crown - 0.32 * HH];
     const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
     const arms = [];
-    if (mode === "sit" && !prop) for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T2.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T2.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+    if ((mode === "sit" || mode === "cross") && !prop) for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T2.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T2.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T2.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T2.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
-    else if (prop === "sack" || prop === "bowl" || prop === "hug" || prop === "hands") {
-      const hy = prop === "sack" ? chin + 0.6 * HH : prop === "bowl" ? chin + 0.55 * HH : prop === "hands" ? chin + 0.5 * HH : chin + 0.5 * HH;
+    else if (prop === "sack" || prop === "bowl" || prop === "hug" || prop === "hands" || prop === "tray") {
+      const hy = prop === "sack" ? chin + 0.6 * HH : prop === "bowl" || prop === "tray" ? chin + 0.55 * HH : prop === "hands" ? chin + 0.5 * HH : chin + 0.5 * HH;
       const hx = prop === "hug" ? 0.75 : prop === "hands" ? 0.2 : 0.55;
       for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T2.a + 6 * u), sh(side)[1] + 0.32 * HH], [tcx + side * hx * T2.a, hy]], front: true });
     } else if (prop === "play" || Array.isArray(prop) && prop[0] === "play") {
@@ -39023,6 +39120,9 @@ void main() {
       } else if (prop === "palm") {
         const S = sh(1);
         arms.push({ pts: [S, [tcx + 1.2 * T2.a + 8 * u, S[1] + 0.2 * HH], [tcx + 1.25 * T2.a + 12 * u, S[1] - 0.22 * HH]], front: false });
+      } else if (prop === "shake") {
+        const S = sh(1), fx = facing || 1;
+        arms.push({ pts: [S, [tcx + 0.9 * T2.a * fx + 14 * u * fx, S[1] + 0.42 * HH], [tcx + 1.5 * T2.a * fx + 40 * u * fx, chin + 0.52 * HH]], front: true });
       } else if (prop === "hold") {
         const S = sh(1);
         arms.push({ pts: [S, [tcx + 1.1 * T2.a + 6 * u, S[1] + 0.4 * HH], [tcx + 1.15 * T2.a + 14 * u, chin + 0.62 * HH]], front: false });
@@ -39131,6 +39231,11 @@ void main() {
         p.ell(300, by - 26 * u, sw2 * 0.82, 6 * u, "#2b2624", 2 * u);
         p.band([[300 - sw2 * 0.7, by - 18 * u], [300 + sw2 * 0.7, by - 18 * u]], "#a8884e", 2 * u, 0.6 * u);
         for (const q2 of arms) if (q2.front) p.dot(q2.pts[2][0], q2.pts[2][1], 5.5 * u);
+      } else if (prop === "tray" && a === arms[arms.length - 1]) {
+        const by = hy - 2 * u;
+        p.poly(ellPts(300, by, 0.9 * T2.a, 9 * u), "#b8862e", 2.2 * u);
+        for (let i = 0; i < 7; i++) p.ell(300 - 0.6 * T2.a + i * 0.2 * T2.a, by - 7 * u - i % 2 * 4 * u, 7 * u, 6 * u, i % 2 ? "#f6f1e4" : "#f29a2e", 1.4 * u);
+        for (const q2 of arms) if (q2.front) p.dot(q2.pts[2][0], q2.pts[2][1], 5.5 * u);
       } else if (prop === "bowl" && a === arms[arms.length - 1]) {
         const by = hy - 2 * u;
         p.poly(ellPts(300, by, 0.62 * T2.a, 14 * u, 0, 180), "#f4f1ea", 2.4 * u);
@@ -39150,30 +39255,39 @@ void main() {
       } else if (prop === "puppet" && a === arms[arms.length - 1]) {
         for (const q2 of arms) {
           const [px2, py2] = q2.pts[2], sd = px2 > 300 ? 1 : -1;
-          p.band([[px2, py2 + 40 * u], [px2, py2 - 150 * u]], "#3a2a20", 2.4 * u, 0.6 * u, "round");
-          const k = sd, X = (x) => px2 + x * u * k, Y = (y) => py2 - y * u;
+          p.band([[px2, py2 + 40 * u], [px2, py2 - 170 * u]], "#3a2a20", 2.4 * u, 0.6 * u, "round");
+          const k = -sd, X = (x) => px2 + x * u * k, Y = (y) => py2 - y * u;
+          const leather = sd > 0 ? "#2e1c14" : "#3a2216";
           const fig = [
-            [X(-14), Y(0)],
-            [X(16), Y(0)],
-            [X(10), Y(40)],
-            [X(6), Y(70)],
-            [X(14), Y(92)],
-            [X(10), Y(104)],
-            [X(30), Y(110)],
-            [X(12), Y(116)],
-            [X(10), Y(132)],
-            [X(2), Y(150)],
-            [X(-8), Y(136)],
-            [X(-12), Y(112)],
-            [X(-8), Y(96)],
-            [X(-14), Y(70)],
-            [X(-10), Y(40)]
+            [X(-22), Y(0)],
+            [X(26), Y(0)],
+            [X(16), Y(30)],
+            [X(10), Y(58)],
+            [X(20), Y(84)],
+            [X(22), Y(100)],
+            [X(8), Y(106)],
+            [X(6), Y(116)],
+            [X(16), Y(124)],
+            [X(34), Y(126)],
+            [X(16), Y(132)],
+            [X(14), Y(148)],
+            [X(-2), Y(170)],
+            [X(-26), Y(160)],
+            [X(-12), Y(146)],
+            [X(-14), Y(120)],
+            [X(-8), Y(108)],
+            [X(-24), Y(100)],
+            [X(-22), Y(84)],
+            [X(-10), Y(58)],
+            [X(-16), Y(30)]
           ];
-          p.poly(fig, sd > 0 ? "#c4922e" : "#a8402c", 2.2 * u);
-          p.poly([[X(-8), Y(118)], [X(8), Y(118)], [X(4), Y(148)], [X(-4), Y(142)]], "#e8c45a", 1.6 * u);
-          p.dot(X(6), Y(108), 2.4 * u, "#f6e6b0");
-          for (let i = 0; i < 4; i++) p.dot(X(-2), Y(14 + i * 14), 2 * u, "#f2d27a");
-          p.band([[X(8), Y(88)], [X(40), Y(60)], [X(44), Y(10)]], "#3a2a20", 1.6 * u, 0.4 * u, "round");
+          p.poly(fig, leather, 2 * u);
+          p.poly([[X(-10), Y(140)], [X(10), Y(140)], [X(4), Y(164)], [X(-20), Y(156)]], "#c9a24a", 1.4 * u);
+          p.stroke([[X(-16), Y(28)], [X(18), Y(28)]], 3 * u, "#c9a24a");
+          for (let i = 0; i < 5; i++) p.dot(X(0), Y(36 + i * 12), 2.2 * u, "#d9b25a");
+          p.dot(X(10), Y(128), 2 * u, "#f6e6b0");
+          p.band([[X(18), Y(96)], [X(46), Y(58)], [X(52), Y(10)]], "#2a1a12", 2 * u, 0.4 * u, "round");
+          p.band([[X(52), Y(10)], [X(56), Y(-34)]], "#3a2a20", 1.4 * u, 0.3 * u, "round");
           p.dot(px2, py2, 5.5 * u);
         }
       } else if (Array.isArray(prop) && prop[0] === "hammer") {
@@ -39206,7 +39320,7 @@ void main() {
       p.ell(300 + 8 * u * facing, hc + 20 * u, 13 * u, 7.5 * u, skin, 0);
       if (o.moustache === void 0) taper(p, [300 + 8 * u * facing - 12 * u, hc + 14 * u], [300 + 8 * u * facing + 12 * u, hc + 14 * u], 4 * u, 4 * u, o.beard);
     }
-    const brim = !!o.hat && !["hair", "bonnet", "cap", "flight", "kufi", "peci", "turban", "pagri", "iket", "udeng", "tengkolok", "hijab", "veil", "sanggul"].includes(o.hat);
+    const brim = !!o.hat && !["hair", "bonnet", "cap", "flight", "kufi", "peci", "turban", "pagri", "iket", "udeng", "tengkolok", "hijab", "veil", "sanggul", "selendang"].includes(o.hat);
     faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
     if (o.glasses) glassesFront(p, 300, hc, W, facing);
     if (prop === "binoculars") binocs(p, 300, hc, W, facing);
@@ -39425,8 +39539,8 @@ void main() {
     const tp = blobPts(300, torsoBot - T2.b, T2);
     p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.inkRing(tp, ow, thick);
-    if (o.dress) {
-      const lap = [[300 - T2.a * 1.15, torsoBot - 0.1 * HH], [300 + T2.a * 1.15, torsoBot - 0.1 * HH], [300 + T2.a * 1.25, sole], [300 - T2.a * 1.25, sole]];
+    {
+      const lap = ellPts(300, sole - 0.06 * HH, T2.a * 1.35, 0.12 * HH, 180, 360);
       p.poly(lap, body, ow * 0.8);
     }
     const hp = blobPts(300, hc, H);
@@ -39560,21 +39674,35 @@ void main() {
       g.rotate(sway);
       g.fillStyle = ink;
       g.beginPath();
-      g.moveTo(-150, 0);
-      g.bezierCurveTo(-170, -180, -60, -330, 0, -470);
-      g.bezierCurveTo(60, -330, 170, -180, 150, 0);
+      g.moveTo(-118, -20);
+      g.bezierCurveTo(-150, -200, -40, -380, 0, -540);
+      g.bezierCurveTo(40, -380, 150, -200, 118, -20);
       g.closePath();
       g.fill();
+      g.fillRect(-60, -24, 120, 24);
+      g.fillRect(-20, 0, 40, 40);
       g.globalCompositeOperation = "destination-out";
-      g.fillStyle = "rgba(0,0,0,0.75)";
-      for (let i = 0; i < 9; i++) {
-        const a = i / 9 * Math.PI, r = 70 + 40 * (i % 3);
-        g.beginPath();
-        g.ellipse(Math.cos(a) * r * 0.9, -200 - Math.sin(a) * r, 12, 22, a, 0, Math.PI * 2);
-        g.fill();
+      g.fillStyle = "rgba(0,0,0,0.8)";
+      g.fillRect(-7, -420, 14, 300);
+      for (let i = 0; i < 7; i++) {
+        const y = -400 + i * 44, w = 34 + i * 9;
+        for (const sd of [-1, 1]) {
+          g.beginPath();
+          g.ellipse(sd * w * 0.55, y, w * 0.45, 8, sd * -0.5, 0, Math.PI * 2);
+          g.fill();
+        }
       }
-      g.fillRect(-40, -110, 80, 90);
+      g.beginPath();
+      g.moveTo(-34, -40);
+      g.lineTo(-34, -96);
+      g.lineTo(0, -122);
+      g.lineTo(34, -96);
+      g.lineTo(34, -40);
+      g.closePath();
+      g.fill();
       g.globalCompositeOperation = "source-over";
+      g.fillStyle = ink;
+      g.fillRect(-12, -88, 24, 48);
     } else {
       const k = Math.sin(t * Math.PI * 2);
       fig(330, 470, 1, 1, 0.5 + 0.5 * k);
@@ -39611,6 +39739,17 @@ void main() {
     gr.addColorStop(1, c + "00");
     g.fillStyle = gr;
     g.fillRect(0, 0, 256, 256);
+  };
+  var fxLamp = (p, big) => {
+    const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, "rgba(255,214,110,0.55)");
+    gr.addColorStop(1, "rgba(255,214,110,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+    p.ol = 0;
+    p.ell(128, 128, big ? 52 : 44, big ? 52 : 44, "#2a1a14", 0);
+    p.ell(128, 128, big ? 40 : 33, big ? 40 : 33, big ? "#ffd56a" : "#ffe7a0", 0);
+    p.ell(118, 118, 12, 12, "#fff8e0", 0);
   };
   var fxTorch = (p, ph) => {
     const k = Math.sin(ph * Math.PI * 2), w = 46 + 6 * k;
@@ -39750,7 +39889,7 @@ void main() {
     { id: 11, cInf: 12 },
     { id: 12, cInf: 10 },
     { id: 13, cInf: 0 },
-    { id: 14, cInf: 4 },
+    { id: 14, cInf: 1.5 },
     { id: 15, cInf: 9 },
     { id: 16, cInf: 13 },
     { id: 17, cInf: 11 },
@@ -40026,15 +40165,14 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   };
   var SK = ["#d9a679", "#c99067", "#b37a52", "#e3b38a", "#a86e48"];
   var ARAB = { jacket: "#f4f1e8", pants: "#e9e4d6", boots: "#7a5a3a", dress: "#efeadf", hat: "turban", cap: "#f8f6ef", beard: "#3a2a20", skin: "#e8bf98" };
-  var GUJ = { jacket: "#f2ead8", pants: "#efe6d2", boots: "#8a5a34", hat: "pagri", cap: "#e0752a", moustache: "#2a201a", skin: "#b9805a" };
+  var GUJ = { jacket: "#f2ead8", pants: "#efe6d2", boots: "#8a5a34", hat: "pagri", cap: "#7a2e2a", beard: "#2a201a", skin: "#b9805a" };
   var HUI = { jacket: "#3b5c8c", pants: "#2e3a52", boots: "#2a2420", dress: "#35547f", hat: "kufi", cap: "#f6f4ee", beard: "#2a2420", skin: "#f0caa0" };
   var localMan = (v) => ({
-    jacket: ["#8a5a3a", "#5a6a3a", "#6a4a5a", "#7a6a4a", "#9a6a3a"][v % 5],
-    pants: "#4a3a2a",
+    jacket: ["#e6d8b8", "#3e5a7a", "#a8583a", "#d9c49a", "#5a6a4a"][v % 5],
+    pants: ["#6a3a2a", "#3a3a4a", "#5a3a22", "#4a4a3a", "#7a4a2a"][(v + 2) % 5],
     boots: "#5a3b2a",
-    dress: ["#6a3a2a", "#3a4a5a", "#5a3a2a", "#4a5a3a", "#7a4a2a"][(v + 2) % 5],
     hat: "iket",
-    cap: ["#6b4a2e", "#3a2a4a", "#5a3a22", "#2e3a2a"][v % 4],
+    cap: ["#4a2e1e", "#2a2a3a", "#6a4020", "#2e3a2a"][v % 4],
     skin: SK[v % 5]
   });
   var localWoman = (v) => ({
@@ -40047,10 +40185,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     band: v % 2 ? "#f6f1e4" : "#f29a2e",
     skin: SK[(v + 1) % 5]
   });
-  var BRIDE = { jacket: "#efe0b8", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#8a2a2a", hat: "veil", cap: "#f6efdc", band: "#d4a640", skin: SK[3] };
+  var BRIDE = { jacket: "#9a2f2a", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#7a2420", hat: "selendang", cap: "#f3e2c4", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
   var GROOM = { ...ARAB, jacket: "#f6f2e4", dress: "#e9dfc6" };
   var KING = { jacket: "#e3b23c", pants: "#c7902a", boots: "#6a4a2a", dress: "#c28a2a", hat: "tengkolok", cap: "#e8b83c", moustache: "#1d1512", skin: SK[1], build: "stout" };
-  var PRINCESS = { jacket: "#d98fa0", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#cf8496", hat: "veil", cap: "#f3e6d6", band: "#d4a640", skin: SK[3] };
+  var PRINCESS = { jacket: "#d98fa0", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#cf8496", hat: "selendang", cap: "#f6ead8", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
   var SYAH = { jacket: "#7a2e2a", pants: "#3a2a2a", boots: "#4a2a1a", dress: "#3a2a4a", hat: "iket", cap: "#3a2a4a", moustache: "#1d1512", skin: SK[2] };
   var COURT = { jacket: "#e8c45a", pants: "#4a3a2a", boots: "#5a3b2a", dress: "#7a2e2a", hat: "iket", cap: "#7a2e2a", skin: SK[0] };
   var wali = (v) => ({
@@ -40063,13 +40201,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     beard: ["#2a201a", "#4a3a30", "#8a8580", "#2a201a"][v % 4],
     skin: SK[v % 5]
   });
-  var KALIJAGA = { jacket: "#2a2a30", pants: "#24242a", boots: "#3a2a20", dress: "#2f2f36", hat: "iket", cap: "#2a2a30", moustache: "#1d1512", skin: SK[1] };
+  var KALIJAGA = { jacket: "#26262c", pants: "#3a3028", boots: "#3a2a20", hat: "iket", cap: "#2b211b", moustache: "#1d1512", skin: SK[1] };
   var SUNAN_KUDUS = { jacket: "#f4f1e8", pants: "#e9e4d6", boots: "#7a5a3a", dress: "#f0ebe0", hat: "turban", cap: "#f8f6ef", beard: "#241a14", skin: SK[0] };
-  var santri = (v) => ({ jacket: "#f2efe6", pants: "#3a3a3a", boots: "#5a3b2a", dress: ["#3a5a7a", "#5a3a3a", "#3a5a4a"][v % 3], hat: "peci", skin: SK[(v + 2) % 5] });
-  var HINDU = { jacket: "#f2efe6", pants: "#4a3a2a", boots: "#5a3b2a", dress: "#7a5a3a", hat: "udeng", cap: "#f6f3ea", moustache: "#1d1512", skin: SK[2] };
+  var santri = (v) => ({ jacket: "#f2efe6", pants: ["#3a5a7a", "#5a3a3a", "#3a5a4a"][v % 3], boots: "#5a3b2a", hat: "kufi", cap: "#f6f4ee", skin: SK[(v + 2) % 5] });
+  var HINDU = { jacket: "#f2efe6", pants: "#7a5a3a", boots: "#5a3b2a", hat: "udeng", cap: "#f6f3ea", moustache: "#1d1512", skin: SK[2], sash: "#d9a441" };
   var villager = (v) => ({ ...localMan(v + 3), jacket: ["#6a5a4a", "#5a4a3a", "#7a6a52", "#4a4a3a"][v % 4] });
   var OFFICIAL = { jacket: "#3a3646", pants: "#2a2a32", boots: "#2a2424", hat: "hair", hair: "#1d1512", moustache: "#1d1512", skin: SK[3], build: "stout" };
   var boyKid = (v) => ({ jacket: "#f2efe6", pants: "#2a2a32", boots: "#5a3b2a", dress: ["#2f6a5a", "#5a3a6a"][v % 2], hat: "peci", skin: SK[(v + 1) % 5], build: "kid" });
+  var oldBoy = (v) => ({ jacket: "#f2efe6", pants: ["#2f6a5a", "#5a3a6a"][v % 2], boots: "#5a3b2a", hat: "kufi", cap: "#f6f4ee", skin: SK[(v + 1) % 5], build: "kid" });
+  var oldGirl = (v) => ({ jacket: ["#f4c2c2", "#c2d8f4"][v % 2], pants: "#2a2a32", boots: "#5a3b2a", dress: ["#c25a7a", "#5a7ac2"][v % 2], hat: "selendang", cap: "#f6f1e4", hair: "#1d1512", skin: SK[(v + 3) % 5], build: "kid" });
   var girlKid = (v) => ({ jacket: ["#f4c2c2", "#c2d8f4"][v % 2], pants: "#2a2a32", boots: "#5a3b2a", dress: ["#c25a7a", "#5a7ac2"][v % 2], hat: "hijab", cap: "#f6f1e4", skin: SK[(v + 3) % 5], build: "kid" });
   var HIJAB_C = ["#3f6f8a", "#c25a7a", "#d8a03a", "#5a8a5a", "#7b5ac9", "#f2efe6", "#2f4a6a", "#a8483a", "#e9c7c0", "#3a7a7a"];
   var modern = (v) => {
@@ -40116,7 +40256,21 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       { kind: "junk", pos: rel(PORT, 24, 0, -48), yaw: 0.3, sail: "limp" }
     ];
     if (id === 2) return [{ kind: "dhow", pos: [A.dhowIn[0], 0, A.dhowIn[2] + 4.5 * (t - 1.87)], yaw: Math.PI + 0.25, sail: "full" }];
-    if (id === 4 || id === 5 || id === 7) return moored;
+    if (id === 4) {
+      const u = t - 8.8;
+      return [
+        { kind: "dhow", pos: rel(PORT, -14, 0, -62 + 2.2 * u), yaw: Math.PI + 0.15, sail: "full" },
+        { kind: "indian", pos: rel(PORT, 4, 0, -74 + 2 * u), yaw: Math.PI + 0.05, sail: "full" },
+        { kind: "junk", pos: rel(PORT, 22, 0, -92 + 1.8 * u), yaw: Math.PI - 0.1, sail: "full" }
+      ];
+    }
+    if (id === 13) return [
+      { kind: "dhow", pos: rel(PORT, -262, 0, -20), yaw: 0.1, sail: "limp" },
+      { kind: "junk", pos: rel(PORT, 300, 0, -24), yaw: -0.2, sail: "limp" },
+      { kind: "indian", pos: rel(PORT, 552, 0, -20), yaw: 0.15, sail: "limp" },
+      { kind: "dhow", pos: rel(PORT, 282, 0, -18), yaw: 0.3, sail: "limp" }
+    ];
+    if (id === 5 || id === 7) return moored;
     if (id === 6) {
       const u = t - 14.6;
       return [
@@ -40155,8 +40309,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     const L = LEAD;
     if (id === 1 || id === 24) {
       const [X, Y, Z] = A.masjid;
-      crowd(out, cam, t, id === 1 ? 70 : 120, X - 30, X + 30, Z + (id === 1 ? 30 : 14), Z + 72, Y + 0.03, modern, id === 1 ? 3 : 7, 0.5);
-      const fr = [[-1.5, 77, modern(1)], [1.6, 77.4, modern(0)], [-0.5, 73.6, modern(4)], [1.9, 72.4, modern(13)]];
+      crowd(out, cam, t, id === 1 ? 70 : 170, X - 30, X + 30, Z + (id === 1 ? 30 : 14), Z + 72, Y + 0.03, modern, id === 1 ? 3 : 7, 0.5);
+      const fr = [[-1.5, 77, modern(1)], [1.6, 77.4, modern(0)], [-0.5, 73.6, modern(4)], [1.4, 71.6, modern(13)]];
       if (id === 1) fr.forEach(([x, z, o], i) => stand(out, cam, W2(o, 40 + i, `fr${i}`), [X + x, Y + 0.03, Z + z], { mode: "stand", expr: i % 2 ? "smile" : "grin", blink: lidAt(t, 40 + i), facing: i % 2 ? -1 : 1, wave: i === 2 && t > 0.6 ? Math.round(Math.sin(t * 7) * 20) / 20 : void 0 }));
     }
     if (id === 2) {
@@ -40173,7 +40327,6 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     if (id === 4) {
       for (const [k, o] of [["dhow0", ARAB], ["indian0", GUJ], ["junk0", HUI]]) if (SHIP_SEATS[k]) stand(out, cam, W2(o, 6 + k.length, k), SHIP_SEATS[k], { mode: "stand", expr: "smile", blink: lidAt(t, 6 + k.length), wave: Math.round(Math.sin(t * 5 + k.length) * 20) / 20 }, 1, {}, front, false);
-      for (const k of ["dhow1", "indian1", "junk1"]) if (SHIP_SEATS[k]) stand(out, cam, W2(localMan(k.length), 20 + k.length, "sc" + k), SHIP_SEATS[k], { mode: "stand", expr: "smile_closed", blink: lidAt(t, 20 + k.length), prop: "sack" }, 1, {}, front, false);
     }
     if (id === 5) {
       const [X, Y, Z] = A.pier, step = smooth((t - 13) / 0.5);
@@ -40200,15 +40353,15 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     if (id === 7) {
       const [X, Y, Z] = A.pier;
-      stand(out, cam, W2(ARAB, 1, "arab"), [X - 0.6, Y + 0.45, Z + 1.2], { mode: "sit", expr: t > 18.7 ? "pained" : "nervous", blink: lidAt(t, 1), facing: 1 });
-      stand(out, cam, W2(GUJ, 11, "guj"), [X + 1.1, Y + 0.45, Z + 0.4], { mode: "sit", expr: "dazed", blink: 0.5, facing: -1 });
-      stand(out, cam, W2(HUI, 12, "hui"), [X + 0.2, Y, Z - 1.8], { mode: "stand", expr: "nervous", blink: lidAt(t, 12), prop: "crossed" });
+      stand(out, cam, W2(ARAB, 1, "arab"), [X - 0.55, Y + 0.45, Z + 1], { mode: "sit", expr: t > 18.7 ? "pained" : "neutral", blink: t > 18.7 ? lidAt(t, 1) : 0.5, facing: 1 });
+      stand(out, cam, W2(GUJ, 11, "guj"), [X + 0.75, Y + 0.45, Z + 0.4], { mode: "sit", expr: "neutral", blink: 0.5, facing: -1 });
+      stand(out, cam, W2(HUI, 12, "hui"), [X + 0.15, Y, Z - 1.6], { mode: "stand", expr: "pained", blink: 0.5, prop: "crossed" });
     }
     if (id === 8) {
       const [X, Y, Z] = A.yard;
-      stand(out, cam, W2(GROOM, 30, "groom"), [X - 0.55, Y, Z], { mode: "stand", expr: "smile", blink: lidAt(t, 30), facing: 1 });
-      stand(out, cam, W2(BRIDE, 31, "bride"), [X + 0.55, Y, Z], { mode: "stand", expr: "smile_closed", blink: lidAt(t, 31), facing: -1 });
-      const g = [[-2.6, 1.6, localWoman(2)], [-3.4, 0.4, localMan(3)], [2.8, 1.2, localMan(5)], [3.6, 0.2, localWoman(6)], [-1.6, 3.2, localWoman(7)], [1.8, 3.4, localMan(8)], [4.6, 2.6, localWoman(4)], [-4.6, 2.4, GUJ]];
+      stand(out, cam, W2(GROOM, 30, "groom"), [X - 0.48, Y + 0.42, Z + 1.45], { mode: "sit", expr: "smile", blink: lidAt(t, 30), facing: 1 }, 1, {}, front, false);
+      stand(out, cam, W2(BRIDE, 31, "bride"), [X + 0.48, Y + 0.42, Z + 1.45], { mode: "sit", expr: "smile_closed", blink: lidAt(t, 31), facing: -1 }, 1, {}, front, false);
+      const g = [[-1.55, -0.2, localWoman(1)], [1.6, -0.4, localMan(0)], [-2.9, -0.8, localWoman(2)], [-3.6, -2, localMan(3)], [2.9, -0.6, localMan(5)], [3.7, -1.8, localWoman(6)], [-1.9, -3, localWoman(7)], [2, -3.2, localMan(8)], [4.6, -0.2, localWoman(4)], [-4.6, -0.4, GUJ]];
       g.forEach(([x, z, o], i) => stand(out, cam, W2(o, 32 + i, "gu" + i), [X + x, Y, Z + z], { mode: "stand", expr: i % 3 ? "smile" : "grin", blink: lidAt(t, 32 + i), facing: x < 0 ? 1 : -1 }));
       for (let k = 0; k < 6; k++) {
         const a = (t * 0.7 + k / 6) % 1;
@@ -40217,8 +40370,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     if (id === 9) {
       const [X, Y, Z] = A.surau, walk = smooth((t - 22.4) / 2);
-      stand(out, cam, W2(boyKid(0), 40, "boy"), [X - 3 + 1.8 * walk, Y, Z - 9 + 3.2 * walk], { mode: walk > 0 && walk < 1 ? "stroll" : "stand", phase: Math.round(t * 2 % 1 * 30) / 30, expr: "laugh", blink: lidAt(t, 40), facing: 1 });
-      stand(out, cam, W2(girlKid(1), 41, "girl"), [X - 1.8 + 1.8 * walk, Y, Z - 9.6 + 3.2 * walk], { mode: walk > 0 && walk < 1 ? "stroll" : "stand", phase: Math.round((t * 2 + 0.5) % 1 * 30) / 30, expr: "grin", blink: lidAt(t, 41), facing: -1 });
+      stand(out, cam, W2(oldBoy(0), 40, "boy"), [X - 3 + 1.8 * walk, Y, Z - 9 + 3.2 * walk], { mode: walk > 0 && walk < 1 ? "stroll" : "stand", phase: Math.round(t * 2 % 1 * 30) / 30, expr: "laugh", blink: lidAt(t, 40), facing: 1 });
+      stand(out, cam, W2(oldGirl(1), 41, "girl"), [X - 1.8 + 1.8 * walk, Y, Z - 9.6 + 3.2 * walk], { mode: walk > 0 && walk < 1 ? "stroll" : "stand", phase: Math.round((t * 2 + 0.5) % 1 * 30) / 30, expr: "grin", blink: lidAt(t, 41), facing: -1 });
       stand(out, cam, W2({ ...localMan(1), build: "kid" }, 42, "lkid"), [X - 4.6, Y, Z - 8.4], { mode: "stand", expr: "laugh", blink: lidAt(t, 42), wave: t < 23.6 ? Math.round(Math.sin(t * 7) * 20) / 20 : void 0 });
       stand(out, cam, W2(wali(0), 43, "imam"), [X - 0.2, Y + 0.43, Z - 1.6], { mode: "stand", expr: "smile_closed", blink: lidAt(t, 43), facing: 0, prop: t > 23.9 - L ? "palm" : null });
       stand(out, cam, W2(GROOM, 30, "groom"), [X - 7, Y, Z - 10.5], { mode: "stand", expr: "smile", blink: lidAt(t, 30), facing: 1, wave: Math.round(Math.sin(t * 6) * 20) / 20 });
@@ -40239,8 +40392,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     if (id === 12) {
       const [X, Y, Z] = A.mPier;
-      stand(out, cam, W2(SYAH, 60, "syah"), [X - 0.6, Y, Z + 1], { mode: "stand", expr: "grin", blink: lidAt(t, 60), facing: 1, prop: "palm" });
-      stand(out, cam, W2(GUJ, 61, "guj"), [X + 0.6, Y, Z + 0.9], { mode: "stand", expr: "grin", blink: lidAt(t, 61), facing: -1, prop: "heart" });
+      stand(out, cam, W2(SYAH, 60, "syah"), [X + 0.5, Y, Z + 1], { mode: "stand", expr: "grin", blink: lidAt(t, 60), facing: -1, prop: "shake" });
+      stand(out, cam, W2(GUJ, 61, "guj"), [X - 0.5, Y, Z + 0.95], { mode: "stand", expr: "grin", blink: lidAt(t, 61), facing: 1, prop: "shake" });
       crowd(out, cam, t, 12, X - 1.4, X + 1.4, Z - 14, Z - 2, Y, (v) => [ARAB, HUI, localMan(v), GUJ][v % 4], 31, 0.8);
       for (let k = 0; k < 7; k++) {
         const u = (t - 32 - k * 0.12) / 1.1;
@@ -40265,18 +40418,18 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     }
     if (id === 16) {
       const [X, Y, Z] = A.kelir;
-      stand(out, cam, W2(KALIJAGA, 90, "kali"), [X, Y + 0.02, Z - 1.3], { mode: "sit", expr: t > 44.7 - L ? "grin" : "smile", blink: lidAt(t, 90), prop: "puppet", facing: 0 });
+      stand(out, cam, W2(KALIJAGA, 90, "kali"), [X, Y + 0.02, Z - 1.3], { mode: "cross", expr: t > 44.7 - L ? "smile" : "smile_closed", blink: lidAt(t, 90), prop: "puppet", facing: 0 });
       for (const [x, z, i] of [[-2.6, -2.6, 0], [-1.7, -3.7, 1], [-3.3, -4.2, 2], [-0.4, -5.4, 3]]) {
         const hit = Math.round((t * 2.2 + i * 0.27) % 1 * 4) / 4;
         stand(out, cam, W2(villager(i), 91 + i, "gam" + i), [X + x, Y, Z + z], { mode: "sit", expr: "smile_closed", blink: lidAt(t, 91 + i), prop: ["play", hit] });
       }
       const ph = Math.round(t * 3 % 1 * 12) / 12;
-      out.fx.push({ key: `torch${ph}`, cw: 200, ch: 300, draw: (p) => fxTorch(p, ph), x: X, y: Y + 2.75, z: Z - 0.55, w: 0.16, h: 0.24, glow: 2.2 });
-      out.fx.push({ key: "glowL", cw: 256, ch: 256, draw: (p) => fxGlow(p, "#ffb45a"), x: X, y: Y + 2.7, z: Z - 0.5, w: 1.6, h: 1.6, soft: true, opacity: 0.55, glow: 1.4 });
+      out.fx.push({ key: `torch${ph}`, cw: 200, ch: 300, draw: (p) => fxTorch(p, ph), x: X + 0.25, y: Y + 1.95, z: Z - 0.6, w: 0.16, h: 0.24, glow: 2.2 });
+      out.fx.push({ key: "glowL", cw: 256, ch: 256, draw: (p) => fxGlow(p, "#ffb45a"), x: X + 0.25, y: Y + 1.9, z: Z - 0.58, w: 1.4, h: 1.4, soft: true, opacity: 0.6, glow: 1.4 });
     }
     if (id === 17) {
       const [X, Y, Z] = A.gate;
-      stand(out, cam, W2(villager(2), 100, "guest"), [X + 0.5, Y, Z + 3], { mode: "stand", expr: t > 48.3 - L ? "smile_closed" : "smile", blink: t > 48.3 && t < 49.4 ? 1 : lidAt(t, 100), prop: "heart", facing: -1 });
+      stand(out, cam, W2(villager(2), 100, "guest"), [X + 0.5, Y, Z + 3], { mode: "stand", expr: t > 48.3 - L && t < 49.5 ? Math.floor(t * 6) % 2 ? "whistle" : "smile_closed" : t >= 49.5 ? "smile" : "neutral", blink: t > 48.3 && t < 49.5 ? 1 : lidAt(t, 100), prop: "heart", facing: -1 });
       stand(out, cam, W2(santri(1), 101, "keeper"), [X - 1.1, Y, Z + 1], { mode: "stand", expr: t > 49.2 - L ? "grin" : "smile", blink: lidAt(t, 101), facing: 1, prop: t > 49.2 - L ? "palm" : null });
       for (let i = 0; i < 3; i++) stand(out, cam, W2(i % 2 ? localWoman(i + 3) : villager(i + 4), 102 + i, "q" + i), [X + 2.2 + 0.3 * hh2(i), Y, Z + 4.2 + i * 1.2], { mode: "stand", expr: i % 2 ? "smile" : "smile_closed", blink: lidAt(t, 102 + i), facing: -1 });
       for (const sx of [-1, 1]) {
@@ -40291,21 +40444,21 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       stand(out, cam, W2(santri(0), 111, "s0"), [C3[0] - 3.3, ky, C3[2] + 0.2], { mode: "stand", expr: id === 19 && t > 52.6 ? "relief" : "neutral", blink: lidAt(t, 111), facing: 1 });
       stand(out, cam, W2(santri(1), 112, "s1"), [C3[0] - 4, ky, C3[2] + 1.2], { mode: "stand", expr: "smile_closed", blink: lidAt(t, 112), facing: 1 });
       stand(out, cam, W2(santri(2), 113, "s2"), [C3[0] - 3, ky, C3[2] - 1], { mode: "stand", expr: "smile", blink: lidAt(t, 113), facing: 1 });
-      stand(out, cam, W2(HINDU, 114, "hindu"), [C3[0] + 1.9, ky, C3[2] + 1.2], { mode: "stand", expr: id === 19 && t > 53.7 - L ? "grin" : "smile", blink: lidAt(t, 114), facing: -1, prop: id === 19 && t > 53.7 - L ? "hands" : null });
+      stand(out, cam, W2(HINDU, 114, "hindu"), [C3[0] + 1.75, ky, C3[2] + 0.9], { mode: "stand", expr: id === 19 && t > 53.7 - L ? "grin" : "smile", blink: lidAt(t, 114), facing: -1, prop: id === 19 && t > 54.3 ? "hands" : "tray" });
       cattle(out, "sapi", [C3[0], ky, C3[2]], id === 19 && t > 54.2 ? "relief" : "calm", id === 19 && t > 53.3 - L, false);
       if (id === 18) crowd(out, cam, t, 8, X - 7, X + 5, Z + 6, Z + 12, ky, (v) => v % 3 ? localMan(v) : localWoman(v), 41, 0.6);
     }
     if (id === 20) {
       const [X, Y, Z] = A.gamelan, gy = Y;
-      stand(out, cam, W2(villager(1), 120, "keep"), [X + 1.2, gy, Z + 2.2], { mode: "stand", expr: t > 57.3 ? "stern" : "nervous", blink: lidAt(t, 120), prop: "hug", facing: -1 });
-      stand(out, cam, W2(OFFICIAL, 121, "official"), [X - 1, gy, Z + 1.6], { mode: "stand", expr: "stern", blink: lidAt(t, 121), prop: t > 57.76 - L ? "point" : "crossed", facing: 1 });
+      stand(out, cam, W2(villager(1), 120, "keep"), [X - 0.9, gy, Z + 2.2], { mode: "stand", expr: t > 57.3 ? "stern" : "nervous", blink: lidAt(t, 120), prop: "hug", facing: -1 });
+      stand(out, cam, W2(OFFICIAL, 121, "official"), [X + 0.9, gy, Z + 1.6], { mode: "stand", expr: "stern", blink: lidAt(t, 121), prop: t > 57.76 - L ? "point" : "crossed", facing: 1 });
     }
     if (id === 21) {
       const [X, Y, Z] = A.gamelan, gy = Y;
       const hit = Math.round(t * 2.4 % 1 * 4) / 4;
       stand(out, cam, W2(villager(0), 125, "player"), [X - 0.6, gy, Z + 2], { mode: "sit", expr: "smile_closed", blink: lidAt(t, 125), prop: ["play", hit] });
       const sing = t > 60.2 - L;
-      stand(out, cam, W2(boyKid(1), 126, "singer"), [X + 1, gy, Z + 2.7], { mode: "stand", expr: sing ? "laugh" : "smile", blink: lidAt(t, 126), facing: -1 });
+      stand(out, cam, W2(oldBoy(1), 126, "singer"), [X + 1, gy, Z + 2.7], { mode: "stand", expr: sing ? Math.floor(t * 5) % 2 ? "whistle" : "grin" : "smile", blink: lidAt(t, 126), facing: -1 });
       for (let k = 0; k < 8; k++) {
         const a = (t * 0.45 + k / 8) % 1, gold = k % 2 === 0;
         if (!gold && !sing) continue;
@@ -40321,8 +40474,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
       stand(out, cam, W2(modern(1), 132, "e2"), [X + 1.8, ky, Z + 1.6], { mode: "sit", expr: "smile_closed", blink: lidAt(t, 132), prop: "bowl", facing: -1 });
       stand(out, cam, W2(modern(2), 133, "e3"), [X - 1.2, ky, Z + 1.5], { mode: "sit", expr: "smile", blink: lidAt(t, 133), facing: 1 });
       const C3 = [X + 4.2, ky, Z + 1.4];
-      cattle(out, "kerbau", C3, "chew", false, true, t * 1.5 % 1);
-      cattle(out, "sapi", [C3[0] + 3.4, ky, C3[2] - 0.4], id === 26 && t > 76.45 - L ? "relief" : "calm", true, true);
+      cattle(out, "kerbau", C3, "chew", false, false, t * 1.5 % 1);
+      cattle(out, "sapi", [C3[0] + 3.2, ky, C3[2] - 0.4], id === 26 && t > 76.45 - L ? "relief" : "calm", true, true);
       if (id === 25) crowd(out, cam, t, 12, X - 20, X + 30, Z + 6, Z + 14, ky, modern, 51, 0.7);
       for (let k = 0; k < 4; k++) {
         const a = (t * 0.6 + k / 4) % 1;
@@ -40636,20 +40789,56 @@ uniform vec2 wScroll;`;
     }
     for (let i = 0; i < 10; i++) wrap(S, U2(r, 0, S), U2(r, 0, S), 120, (x, y) => blot(g, x, y, U2(r, 50, 120), r() < 0.6 ? "120,90,60" : "255,250,235", 0.09));
   });
-  var batikTex = (base, motif) => ctex("batik" + base + motif, 256, 256, (g) => {
+  var batikTex = (base, motif) => ctex("rebung" + base + motif, 256, 256, (g) => {
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 256);
-    g.fillStyle = motif;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      const x = i * 64 + 32, y = j * 64 + 32;
-      for (const [dx, dy] of [[0, -14], [14, 0], [0, 14], [-14, 0]]) {
+    for (let row = 0; row < 2; row++) {
+      const y0 = row * 128;
+      g.fillStyle = motif;
+      g.fillRect(0, y0 + 4, 256, 6);
+      g.fillRect(0, y0 + 118, 256, 6);
+      for (let i = 0; i < 8; i++) {
+        const x = i * 32;
         g.beginPath();
-        g.ellipse(x + dx, y + dy, 8, 12, dx ? Math.PI / 2 : 0, 0, TAU2);
+        g.moveTo(x + 2, y0 + 112);
+        g.lineTo(x + 16, y0 + 20);
+        g.lineTo(x + 30, y0 + 112);
+        g.closePath();
         g.fill();
+        g.fillStyle = base;
+        g.beginPath();
+        g.moveTo(x + 9, y0 + 104);
+        g.lineTo(x + 16, y0 + 56);
+        g.lineTo(x + 23, y0 + 104);
+        g.closePath();
+        g.fill();
+        g.fillStyle = motif;
       }
-      g.beginPath();
-      g.arc(x, y, 3, 0, TAU2);
-      g.fill();
+    }
+  });
+  var hullTex = (base) => ctex("hullS" + base, 1024, 512, (g, r) => {
+    const S = 1024, H = 512, BW = 32;
+    g.fillStyle = "#2a1a12";
+    g.fillRect(0, 0, S, H);
+    for (let row = 0; row < H / BW; row++) {
+      g.fillStyle = jit(r, base, 0.08, 3, 0.1);
+      g.fillRect(0, row * BW + 2, S, BW - 3);
+      g.fillStyle = "rgba(255,235,200,0.10)";
+      g.fillRect(0, row * BW + 2, S, 3);
+      g.strokeStyle = "rgba(40,22,12,0.18)";
+      g.lineWidth = 1;
+      for (let k = 0; k < 3; k++) {
+        const yy = row * BW + 8 + k * 7;
+        g.beginPath();
+        g.moveTo(0, yy);
+        g.bezierCurveTo(S * 0.3, yy + U2(r, -2, 2), S * 0.7, yy + U2(r, -2, 2), S, yy);
+        g.stroke();
+      }
+      if (r() < 0.5) {
+        const x = U2(r, 100, 900);
+        g.fillStyle = "rgba(30,15,8,0.6)";
+        g.fillRect(x, row * BW + 2, 2, BW - 3);
+      }
     }
   });
   var mapLandTex = () => ctex("mapland", 1024, 1024, (g, r) => {
@@ -40669,7 +40858,8 @@ uniform vec2 wScroll;`;
     gedek: () => texM("gedekM", gedekTex, 1, 1),
     teak: () => texM("teakM", () => teakTex(), 1, 1),
     teakD: () => texM("teakDM", () => teakTex("#6a442a"), 1, 1),
-    hullW: () => texM("hullWM", () => teakTex("#9a6a40"), 1, 1, DoubleSide),
+    hullW: () => texM("hullWM", () => hullTex("#9a6a40"), 0.25, 1.4, DoubleSide),
+    hullD: () => texM("hullDM", () => hullTex("#5e3c2a"), 0.25, 1.4, DoubleSide),
     andesite: () => texM("andesiteM", andesiteTex, 1, 1),
     brick: () => texM("brickJM", redBrickTex, 1, 1),
     white: () => texM("plasterW", () => plasterTex("#f1ece2"), 1, 1),
@@ -40863,10 +41053,12 @@ uniform vec2 wScroll;`;
       A2(box(0, yy + 0.6 + h * 0.5, 0, w + 0.2, h * 0.5, w + 0.2, 2.4));
       for (let f = 0; f < 4; f++) {
         const R = new Matrix4().makeRotationY(f * Math.PI / 2);
-        for (const dx of i === 0 ? [-2.2, 2.2, -1.1, 1.1] : [-1.6, 1.6]) {
-          const disc = new CircleGeometry(0.28, 14).toNonIndexed().translate(dx, yy + 0.6 + h * (i === 0 ? Math.abs(dx) > 2 ? 0.3 : 0.72 : 0.5), (w + 0.2) / 2 + 0.02);
-          b.add(disc.applyMatrix4(R), col("#f2f1ec"), M);
-          b.add(new CircleGeometry(0.14, 12).toNonIndexed().translate(dx, yy + 0.6 + h * (i === 0 ? Math.abs(dx) > 2 ? 0.3 : 0.72 : 0.5), (w + 0.2) / 2 + 0.03).applyMatrix4(R), col("#3b5f9e"), M);
+        const rowsY = i === 0 ? [0.42, 0.62] : [0.5];
+        for (const ry of rowsY) for (let c = -3; c <= 3; c++) {
+          const dx = c * (w * 0.13) + (ry === 0.62 ? w * 0.065 : 0), yP = yy + 0.6 + h * ry;
+          if (Math.abs(dx) > w * 0.44) continue;
+          b.add(new CircleGeometry(0.17, 12).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.02).applyMatrix4(R), col("#f2f1ec"), M);
+          b.add(new CircleGeometry(0.08, 10).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.03).applyMatrix4(R), col("#3b5f9e"), M);
         }
       }
       if (i === 0) b.add(quad(V(-0.6, yy + 0.6, w / 2 + 0.11), V(0.6, yy + 0.6, w / 2 + 0.11), V(0.6, yy + 2.8, w / 2 + 0.11), V(-0.6, yy + 2.8, w / 2 + 0.11)), unlit("#2a1a14"), M);
@@ -41019,7 +41211,7 @@ uniform vec2 wScroll;`;
     const g = new Group(), body = new Batch(), full = new Batch(), limp = new Batch();
     const o = kind === "junk" ? { L: 24 * s, B: 7 * s, D: 2.2 * s, F: 2.4 * s, sheerBow: 1.2 * s, sheerStern: 3.2 * s, transom: 0.7, bowW: 0.42 } : kind === "dhow" ? { L: 20 * s, B: 5.6 * s, D: 2.2 * s, F: 1.9 * s, sheerBow: 1.8 * s, sheerStern: 1.6 * s, transom: 0.55, bowW: 0.02 } : { L: 22 * s, B: 6.2 * s, D: 2.3 * s, F: 2 * s, sheerBow: 1.4 * s, sheerStern: 1.9 * s, transom: 0.5, bowW: 0.04 };
     const H = hullGeo(o);
-    const hullM = kind === "junk" ? col("#5a3a2a") : MAT.hullW();
+    const hullM = kind === "junk" ? MAT.hullD() : MAT.hullW();
     body.add(H.g, hullM);
     const deckY = o.F - 0.15;
     body.add(plan(H.deck, deckY - 0.12, deckY), MAT.teak());
@@ -41074,7 +41266,7 @@ uniform vec2 wScroll;`;
     }
     const fy = deckY + (kind === "junk" ? 18 : kind === "dhow" ? 13 : 13) * s;
     const pz2 = kind === "junk" ? o.L * 0.02 : kind === "dhow" ? -o.L * 0.08 - 1.2 * s : -o.L * 0.18 - 0.6 * s;
-    full.add(sailGeo([V(0, fy + 0.6 * s, pz2), V(0, fy, pz2 + 3.2 * s), V(0, fy - 0.6 * s, pz2)], 0.25 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: DoubleSide })));
+    full.add(sailGeo([V(0, fy + 0.6 * s, pz2), V(0, fy, pz2 - 3.2 * s), V(0, fy - 0.6 * s, pz2)], 0.25 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: DoubleSide })));
     limp.add(sailGeo([V(0, fy + 0.5 * s, pz2), V(0.1, fy - 2.4 * s, pz2 + 0.4 * s), V(0, fy - 0.5 * s, pz2)], 0.05 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: DoubleSide })));
     body.build(g);
     const F = full.build(new Group()), Lm = limp.build(new Group());
@@ -41110,6 +41302,23 @@ uniform vec2 wScroll;`;
     b.add(cyl(0.22, 0.18, 0.7, 12).applyMatrix4(new Matrix4().makeRotationZ(Math.PI / 2)).translate(-2.9, 0.24, -1.3), col("#9a6a3a"), M);
     b.add(box(0, 0.01, -0.8, 7.2, 0.02, 3.4), lam("tikar", () => ({ color: "#c9a96a" })), M);
   };
+  var pelaminan = (b, x, y, z, yaw) => {
+    const M = m4(x, y, z, yaw), A2 = (g, m) => b.add(g, m, M);
+    A2(box(0, 0.2, 0, 3.6, 0.4, 2.2, 1), MAT.teak());
+    A2(box(0, 0.42, 0, 3.4, 0.04, 2), col("#a8302a"));
+    A2(box(0, 1.6, -1, 3.8, 2.4, 0.12, 2), MAT.batikRoyal());
+    A2(box(0, 2.9, -1, 4.2, 0.3, 0.18, 1), col("#c9a24a"));
+    A2(box(0, 0.5, -0.75, 1.8, 0.16, 0.5, 1), col("#7a2e2a"));
+    for (const sx of [-1, 1]) {
+      A2(cyl(0.06, 0.05, 3.6, 6).translate(sx * 1.95, 1.8, 0.6), col("#d6c27a"));
+      for (let k = 0; k < 9; k++) {
+        const a = k / 9 * Math.PI * 2, L = 0.9;
+        const lf = plan([[0, 0], [0.06, L * 0.4], [0, L], [-0.06, L * 0.4]], -0.01, 0.01);
+        lf.applyMatrix4(new Matrix4().makeRotationX(1.9 + 0.3 * (k % 2)));
+        A2(lf.applyMatrix4(m4(sx * 1.95, 3.55, 0.6, a)), col("#e8d36a"));
+      }
+    }
+  };
   var grandMosque = (b, x, y, z, yaw) => {
     const M = m4(x, y, z, yaw), A2 = (g, m) => b.add(g, m, M), wall = MAT.white();
     A2(box(0, 1, 0, 70, 2, 70, 4), col("#d9d2c4"));
@@ -41126,11 +41335,13 @@ uniform vec2 wScroll;`;
     A2(cyl(17, 17, 6, 24).translate(0, 24, 0), wall);
     A2(new SphereGeometry(18, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(0, 27, 0), lam("domeM", () => ({ color: "#d9dee6" })));
     A2(cyl(0.5, 0.2, 4, 8).translate(0, 47, 0), col("#d8b24a"));
+    A2(new TorusGeometry(1.1, 0.22, 6, 18, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.125 - Math.PI / 2).translate(0, 50.2, 0), col("#d8b24a"));
     A2(new SphereGeometry(0.8, 10, 6).toNonIndexed().translate(0, 45.6, 0), col("#d8b24a"));
     const mx = 44, mz = -20;
     A2(cyl(2.6, 2.2, 66, 12).translate(mx, 33, mz), wall);
     for (const hy of [30, 52]) A2(cyl(3.6, 3.6, 1.2, 12).translate(mx, hy, mz), col("#e8e2d6"));
     A2(new ConeGeometry(2.4, 7, 12).toNonIndexed().translate(mx, 69.5, mz), lam("domeM", () => ({ color: "#d9dee6" })));
+    A2(new TorusGeometry(0.7, 0.15, 6, 16, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.125 - Math.PI / 2).translate(mx, 74.6, mz), col("#d8b24a"));
   };
   var warung = (b, x, y, z, yaw) => {
     const M = m4(x, y, z, yaw), A2 = (g, m) => b.add(g, m, M);
@@ -41200,9 +41411,10 @@ uniform vec2 wScroll;`;
     for (let i = 0; i < 26; i++) sack(b, PX + 2 + i % 9 * 0.85 + 0.2 * hash(i), GROUND, PZ + 9 + Math.floor(i / 9) * 0.9 + 0.2 * hash(i, 2), kinds[i % 3], 0.9 + 0.15 * hash(i, 5));
     for (let i = 0; i < 10; i++) basket(b, PX + 12 + i % 5 * 1, GROUND, PZ + 11 + Math.floor(i / 5) * 1, 1, ["#2b2624", "#6b3324", "#a8784a"][i % 3]);
     for (let i = 0; i < 9; i++) sack(b, PX + 1.1 + i % 3 * 0.6, PIER_Y, PZ - 26 + Math.floor(i / 3) * 0.7, kinds[i % 3], 0.8);
+    kinds.forEach((k, i) => sack(b, PX - 0.9 + i * 0.9, PIER_Y, PZ - 15.9, k, 0.55));
     const H = (w, d, roof) => ({ w, d, post: 1.7, wall: 2.5, roof, walls: "gedek" });
     const houses = [
-      [-22, 48, 0, H(7, 5.5, "ijuk")],
+      [-22, 53, 0, H(7, 5.5, "ijuk")],
       [-34, 36, 0.15, H(6, 5, "nipa")],
       [-8, 58, -0.1, H(6.5, 5, "ijuk")],
       [-48, 52, 0.3, H(7, 5.5, "nipa")],
@@ -41247,12 +41459,13 @@ uniform vec2 wScroll;`;
     }
     b.add(cyl(260, 120, 46, 14).applyMatrix4(new Matrix4().makeScale(1, 1, 0.6)).translate(PX - 950, 10, PZ - 420), ground("grassF", "grass", 1));
     b.add(cyl(300, 140, 60, 14).applyMatrix4(new Matrix4().makeScale(1, 1, 0.5)).translate(PX + 1e3, 14, PZ - 520), ground("grassF", "grass", 1));
-    b.build(port);
     for (const [vx, seed] of [[-270, 61], [290, 71], [560, 81]]) {
       for (let i = 0; i < 6; i++) banana(b, PX + vx - 14 + hash(i, seed) * 28, GROUND, PZ + 40 + hash(i, seed + 1) * 22, 3.2 + hash(i, seed + 2), hash(i, seed + 3) * 6);
       for (let i = 0; i < 6; i++) bush(b, PX + vx - 18 + hash(i, seed + 4) * 36, GROUND, PZ + 36 + hash(i, seed + 5) * 30, 0.9 + hash(i, seed + 6) * 0.6);
       palmsAlong(b, Array.from({ length: 4 }, (_, i) => [PX + vx - 12 + i * 8, GROUND, PZ + 60 + hash(i, seed + 7) * 6]), seed);
     }
+    pelaminan(b, PX - 22, GROUND, PZ + 41.2, Math.PI);
+    b.build(port);
     const surau = mk(), bs = new Batch();
     masjidJawa(bs, PX + 26, GROUND, PZ + 46, Math.PI, 0.62, 2, "ijuk", MAT.gedek());
     bs.build(surau);
@@ -41272,6 +41485,7 @@ uniform vec2 wScroll;`;
     bm.add(plan(rect(MX - 700, MZ - 12, MX + 700, MZ - 1), -1.5, 0.35), lam("shallow", () => ({ color: "#e2cf9e" })));
     balai(bm, MX, GROUND, MZ + 34, Math.PI);
     for (const sx of [-1, 1]) payung(bm, MX + sx * 5.2, GROUND + 1.4, MZ + 29.5, 3.4);
+    payung(bm, MX - 1.7, GROUND + 1.8, MZ + 36.6, 2.9);
     pier(bm, MX, PIER_Y, MZ + 8, MZ - 34, 3.6);
     pier(bm, MX - 60, PIER_Y, MZ + 8, MZ - 26, 3);
     pier(bm, MX + 64, PIER_Y, MZ + 8, MZ - 26, 3);
@@ -41342,9 +41556,14 @@ uniform vec2 wScroll;`;
     for (let i = 0; i < 12; i++) tree(bw, SX - 260 + hash(i, 93) * 520, 15.6, SZ + 80 + hash(i, 94) * 120, 10 + hash(i, 95) * 5);
     bw.build(sawah);
     const volcano = mk(), bv = new Batch();
-    bv.add(new ConeGeometry(1500, 900, 28, 4, true).toNonIndexed().translate(SX + 500, 450, SZ + 2900), col("#4f7a58"));
-    bv.add(new ConeGeometry(300, 240, 20, 1, true).toNonIndexed().translate(SX + 500, 790, SZ + 2900), col("#7d7470"));
-    bv.add(new ConeGeometry(900, 520, 20, 2, true).toNonIndexed().translate(SX - 1500, 260, SZ + 2300), col("#6b8574"));
+    {
+      const prof = [[1700, 0], [1100, 140], [700, 320], [430, 520], [260, 720], [150, 880], [110, 930]];
+      for (let i = 0; i + 1 < prof.length; i++) {
+        const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
+        bv.add(new CylinderGeometry(r1, r0, y1 - y0, 28, 1, true).toNonIndexed().translate(SX + 500, (y0 + y1) / 2, SZ + 2900), col(i < 3 ? "#3f6f62" : i < 5 ? "#55705f" : "#6f6b68"));
+      }
+    }
+    bv.add(new CylinderGeometry(160, 1e3, 420, 20, 1, true).toNonIndexed().translate(SX - 1500, 210, SZ + 2300), col("#4d7666"));
     bv.build(volcano, false);
     const kudus = mk(), bk = new Batch(), [KX2, , KZ] = KUDUS, KY = 0.5;
     groundPoly(bk, rect(KX2 - 500, KZ - 400, KX2 + 500, KZ + 400), KY, ground("earthK", "earth", 1));
@@ -41739,8 +41958,8 @@ uniform vec2 wScroll;`;
         const k = smooth((t - d.t0) / 0.35);
         if (k <= 0) continue;
         const pop = d.big ? backOut(clamp01((t - d.t0) / 0.35)) : k;
-        const w = (d.big ? 7 : 9) * pop;
-        out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxGlow(p, d.big ? "#ffd56a" : "#ffe9a8"), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: d.big ? 0.95 : 0.32, glow: d.big ? 1.6 : 1.15, nofog: true });
+        const w = (d.big ? 6 : 3) * pop;
+        out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxLamp(p, d.big), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: 1, glow: d.big ? 1.7 : 1.35, nofog: true });
       }
     }
   };

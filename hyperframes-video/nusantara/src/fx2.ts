@@ -79,12 +79,18 @@ export const fxWayang = (p: Pen, t: number, scene: 0 | 1) => {
     // the gunungan (kayon): the tree-of-life leaf that opens and closes every wayang
     const sway = 0.05 * Math.sin(t * Math.PI * 2);
     g.translate(600, 560); g.rotate(sway);
-    g.fillStyle = ink; g.beginPath(); g.moveTo(-150, 0); g.bezierCurveTo(-170, -180, -60, -330, 0, -470); g.bezierCurveTo(60, -330, 170, -180, 150, 0); g.closePath(); g.fill();
-    g.globalCompositeOperation = "destination-out"; // pierced detail (a tree, a gate) lets light through
-    g.fillStyle = "rgba(0,0,0,0.75)";
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI, r = 70 + 40 * (i % 3); g.beginPath(); g.ellipse(Math.cos(a) * r * 0.9, -200 - Math.sin(a) * r, 12, 22, a, 0, Math.PI * 2); g.fill(); }
-    g.fillRect(-40, -110, 80, 90);
+    g.fillStyle = ink; g.beginPath(); g.moveTo(-118, -20); g.bezierCurveTo(-150, -200, -40, -380, 0, -540); g.bezierCurveTo(40, -380, 150, -200, 118, -20); g.closePath(); g.fill();
+    g.fillRect(-60, -24, 120, 24); g.fillRect(-20, 0, 40, 40); // base and handle
+    g.globalCompositeOperation = "destination-out"; // pierced detail lets the lamp through: the tree of life, its branches, the gate
+    g.fillStyle = "rgba(0,0,0,0.8)";
+    g.fillRect(-7, -420, 14, 300); // trunk
+    for (let i = 0; i < 7; i++) {
+      const y = -400 + i * 44, w = 34 + i * 9;
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * w * 0.55, y, w * 0.45, 8, sd * -0.5, 0, Math.PI * 2); g.fill(); }
+    }
+    g.beginPath(); g.moveTo(-34, -40); g.lineTo(-34, -96); g.lineTo(0, -122); g.lineTo(34, -96); g.lineTo(34, -40); g.closePath(); g.fill(); // gate
     g.globalCompositeOperation = "source-over";
+    g.fillStyle = ink; g.fillRect(-12, -88, 24, 48);
   } else {
     const k = Math.sin(t * Math.PI * 2);
     fig(330, 470, 1.0, 1, 0.5 + 0.5 * k);
@@ -117,6 +123,14 @@ export const fxGlow = (p: Pen, c: string) => {
   const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, c); gr.addColorStop(0.35, c + "aa"); gr.addColorStop(1, c + "00");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+};
+/** a crisp warm map lamp: bright core, thin ink ring, small soft halo (canvas 256) */
+export const fxLamp = (p: Pen, big: boolean) => {
+  const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,214,110,0.55)"); gr.addColorStop(1, "rgba(255,214,110,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  p.ol = 0; p.ell(128, 128, big ? 52 : 44, big ? 52 : 44, "#2a1a14", 0); p.ell(128, 128, big ? 40 : 33, big ? 40 : 33, big ? "#ffd56a" : "#ffe7a0", 0);
+  p.ell(118, 118, 12, 12, "#fff8e0", 0);
 };
 /** small flame for torches and the blencong lamp, canvas 200 x 300, ph = flicker phase */
 export const fxTorch = (p: Pen, ph: number) => {

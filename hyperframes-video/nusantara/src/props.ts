@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, V, box, plan, cyl, col, lam, unlit, quad } from "./geo";
 import { rep } from "./paint";
-import { thatchTex, gedekTex, teakTex, andesiteTex, redBrickTex, plasterTex, sailTex, batikTex } from "./paint3";
+import { thatchTex, gedekTex, teakTex, andesiteTex, redBrickTex, plasterTex, sailTex, batikTex, hullTex } from "./paint3";
 
 export const m4 = (x: number, y: number, z: number, ry = 0, rx = 0, rz = 0, s = 1) =>
   new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(s, s, s));
@@ -24,7 +24,8 @@ export const MAT = {
   gedek: () => texM("gedekM", gedekTex, 1, 1),
   teak: () => texM("teakM", () => teakTex(), 1, 1),
   teakD: () => texM("teakDM", () => teakTex("#6a442a"), 1, 1),
-  hullW: () => texM("hullWM", () => teakTex("#9a6a40"), 1, 1, THREE.DoubleSide),
+  hullW: () => texM("hullWM", () => hullTex("#9a6a40"), 0.25, 1.4, THREE.DoubleSide),
+  hullD: () => texM("hullDM", () => hullTex("#5e3c2a"), 0.25, 1.4, THREE.DoubleSide),
   andesite: () => texM("andesiteM", andesiteTex, 1, 1),
   brick: () => texM("brickJM", redBrickTex, 1, 1),
   white: () => texM("plasterW", () => plasterTex("#f1ece2"), 1, 1),
@@ -228,10 +229,12 @@ export const menaraKudus = (b: Batch, x: number, y: number, z: number, yaw: numb
     // inlaid plates: white-and-blue discs on each face (the tower's Chinese porcelain)
     for (let f = 0; f < 4; f++) {
       const R = new THREE.Matrix4().makeRotationY((f * Math.PI) / 2);
-      for (const dx of i === 0 ? [-2.2, 2.2, -1.1, 1.1] : [-1.6, 1.6]) {
-        const disc = new THREE.CircleGeometry(0.28, 14).toNonIndexed().translate(dx, yy + 0.6 + h * (i === 0 ? (Math.abs(dx) > 2 ? 0.3 : 0.72) : 0.5), (w + 0.2) / 2 + 0.02);
-        b.add(disc.applyMatrix4(R), col("#f2f1ec"), M);
-        b.add(new THREE.CircleGeometry(0.14, 12).toNonIndexed().translate(dx, yy + 0.6 + h * (i === 0 ? (Math.abs(dx) > 2 ? 0.3 : 0.72) : 0.5), (w + 0.2) / 2 + 0.03).applyMatrix4(R), col("#3b5f9e"), M);
+      const rowsY = i === 0 ? [0.42, 0.62] : [0.5];
+      for (const ry of rowsY) for (let c = -3; c <= 3; c++) {
+        const dx = c * (w * 0.13) + (ry === 0.62 ? w * 0.065 : 0), yP = yy + 0.6 + h * ry;
+        if (Math.abs(dx) > w * 0.44) continue;
+        b.add(new THREE.CircleGeometry(0.17, 12).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.02).applyMatrix4(R), col("#f2f1ec"), M);
+        b.add(new THREE.CircleGeometry(0.08, 10).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.03).applyMatrix4(R), col("#3b5f9e"), M);
       }
     }
     // doorway on the lower storey front, niche above
@@ -375,7 +378,7 @@ export const ship = (kind: ShipKind, s = 1): Ship => {
     : kind === "dhow" ? { L: 20 * s, B: 5.6 * s, D: 2.2 * s, F: 1.9 * s, sheerBow: 1.8 * s, sheerStern: 1.6 * s, transom: 0.55, bowW: 0.02 }
     : { L: 22 * s, B: 6.2 * s, D: 2.3 * s, F: 2.0 * s, sheerBow: 1.4 * s, sheerStern: 1.9 * s, transom: 0.5, bowW: 0.04 };
   const H = hullGeo(o);
-  const hullM = kind === "junk" ? col("#5a3a2a") : MAT.hullW();
+  const hullM = kind === "junk" ? MAT.hullD() : MAT.hullW();
   body.add(H.g, hullM);
   // white lime antifouling below the waterline on the Arab and Indian ships, a red-and-white stern on the junk
   const deckY = o.F - 0.15;
@@ -428,7 +431,7 @@ export const ship = (kind: ShipKind, s = 1): Ship => {
   // a plain pennant at the masthead (no national or religious emblem)
   const fy = deckY + (kind === "junk" ? 18 : kind === "dhow" ? 13 : 13) * s;
   const pz = kind === "junk" ? o.L * 0.02 : kind === "dhow" ? -o.L * 0.08 - 1.2 * s : -o.L * 0.18 - 0.6 * s;
-  full.add(sailGeo([V(0, fy + 0.6 * s, pz), V(0, fy, pz + 3.2 * s), V(0, fy - 0.6 * s, pz)], 0.25 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: THREE.DoubleSide })));
+  full.add(sailGeo([V(0, fy + 0.6 * s, pz), V(0, fy, pz - 3.2 * s), V(0, fy - 0.6 * s, pz)], 0.25 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: THREE.DoubleSide })));
   limp.add(sailGeo([V(0, fy + 0.5 * s, pz), V(0.1, fy - 2.4 * s, pz + 0.4 * s), V(0, fy - 0.5 * s, pz)], 0.05 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: THREE.DoubleSide })));
   body.build(g);
   const F = full.build(new THREE.Group()), Lm = limp.build(new THREE.Group());
@@ -472,6 +475,26 @@ export const gamelan = (b: Batch, x: number, y: number, z: number, yaw: number) 
   b.add(box(0, 0.01, -0.8, 7.2, 0.02, 3.4), lam("tikar", () => ({ color: "#c9a96a" })), M); // mat
 };
 
+/** village wedding dais (pelaminan): a low platform, a carved backdrop in red and gold, janur kuning (young
+ *  coconut-leaf) arches on bamboo poles at both sides */
+export const pelaminan = (b: Batch, x: number, y: number, z: number, yaw: number) => {
+  const M = m4(x, y, z, yaw), A = (g: THREE.BufferGeometry, m: THREE.Material) => b.add(g, m, M);
+  A(box(0, 0.2, 0, 3.6, 0.4, 2.2, 1), MAT.teak());
+  A(box(0, 0.42, 0, 3.4, 0.04, 2.0), col("#a8302a"));
+  A(box(0, 1.6, -1.0, 3.8, 2.4, 0.12, 2), MAT.batikRoyal());
+  A(box(0, 2.9, -1.0, 4.2, 0.3, 0.18, 1), col("#c9a24a"));
+  A(box(0, 0.5, -0.75, 1.8, 0.16, 0.5, 1), col("#7a2e2a")); // low cushion behind the couple
+  for (const sx of [-1, 1]) {
+    A(cyl(0.06, 0.05, 3.6, 6).translate(sx * 1.95, 1.8, 0.6), col("#d6c27a"));
+    for (let k = 0; k < 9; k++) { // drooping janur fronds from the pole top
+      const a = (k / 9) * Math.PI * 2, L = 0.9;
+      const lf = plan([[0, 0], [0.06, L * 0.4], [0, L], [-0.06, L * 0.4]], -0.01, 0.01);
+      lf.applyMatrix4(new THREE.Matrix4().makeRotationX(1.9 + 0.3 * (k % 2)));
+      A(lf.applyMatrix4(m4(sx * 1.95, 3.55, 0.6, a)), col("#e8d36a"));
+    }
+  }
+};
+
 // ---------------- modern ----------------
 /** modern grand mosque: square prayer hall with arched windows, a large dome on a drum, one tall minaret */
 export const grandMosque = (b: Batch, x: number, y: number, z: number, yaw: number) => {
@@ -490,11 +513,13 @@ export const grandMosque = (b: Batch, x: number, y: number, z: number, yaw: numb
   A(cyl(17, 17, 6, 24).translate(0, 24, 0), wall);
   A(new THREE.SphereGeometry(18, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(0, 27, 0), lam("domeM", () => ({ color: "#d9dee6" })));
   A(cyl(0.5, 0.2, 4, 8).translate(0, 47, 0), col("#d8b24a"));
+  A(new THREE.TorusGeometry(1.1, 0.22, 6, 18, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.125 - Math.PI / 2).translate(0, 50.2, 0), col("#d8b24a"));
   A(new THREE.SphereGeometry(0.8, 10, 6).toNonIndexed().translate(0, 45.6, 0), col("#d8b24a"));
   const mx = 44, mz = -20; // minaret
   A(cyl(2.6, 2.2, 66, 12).translate(mx, 33, mz), wall);
   for (const hy of [30, 52]) A(cyl(3.6, 3.6, 1.2, 12).translate(mx, hy, mz), col("#e8e2d6"));
   A(new THREE.ConeGeometry(2.4, 7, 12).toNonIndexed().translate(mx, 69.5, mz), lam("domeM", () => ({ color: "#d9dee6" })));
+  A(new THREE.TorusGeometry(0.7, 0.15, 6, 16, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.125 - Math.PI / 2).translate(mx, 74.6, mz), col("#d8b24a"));
 };
 /** soto stall (warung): wooden cart with a glass case, steaming pot, a blue tarp over a table and plastic stools */
 export const warung = (b: Batch, x: number, y: number, z: number, yaw: number) => {

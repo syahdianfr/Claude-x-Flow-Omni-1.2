@@ -21,14 +21,14 @@ const DAY: LightPreset = {
   actorShadow: true,
   fog: "#bcd6ee", fogNear: 60, fogFar: 900,
   sunCol: "#fff3e0", sunI: 2.8, sky: "#dcecff", ground: "#b49a78", hemiI: 0.55,
-  bias: -0.00025, normalBias: 0.015, grade: "day",
+  bias: -0.0004, normalBias: 0.03, grade: "day",
 };
 export const LIGHTS: Record<Light, LightPreset> = {
   day: DAY,
   map: { ...DAY, el: 62, fog: "#cfe2f2", fogNear: 400, fogFar: 3000, lift: [0.07, 0.08, 0.12], actorShadow: false },
   golden: {
     az: 20, el: 9,
-    lit: [1.5, 0.74, 0.32], shade: [0.16, 0.16, 0.31], lift: [0.04, 0.06, 0.17], lambert: 0.35, sideK: 0.82, term: 0.08,
+    lit: [1.5, 0.76, 0.34], shade: [0.22, 0.18, 0.28], lift: [0.05, 0.05, 0.13], lambert: 0.35, sideK: 0.82, term: 0.08,
     charTint: [1.0, 0.8, 0.6], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
     actorShadow: true,
     fog: "#f0b98e", fogNear: 50, fogFar: 800,

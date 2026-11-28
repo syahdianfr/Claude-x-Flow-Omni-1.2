@@ -8,7 +8,7 @@ import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage, shipsFor, SHIP_SEATS } from "./cast";
-import { fxGlow } from "./fx2";
+import { fxLamp } from "./fx2";
 import { FPS, SHOTS, ShotDef, V3, smooth, backOut, clamp01, shotSpan } from "./story";
 import { Ocean } from "./ocean";
 import { buildSets, Sets } from "./sets";
@@ -254,8 +254,8 @@ export class World {
       const k = smooth((t - d.t0) / 0.35);
       if (k <= 0) continue;
       const pop = d.big ? backOut(clamp01((t - d.t0) / 0.35)) : k;
-      const w = (d.big ? 7.0 : 9.0) * pop;
-      out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxGlow(p, d.big ? "#ffd56a" : "#ffe9a8"), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: d.big ? 0.95 : 0.32, glow: d.big ? 1.6 : 1.15, nofog: true });
+      const w = (d.big ? 6.0 : 3.0) * pop;
+      out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxLamp(p, d.big), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: 1, glow: d.big ? 1.7 : 1.35, nofog: true });
     }
   }
 }

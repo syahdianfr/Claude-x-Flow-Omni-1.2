@@ -160,13 +160,30 @@ export const sailTex = (kind: "cotton" | "mat" | "indian") => ctex("sail" + kind
 });
 
 /** batik cloth (kawung-like circles) for kain, the royal canopy and the iket */
-export const batikTex = (base: string, motif: string) => ctex("batik" + base + motif, 256, 256, (g) => {
+export const batikTex = (base: string, motif: string) => ctex("rebung" + base + motif, 256, 256, (g) => {
+  // songket-like cloth: rows of pucuk rebung (bamboo-shoot) triangles between thin gold bands, small dots between
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = motif;
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-    const x = i * 64 + 32, y = j * 64 + 32;
-    for (const [dx, dy] of [[0, -14], [14, 0], [0, 14], [-14, 0]]) { g.beginPath(); g.ellipse(x + dx, y + dy, 8, 12, dx ? Math.PI / 2 : 0, 0, TAU); g.fill(); }
-    g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill();
+  for (let row = 0; row < 2; row++) {
+    const y0 = row * 128;
+    g.fillStyle = motif; g.fillRect(0, y0 + 4, 256, 6); g.fillRect(0, y0 + 118, 256, 6);
+    for (let i = 0; i < 8; i++) {
+      const x = i * 32;
+      g.beginPath(); g.moveTo(x + 2, y0 + 112); g.lineTo(x + 16, y0 + 20); g.lineTo(x + 30, y0 + 112); g.closePath(); g.fill();
+      g.fillStyle = base; g.beginPath(); g.moveTo(x + 9, y0 + 104); g.lineTo(x + 16, y0 + 56); g.lineTo(x + 23, y0 + 104); g.closePath(); g.fill(); g.fillStyle = motif;
+    }
+  }
+});
+
+/** ship hull: long strakes running the whole length, thin dark seams, rare butt joints; 1024 px = 8 m along */
+export const hullTex = (base: string) => ctex("hullS" + base, 1024, 512, (g, r) => {
+  const S = 1024, H = 512, BW = 32;
+  g.fillStyle = "#2a1a12"; g.fillRect(0, 0, S, H);
+  for (let row = 0; row < H / BW; row++) {
+    g.fillStyle = jit(r, base, 0.08, 3, 0.1); g.fillRect(0, row * BW + 2, S, BW - 3);
+    g.fillStyle = "rgba(255,235,200,0.10)"; g.fillRect(0, row * BW + 2, S, 3);
+    g.strokeStyle = "rgba(40,22,12,0.18)"; g.lineWidth = 1;
+    for (let k = 0; k < 3; k++) { const yy = row * BW + 8 + k * 7; g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(S * 0.3, yy + U(r, -2, 2), S * 0.7, yy + U(r, -2, 2), S, yy); g.stroke(); }
+    if (r() < 0.5) { const x = U(r, 100, 900); g.fillStyle = "rgba(30,15,8,0.6)"; g.fillRect(x, row * BW + 2, 2, BW - 3); }
   }
 });
 

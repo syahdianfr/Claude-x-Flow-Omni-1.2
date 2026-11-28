@@ -8,7 +8,7 @@ import { rep } from "./paint";
 import { groundTex, paddyTex, mapLandTex } from "./paint3";
 import {
   MAT, m4, texM, palm, banana, bush, tree, stiltHouse, masjidJawa, candi, candiBentar, menaraKudus, balai, payung, pier, sack, basket, stall,
-  kelir, gamelan, grandMosque, warung, frustum4, tajug, House,
+  kelir, gamelan, grandMosque, warung, frustum4, tajug, House, pelaminan,
 } from "./props";
 import { PORT, MALACCA, DESA, SAWAH, KUDUS, TODAY, MAP, GROUND, PIER_Y, V3 } from "./story";
 
@@ -70,10 +70,11 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   for (let i = 0; i < 10; i++) basket(b, PX + 12 + (i % 5) * 1.0, GROUND, PZ + 11 + Math.floor(i / 5) * 1.0, 1, [ "#2b2624", "#6b3324", "#a8784a"][i % 3]);
   // sacks stacked on the pier for unloading
   for (let i = 0; i < 9; i++) sack(b, PX + 1.1 + (i % 3) * 0.6, PIER_Y, PZ - 26 + Math.floor(i / 3) * 0.7, kinds[i % 3], 0.8);
+  kinds.forEach((k, i) => sack(b, PX - 0.9 + i * 0.9, PIER_Y, PZ - 15.9, k, 0.55));
   // stilt houses facing the sea (yaw PI turns their fronts to -z)
   const H = (w: number, d: number, roof: House["roof"]): House => ({ w, d, post: 1.7, wall: 2.5, roof, walls: "gedek" });
   const houses: [number, number, number, House][] = [
-    [-22, 48, 0, H(7, 5.5, "ijuk")], [-34, 36, 0.15, H(6, 5, "nipa")], [-8, 58, -0.1, H(6.5, 5, "ijuk")], [-48, 52, 0.3, H(7, 5.5, "nipa")],
+    [-22, 53, 0, H(7, 5.5, "ijuk")], [-34, 36, 0.15, H(6, 5, "nipa")], [-8, 58, -0.1, H(6.5, 5, "ijuk")], [-48, 52, 0.3, H(7, 5.5, "nipa")],
     [30, 60, -0.2, H(6, 5, "nipa")], [44, 40, 0.1, H(7, 5.5, "ijuk")], [58, 58, 0.2, H(6, 5, "ijuk")], [-62, 30, 0.2, H(6, 5, "nipa")],
     [12, 74, 0, H(6.5, 5, "nipa")], [-30, 78, 0.1, H(7, 5.5, "ijuk")], [70, 30, -0.2, H(6, 5, "nipa")], [-80, 60, 0.1, H(6.5, 5.2, "ijuk")],
     [36, 86, 0.1, H(6, 5, "ijuk")], [-56, 92, -0.1, H(6, 5, "nipa")], [84, 70, 0.2, H(7, 5.5, "nipa")],
@@ -93,12 +94,13 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   // far headlands closing the bay
   b.add(cyl(260, 120, 46, 14).applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 0.6)).translate(PX - 950, 10, PZ - 420), ground("grassF", "grass", 1));
   b.add(cyl(300, 140, 60, 14).applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 0.5)).translate(PX + 1000, 14, PZ - 520), ground("grassF", "grass", 1));
-  b.build(port);
   for (const [vx, seed] of [[-270, 61], [290, 71], [560, 81]] as const) {
     for (let i = 0; i < 6; i++) banana(b, PX + vx - 14 + hash(i, seed) * 28, GROUND, PZ + 40 + hash(i, seed + 1) * 22, 3.2 + hash(i, seed + 2), hash(i, seed + 3) * 6);
     for (let i = 0; i < 6; i++) bush(b, PX + vx - 18 + hash(i, seed + 4) * 36, GROUND, PZ + 36 + hash(i, seed + 5) * 30, 0.9 + hash(i, seed + 6) * 0.6);
     palmsAlong(b, Array.from({ length: 4 }, (_, i) => [PX + vx - 12 + i * 8, GROUND, PZ + 60 + hash(i, seed + 7) * 6] as [number, number, number]), seed);
   }
+  pelaminan(b, PX - 22, GROUND, PZ + 41.2, Math.PI);
+  b.build(port);
   // the langgar the merchants build (visible from shot 9 on)
   const surau = mk(), bs = new Batch();
   masjidJawa(bs, PX + 26, GROUND, PZ + 46, Math.PI, 0.62, 2, "ijuk", MAT.gedek());
@@ -118,6 +120,7 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   bm.add(plan(rect(MX - 700, MZ - 12, MX + 700, MZ - 1), -1.5, 0.35), lam("shallow", () => ({ color: "#e2cf9e" })));
   balai(bm, MX, GROUND, MZ + 34, Math.PI);
   for (const sx of [-1, 1]) payung(bm, MX + sx * 5.2, GROUND + 1.4, MZ + 29.5, 3.4);
+  payung(bm, MX - 1.7, GROUND + 1.8, MZ + 36.6, 2.9);
   pier(bm, MX, PIER_Y, MZ + 8, MZ - 34, 3.6);
   pier(bm, MX - 60, PIER_Y, MZ + 8, MZ - 26, 3);
   pier(bm, MX + 64, PIER_Y, MZ + 8, MZ - 26, 3);
@@ -182,9 +185,14 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   for (let i = 0; i < 12; i++) tree(bw, SX - 260 + hash(i, 93) * 520, 15.6, SZ + 80 + hash(i, 94) * 120, 10 + hash(i, 95) * 5);
   bw.build(sawah);
   const volcano = mk(), bv = new Batch();
-  bv.add(new THREE.ConeGeometry(1500, 900, 28, 4, true).toNonIndexed().translate(SX + 500, 450, SZ + 2900), col("#4f7a58"));
-  bv.add(new THREE.ConeGeometry(300, 240, 20, 1, true).toNonIndexed().translate(SX + 500, 790, SZ + 2900), col("#7d7470"));
-  bv.add(new THREE.ConeGeometry(900, 520, 20, 2, true).toNonIndexed().translate(SX - 1500, 260, SZ + 2300), col("#6b8574"));
+  { // concave stratovolcano: stacked frustums, wide skirts, steep summit (Merapi / Sumbing family)
+    const prof: [number, number][] = [[1700, 0], [1100, 140], [700, 320], [430, 520], [260, 720], [150, 880], [110, 930]];
+    for (let i = 0; i + 1 < prof.length; i++) {
+      const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
+      bv.add(new THREE.CylinderGeometry(r1, r0, y1 - y0, 28, 1, true).toNonIndexed().translate(SX + 500, (y0 + y1) / 2, SZ + 2900), col(i < 3 ? "#3f6f62" : i < 5 ? "#55705f" : "#6f6b68"));
+    }
+  }
+  bv.add(new THREE.CylinderGeometry(160, 1000, 420, 20, 1, true).toNonIndexed().translate(SX - 1500, 210, SZ + 2300), col("#4d7666"));
   bv.build(volcano, false);
   // ======== KUDUS ========
   const kudus = mk(), bk = new Batch(), [KX, , KZ] = KUDUS, KY = 0.5;

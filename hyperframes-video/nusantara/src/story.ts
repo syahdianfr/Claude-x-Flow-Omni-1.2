@@ -98,7 +98,7 @@ export type Dof = { id: number; f?: number; dur?: number; cInf: number };
 export const DOF: Dof[] = [
   { id: 1, cInf: 0 }, { id: 2, cInf: 5 }, { id: 3, cInf: 0 }, { id: 3, f: 200, dur: 30, cInf: 8 }, { id: 4, cInf: 0 }, { id: 5, cInf: 11 },
   { id: 6, cInf: 0 }, { id: 7, cInf: 12 }, { id: 8, cInf: 11 }, { id: 9, cInf: 10 }, { id: 10, cInf: 0 }, { id: 11, cInf: 12 },
-  { id: 12, cInf: 10 }, { id: 13, cInf: 0 }, { id: 14, cInf: 4 }, { id: 15, cInf: 9 }, { id: 16, cInf: 13 }, { id: 17, cInf: 11 },
+  { id: 12, cInf: 10 }, { id: 13, cInf: 0 }, { id: 14, cInf: 1.5 }, { id: 15, cInf: 9 }, { id: 16, cInf: 13 }, { id: 17, cInf: 11 },
   { id: 18, cInf: 3 }, { id: 19, cInf: 12 }, { id: 20, cInf: 13 }, { id: 21, cInf: 12 }, { id: 22, cInf: 0 }, { id: 23, cInf: 0 },
   { id: 24, cInf: 0 }, { id: 25, cInf: 0 }, { id: 26, cInf: 14 },
 ];
