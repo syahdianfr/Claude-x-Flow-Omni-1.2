@@ -39694,7 +39694,7 @@ void main() {
     // suddenly good for business
     { id: 13, a: 1009, b: 1134, light: "day", set: "port", sunAz: 120, fogNear: 400, fogFar: 4200 },
     // rival ports follow
-    { id: 14, a: 1134, b: 1235, light: "dawn", set: "sawah" },
+    { id: 14, a: 1134, b: 1235, light: "dawn", set: "sawah", sunAz: 145, sunEl: 12 },
     // on Java: the Wali Songo
     { id: 15, a: 1235, b: 1330, light: "night", set: "desa" },
     // the island's favourite show
@@ -40558,7 +40558,7 @@ uniform vec2 wScroll;`;
   });
   var groundTex = (kind) => ctex("ground" + kind, 1024, 1024, (g, r) => {
     const S = 1024;
-    const base = { sand: "#e9d6a8", earth: "#b08a5e", grass: "#78ad45", plaza: "#d8cbb4" }[kind];
+    const base = { sand: "#e9d6a8", earth: "#a8845c", grass: "#74a44a", plaza: "#d8cbb4" }[kind];
     g.fillStyle = base;
     g.fillRect(0, 0, S, S);
     const light = { sand: "255,245,215", earth: "214,180,130", grass: "150,200,90", plaza: "240,232,215" }[kind];
@@ -40599,11 +40599,11 @@ uniform vec2 wScroll;`;
   });
   var paddyTex = () => ctex("paddy", 1024, 1024, (g, r) => {
     const S = 1024;
-    g.fillStyle = "#9db7c8";
+    g.fillStyle = "#8fb39a";
     g.fillRect(0, 0, S, S);
-    for (let i = 0; i < 12; i++) wrap(S, U2(r, 0, S), U2(r, 0, S), 300, (x, y) => blot(g, x, y, U2(r, 120, 300), r() < 0.5 ? "200,215,225" : "120,150,170", 0.35));
-    for (let row = 0; row < 32; row++) for (let i = 0; i < 32; i++) {
-      const x = i * 32 + 16 + U2(r, -3, 3), y = row * 32 + 16 + U2(r, -3, 3);
+    for (let i = 0; i < 12; i++) wrap(S, U2(r, 0, S), U2(r, 0, S), 300, (x, y) => blot(g, x, y, U2(r, 120, 300), r() < 0.5 ? "190,215,205" : "110,150,120", 0.35));
+    for (let row = 0; row < 48; row++) for (let i = 0; i < 48; i++) {
+      const x = i * 21.33 + 10 + U2(r, -3, 3), y = row * 21.33 + 10 + U2(r, -3, 3);
       g.strokeStyle = jit(r, "#5d9a3a", 0.15, 5, 0.1);
       g.lineWidth = 2.2;
       g.lineCap = "round";
@@ -41184,7 +41184,8 @@ uniform vec2 wScroll;`;
       return g;
     };
     const port = mk(), b = new Batch(), [PX, , PZ] = PORT;
-    groundPoly(b, rect(PX - 900, PZ + 14, PX + 900, PZ + 700), GROUND, ground("earth", "earth", 1));
+    groundPoly(b, rect(PX - 900, PZ + 14, PX + 900, PZ + 700), GROUND, ground("grassP", "grass", 1));
+    for (const vx of [0, -270, 290, 560, -540]) groundPoly(b, rect(PX + vx - 46, PZ + 14, PX + vx + 46, PZ + 92), GROUND + 0.02, ground("earth", "earth", 1), 0.5);
     groundPoly(b, rect(PX - 900, PZ - 2, PX + 900, PZ + 16), GROUND - 0.05, ground("sand", "sand", 1));
     b.add(plan(rect(PX - 900, PZ - 12, PX + 900, PZ - 1), -1.5, 0.35), lam("shallow", () => ({ color: "#e2cf9e" })));
     b.add(cyl(70, 26, 22, 18).translate(PX - 46, GROUND + 11, PZ + 160), ground("grassH", "grass", 1));
@@ -41240,7 +41241,8 @@ uniform vec2 wScroll;`;
     for (let i = 0; i < 20; i++) bush(b, PX - 110 + hash(i, 11) * 220, GROUND, PZ + 20 + hash(i, 12) * 90, 0.9 + hash(i, 13) * 0.8);
     for (const [vx, seed] of [[-270, 21], [290, 31], [560, 41], [-540, 51]]) {
       pier(b, PX + vx, PIER_Y, PZ + 8, PZ - 26, 2.6);
-      for (let i = 0; i < 9; i++) stiltHouse(b, PX + vx - 34 + hash(i, seed) * 68, GROUND, PZ + 26 + hash(i, seed + 1) * 46, Math.PI + (hash(i, seed + 2) - 0.5) * 0.6, H(6 + hash(i, seed + 3), 5, i % 2 ? "ijuk" : "nipa"));
+      const spots = [[-24, 30], [-36, 26], [26, 30], [38, 26], [-30, 44], [30, 46], [-20, 62], [-4, 68], [14, 66], [28, 60], [-36, 58], [38, 36], [0, 82], [-16, 80]];
+      spots.forEach(([dx, dz2], i) => stiltHouse(b, PX + vx + dx + (hash(i, seed) - 0.5) * 3, GROUND, PZ + dz2 + (hash(i, seed + 1) - 0.5) * 3, Math.PI + (hash(i, seed + 2) - 0.5) * 0.5, H(6 + hash(i, seed + 3), 5, i % 2 ? "ijuk" : "nipa")));
       palmsAlong(b, Array.from({ length: 8 }, (_, i) => [PX + vx - 40 + i * 11 + hash(i, seed + 4) * 4, GROUND, PZ + 5 + hash(i, seed + 5) * 10]), seed);
     }
     b.add(cyl(260, 120, 46, 14).applyMatrix4(new Matrix4().makeScale(1, 1, 0.6)).translate(PX - 950, 10, PZ - 420), ground("grassF", "grass", 1));
@@ -41264,7 +41266,8 @@ uniform vec2 wScroll;`;
       popMosques.push(g);
     }
     const malacca = mk(), bm = new Batch(), [MX, , MZ] = MALACCA;
-    groundPoly(bm, rect(MX - 700, MZ + 14, MX + 700, MZ + 700), GROUND, ground("earth", "earth", 1));
+    groundPoly(bm, rect(MX - 700, MZ + 14, MX + 700, MZ + 700), GROUND, ground("grassP", "grass", 1));
+    groundPoly(bm, rect(MX - 130, MZ + 14, MX + 130, MZ + 125), GROUND + 0.02, ground("earth", "earth", 1), 0.5);
     groundPoly(bm, rect(MX - 700, MZ - 2, MX + 700, MZ + 16), GROUND - 0.05, ground("sand", "sand", 1));
     bm.add(plan(rect(MX - 700, MZ - 12, MX + 700, MZ - 1), -1.5, 0.35), lam("shallow", () => ({ color: "#e2cf9e" })));
     balai(bm, MX, GROUND, MZ + 34, Math.PI);
@@ -41339,8 +41342,8 @@ uniform vec2 wScroll;`;
     for (let i = 0; i < 12; i++) tree(bw, SX - 260 + hash(i, 93) * 520, 15.6, SZ + 80 + hash(i, 94) * 120, 10 + hash(i, 95) * 5);
     bw.build(sawah);
     const volcano = mk(), bv = new Batch();
-    bv.add(new ConeGeometry(1300, 1100, 28, 4, true).toNonIndexed().translate(SX + 300, 550, SZ + 2600), col("#5f7a6a"));
-    bv.add(new ConeGeometry(330, 280, 20, 1, true).toNonIndexed().translate(SX + 300, 960, SZ + 2600), col("#7d7470"));
+    bv.add(new ConeGeometry(1500, 900, 28, 4, true).toNonIndexed().translate(SX + 500, 450, SZ + 2900), col("#4f7a58"));
+    bv.add(new ConeGeometry(300, 240, 20, 1, true).toNonIndexed().translate(SX + 500, 790, SZ + 2900), col("#7d7470"));
     bv.add(new ConeGeometry(900, 520, 20, 2, true).toNonIndexed().translate(SX - 1500, 260, SZ + 2300), col("#6b8574"));
     bv.build(volcano, false);
     const kudus = mk(), bk = new Batch(), [KX2, , KZ] = KUDUS, KY = 0.5;
@@ -41526,7 +41529,8 @@ uniform vec2 wScroll;`;
         let dn = 99;
         for (const [px2, py2] of PORTS) dn = Math.min(dn, Math.hypot(lo - px2, la - py2));
         const j = Math.sin(lo * 12.9898 + la * 78.233) * 43758.5453;
-        this.dots.push({ p: this.sets.mapXZ(lo, la), t0: 66.7 + Math.min(1, dn / 3.2) * 2 + (j - Math.floor(j)) * 0.25, big: false });
+        const jr = j - Math.floor(j), jx = Math.sin(lo * 7.13 + la * 3.7) * 0.5 * 0.3, jy = Math.cos(lo * 5.3 - la * 9.1) * 0.5 * 0.3;
+        this.dots.push({ p: this.sets.mapXZ(lo + jx, la + jy), t0: 66.7 + Math.min(1, dn / 3.2) * 2 + jr * 0.25, big: false });
       }
     }
     shotSun(id, s, L) {
@@ -41735,8 +41739,8 @@ uniform vec2 wScroll;`;
         const k = smooth((t - d.t0) / 0.35);
         if (k <= 0) continue;
         const pop = d.big ? backOut(clamp01((t - d.t0) / 0.35)) : k;
-        const w = (d.big ? 6.5 : 4.4) * pop;
-        out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxGlow(p, d.big ? "#ffd56a" : "#ffe9a8"), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: d.big ? 0.95 : 0.6, glow: d.big ? 1.6 : 1.2, nofog: true });
+        const w = (d.big ? 7 : 9) * pop;
+        out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxGlow(p, d.big ? "#ffd56a" : "#ffe9a8"), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: d.big ? 0.95 : 0.32, glow: d.big ? 1.6 : 1.15, nofog: true });
       }
     }
   };

@@ -103,7 +103,8 @@ export class World {
       if (!land.some((r) => inPoly(lo, la, r))) continue;
       let dn = 99; for (const [px, py] of PORTS) dn = Math.min(dn, Math.hypot(lo - px, la - py));
       const j = Math.sin(lo * 12.9898 + la * 78.233) * 43758.5453;
-      this.dots.push({ p: this.sets.mapXZ(lo, la), t0: 66.7 + Math.min(1, dn / 3.2) * 2.0 + (j - Math.floor(j)) * 0.25, big: false });
+      const jr = j - Math.floor(j), jx = (Math.sin(lo * 7.13 + la * 3.7) * 0.5) * 0.3, jy = (Math.cos(lo * 5.3 - la * 9.1) * 0.5) * 0.3;
+      this.dots.push({ p: this.sets.mapXZ(lo + jx, la + jy), t0: 66.7 + Math.min(1, dn / 3.2) * 2.0 + jr * 0.25, big: false });
     }
   }
 
@@ -253,8 +254,8 @@ export class World {
       const k = smooth((t - d.t0) / 0.35);
       if (k <= 0) continue;
       const pop = d.big ? backOut(clamp01((t - d.t0) / 0.35)) : k;
-      const w = (d.big ? 6.5 : 4.4) * pop;
-      out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxGlow(p, d.big ? "#ffd56a" : "#ffe9a8"), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: d.big ? 0.95 : 0.6, glow: d.big ? 1.6 : 1.2, nofog: true });
+      const w = (d.big ? 7.0 : 9.0) * pop;
+      out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxGlow(p, d.big ? "#ffd56a" : "#ffe9a8"), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: d.big ? 0.95 : 0.32, glow: d.big ? 1.6 : 1.15, nofog: true });
     }
   }
 }

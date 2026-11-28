@@ -119,7 +119,7 @@ export const plasterTex = (base: string) => ctex("plaster" + base, 512, 512, (g,
 /** ground: beach sand / packed earth yard / dry grass, 1024 px = 8 m */
 export const groundTex = (kind: "sand" | "earth" | "grass" | "plaza") => ctex("ground" + kind, 1024, 1024, (g, r) => {
   const S = 1024;
-  const base = { sand: "#e9d6a8", earth: "#b08a5e", grass: "#78ad45", plaza: "#d8cbb4" }[kind];
+  const base = { sand: "#e9d6a8", earth: "#a8845c", grass: "#74a44a", plaza: "#d8cbb4" }[kind];
   g.fillStyle = base; g.fillRect(0, 0, S, S);
   const light = { sand: "255,245,215", earth: "214,180,130", grass: "150,200,90", plaza: "240,232,215" }[kind];
   const dark = { sand: "190,160,110", earth: "120,85,55", grass: "80,130,45", plaza: "170,155,135" }[kind];
@@ -139,10 +139,10 @@ export const groundTex = (kind: "sand" | "earth" | "grass" | "plaza") => ctex("g
 /** flooded rice paddy: sky-tinted water with rows of young rice seedlings */
 export const paddyTex = () => ctex("paddy", 1024, 1024, (g, r) => {
   const S = 1024;
-  g.fillStyle = "#9db7c8"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 12; i++) wrap(S, U(r, 0, S), U(r, 0, S), 300, (x, y) => blot(g, x, y, U(r, 120, 300), r() < 0.5 ? "200,215,225" : "120,150,170", 0.35));
-  for (let row = 0; row < 32; row++) for (let i = 0; i < 32; i++) {
-    const x = i * 32 + 16 + U(r, -3, 3), y = row * 32 + 16 + U(r, -3, 3);
+  g.fillStyle = "#8fb39a"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 12; i++) wrap(S, U(r, 0, S), U(r, 0, S), 300, (x, y) => blot(g, x, y, U(r, 120, 300), r() < 0.5 ? "190,215,205" : "110,150,120", 0.35));
+  for (let row = 0; row < 48; row++) for (let i = 0; i < 48; i++) {
+    const x = i * 21.33 + 10 + U(r, -3, 3), y = row * 21.33 + 10 + U(r, -3, 3);
     g.strokeStyle = jit(r, "#5d9a3a", 0.15, 5, 0.1); g.lineWidth = 2.2; g.lineCap = "round";
     for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + k * 3, y - 7 - Math.abs(k)); g.stroke(); }
   }

@@ -54,7 +54,8 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   const mk = () => { const g = new THREE.Group(); root.add(g); return g; };
   // ======== PORT ========
   const port = mk(), b = new Batch(), [PX, , PZ] = PORT;
-  groundPoly(b, rect(PX - 900, PZ + 14, PX + 900, PZ + 700), GROUND, ground("earth", "earth", 1));
+  groundPoly(b, rect(PX - 900, PZ + 14, PX + 900, PZ + 700), GROUND, ground("grassP", "grass", 1));
+  for (const vx of [0, -270, 290, 560, -540]) groundPoly(b, rect(PX + vx - 46, PZ + 14, PX + vx + 46, PZ + 92), GROUND + 0.02, ground("earth", "earth", 1), 0.5);
   groundPoly(b, rect(PX - 900, PZ - 2, PX + 900, PZ + 16), GROUND - 0.05, ground("sand", "sand", 1));
   b.add(plan(rect(PX - 900, PZ - 12, PX + 900, PZ - 1), -1.5, 0.35), lam("shallow", () => ({ color: "#e2cf9e" }))); // wet sand shelf
   // the candi hill behind the town
@@ -85,7 +86,8 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   // the two neighbouring port villages (rival ports) along the coast, and a third far one
   for (const [vx, seed] of [[-270, 21], [290, 31], [560, 41], [-540, 51]] as const) {
     pier(b, PX + vx, PIER_Y, PZ + 8, PZ - 26, 2.6);
-    for (let i = 0; i < 9; i++) stiltHouse(b, PX + vx - 34 + hash(i, seed) * 68, GROUND, PZ + 26 + hash(i, seed + 1) * 46, Math.PI + (hash(i, seed + 2) - 0.5) * 0.6, H(6 + hash(i, seed + 3), 5, i % 2 ? "ijuk" : "nipa"));
+    const spots: [number, number][] = [[-24, 30], [-36, 26], [26, 30], [38, 26], [-30, 44], [30, 46], [-20, 62], [-4, 68], [14, 66], [28, 60], [-36, 58], [38, 36], [0, 82], [-16, 80]];
+    spots.forEach(([dx, dz2], i) => stiltHouse(b, PX + vx + dx + (hash(i, seed) - 0.5) * 3, GROUND, PZ + dz2 + (hash(i, seed + 1) - 0.5) * 3, Math.PI + (hash(i, seed + 2) - 0.5) * 0.5, H(6 + hash(i, seed + 3), 5, i % 2 ? "ijuk" : "nipa")));
     palmsAlong(b, Array.from({ length: 8 }, (_, i) => [PX + vx - 40 + i * 11 + hash(i, seed + 4) * 4, GROUND, PZ + 5 + hash(i, seed + 5) * 10] as [number, number, number]), seed);
   }
   // far headlands closing the bay
@@ -110,7 +112,8 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   }
   // ======== MALACCA ========
   const malacca = mk(), bm = new Batch(), [MX, , MZ] = MALACCA;
-  groundPoly(bm, rect(MX - 700, MZ + 14, MX + 700, MZ + 700), GROUND, ground("earth", "earth", 1));
+  groundPoly(bm, rect(MX - 700, MZ + 14, MX + 700, MZ + 700), GROUND, ground("grassP", "grass", 1));
+  groundPoly(bm, rect(MX - 130, MZ + 14, MX + 130, MZ + 125), GROUND + 0.02, ground("earth", "earth", 1), 0.5);
   groundPoly(bm, rect(MX - 700, MZ - 2, MX + 700, MZ + 16), GROUND - 0.05, ground("sand", "sand", 1));
   bm.add(plan(rect(MX - 700, MZ - 12, MX + 700, MZ - 1), -1.5, 0.35), lam("shallow", () => ({ color: "#e2cf9e" })));
   balai(bm, MX, GROUND, MZ + 34, Math.PI);
@@ -179,8 +182,8 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   for (let i = 0; i < 12; i++) tree(bw, SX - 260 + hash(i, 93) * 520, 15.6, SZ + 80 + hash(i, 94) * 120, 10 + hash(i, 95) * 5);
   bw.build(sawah);
   const volcano = mk(), bv = new Batch();
-  bv.add(new THREE.ConeGeometry(1300, 1100, 28, 4, true).toNonIndexed().translate(SX + 300, 550, SZ + 2600), col("#5f7a6a"));
-  bv.add(new THREE.ConeGeometry(330, 280, 20, 1, true).toNonIndexed().translate(SX + 300, 960, SZ + 2600), col("#7d7470"));
+  bv.add(new THREE.ConeGeometry(1500, 900, 28, 4, true).toNonIndexed().translate(SX + 500, 450, SZ + 2900), col("#4f7a58"));
+  bv.add(new THREE.ConeGeometry(300, 240, 20, 1, true).toNonIndexed().translate(SX + 500, 790, SZ + 2900), col("#7d7470"));
   bv.add(new THREE.ConeGeometry(900, 520, 20, 2, true).toNonIndexed().translate(SX - 1500, 260, SZ + 2300), col("#6b8574"));
   bv.build(volcano, false);
   // ======== KUDUS ========
