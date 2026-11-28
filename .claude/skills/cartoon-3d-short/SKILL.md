@@ -184,3 +184,7 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
   - Scan every chunk for broken frames before muxing (`python3 badscan.py chunk.mp4 <first frame>`: a frame that matches
     itself shifted by 1/8 of the height is the tiled defect) and look at a contact sheet of every 72nd frame.
   - A merged-geometry `Batch.build(parent)` must build into a fresh `Group` per set; returning the shared root hides the world.
+  - swangle can also corrupt single frames deterministically (Midway f1054-1055: ocean lost fog and shadow with identical
+    uniforms). If a re-render reproduces it, patch those frames from their neighbours: decode the chunk to raw yuvj420p,
+    swap frames, re-encode, then remux with `-video_track_timescale 90000` so `concat -c copy` matches the other chunks
+    (a mismatched time base silently froze the whole chunk). ffmpeg `freezeframes` / `overlay enable=` were unreliable here.
