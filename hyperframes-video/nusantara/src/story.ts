@@ -59,7 +59,7 @@ export const SHOTS: ShotDef[] = [
   { id: 11, a: 860, b: 937, light: "day", set: "malacca", sunAz: 75 }, // the king converts, marries a princess of Pasai
   { id: 12, a: 937, b: 1009, light: "day", set: "malacca", sunAz: 85 }, // suddenly good for business
   { id: 13, a: 1009, b: 1134, light: "day", set: "port", sunAz: 120, fogNear: 400, fogFar: 4200 }, // rival ports follow
-  { id: 14, a: 1134, b: 1235, light: "dawn", set: "sawah", sunAz: 145, sunEl: 12 }, // on Java: the Wali Songo
+  { id: 14, a: 1134, b: 1235, light: "dawn", set: "sawah", sunAz: 145, sunEl: 12, fogNear: 400, fogFar: 12000 }, // on Java: the Wali Songo
   { id: 15, a: 1235, b: 1330, light: "night", set: "desa" }, // the island's favourite show
   { id: 16, a: 1330, b: 1406, light: "night", set: "desa" }, // Kalijaga rewrites the stories
   { id: 17, a: 1406, b: 1498, light: "night", set: "desa" }, // the ticket price

@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.."
 HF="node $(cd ../.. && pwd)/.claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.9.104"
 OUT=renders/chunks; mkdir -p "$OUT"
-EDGES=(0 8.7 17.6 27.0 37.8 46.9 55.2 65.2 72.6 77.6)
+EDGES=(0 13.0 26.0 39.0 52.0 65.0 77.6)
 for ((i=${1:-0}; i<${#EDGES[@]}-1; i++)); do
   f=$OUT/c$(printf %02d $i).mp4
   [ -s "$f" ] && { echo "skip $f"; continue; }

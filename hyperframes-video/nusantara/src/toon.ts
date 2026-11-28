@@ -343,8 +343,10 @@ const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 /** parts of a hat that sit behind the head (bonnet) */
 const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, thick: number, ow: number, side: boolean) => {
   if (o.hat === "selendang") {
-    const c = o.cap ?? "#f3e6d6", u = (2 * H.a) / 100, HH = 2 * H.b;
-    const drape: P2[] = [[cx - H.a * 0.9, hc - 0.2 * HH], [cx - H.a * 1.35, hc + 0.75 * HH], [cx + H.a * 1.35, hc + 0.75 * HH], [cx + H.a * 0.9, hc - 0.2 * HH], [cx, hc - 0.55 * HH]];
+    const c = o.cap ?? "#d4a23c", HH = 2 * H.b;
+    const drape: P2[] = curve([cx + H.a * 0.35, hc - 0.42 * HH], [cx - H.a * 0.95, hc - 0.38 * HH], [cx - H.a * 1.18, hc + 0.2 * HH], 10)
+      .concat(curve([cx - H.a * 1.18, hc + 0.2 * HH], [cx - H.a * 1.32, hc + 0.75 * HH], [cx - H.a * 0.95, hc + 1.15 * HH], 8))
+      .concat([[cx - H.a * 0.55, hc + 1.05 * HH], [cx - H.a * 0.72, hc + 0.3 * HH], [cx - H.a * 0.2, hc - 0.2 * HH]]);
     p.shadedFill(drape, c, mul(c, SH_CLOTH), light, H.a * 1.3); p.poly(drape, null, ow * 0.8);
     return;
   }
@@ -531,10 +533,13 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y)).map(([x, y]) => [cx + (x - cx) * 1.03, hc + (y - hc) * 1.03] as P2);
     if (arc.length > 2) { p.shadedFill(arc, c, mul(c, SH_FELT), light, H.a, 0.35); p.poly(arc, null, ow); }
     p.stroke([[cx, crown + 0.02 * HH], [cx + 2 * u, cut - 0.04 * HH]], 1.4 * u, mix(c, "#ffffff", 0.2));
-    if (o.band) { const [fx, fy] = R([[cx + 0.3 * W, crown + 0.16 * HH]])[0]; p.ell(fx, fy, 6 * u, 6 * u, o.band, 1.6 * u); }
-    if (o.hat === "selendang") { // gold sunting (hair ornament) across the crown and the loose cloth's edge over it
-      for (let i = -2; i <= 2; i++) { const [sx, sy] = R([[cx + i * 0.11 * W, crown + 0.05 * HH - 0.02 * HH * (2 - Math.abs(i))]])[0]; p.poly([[sx - 5 * u, sy + 4 * u], [sx, sy - 9 * u], [sx + 5 * u, sy + 4 * u]], "#e2b84a", 1.4 * u); }
-      const c2 = o.cap ?? "#f3e6d6"; p.stroke(R(curve([cx - 0.5 * W, hc - 0.02 * HH], [cx, crown - 0.04 * HH], [cx + 0.5 * W, hc - 0.02 * HH])), 6 * u, c2);
+    if (o.band && o.hat === "sanggul") { const [fx, fy] = R([[cx + 0.3 * W, crown + 0.16 * HH]])[0]; p.ell(fx, fy, 6 * u, 6 * u, o.band, 1.6 * u); }
+    if (o.hat === "selendang") { // the cloth laid loosely over the back of the hair, falling to one side; a small gold pin
+      const c2 = o.cap ?? "#d4a23c";
+      const fold = R(curve([cx + 0.18 * W, crown + 0.02 * HH], [cx - 0.22 * W, crown - 0.07 * HH], [cx - 0.52 * W, hc - 0.05 * HH], 10).concat(
+        curve([cx - 0.52 * W, hc - 0.05 * HH], [cx - 0.36 * W, crown + 0.14 * HH], [cx + 0.18 * W, crown + 0.02 * HH], 8)));
+      p.shadedFill(fold, c2, mul(c2, SH_CLOTH), light, H.a); p.poly(fold, null, ow * 0.7);
+      if (o.band) { const [fx, fy] = R([[cx + 0.26 * W, crown + 0.12 * HH]])[0]; p.ell(fx, fy, 5 * u, 5 * u, o.band, 1.4 * u); p.dot(fx, fy, 1.8 * u, "#fff3c0"); }
     }
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
@@ -790,21 +795,23 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       // the dalang lifts two wayang kulit figures on their horn rods (gold and red leather, pierced detail)
       for (const q2 of arms) {
         const [px, py] = q2.pts[2], sd = px > 300 ? 1 : -1;
-        // horn rod, then a wayang kulit figure in profile facing inward: swept-back crown, long pointed nose,
-        // slender neck, broad shoulders, narrow waist, flared kain; thin arms on their own rods; pierced gold detail
-        p.band([[px, py + 40 * u], [px, py - 170 * u]], "#3a2a20", 2.4 * u, 0.6 * u, "round");
+        // horn rod through a wayang kulit figure in profile facing inward: swept-back crown, long thin nose, slim neck,
+        // narrow chest, wide stride with a flared kain, long thin arms to the knees on their own rods, pierced lacework
         const k = -sd, X = (x: number) => px + x * u * k, Y = (y: number) => py - y * u;
-        const leather = sd > 0 ? "#2e1c14" : "#3a2216";
-        const fig: P2[] = [[X(-22), Y(0)], [X(26), Y(0)], [X(16), Y(30)], [X(10), Y(58)], [X(20), Y(84)], [X(22), Y(100)], [X(8), Y(106)], [X(6), Y(116)],
-          [X(16), Y(124)], [X(34), Y(126)], [X(16), Y(132)], [X(14), Y(148)], [X(-2), Y(170)], [X(-26), Y(160)], [X(-12), Y(146)], [X(-14), Y(120)],
-          [X(-8), Y(108)], [X(-24), Y(100)], [X(-22), Y(84)], [X(-10), Y(58)], [X(-16), Y(30)]];
-        p.poly(fig, leather, 2 * u);
-        p.poly([[X(-10), Y(140)], [X(10), Y(140)], [X(4), Y(164)], [X(-20), Y(156)]], "#c9a24a", 1.4 * u); // gilded crown
-        p.stroke([[X(-16), Y(28)], [X(18), Y(28)]], 3 * u, "#c9a24a");
-        for (let i = 0; i < 5; i++) p.dot(X(0), Y(36 + i * 12), 2.2 * u, "#d9b25a");
-        p.dot(X(10), Y(128), 2 * u, "#f6e6b0"); // eye
-        p.band([[X(18), Y(96)], [X(46), Y(58)], [X(52), Y(10)]], "#2a1a12", 2 * u, 0.4 * u, "round"); // arm
-        p.band([[X(52), Y(10)], [X(56), Y(-34)]], "#3a2a20", 1.4 * u, 0.3 * u, "round"); // arm rod
+        const leather = sd > 0 ? "#3a2418" : "#2c1c14", gold = "#c9a24a";
+        p.band([[px, py + 40 * u], [px, py - 150 * u]], "#3a2a20", 2.2 * u, 0.5 * u, "round");
+        const fig: P2[] = [[X(-34), Y(0)], [X(38), Y(0)], [X(16), Y(28)], [X(8), Y(58)], [X(12), Y(70)], [X(8), Y(92)], [X(5), Y(102)], [X(7), Y(110)],
+          [X(20), Y(112)], [X(40), Y(117)], [X(20), Y(120)], [X(13), Y(128)], [X(9), Y(140)], [X(-4), Y(150)], [X(-30), Y(166)], [X(-42), Y(160)],
+          [X(-22), Y(146)], [X(-13), Y(132)], [X(-14), Y(118)], [X(-9), Y(104)], [X(-16), Y(94)], [X(-14), Y(66)], [X(-8), Y(40)], [X(-14), Y(26)]];
+        p.poly(fig, leather, 1.8 * u);
+        p.poly([[X(-4), Y(150)], [X(-30), Y(166)], [X(-42), Y(160)], [X(-22), Y(146)], [X(-13), Y(134)], [X(9), Y(140)]], gold, 1.2 * u); // crown
+        p.stroke([[X(8), Y(124)], [X(14), Y(125)]], 1.4 * u, "#f6e6b0"); // almond eye
+        for (const [lx, ly] of [[-2, 82], [0, 70], [-4, 48], [6, 36], [-12, 18], [14, 14], [0, 26]]) p.dot(X(lx), Y(ly), 1.7 * u, "#b8925a"); // pierced lace
+        for (const [sx2, ex, hx2] of [[8, 30, 34], [-8, -18, -20]] as const) { // long thin arms to the knees, each on its own rod
+          p.band([[X(sx2), Y(98)], [X(ex), Y(60)], [X(hx2), Y(22)]], leather, 2.6 * u, 0.4 * u, "round");
+          p.dot(X(ex * 0.55), Y(82), 2 * u, gold);
+          p.band([[X(hx2), Y(22)], [X(hx2 + 2), Y(-36)]], "#3a2a20", 1.2 * u, 0.3 * u, "round");
+        }
         p.dot(px, py, 5.5 * u);
       }
     } else if (Array.isArray(prop) && prop[0] === "hammer") {

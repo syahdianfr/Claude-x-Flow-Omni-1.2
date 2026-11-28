@@ -196,14 +196,17 @@ export const buildSets = (root: THREE.Object3D, land: [number, number][][]): Set
   bv.build(volcano, false);
   // ======== KUDUS ========
   const kudus = mk(), bk = new Batch(), [KX, , KZ] = KUDUS, KY = 0.5;
-  groundPoly(bk, rect(KX - 500, KZ - 400, KX + 500, KZ + 400), KY, ground("earthK", "earth", 1));
+  groundPoly(bk, rect(KX - 500, KZ - 400, KX + 500, KZ + 400), KY, ground("grassK", "grass", 1));
+  groundPoly(bk, rect(KX - 30, KZ - 30, KX + 36, KZ + 24), KY + 0.01, ground("earthK", "earth", 1), 0.5);
+  for (let i = 0; i < 26; i++) { const a = hash(i, 121) * Math.PI * 2, r = 34 + hash(i, 122) * 40, bx = Math.cos(a) * r, bz = Math.sin(a) * r; if (bz > 14 && bx > -26) continue; banana(bk, KX + bx, KY, KZ + bz, 3.4 + hash(i, 123), hash(i, 124) * 6); }
+  for (let i = 0; i < 6; i++) bk.add(cyl(260, 90, 70 + 30 * hash(i, 125), 14).applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 0.6)).translate(KX - 900 + i * 360, 20, KZ - 900 - 120 * hash(i, 126)), col(i % 2 ? "#4f7f58" : "#5a8a5e"));
   groundPoly(bk, rect(KX - 14, KZ - 10, KX + 26, KZ + 12), KY + 0.02, ground("plazaK", "plaza", 1), 0.5);
   menaraKudus(bk, KX, KY, KZ, 0);
   masjidJawa(bk, KX + 20, KY, KZ - 16, 0, 1.15, 3, "shingle", MAT.cream());
   candiBentar(bk, KX - 10, KY, KZ + 9, 0, 1, 2.6);
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, r = 46 + 16 * hash(i, 101); javaHouse(bk, KX + Math.cos(a) * r, KY, KZ + Math.sin(a) * r, -a + Math.PI / 2, 6.5 + hash(i, 102), 5.2, i % 2 ? "alang" : "ijuk"); }
   tree(bk, KX - 22, KY, KZ - 6, 13); tree(bk, KX + 38, KY, KZ + 6, 12); tree(bk, KX - 30, KY, KZ + 22, 11);
-  palmsAlong(bk, [[-36, KY, -20], [44, KY, -30], [-48, KY, 10], [50, KY, 26], [30, KY, 34], [-26, KY, 40]].map(([x, y, z]) => [KX + x, y, KZ + z] as [number, number, number]), 13);
+  palmsAlong(bk, [[-36, KY, -20], [44, KY, -30], [-48, KY, 10], [50, KY, 26], [30, KY, 34], [-26, KY, 40], [-40, KY, 30], [40, KY, -8], [-30, KY, -36], [24, KY, -40], [-56, KY, -4], [58, KY, 4]].map(([x, y, z]) => [KX + x, y, KZ + z] as [number, number, number]), 13);
   bk.build(kudus);
   // old Kudus: the cow pen with a garlanded cow (the cow itself is a card) and a frangipani by the gate
   const kudusOld = mk(), bo = new Batch();

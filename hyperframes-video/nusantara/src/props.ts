@@ -233,8 +233,8 @@ export const menaraKudus = (b: Batch, x: number, y: number, z: number, yaw: numb
       for (const ry of rowsY) for (let c = -3; c <= 3; c++) {
         const dx = c * (w * 0.13) + (ry === 0.62 ? w * 0.065 : 0), yP = yy + 0.6 + h * ry;
         if (Math.abs(dx) > w * 0.44) continue;
-        b.add(new THREE.CircleGeometry(0.17, 12).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.02).applyMatrix4(R), col("#f2f1ec"), M);
-        b.add(new THREE.CircleGeometry(0.08, 10).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.03).applyMatrix4(R), col("#3b5f9e"), M);
+        b.add(new THREE.CircleGeometry(0.18, 14).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.02).applyMatrix4(R), col("#3b5f9e"), M);
+        b.add(new THREE.CircleGeometry(0.14, 14).toNonIndexed().translate(dx, yP, (w + 0.2) / 2 + 0.03).applyMatrix4(R), col("#f2f1ec"), M);
       }
     }
     // doorway on the lower storey front, niche above
@@ -435,6 +435,7 @@ export const ship = (kind: ShipKind, s = 1): Ship => {
   limp.add(sailGeo([V(0, fy + 0.5 * s, pz), V(0.1, fy - 2.4 * s, pz + 0.4 * s), V(0, fy - 0.5 * s, pz)], 0.05 * s, V(1, 0, 0)), lam("pennantR", () => ({ color: "#c8452e", side: THREE.DoubleSide })));
   body.build(g);
   const F = full.build(new THREE.Group()), Lm = limp.build(new THREE.Group());
+  for (const grp of [F, Lm]) grp.traverse((o) => { (o as THREE.Mesh).receiveShadow = false; });
   g.add(F, Lm);
   return { g, full: F, limp: Lm, seats, kind, L: o.L };
 };
@@ -513,13 +514,13 @@ export const grandMosque = (b: Batch, x: number, y: number, z: number, yaw: numb
   A(cyl(17, 17, 6, 24).translate(0, 24, 0), wall);
   A(new THREE.SphereGeometry(18, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(0, 27, 0), lam("domeM", () => ({ color: "#d9dee6" })));
   A(cyl(0.5, 0.2, 4, 8).translate(0, 47, 0), col("#d8b24a"));
-  A(new THREE.TorusGeometry(1.1, 0.22, 6, 18, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.125 - Math.PI / 2).translate(0, 50.2, 0), col("#d8b24a"));
+  A(new THREE.TorusGeometry(1.1, 0.24, 6, 18, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.875).translate(0, 50.1, 0), col("#d8b24a"));
   A(new THREE.SphereGeometry(0.8, 10, 6).toNonIndexed().translate(0, 45.6, 0), col("#d8b24a"));
   const mx = 44, mz = -20; // minaret
   A(cyl(2.6, 2.2, 66, 12).translate(mx, 33, mz), wall);
   for (const hy of [30, 52]) A(cyl(3.6, 3.6, 1.2, 12).translate(mx, hy, mz), col("#e8e2d6"));
   A(new THREE.ConeGeometry(2.4, 7, 12).toNonIndexed().translate(mx, 69.5, mz), lam("domeM", () => ({ color: "#d9dee6" })));
-  A(new THREE.TorusGeometry(0.7, 0.15, 6, 16, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.125 - Math.PI / 2).translate(mx, 74.6, mz), col("#d8b24a"));
+  A(new THREE.TorusGeometry(0.7, 0.16, 6, 16, Math.PI * 1.25).toNonIndexed().rotateZ(Math.PI * 0.875).translate(mx, 73.7, mz), col("#d8b24a"));
 };
 /** soto stall (warung): wooden cart with a glass case, steaming pot, a blue tarp over a table and plastic stools */
 export const warung = (b: Batch, x: number, y: number, z: number, yaw: number) => {

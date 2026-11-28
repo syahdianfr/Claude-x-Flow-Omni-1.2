@@ -145,10 +145,10 @@ const localMan = (v: number): Outfit => ({ jacket: ["#e6d8b8", "#3e5a7a", "#a858
   boots: "#5a3b2a", hat: "iket", cap: ["#4a2e1e", "#2a2a3a", "#6a4020", "#2e3a2a"][v % 4], skin: SK[v % 5] });
 const localWoman = (v: number): Outfit => ({ jacket: ["#e9c3a0", "#c25a5a", "#d8a65a", "#9a6a8a", "#5a8a7a"][v % 5], pants: "#4a3a2a", boots: "#5a3b2a",
   dress: ["#6a3a2a", "#7a2a3a", "#4a3a5a", "#5a4a2a"][v % 4], hat: "sanggul", hair: "#1d1512", band: v % 2 ? "#f6f1e4" : "#f29a2e", skin: SK[(v + 1) % 5] });
-const BRIDE: Outfit = { jacket: "#9a2f2a", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#7a2420", hat: "selendang", cap: "#f3e2c4", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
+const BRIDE: Outfit = { jacket: "#9a2f2a", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#7a2420", hat: "selendang", cap: "#d4a23c", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
 const GROOM: Outfit = { ...ARAB, jacket: "#f6f2e4", dress: "#e9dfc6" };
 const KING: Outfit = { jacket: "#e3b23c", pants: "#c7902a", boots: "#6a4a2a", dress: "#c28a2a", hat: "tengkolok", cap: "#e8b83c", moustache: "#1d1512", skin: SK[1], build: "stout" };
-const PRINCESS: Outfit = { jacket: "#d98fa0", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#cf8496", hat: "selendang", cap: "#f6ead8", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
+const PRINCESS: Outfit = { jacket: "#d98fa0", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#cf8496", hat: "selendang", cap: "#6f9e7e", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
 const SYAH: Outfit = { jacket: "#7a2e2a", pants: "#3a2a2a", boots: "#4a2a1a", dress: "#3a2a4a", hat: "iket", cap: "#3a2a4a", moustache: "#1d1512", skin: SK[2] };
 const COURT: Outfit = { jacket: "#e8c45a", pants: "#4a3a2a", boots: "#5a3b2a", dress: "#7a2e2a", hat: "iket", cap: "#7a2e2a", skin: SK[0] };
 const wali = (v: number): Outfit => ({ jacket: "#f2efe6", pants: "#e9e4d6", boots: "#7a5a3a", dress: ["#efeadf", "#e9e2d0", "#f1ece0"][v % 3], hat: "turban",
@@ -158,10 +158,10 @@ const SUNAN_KUDUS: Outfit = { jacket: "#f4f1e8", pants: "#e9e4d6", boots: "#7a5a
 const santri = (v: number): Outfit => ({ jacket: "#f2efe6", pants: ["#3a5a7a", "#5a3a3a", "#3a5a4a"][v % 3], boots: "#5a3b2a", hat: "kufi", cap: "#f6f4ee", skin: SK[(v + 2) % 5] });
 const HINDU: Outfit = { jacket: "#f2efe6", pants: "#7a5a3a", boots: "#5a3b2a", hat: "udeng", cap: "#f6f3ea", moustache: "#1d1512", skin: SK[2], sash: "#d9a441" };
 const villager = (v: number): Outfit => ({ ...localMan(v + 3), jacket: ["#6a5a4a", "#5a4a3a", "#7a6a52", "#4a4a3a"][v % 4] });
-const OFFICIAL: Outfit = { jacket: "#3a3646", pants: "#2a2a32", boots: "#2a2424", hat: "hair", hair: "#1d1512", moustache: "#1d1512", skin: SK[3], build: "stout" };
+const OFFICIAL: Outfit = { jacket: "#c8352c", pants: "#5a2a2a", boots: "#2a2424", hat: "hair", hair: "#1d1512", skin: SK[3], build: "stout", buttons: "#e8c45a" };
 const boyKid = (v: number): Outfit => ({ jacket: "#f2efe6", pants: "#2a2a32", boots: "#5a3b2a", dress: ["#2f6a5a", "#5a3a6a"][v % 2], hat: "peci", skin: SK[(v + 1) % 5], build: "kid" });
 const oldBoy = (v: number): Outfit => ({ jacket: "#f2efe6", pants: ["#2f6a5a", "#5a3a6a"][v % 2], boots: "#5a3b2a", hat: "kufi", cap: "#f6f4ee", skin: SK[(v + 1) % 5], build: "kid" });
-const oldGirl = (v: number): Outfit => ({ jacket: ["#f4c2c2", "#c2d8f4"][v % 2], pants: "#2a2a32", boots: "#5a3b2a", dress: ["#c25a7a", "#5a7ac2"][v % 2], hat: "selendang", cap: "#f6f1e4", hair: "#1d1512", skin: SK[(v + 3) % 5], build: "kid" });
+const oldGirl = (v: number): Outfit => ({ jacket: ["#f4c2c2", "#f2e2b0"][v % 2], pants: "#2a2a32", boots: "#5a3b2a", dress: ["#c25a7a", "#3f8a6a"][v % 2], hat: "selendang", cap: ["#e9a0b0", "#e8c46a"][v % 2], hair: "#1d1512", skin: SK[(v + 3) % 5], build: "kid" });
 const girlKid = (v: number): Outfit => ({ jacket: ["#f4c2c2", "#c2d8f4"][v % 2], pants: "#2a2a32", boots: "#5a3b2a", dress: ["#c25a7a", "#5a7ac2"][v % 2], hat: "hijab", cap: "#f6f1e4", skin: SK[(v + 3) % 5], build: "kid" });
 const HIJAB_C = ["#3f6f8a", "#c25a7a", "#d8a03a", "#5a8a5a", "#7b5ac9", "#f2efe6", "#2f4a6a", "#a8483a", "#e9c7c0", "#3a7a7a"];
 const modern = (v: number): Outfit => {
@@ -244,7 +244,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1 || id === 24) {
     // modern Indonesians on the plaza of a grand mosque; front row close to the lens
     const [X, Y, Z] = A.masjid;
-    crowd(out, cam, t, id === 1 ? 70 : 170, X - 30, X + 30, Z + (id === 1 ? 30 : 14), Z + 72, Y + 0.03, modern, id === 1 ? 3 : 7, 0.5);
+    crowd(out, cam, t, id === 1 ? 70 : 130, X - 30, X + 30, Z + (id === 1 ? 30 : 14), Z + 72, Y + 0.03, modern, id === 1 ? 3 : 7, 0.5);
     const fr: [number, number, Outfit][] = [[-1.5, 77.0, modern(1)], [1.6, 77.4, modern(0)], [-0.5, 73.6, modern(4)], [1.4, 71.6, modern(13)]];
     if (id === 1) fr.forEach(([x, z, o], i) => stand(out, cam, W2(o, 40 + i, `fr${i}`), [X + x, Y + 0.03, Z + z], { mode: "stand", expr: i % 2 ? "smile" : "grin", blink: lidAt(t, 40 + i), facing: i % 2 ? -1 : 1, wave: i === 2 && t > 0.6 ? Math.round(Math.sin(t * 7) * 20) / 20 : undefined }));
   }
