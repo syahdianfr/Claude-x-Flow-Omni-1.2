@@ -3,3 +3,5 @@ assets/audio/*.wav
 .hyperframes/artifacts/
 renders/
 node_modules/
+.hyperframes/video-state.json
+.hyperframes/render-outputs.json
