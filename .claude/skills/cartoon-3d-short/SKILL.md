@@ -188,3 +188,49 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
     uniforms). If a re-render reproduces it, patch those frames from their neighbours: decode the chunk to raw yuvj420p,
     swap frames, re-encode, then remux with `-video_track_timescale 90000` so `concat -c copy` matches the other chunks
     (a mismatched time base silently froze the whole chunk). ffmpeg `freezeframes` / `overlay enable=` were unreliable here.
+
+## HyperFrames variant ("No Army Needed", Nusantara, 2026-11-28)
+When the user asks for HyperFrames (e.g. "pakai Hyperframes untuk kameranya"), keep the three.js world code and let
+HyperFrames own the timeline, camera and render. Project: `hyperframes-video/nusantara/` (skills: `/hyperframes`,
+`/hyperframes-cli`, installed project-local with `npx skills add https://github.com/heygen-com/hyperframes#v0.9.104
+--agent claude-code --copy -y --skill ...`). Run the CLI as `node .claude/skills/hyperframes/scripts/plugin-cli.mjs
+--cli-version 0.9.104 <cmd>` from the project folder.
+- World code = plain TS modules (`src/`, from the Midway files minus Remotion) bundled by esbuild into
+  `assets/js/world.js` (`./build.sh`; three + postprocessing resolved from `remotion-video/node_modules`, HDRI and
+  land data embedded with `--loader:.hdr=binary` / JSON imports, so no fetch at render time). It exposes
+  `window.NUS = { A (anchors), SHOTS, shotSpan, init(gl, overlay, camOf), render(t, camOf) }`.
+- Camera = `compositions/world.html`: one nested GSAP timeline per shot (its own proxy object: pos / look / fov / roll
+  keys; glides = `fromTo` with power2.inOut, cuts = `set`), push-in `k1` (linear) and punches `k2`, impact kicks as 7
+  `set`s. `camOf(id, f)` seeks only that shot's timeline, so crossfades get two independent cameras. Register the scene
+  timeline AFTER `window.__hf.buildReady.world` resolves; draw in the `hf-seek` listener.
+- Push-in MUST be a fov zoom, not a dolly toward the look point: look points are often far behind the subject and a
+  dolly drove the camera through the front row.
+- Axis trap: looking toward +z, world +x is screen-LEFT (looking -z, +x is right). Compute vertical-frame half-width
+  = d * tan(fov/2) * 0.5625 before placing people: at 6 m with fov 38 it is only ~1.2 m.
+- Crossfades: draw the outgoing shot, copy the WebGL canvas into a 2D overlay canvas, fade the overlay out over the
+  incoming shot.
+- Fast stills without HyperFrames: a Playwright harness that loads gsap + world.js + the composition's own script at
+  720x1280 and dispatches `hf-seek` (/tmp/claude-0/dbg/shots.mjs pattern) renders ~1 frame/s; `snapshot` is ~6 s/frame.
+- Render: `render --quality delivery --crf 16 --workers 2 --start A --end B` per chunk (resumable script
+  `scripts/render_chunks.sh`), concat, mux the mix. Software GL in this container: ~3.7 s/frame at 1440x2560 with
+  crowds; 4 workers were slower than 2. Keep `.hyperframes/video-state.json` and `render-outputs.json` out of git.
+- `Batch.build(parent)` empties the batch: anything added after `b.build(...)` silently disappears (the wedding dais and
+  village plants went missing once).
+
+## Cultural readability traps (Islam / Nusantara verifier rounds; check them on any religious or historical topic)
+- A crescent finial must have its horns UP and sit on the spire tip; a rotated one reads as a "?".
+- Round plates with a dark centre dot in rows read as eyes / evil-eye charms; use plain plates with a coloured rim.
+  Two plates above a doorway read as a face.
+- Long brown robe + matching headcloth reads as a Christian friar; local men wear a short shirt + kain + iket.
+- An orange peaked turban with a badge reads Sikh; a Gujarati Muslim merchant gets a round white / maroon pagri + beard.
+- Kawung batik (four ovals) reads as crosses behind a converting king; use pucuk rebung triangles.
+- A face-framing white veil reads as a modern jilbab or a nun's wimple in a 14th-15th c scene; drape a coloured
+  selendang loosely over a hair bun. A small girl in blue with a crown reads as the Virgin Mary.
+- A revered figure (wali) never guffaws or hops; seat him cross-legged, closed smile. A stern figure in dark clothes
+  standing by the wayang screen reads as that wali: dress antagonists in a clearly different colour.
+- Puppets must read as wayang kulit: profile, long thin nose, swept-back crown, long arms on their own rods.
+- A soft-edged gunungan reads as an onigiri; make it a tall leaf with a tree of life cut out.
+- Soft overlapping glow blobs spreading on a map read as mould / contagion; use small crisp lamps.
+- A straight beige cone reads as a pyramid / dune; volcanoes are concave and blue-green, and Java needs grass and
+  banana / coconut trees, never bare sand.
+- No Arabic script anywhere (it is easy to get wrong), no prayer postures, no depiction of the Prophet.
