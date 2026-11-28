@@ -210,7 +210,7 @@ HyperFrames own the timeline, camera and render. Project: `hyperframes-video/nus
 - Crossfades: draw the outgoing shot, copy the WebGL canvas into a 2D overlay canvas, fade the overlay out over the
   incoming shot.
 - Fast stills without HyperFrames: a Playwright harness that loads gsap + world.js + the composition's own script at
-  720x1280 and dispatches `hf-seek` (/tmp/claude-0/dbg/shots.mjs pattern) renders ~1 frame/s; `snapshot` is ~6 s/frame.
+  720x1280 and dispatches `hf-seek` (hyperframes-video/nusantara/scripts/stills.mjs) renders ~1 frame/s; `snapshot` is ~6 s/frame.
 - Render: `render --quality delivery --crf 16 --workers 2 --start A --end B` per chunk (resumable script
   `scripts/render_chunks.sh`), concat, mux the mix. Software GL in this container: ~3.7 s/frame at 1440x2560 with
   crowds; 4 workers were slower than 2. Keep `.hyperframes/video-state.json` and `render-outputs.json` out of git.
