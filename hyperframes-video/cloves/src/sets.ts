@@ -48,7 +48,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
     [90, 44, 0], [110, 62, -0.1], [-30, 84, 0], [20, 90, 0.15], [60, 92, -0.1], [100, 88, 0.1], [-70, 96, 0], [130, 40, 0.1], [150, 70, -0.1]];
   houses.forEach(([x, z, yaw], i) => phHouse(b, TX + x, GROUND, TZ + z, Math.PI + yaw, 6 + hash(i, 3) * 1.5, 5));
   balai(b, TX + 20, GROUND, TZ + 150, Math.PI);
-  payung(b, TX + 20, GROUND + 1.4, TZ + 152.6, 3.4); // the royal parasol behind the throne spot
+  payung(b, TX + 20.62, GROUND + 1.4, TZ + 152.1, 3.0); // the royal parasol, pole beside the sultan's shoulder (dead behind him it grew out of his turban)
   masjidJawa(b, TX + 70, GROUND, TZ + 140, Math.PI, 1.1, 4, "ijuk", MAT.white());
   fort(b, TX - 160, GROUND, TZ + 40, phMat("coral", 1, 1, "#fff6ea"), col("#c46a46")); // plain terracotta roofs (tiled texture read as bleachers)
   pier(b, TX + 40, 1.7, TZ + 8, TZ - 40, 3.4);
