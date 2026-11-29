@@ -4,7 +4,7 @@
 // sacred cow and a buffalo, and modern Indonesians. Saints are drawn calm and dignified (no gags on them); no prayer
 // postures are drawn; no Arabic script appears anywhere.
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, bodyBack, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow, fxNote, fxBurst } from "./toon";
+import { Pen, bodyFront, bodySide, bodyBack, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow, fxNote, fxBurst, fxCloud } from "./toon";
 import { fxCattle, fxWayang, fxCoin, fxWind, fxGlow, fxTorch, fxClove, fxFlag, fxCloveBranch, Moo } from "./fx2";
 import { fxFlame, fxSmoke } from "./fx";
 import { FPS, SHOTS, V3, smooth, clamp01, backOut, Light, A, rel, PIER_Y, GROUND, MALACCA, PORT, TERNATE, FORT, AFO, ISLES, ISLE_LIST, ST, sw } from "./story";
@@ -251,7 +251,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     for (let k = 0; k < n; k++) { const a = (t * 0.25 + k / n) % 1; out.fx.push({ key: `smk${dark}${k % 4}`, cw: 256, ch: 256, draw: (p) => fxSmoke(p, dark, k % 4), x: x + a * size * 0.6 + Math.sin(k) * size * 0.2, y: y + a * size * 2.2, z: z + Math.cos(k * 1.3) * size * 0.2, w: size * (0.5 + a), h: size * (0.5 + a), soft: true, opacity: 0.85 * (1 - a) }); }
   };
   const flame = (x: number, y: number, z: number, h: number, i: number) => { const ph = Math.round((((t * 1.6 + i * 0.37) % 1) + 1) % 1 * 12) / 12; out.fx.push({ key: `flame${ph}${i % 3}`, cw: 300, ch: 500, draw: (p: Pen) => fxFlame(p, ph, i % 3), x, y: y + h * 0.45, z, w: h * 0.6, h, glow: 1.9 }); };
-  if (id === 1) smoke(TERNATE[0] + 10, 755, TERNATE[2] + 1350, 6, 90, 0); // Gamalama's summit wisp
+  if (id === 1 || id === 19) { // Gamalama's summit wisp and its cap of cloud
+    smoke(TERNATE[0] + 10, 755, TERNATE[2] + 1350, 6, 90, 0);
+    for (let k = 0; k < 5; k++) out.fx.push({ key: `cloudT${k % 3}`, cw: 512, ch: 256, draw: (p) => fxCloud(p, k % 3), x: TERNATE[0] - 420 + k * 210, y: 560 + (k % 2) * 70, z: TERNATE[2] + 1150 + (k % 3) * 120, w: 420, h: 170, soft: true, opacity: 0.92 });
+  }
   if (id === 2) {
     const P = rel(TERNATE, -100, GROUND, 180);
     stand(out, cam, W2(ternMan(0), 1, "picker"), [P[0] + 0.15, P[1], P[2]], { mode: "stand", expr: "smile", blink: lidAt(t, 1), prop: "palm", facing: -1 });
