@@ -234,3 +234,28 @@ HyperFrames own the timeline, camera and render. Project: `hyperframes-video/nus
 - A straight beige cone reads as a pyramid / dune; volcanoes are concave and blue-green, and Java needs grass and
   banana / coconut trees, never bare sand.
 - No Arabic script anywhere (it is easy to get wrong), no prayer postures, no depiction of the Prophet.
+
+## Second HyperFrames short ("The Clove Island", 2026-11-29): cloned VO, Poly Haven API, auto-timing
+Project `hyperframes-video/cloves/` (a copy of nusantara), audio + voice in `shorts/cloves/`.
+- Cloned narrator when the user says "clone the voice from the previous video": F5-TTS (open source,
+  `pip install f5-tts` in a venv, `F5TTS_v1_Base`, CPU ~3.5 min per sentence). Reference = the first ~11 s of the previous
+  VO plus its exact transcript. Speak one sentence per take (`seed` fixed per sentence so re-runs match), spell
+  numbers and local names for the TTS (`1486` -> "fourteen eighty-six", `Ternate` -> "Ter-nah-teh"), then
+  `voice/assemble.py`: trim each take, join with 0.34 s gaps, rubberband 1.3x (F5 speaks slow), align per sentence with
+  pocketsphinx (add dictionary entries for local names). Send the user a 1-2 sentence clone test before the full run.
+  Hugging Face needs `huggingface.co`, `cdn-lfs.hf.co`, `us.aws.cdn.hf.co`, `cas-server.xethub.hf.co` and
+  `HF_HUB_DISABLE_XET=1`. Cloned takes stay out of git (`voice/takes/` ignored) like the original VO.
+- Poly Haven: ask for the network hosts with the environment tool when the user names polyhaven.com
+  (`api.polyhaven.com`, `dl.polyhaven.org`, `cdn.polyhaven.com`, `polyhaven.com`); the API answers 403 without a
+  User-Agent header. `scripts/fetch_polyhaven.py` pulls HDRIs, 1k diffuse textures and glTF models and writes
+  `CREDITS.md` (all CC0). Simplify models with gltf-transform + meshoptimizer (register ALL_EXTENSIONS, keep only the
+  base-colour map) to a few MB each, embed them in the bundle (`--loader:.glb=binary --loader:.jpg=dataurl`) and restyle
+  with `toonify` (two-tone Lambert + map) so they sit in the cartoon world. Name a `.d.ts` differently from any `.ts`
+  module (`assets.d.ts` next to `assets.ts` is shadowed).
+- Auto-timing: shot starts are written as (sentence, offset) or (sentence, word index) and resolved from
+  `assets/data/sentences.json` (written by assemble.py), and camera keys use `NUS.sw(sentence, word)`. A re-recorded VO
+  only needs `python3 voice/assemble.py`, `python3 scripts/set_duration.py` (all `data-duration`s + chunk edges),
+  `./build.sh`. Develop the whole world against a placeholder sentences.json while the TTS runs.
+- Keep the 55 MB `assets/js/world.js` bundle out of git (rebuild with `./build.sh`).
+- Story-specific traps: a historical murder is shown by absence (an empty seat, the victim's turban left on the table, a
+  candle going out), never the act. A volcano island needs a cloud cap or summit wisp, or it reads as a green cone.
