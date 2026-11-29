@@ -56,7 +56,9 @@
     /** camera state of shot id at frame f (seeks only that shot's timeline) */
     function camOf(id, f) {
       const [fa] = N.shotSpan(id), p = P[id];
-      CT[id].seek(Math.max(0, (f - fa) / F), false);
+      // never seek exactly 0: on a shot's first frame the playhead is already at 0, GSAP skips the render and the
+      // opening set() never lands (the camera keeps its zeroed proxy: a broken frame at every hard cut and at frame 0)
+      CT[id].seek(Math.max(1e-4, (f - fa) / F), false);
       const k = p.k1 * p.k2, look = [p.lx, p.ly, p.lz], pos = [p.px, p.py, p.pz];
       const fov = (360 / Math.PI) * Math.atan(Math.tan((p.fov * Math.PI) / 360) * k); // push-in = slow zoom
       if (!p.kick) return { pos, look, fov, roll: p.roll };

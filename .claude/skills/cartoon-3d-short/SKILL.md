@@ -284,13 +284,19 @@ Project `hyperframes-video/cloves/` (a copy of nusantara), audio + voice in `sho
     change the measured brightness (cards are unlit).
   - Debug tools: `scripts/dbgcam.mjs` (camera override stills) and a pixel/mesh probe found a 3x-scaled Poly Haven
     rock swallowing the market camera, and a fort merlon bug stretching 46 m across the courtyard.
-  - HyperFrames renders frame 0 before the first seek lands: check it and patch it from frame 1 before muxing.
+  - GSAP trap behind "broken frame 0" AND a broken first frame at EVERY hard cut (both shorts shipped with it until
+    found): `camOf` seeked the shot timeline to exactly 0 on a shot's first frame; the playhead was already at 0, so
+    GSAP skipped the render and the opening `set()` never landed (camera = zeroed proxy: dark band over pale haze).
+    Fixed in both world.html files: `CT[id].seek(Math.max(1e-4, (f - fa) / F))`. Contact sheets sampled every 8th
+    frame miss it; run `scripts/glitch_scan.py video shots.json` (frame-diff scan) on every final.
   - Patching a finished chunk (frame 0, or a shot fixed after its chunk rendered) without breaking the lossless
     concat: re-encode only that chunk with the x264 options HF wrote into its SEI (`strings c00.mp4 | grep x264`):
     `-c:v libx264 -preset fast -profile:v high -bf 0 -crf 16 -x264-params aq-mode=3:aq-strength=0.8:threads=2:lookahead-threads=1
     -pix_fmt yuv420p -color_* bt709 -video_track_timescale 15360`. Compare SPS/PPS (`-bsf:v h264_mp4toannexb`, NAL
     types 7/8) against the other chunks; identical headers mean `concat -c copy` stays valid. Keep the replaced
     original under a name outside the `c[0-9]*` glob (e.g. `orig_c02.mp4`).
+    `scripts/patch_chunks.py spec.json` does all of this (holds, segment splices, header check, concat, mux). One-frame
+    runs in an ffmpeg concat filter carry no duration and collide: renumber with `setpts=N/(30*TB)` after the concat.
   - To fix one shot late, render just that span (`render --start a --end b`, start a few frames early: HF frame 0 is
     junk) and splice its frames into the chunk with a trim/concat filter at the same encoder settings. The world is
     stateless in t, so overlap frames match the chunk at ~50 dB PSNR: check that before splicing. HF renders one at a
