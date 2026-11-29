@@ -255,7 +255,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 2) {
     const P = rel(TERNATE, -100, GROUND, 180);
     stand(out, cam, W2(ternMan(0), 1, "picker"), [P[0] + 0.15, P[1], P[2]], { mode: "stand", expr: "smile", blink: lidAt(t, 1), prop: "palm", facing: -1 });
-    out.fx.push({ key: "branch", cw: 700, ch: 700, draw: fxCloveBranch, x: P[0] - 0.55, y: P[1] + 2.0, z: P[2] - 0.25, w: 1.1, h: 1.1 });
+    out.fx.push({ key: "branch", cw: 700, ch: 700, draw: fxCloveBranch, x: P[0] - 0.42, y: P[1] + 1.85, z: P[2] - 0.25, w: 1.0, h: 1.0 });
     const pop = t - sw(0, 16) + L;
     if (pop > 0) { const k = backOut(clamp01(pop / 0.35)); out.fx.push({ key: "clove", cw: 300, ch: 600, draw: fxClove, x: P[0] + 0.75, y: P[1] + 1.5, z: P[2] - 0.6, w: 0.3 * k, h: 0.6 * k, glow: 1.05 }); }
   }

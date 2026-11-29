@@ -6,3 +6,4 @@ node_modules/
 .hyperframes/video-state.json
 .hyperframes/render-outputs.json
 assets/polyhaven/models/
+assets/js/world.js
