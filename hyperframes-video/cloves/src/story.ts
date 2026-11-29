@@ -61,7 +61,7 @@ const PLAN: [number, number, Light, SetName, Partial<ShotDef>?][] = [
   [4, 97, "day", "malacca", { sunAz: 80 }],                                 // 8 Malacca taxes every sack
   [5, -0.1, "dawn", "giri", { sunAz: 140, sunEl: 12, fogNear: 400, fogFar: 9000 }], // 9 studies Islam in Java
   [5, 96, "day", "ternate", { sunAz: 110, fogNear: 500, fogFar: 8000 }],                                // 10 clove money -> a sultanate
-  [6, -0.1, "day", "ternate", { sunAz: 80, fogNear: 500, fogFar: 8000 }],                               // 11 the Portuguese, the fort
+  [6, -0.1, "day", "ternate", { sunAz: 20, fogNear: 500, fogFar: 8000 }],                               // 11 the Portuguese, the fort
   [6, 95, "interior", "room"],                                              // 12 1570, the talks
   [7, -0.1, "golden", "ternate", { sunAz: 150, sunEl: 10, fogNear: 300, fogFar: 5000 }],                // 13 luckily
   [8, -0.1, "golden", "ternate", { sunAz: 30, sunEl: 9 }],                  // 14 unluckily: Baabullah
@@ -99,7 +99,7 @@ export const shotSpan = (id: number): [number, number] => {
   return [s.a - x0 / 2, s.b + x1 / 2];
 };
 // ---------------- lens ----------------
-const DOF_BY_SHOT: Record<number, number> = { 1: 0, 2: 14, 3: 0, 4: 11, 5: 12, 6: 0, 7: 10, 8: 10, 9: 4, 10: 9, 11: 0, 12: 12, 13: 10, 14: 8, 15: 0, 16: 0, 17: 10, 18: 8, 19: 0, 20: 6, 21: 9, 22: 6, 23: 13 };
+const DOF_BY_SHOT: Record<number, number> = { 1: 0, 2: 14, 3: 0, 4: 4, 5: 12, 6: 0, 7: 10, 8: 10, 9: 4, 10: 9, 11: 0, 12: 12, 13: 10, 14: 8, 15: 0, 16: 0, 17: 10, 18: 8, 19: 0, 20: 2, 21: 2, 22: 6, 23: 10 };
 export const dofAt = (id: number, _f: number) => DOF_BY_SHOT[id] ?? 0;
 // legacy constants for the reused Java-port builder
 export const PIERY = PIER_Y;

@@ -17,7 +17,7 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
-  build?: Build; glasses?: boolean; scarf?: string; beard?: string; band?: string;
+  build?: Build; glasses?: boolean; scarf?: string; beard?: string; band?: string; wrap?: boolean;
 };
 type P2 = [number, number];
 
@@ -499,7 +499,9 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y)).map(([x, y]) => [cx + (x - cx) * 1.05, hc + (y - hc) * 1.05] as P2);
     if (arc.length > 2) {
       p.shadedFill(arc, c, mul(c, SH_FELT), light, H.a, 0.35);
-      if (iket) p.clip(arc, () => { for (let i = 0; i < 18; i++) p.dot(cx - 0.45 * W + (i % 6) * 0.18 * W, crown + 0.06 * HH + Math.floor(i / 6) * 0.09 * HH, 2.2 * u, mix(c, "#e8c87a", 0.32)); });
+      if (iket) p.clip(arc, () => { // wrapped cloth: diagonal folds and a pale edge band (no dots: they read as a crochet cap)
+        for (let k = 0; k < 3; k++) p.stroke([[cx - 0.62 * W + k * 0.36 * W, cut - 0.02 * HH], [cx - 0.3 * W + k * 0.36 * W, crown - 0.02 * HH]], 3 * u, shade(c, 0.72));
+        p.stroke([[cx - 0.6 * W, cut - 0.045 * HH], [cx + 0.6 * W, cut - 0.045 * HH]], 5 * u, mix(c, "#e8c87a", 0.45)); });
       p.poly(arc, null, ow);
     }
     if (!iket) { const [fx, fy] = R([[cx + 4 * u * facing, crown + 0.14 * HH]])[0]; p.poly([[fx - 8 * u, fy + 6 * u], [fx, fy - 16 * u], [fx + 8 * u, fy + 6 * u]], shade(c, 0.94), 2 * u); }
@@ -548,7 +550,10 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const capP = R([[cx - wb, yb], [cx - wb * 0.95, yb - ht * 0.55], [cx - wb * 0.6, yb - ht * 0.62], [cx - wb * 0.5, yb - ht], [cx + wb * 0.5, yb - ht], [cx + wb * 0.6, yb - ht * 0.62], [cx + wb * 0.95, yb - ht * 0.55], [cx + wb, yb]]);
     if (!imp) for (const sd of [-1, 1]) p.poly(R([[cx + sd * wb * 0.6, yb - ht * 0.62], [cx + sd * (wb + 0.42 * W), yb - ht * 0.72], [cx + sd * (wb + 0.44 * W), yb - ht * 0.48], [cx + sd * wb * 0.6, yb - ht * 0.42]]), c, 2 * u);
     p.shadedFill(capP, c, mul(c, [0.8, 0.8, 0.9]), light, wb, 0.4); p.poly(capP, null, ow);
-    if (imp) { p.band(R([[cx - wb * 0.98, yb - 0.04 * HH], [cx + wb * 0.98, yb - 0.04 * HH]]), "#d9b04a", 3 * u, 0.6 * u); const [jx, jy] = R([[cx, yb - ht * 0.75]])[0]; p.ell(jx, jy, 6 * u, 6 * u, "#d9b04a", 1.4 * u); }
+    if (imp) { // yishan guan: two wings standing up behind the crown, gold edging (no front badge: it read as a police cap)
+      for (const sd of [-1, 1]) p.poly(R([[cx + sd * wb * 0.18, yb - ht * 0.9], [cx + sd * (wb * 0.2 + 0.2 * W), yb - ht * 1.75], [cx + sd * (wb * 0.2 + 0.34 * W), yb - ht * 1.6], [cx + sd * wb * 0.5, yb - ht * 0.8]]), c, 2 * u);
+      p.shadedFill(capP, c, mul(c, [0.8, 0.8, 0.9]), light, wb, 0.4); p.poly(capP, null, ow);
+      p.band(R([[cx - wb * 0.98, yb - 0.04 * HH], [cx + wb * 0.98, yb - 0.04 * HH]]), "#d9b04a", 3 * u, 0.6 * u); }
   } else if (o.hat === "morion" || o.hat === "flatcap" || o.hat === "widebrim" || o.hat === "tricorne") {
     // European headwear: morion helmet (16th c Portuguese soldiers), flat cap (Renaissance merchant), wide-brimmed felt
     // hat (17th c Dutch), tricorne (18th c Frenchman)
@@ -776,7 +781,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      for (let i = 0; i < 4; i++) {
+      if (o.wrap || o.dress) p.stroke([[tcx - 0.62 * T.a, chin + 0.02 * HH], [tcx + 0.3 * T.a, chin + 0.52 * HH]], 2.6 * u, shade(o.jacket, 0.62)); // wrap front, no buttons
+      else for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
@@ -1012,7 +1018,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   p.clip(tp, () => {
     if (o.belt) p.band([[tcx - 0.65 * T.a, chin - 0.05 * HH], [tcx + 0.75 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u);
     if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-    if (!o.dress) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
+    if (!o.dress && !o.wrap) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
   p.inkRing(tp, ow, thick);
   if (rifle) {

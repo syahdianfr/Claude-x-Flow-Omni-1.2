@@ -139,18 +139,18 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1) => {
 // ---------------- outfits (our own characters; dress = long robe / kain / sarong) ----------------
 const SK = ["#d9a679", "#c99067", "#b37a52", "#e3b38a", "#a86e48"]; // Malay / Javanese skin tones
 const ARAB: Outfit = { jacket: "#f4f1e8", pants: "#e9e4d6", boots: "#7a5a3a", dress: "#efeadf", hat: "turban", cap: "#f8f6ef", beard: "#3a2a20", skin: "#e8bf98" };
-const GUJ: Outfit = { jacket: "#f2ead8", pants: "#efe6d2", boots: "#8a5a34", hat: "pagri", cap: "#7a2e2a", beard: "#2a201a", skin: "#b9805a" };
+const GUJ: Outfit = { jacket: "#f2ead8", pants: "#efe6d2", boots: "#8a5a34", dress: "#f4efe2", hat: "turban", cap: "#f8f6ef", moustache: "#2a201a", skin: "#b9805a", sash: "#3f6f8a" }; // white jama + small white turban
 const HUI: Outfit = { jacket: "#3b5c8c", pants: "#2e3a52", boots: "#2a2420", dress: "#35547f", hat: "kufi", cap: "#f6f4ee", beard: "#2a2420", skin: "#f0caa0" };
 // local men: a short lurik / plain shirt over a kain worn to the shin, iket headcloth (no long robe, no hood)
 const localMan = (v: number): Outfit => ({ jacket: ["#e6d8b8", "#3e5a7a", "#a8583a", "#d9c49a", "#5a6a4a"][v % 5], pants: ["#6a3a2a", "#3a3a4a", "#5a3a22", "#4a4a3a", "#7a4a2a"][(v + 2) % 5],
-  boots: "#5a3b2a", hat: "iket", cap: ["#4a2e1e", "#2a2a3a", "#6a4020", "#2e3a2a"][v % 4], skin: SK[v % 5] });
+  boots: "#5a3b2a", hat: "iket", cap: ["#4a2e1e", "#2a2a3a", "#6a4020", "#2e3a2a"][v % 4], skin: SK[v % 5], wrap: true });
 const localWoman = (v: number): Outfit => ({ jacket: ["#e9c3a0", "#c25a5a", "#d8a65a", "#9a6a8a", "#5a8a7a"][v % 5], pants: "#4a3a2a", boots: "#5a3b2a",
   dress: ["#6a3a2a", "#7a2a3a", "#4a3a5a", "#5a4a2a"][v % 4], hat: "sanggul", hair: "#1d1512", band: v % 2 ? "#f6f1e4" : "#f29a2e", skin: SK[(v + 1) % 5] });
 const BRIDE: Outfit = { jacket: "#9a2f2a", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#7a2420", hat: "selendang", cap: "#d4a23c", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
 const GROOM: Outfit = { ...ARAB, jacket: "#f6f2e4", dress: "#e9dfc6" };
 const KING: Outfit = { jacket: "#e3b23c", pants: "#c7902a", boots: "#6a4a2a", dress: "#c28a2a", hat: "tengkolok", cap: "#e8b83c", moustache: "#1d1512", skin: SK[1], build: "stout" };
 const PRINCESS: Outfit = { jacket: "#d98fa0", pants: "#4a3a2a", boots: "#7a4a2a", dress: "#cf8496", hat: "selendang", cap: "#6f9e7e", hair: "#1d1512", band: "#e2b84a", skin: SK[3] };
-const SYAH: Outfit = { jacket: "#7a2e2a", pants: "#3a2a2a", boots: "#4a2a1a", dress: "#3a2a4a", hat: "iket", cap: "#3a2a4a", moustache: "#1d1512", skin: SK[2] };
+const SYAH: Outfit = { jacket: "#7a2e2a", pants: "#3a2a2a", boots: "#4a2a1a", dress: "#3a2a4a", hat: "tengkolok", cap: "#e3b23c", moustache: "#1d1512", skin: SK[2], sash: "#e3b23c" }; // Malacca official: folded headcloth + sash
 const COURT: Outfit = { jacket: "#e8c45a", pants: "#4a3a2a", boots: "#5a3b2a", dress: "#7a2e2a", hat: "iket", cap: "#7a2e2a", skin: SK[0] };
 const wali = (v: number): Outfit => ({ jacket: "#f2efe6", pants: "#e9e4d6", boots: "#7a5a3a", dress: ["#efeadf", "#e9e2d0", "#f1ece0"][v % 3], hat: "turban",
   cap: ["#f8f6ef", "#5f8f5a", "#f8f6ef", "#e9e2d0"][v % 4], beard: ["#2a201a", "#4a3a30", "#8a8580", "#2a201a"][v % 4], skin: SK[v % 5] });
@@ -204,19 +204,19 @@ const crowd = (out: Stage, cam: CamInfo, t: number, n: number, x0: number, x1: n
 };
 
 // ---------------- Clove Island characters ----------------
-const ternMan = (v: number): Outfit => ({ jacket: ["#f2ead8", "#e6d8b8", "#3e5a7a", "#a8583a"][v % 4], pants: ["#8a2a2a", "#2a3a6a", "#5a3a22", "#3a4a3a"][(v + 1) % 4], boots: "#5a3b2a", hat: "iket", cap: ["#b8302a", "#3a2a4a", "#2a4a3a", "#6a4020"][v % 4], skin: SK[(v + 2) % 5] });
-const ZAINAL: Outfit = { jacket: "#f4f1e8", pants: "#e9e4d6", boots: "#6a4a2a", dress: "#efe9dc", hat: "turban", cap: "#f8f6ef", band: "#d9b04a", moustache: "#1d1512", skin: SK[1] };
-const SULTAN: Outfit = { ...ZAINAL, dress: "#e9d79a", jacket: "#f0e2b0" };
+const ternMan = (v: number): Outfit => ({ jacket: ["#f2ead8", "#e6d8b8", "#3e5a7a", "#a8583a"][v % 4], pants: ["#8a2a2a", "#2a3a6a", "#5a3a22", "#3a4a3a"][(v + 1) % 4], boots: "#5a3b2a", hat: "iket", cap: ["#b8302a", "#3a2a4a", "#2a4a3a", "#6a4020"][v % 4], skin: SK[(v + 2) % 5], wrap: true });
+const ZAINAL: Outfit = { jacket: "#e9d79a", pants: "#e9e4d6", boots: "#6a4a2a", dress: "#e2c87a", hat: "turban", cap: "#f8f6ef", band: "#d9b04a", moustache: "#1d1512", skin: SK[1], sash: "#7a2e2a" }; // royal yellow, gold-banded turban
+const SULTAN: Outfit = { ...ZAINAL, dress: "#3f6a4e", jacket: "#4a7a5a", sash: "#e2b23c" }; // royal green against the yellow hall
 const TEACHER: Outfit = { jacket: "#f2efe6", pants: "#e9e4d6", boots: "#7a5a3a", dress: "#efeadf", hat: "turban", cap: "#f8f6ef", beard: "#8a8580", skin: SK[0] };
 const HAIRUN: Outfit = { jacket: "#4a7a5a", pants: "#3a4a3a", boots: "#5a3b2a", dress: "#3f6a4e", hat: "turban", cap: "#f8f6ef", band: "#d9b04a", beard: "#e8e4dc", skin: SK[1] };
-const CAPTAIN: Outfit = { jacket: "#2a2a30", pants: "#6a2a2a", boots: "#2a2424", hat: "flatcap", cap: "#1c1a20", beard: "#3a2a20", buttons: "#e8c45a", skin: "#f2c9a8" };
+const CAPTAIN: Outfit = { jacket: "#9aa2ac", pants: "#6a2a2a", boots: "#2a2424", hat: "morion", beard: "#3a2a20", buttons: "#c9ced4", sash: "#b8302a", skin: "#f2c9a8" }; // steel breastplate + red sash (a black coat read as a priest)
 const PSOLDIER = (v: number): Outfit => ({ jacket: ["#a83a32", "#8a6a3a", "#6a2a2a"][v % 3], pants: "#3a3a48", boots: "#2a2424", hat: "morion", moustache: v % 2 ? "#3a2a20" : undefined, skin: ["#f2c9a8", "#e8bf98", "#f0caa0"][v % 3] });
-const BAAB: Outfit = { jacket: "#a8302a", pants: "#3a2a2a", boots: "#4a2a1a", hat: "turban", cap: "#e2b23c", band: "#a8302a", moustache: "#1d1512", skin: SK[1], sash: "#e2b23c" };
-const WARRIOR = (v: number): Outfit => ({ jacket: ["#3a3030", "#5a2a2a", "#2a3a3a"][v % 3], pants: ["#8a2a2a", "#2a2a3a"][v % 2], boots: "#3a2a1a", hat: "iket", cap: "#b8302a", skin: SK[(v + 1) % 5] });
+const BAAB: Outfit = { jacket: "#d9a63a", pants: "#3a2a2a", boots: "#4a2a1a", hat: "turban", cap: "#f8f6ef", band: "#d9b04a", moustache: "#1d1512", skin: SK[1], sash: "#a8302a", wrap: true }; // the white gold-banded turban of his father, royal yellow
+const WARRIOR = (v: number): Outfit => ({ jacket: ["#3a3030", "#5a2a2a", "#2a3a3a"][v % 3], pants: ["#8a2a2a", "#2a2a3a"][v % 2], boots: "#3a2a1a", hat: "iket", cap: "#b8302a", skin: SK[(v + 1) % 5], wrap: true });
 const EMPEROR: Outfit = { jacket: "#e3b23c", pants: "#c7902a", boots: "#3a2a1a", dress: "#d9a63a", hat: "imperial", moustache: "#1d1512", skin: "#f0caa0", build: "stout" };
 const COURTIER: Outfit = { jacket: "#a8302a", pants: "#6a2020", boots: "#1d1512", dress: "#9a2a26", hat: "wusha", skin: "#f0caa0" };
 const EUROM: Outfit = { jacket: "#6a4a32", pants: "#3a2a22", boots: "#2a1a14", dress: "#5a2a2a", hat: "flatcap", cap: "#2a2430", moustache: "#6a4a30", skin: "#f2c9a8" };
-const DUTCH = (v: number): Outfit => ({ jacket: ["#2e3440", "#3a3030", "#4a3a2a"][v % 3], pants: "#5a4a3a", boots: "#2a2424", hat: "widebrim", cap: "#2a2a2e", band: "#e07a2a", moustache: "#5a3a20", skin: "#f2c9a8" });
+const DUTCH = (v: number): Outfit => ({ jacket: ["#6a3a2a", "#2f4a3a", "#7a2e2e"][v % 3], pants: "#5a4a3a", boots: "#3a2a1a", hat: "widebrim", cap: "#4a3a2e", band: "#e07a2a", scarf: "#f4f0e6", sash: "#e07a2a", moustache: "#5a3a20", skin: "#f2c9a8" }); // VOC: white collar, orange sash
 const POIVRE: Outfit = { jacket: "#2f4a7a", pants: "#e9e2cf", boots: "#2a2424", hat: "tricorne", skin: "#f2c9a8", buttons: "#e8c45a" };
 const FARMER = (v: number): Outfit => ({ jacket: ["#e8d9b8", "#3e6a8a", "#c25a3a", "#5a7a4a"][v % 4], pants: ["#3a3a4a", "#5a4a3a"][v % 2], boots: "#3a2a22", hat: v % 2 ? "hijab" : "peci", cap: ["#c25a7a", "#1f1c22", "#3f6f8a", "#1f1c22"][v % 4], skin: SK[v % 5] });
 const SMOKER: Outfit = { jacket: "#e9e4da", pants: "#3b4a6a", boots: "#3a2a22", hat: "peci", moustache: "#2a201a", skin: SK[2] };
@@ -230,12 +230,12 @@ export const shipsFor = (id: number, t: number): ShipPose[] => {
     { kind: "dhow", pos: rel(T, 44, 0, -140 + 6 * u), yaw: Math.PI + 0.05, sail: "full" },
     { kind: "junk", pos: rel(T, 56, 0, -178 + 6 * u), yaw: Math.PI, sail: "full" },
     { kind: "indian", pos: rel(T, 30, 0, -196 + 6 * u), yaw: Math.PI + 0.1, sail: "full" }]; }
-  if (id === 11) { const u = t - SHOTS[10].a / FPS; return [{ kind: "carrack", pos: rel(FORT, -36 + 2.2 * u, -GROUND, -100 + 3.3 * u), yaw: Math.PI + 0.6, sail: "full" }]; } // broadside, heading for the shore
-  if (id === 13) return [{ kind: "carrack", pos: rel(FORT, -6, -GROUND, -72), yaw: 1.3, sail: "limp" }];
+  if (id === 11) { const u = t - SHOTS[10].a / FPS; return [{ kind: "carrack", pos: rel(FORT, -24 + 2.2 * u, -GROUND, -100 + 3.3 * u), yaw: Math.PI + 0.6, sail: "full" }]; } // broadside, heading for the shore
+  if (id === 13) return [{ kind: "carrack", pos: rel(FORT, -8, -GROUND, -78), yaw: 1.3, sail: "full" }]; // sails set: bare yards read as crosses
   if (id === 14) { const u = t - SHOTS[13].a / FPS; for (let i = 0; i < 6; i++) out.push({ kind: "kora", pos: rel(T, -60 - i * 26 + (i % 2) * 8, 0, -110 - (i % 3) * 22 + 3 * u), yaw: Math.PI - 0.1, sail: "full" }); return out; }
-  if (id === 15) { for (let i = 0; i < 10; i++) { const a = -Math.PI * 0.95 + (i / 9) * Math.PI * 0.9; out.push({ kind: "kora", pos: [FORT[0] + Math.cos(a) * 48, 0, FORT[2] - 36 + Math.sin(a) * 26], yaw: a + Math.PI / 2, sail: "full" }); } out.push({ kind: "carrack", pos: rel(FORT, 30, -GROUND, -60), yaw: 0.4, sail: "limp" }); return out; }
+  if (id === 15) { for (let i = 0; i < 10; i++) { const a = -Math.PI * 0.97 + (i / 9) * Math.PI * 0.94; out.push({ kind: "kora", pos: [FORT[0] + Math.cos(a) * 72, 0, FORT[2] - 58 + Math.sin(a) * 26], yaw: a + Math.PI, sail: "full" }); } return out; } // a ring of war canoes on the water, bows to the fort
   if (id === 19) { const u = t - SHOTS[18].a / FPS; const kinds = ["dhow", "junk", "indian", "dhow", "junk", "indian", "dhow", "junk"] as const;
-    kinds.forEach((k, i) => out.push({ kind: k, pos: rel(T, 40 + (i % 2 ? 14 : -14), 0, -60 - i * 34 + 2 * u), yaw: Math.PI, sail: i < 2 ? "limp" : "full" })); return out; }
+    kinds.forEach((k, i) => out.push({ kind: k, pos: rel(T, 40 + i * 3, 0, -58 - i * 30 + 2 * u), yaw: Math.PI + 0.04, sail: i < 1 ? "limp" : "full" })); return out; } // a queue to the pier
   if (id === 1 || id === 2 || id === 10 || id === 17) return [{ kind: "dhow", pos: rel(T, 46, 0, -26), yaw: 0.1, sail: "limp" }, { kind: "junk", pos: rel(T, 30, 0, -34), yaw: -0.1, sail: "limp" }];
   if (id === 7 || id === 8) return [{ kind: "dhow", pos: rel(id === 7 ? PORT : MALACCA, -7, 0, -27), yaw: 0.04, sail: "limp" }, { kind: "indian", pos: rel(id === 7 ? PORT : MALACCA, 9, 0, -31), yaw: -0.05, sail: "limp" }];
   return out;
@@ -258,7 +258,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 2) {
     const P = rel(TERNATE, -100, GROUND, 180);
     stand(out, cam, W2(ternMan(0), 1, "picker"), [P[0] + 0.15, P[1], P[2]], { mode: "stand", expr: "smile", blink: lidAt(t, 1), prop: "palm", facing: -1 });
-    out.fx.push({ key: "branch", cw: 700, ch: 700, draw: fxCloveBranch, x: P[0] - 0.42, y: P[1] + 1.85, z: P[2] - 0.25, w: 1.0, h: 1.0 });
+    out.fx.push({ key: "branch", cw: 700, ch: 700, draw: fxCloveBranch, x: P[0] - 0.52, y: P[1] + 1.56, z: P[2] - 0.25, w: 1.0, h: 1.0 });
     const pop = t - sw(0, 16) + L;
     if (pop > 0) { const k = backOut(clamp01(pop / 0.35)); out.fx.push({ key: "clove", cw: 300, ch: 600, draw: fxClove, x: P[0] + 0.75, y: P[1] + 1.5, z: P[2] - 0.6, w: 0.3 * k, h: 0.6 * k, glow: 1.05 }); }
   }
@@ -270,14 +270,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const [X, Y, Z] = A.throne;
     stand(out, cam, W2(EMPEROR, 10, "emperor"), [X, Y + 0.0, Z - 1.0], { mode: "sit", expr: "neutral", blink: lidAt(t, 10) }, 1, {}, front, false);
     const bow = smooth((t - sw(2, 12) + L) / 0.5);
-    stand(out, cam, W2(COURTIER, 11, "courtier"), [X + 0.2, 0, Z - 5.6], { mode: "stand", expr: t > sw(2, 3) - L && t < sw(2, 8) ? (Math.floor(t * 6) % 2 ? "whistle" : "smile_closed") : "smile", blink: lidAt(t, 11), facing: 1, tilt: 14 * bow, prop: t < sw(2, 4) ? "kretek" : null });
-    stand(out, cam, W2({ ...COURTIER, jacket: "#3a5a8a", dress: "#2f4f7a" }, 12, "c2"), [X + 2.4, 0, Z - 3.6], { mode: "stand", expr: "neutral", blink: lidAt(t, 12), facing: -1 });
-    if (t > sw(2, 6) - L && t < sw(2, 10)) for (let k = 0; k < 3; k++) { const u = ((t - sw(2, 6)) * 2 + k / 3) % 1; out.fx.push({ key: `spark${Math.round(u * 10)}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, Math.round(u * 10) / 10, "#fff3b0", 8, 20, 200), x: X - 0.2 + u * 0.4, y: 2.0 + u * 0.3, z: Z - 5.0, w: 0.35, h: 0.35, glow: 1.4 }); }
+    const CX = X - 0.4, CZ = Z - 5.6;
+    stand(out, cam, W2(COURTIER, 11, "courtier"), [CX, 0, CZ], { mode: "stand", expr: t > sw(2, 3) - L && t < sw(2, 8) ? (Math.floor(t * 6) % 2 ? "whistle" : "smile_closed") : "smile", blink: lidAt(t, 11), facing: -1, tilt: 14 * bow, prop: t < sw(2, 3) ? "palm" : null });
+    stand(out, cam, W2({ ...COURTIER, jacket: "#3a5a8a", dress: "#2f4f7a" }, 12, "c2"), [X + 1.1, 0, Z - 1.9], { mode: "stand", expr: "neutral", blink: lidAt(t, 12), facing: 1 });
+    { const u = clamp01((t - (sw(2, 2) - L)) / Math.max(0.3, sw(2, 3) - sw(2, 2))); if (u < 1) out.fx.push({ key: "clove", cw: 300, ch: 600, draw: fxClove, x: CX - 0.32 + 0.3 * u, y: 1.25 + 0.42 * u, z: CZ - 0.12, w: 0.07, h: 0.14, glow: 1.05 }); } // the clove goes into his mouth
+    if (t > sw(2, 6) - L && t < sw(2, 10)) for (let k = 0; k < 3; k++) { const u = ((t - sw(2, 6)) * 2 + k / 3) % 1; out.fx.push({ key: `glowS`, cw: 256, ch: 256, draw: (p) => fxGlow(p, "#ffe08a"), x: CX + 0.15 - u * 0.25, y: 1.62 + u * 0.35, z: CZ - 0.15, w: 0.16 * (1 - u * 0.5), h: 0.16 * (1 - u * 0.5), glow: 1.6, soft: true, opacity: 1 - u }); } // sweet breath
   }
   if (id === 5) {
     const [X, Y, Z] = A.table;
     stand(out, cam, W2(EUROM, 15, "euro"), [X - 0.95, 0, Z + 1.9], { mode: "stand", expr: t > sw(2, 17) - L ? "shock" : "nervous", blink: lidAt(t, 15), facing: 1, prop: "palm" });
-    for (let k = 0; k < 5; k++) { const u = (t - sw(2, 16) - k * 0.1) / 0.8; if (u > 0 && u < 1) { const c = Math.round(Math.cos(u * 10 + k) * 10) / 10; out.fx.push({ key: `coin${c}`, cw: 200, ch: 200, draw: (p) => fxCoin(p, c), x: X + 0.5 + (k - 2) * 0.15, y: Y + 0.5 + 0.8 * Math.sin(u * Math.PI), z: Z - 0.2, w: 0.14, h: 0.14, glow: 1.15 }); } }
+    for (let k = 0; k < 5; k++) { const u = (t - sw(2, 16) - k * 0.1) / 0.8; if (u > 0 && u < 1) { const c = Math.round(Math.cos(u * 10 + k) * 10) / 10; out.fx.push({ key: `ducat${c}`, cw: 200, ch: 200, draw: (p) => fxCoin(p, c, true), x: X + 0.5 + (k - 2) * 0.15, y: Y + 0.5 + 0.8 * Math.sin(u * Math.PI), z: Z - 0.2, w: 0.14, h: 0.14, glow: 1.15 }); } }
   }
   if (id === 7) {
     const [X, Y, Z] = A.jpier;
@@ -293,7 +295,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 9) {
     const [X, Y, Z] = A.giri;
     stand(out, cam, W2(ZAINAL, 30, "zainal"), [X - 0.65, Y + 0.7, Z - 5.2], { mode: "cross", expr: "smile_closed", blink: lidAt(t, 30), facing: 1 }, 1, {}, front, false);
-    stand(out, cam, W2(TEACHER, 31, "teacher"), [X + 0.65, Y + 0.7, Z - 5.4], { mode: "cross", expr: "smile", blink: lidAt(t, 31), facing: -1, prop: "palm" }, 1, {}, front, false);
+    stand(out, cam, W2(TEACHER, 31, "teacher"), [X + 0.65, Y + 0.7, Z - 5.4], { mode: "cross", expr: "smile_closed", blink: lidAt(t, 31), facing: -1 }, 1, {}, front, false);
+    out.fx.push({ key: "mat", cw: 512, ch: 256, draw: fxMat, x: X, y: Y + 0.72, z: Z - 5.3, w: 2.6, h: 1.1, flat: true });
   }
   if (id === 10) {
     const [X, Y, Z] = A.balai, py = Y + 1.4 + 0.4;
@@ -304,16 +307,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 11) for (let i = 0; i < 4; i++) stand(out, cam, W2(PSOLDIER(i), 40 + i, "ps" + i), [FORT[0] - 9 + i * 6, FORT[1] + 7.0, FORT[2] - 22.6], { mode: "stand", expr: "stern", blink: lidAt(t, 40 + i) }, 1, {}, front, false);
   if (id === 12) {
     const [X, , Z] = ROOM, gone = t > sw(6, 11) - L;
-    if (!gone) stand(out, cam, W2(HAIRUN, 45, "hairun"), [X - 1.0, 0, Z + 0.2], { mode: "sit", expr: "smile", blink: lidAt(t, 45), facing: 1 }, 1, {}, front, false);
-    else out.fx.push({ key: "turban", cw: 300, ch: 220, draw: fxTurban, x: X - 0.62, y: 0.91, z: Z, w: 0.5, h: 0.37 }); // his turban left on the table
-    stand(out, cam, W2(CAPTAIN, 46, "captain"), [X + 1.0, 0, Z + 0.2], { mode: "sit", expr: gone ? "stern" : "smile_closed", blink: lidAt(t, 46), facing: -1 }, 1, {}, front, false);
+    if (!gone) stand(out, cam, W2(HAIRUN, 45, "hairun"), [X - 1.0, 0, Z + 0.2], { mode: "sit", expr: "smile_closed", blink: lidAt(t, 45), facing: 1 }, 1, {}, front, false);
+    else out.fx.push({ key: "turban2", cw: 300, ch: 220, draw: fxTurban, x: X - 0.55, y: 0.9, z: Z - 0.15, w: 0.44, h: 0.32 }); // his turban left on the table
+    stand(out, cam, W2(CAPTAIN, 46, "captain"), [X + 1.0, 0, Z + 0.2], { mode: "sit", expr: gone ? "stern" : "smile_closed", blink: lidAt(t, 46), facing: -1 }, 0.96, {}, front, false);
     const ph = Math.round(((t * 3) % 1) * 12) / 12;
     if (!gone || t < sw(6, 11) + 0.15) out.fx.push({ key: `torch${ph}`, cw: 200, ch: 300, draw: (p) => fxTorch(p, ph), x: X, y: 1.05, z: Z, w: 0.1, h: 0.15, glow: 2.2 });
     if (gone) smoke(X, 1.02, Z, 2, 0.12, 0);
   }
   if (id === 13) {
-    stand(out, cam, W2(CAPTAIN, 46, "captain"), [FORT[0] + 2, FORT[1] + 7.0, FORT[2] - 22.6], { mode: "stand", expr: "grin", blink: lidAt(t, 46), prop: "crossed" }, 1, {}, front, false);
-    stand(out, cam, W2(PSOLDIER(1), 41, "ps1"), [FORT[0] - 1.2, FORT[1] + 7.0, FORT[2] - 22.4], { mode: "stand", expr: "laugh", blink: lidAt(t, 41) }, 1, {}, front, false);
+    stand(out, cam, W2(CAPTAIN, 46, "captain"), [FORT[0] + 2, FORT[1] + 7.0, FORT[2] - 22.6], { mode: "stand", expr: "smile_closed", blink: lidAt(t, 46), prop: "crossed" }, 1, {}, front, false);
+    stand(out, cam, W2(PSOLDIER(1), 41, "ps1"), [FORT[0] - 1.2, FORT[1] + 7.0, FORT[2] - 22.4], { mode: "stand", expr: "smile_closed", blink: lidAt(t, 41) }, 1, {}, front, false);
   }
   if (id === 14) {
     const sp = SHIP_SEATS.kora0;
@@ -322,7 +325,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   if (id === 15) {
     const surrender = t > sw(9, 9) - L;
-    if (surrender) { const k = smooth((t - sw(9, 9) + L) / 0.6); out.fx.push({ key: `flagW${Math.round(t * 4) % 2}`, cw: 300, ch: 300, draw: (p) => fxFlag(p, Math.round(t * 4) % 2), x: FORT[0] + 23, y: FORT[1] + 8 + 6 * k, z: FORT[2] - 23, w: 4, h: 4 }); }
+    if (surrender) { const k = smooth((t - sw(9, 9) + L) / 0.6); out.fx.push({ key: `flagW${Math.round(t * 4) % 2}`, cw: 300, ch: 300, draw: (p) => fxFlag(p, Math.round(t * 4) % 2), x: FORT[0] + 1.5, y: FORT[1] + 9 + 4 * k, z: FORT[2] - 23.5, w: 7, h: 7 }); }
     for (let i = 0; i < 3; i++) stand(out, cam, W2(PSOLDIER(i), 40 + i, "ps" + i), [FORT[0] - 6 + i * 5, FORT[1] + 7.0, FORT[2] - 22.6], { mode: "stand", expr: surrender ? "dazed" : "nervous", blink: lidAt(t, 40 + i) }, 1, {}, front, false);
   }
   if (id === 17) {
@@ -335,17 +338,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 18) {
     const [X, Y, Z] = A.truck;
     stand(out, cam, W2(TRUCKMAN, 60, "truck"), [X + 0.4, Y + 0.9, Z - 1.5], { mode: "stand", expr: "grin", blink: lidAt(t, 60), prop: "icecream" }, 1, {}, front, false);
-    for (let i = 0; i < 12; i++) stand(out, cam, W2(modern(i + 3), 61 + i, "q" + i), [X + 0.5 + (i % 2) * 0.35, Y + 0.08, Z - 1.9 - i * 0.9], { mode: "stand", expr: i % 3 === 0 ? "nervous" : "pained", blink: lidAt(t, 61 + i), facing: -1, prop: i === 0 ? "icecream" : null });
+    for (let i = 0; i < 12; i++) stand(out, cam, W2(modern(i + 3), 61 + i, "q" + i), [X + 0.5 + (i % 2) * 0.35, Y + 0.08, Z - 1.9 - i * 0.9], { mode: "stand", expr: i % 2 === 0 ? "nervous" : "whistle", blink: lidAt(t, 61 + i), facing: -1, prop: i === 0 ? "icecream" : null }, 0.82);
+    out.fx.push({ key: "sun", cw: 256, ch: 256, draw: (p) => fxGlow(p, "#fff2a0"), x: X - 6, y: Y + 15, z: Z + 30, w: 9, h: 9, glow: 2.2, soft: true, opacity: 1, nofog: true }); // the hottest day
   }
   if (id === 20) {
     const P = rel(A.GROVE, 0, GROUND, 20);
-    for (let i = 0; i < 3; i++) { const x = P[0] - 6 + i * 6, z = P[2] - 6 + (i % 2) * 2; stand(out, cam, W2(DUTCH(i), 70 + i, "nl" + i), [x, P[1], z], { mode: "stand", expr: "stern", blink: lidAt(t, 70 + i), prop: "torch", facing: i === 1 ? 0 : i ? -1 : 1 });
-      flame(x + 0.55, P[1] + 2.3, z, 0.6, i); }
+    for (let i = 0; i < 3; i++) { const x = P[0] - 1.15 + i * 1.15, z = P[2] - 13.2 + (i % 2) * 1.0; stand(out, cam, W2(DUTCH(i), 70 + i, "nl" + i), [x, P[1], z], { mode: "stand", expr: "stern", blink: lidAt(t, 70 + i), prop: "torch", facing: i === 1 ? 0 : i ? -1 : 1 });
+      flame(x + 0.5, P[1] + 2.25, z, 0.75, i); }
     for (let i = 0; i < 6; i++) { const x = P[0] - 15 + i * 6, z = P[2] + 8 + (i % 2) * 6, k = smooth((t - S0 - 0.3 - i * 0.25) / 0.6); if (k > 0) { flame(x, P[1] + 4, z, 6 * k, i + 3); smoke(x, P[1] + 8, z, 3, 4, 1); } }
   }
   if (id === 21) {
-    const P = rel(AFO, 2.2, 9, -9.5), u = clamp01((t - S0) / (s.b / FPS - S0));
-    stand(out, cam, W2(POIVRE, 75, "poivre"), [P[0] - 4.5 * u, P[1], P[2] - 1.2 * u], { mode: "stroll", phase: Math.round(((t * 1.4) % 1) * 30) / 30, expr: t > sw(13, 12) - L ? "grin" : "nervous", blink: lidAt(t, 75), prop: "pot", facing: 1 });
+    const P = rel(AFO, 3.15, 9, -23), u = clamp01((t - S0) / (s.b / FPS - S0));
+    stand(out, cam, W2(POIVRE, 75, "poivre"), [P[0] - 1.0 * u, P[1], P[2] - 0.3 * u], { mode: "stroll", phase: Math.round(((t * 1.4) % 1) * 30) / 30, expr: t > sw(13, 12) - L ? "grin" : "nervous", blink: lidAt(t, 75), prop: "pot", facing: 1 });
     out.fx.push({ key: "moon", cw: 256, ch: 256, draw: (p) => fxGlow(p, "#f6f0d8"), x: P[0] - 60, y: P[1] + 70, z: P[2] + 160, w: 30, h: 30, glow: 1.6, soft: true, opacity: 1, nofog: true });
   }
   if (id === 22) {
@@ -355,18 +359,26 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 23) {
     const [X, Y, Z] = A.bench;
     stand(out, cam, W2(SMOKER, 85, "smoker"), [X, Y + 0.2, Z - 0.1], { mode: "sit", expr: t > sw(14, 13) - L ? "smile_closed" : "smile", blink: lidAt(t, 85), prop: "kretek", facing: -1 }, 1, {}, front, false);
-    const ex = X + 0.35, ey = Y + 1.62;
-    for (let k = 0; k < 4; k++) { const a = (t * 0.35 + k / 4) % 1; out.fx.push({ key: `smk0${k}`, cw: 256, ch: 256, draw: (p) => fxSmoke(p, 0, k), x: ex + a * 0.5 + 0.1 * Math.sin(a * 6 + k), y: ey + a * 1.4, z: Z - 0.2, w: 0.2 + a * 0.6, h: 0.2 + a * 0.6, soft: true, opacity: 0.55 * (1 - a) }); }
+    const ex = X - 0.5, ey = Y + 1.02; // the kretek tip (screen-right of him)
+    for (let k = 0; k < 4; k++) { const a = (t * 0.35 + k / 4) % 1; out.fx.push({ key: `smk1${k}`, cw: 256, ch: 256, draw: (p) => fxSmoke(p, 1, k), x: ex - a * 0.25 + 0.08 * Math.sin(a * 6 + k), y: ey + a * 0.9, z: Z - 0.2, w: 0.12 + a * 0.4, h: 0.12 + a * 0.4, soft: true, opacity: 0.7 * (1 - a) }); }
     if (Math.floor(t * 7) % 3 === 0) out.fx.push({ key: "crk", cw: 500, ch: 500, draw: (p) => fxBurst(p, 0.4, "#ffb04a", 6, 20, 160), x: ex, y: ey, z: Z - 0.25, w: 0.1, h: 0.1, glow: 2 });
   }
   return out;
 };
 /** the talks room inside the fort (a small interior set far from the island) */
 export const ROOM: V3 = [-12000, 0, 800];
-/** Hairun's white turban (domed wraps, gold band) lying on the table */
+/** woven pandan mat (seen from above when flat) */
+const fxMat = (p: Pen) => { p.ol = 5; p.poly([[16, 16], [496, 16], [496, 240], [16, 240]], "#c9a86a", 6); for (let k = 1; k < 12; k++) p.stroke([[16 + k * 40, 20], [16 + k * 40, 236]], 3, "#a8884e"); p.poly([[30, 30], [482, 30], [482, 226], [30, 226]], null, 3); };
+/** Hairun's white turban left upright on the table, exactly as he wore it: one rounded wrapped dome, diagonal folds,
+ *  the thin gold band at its base (no gaps, no knob: a split dome read as a burger); canvas 300 x 220 */
 const fxTurban = (p: Pen) => {
-  p.ol = 6; p.ell(150, 170, 128, 40, "#e9e4d6", 6); p.ell(150, 120, 112, 86, "#f8f6ef", 6, 180, 360); p.ell(150, 150, 118, 30, "#f8f6ef", 0);
-  for (const [cy, rx, ry] of [[150, 108, 56], [132, 96, 46], [114, 76, 32]] as const) p.arc(150, cy, rx, ry, 200, 330, 4, "#cfc8b8");
-  p.band([[38, 160], [262, 160]], "#d9b04a", 13, 3); p.ell(150, 40, 26, 10, "#d9b04a", 4);
+  p.ol = 6;
+  p.ell(150, 186, 122, 20, "#5a4a3a", 0); // contact shadow
+  const dome: [number, number][] = [];
+  for (let i = 0; i <= 24; i++) { const a = Math.PI * (i / 24); dome.push([150 - 118 * Math.cos(a), 178 - 132 * Math.pow(Math.sin(a), 0.75)]); }
+  for (let i = 1; i < 12; i++) { const x = 268 - (236 * i) / 12; dome.push([x, 178 + 6 * Math.sin((Math.PI * i) / 12)]); }
+  p.poly(dome, "#f8f6ef", 6);
+  for (const k of [0, 1, 2, 3]) p.stroke([[50 + k * 30, 170], [96 + k * 34, 110 - k * 10], [170 + k * 22, 66 + k * 8]], 4, "#cfc8b8");
+  p.stroke([[38, 168], [150, 182], [262, 168]], 9, "#d9b04a");
 };
 export { fxBurst, clamp01, backOut, FPS, TERNATE, ISLES, ST, sw, PORT, MALACCA, PIER_Y, GROUND };

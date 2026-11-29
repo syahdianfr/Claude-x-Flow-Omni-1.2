@@ -95,10 +95,11 @@ export class World {
     for (const k of ["dhow", "junk", "indian"] as ShipKind[]) for (let i = 0; i < 6; i++) { const sh: Ship = ship(k); sh.g.visible = false; R.add(sh.g); this.ships[k].push(sh); }
     for (let i = 0; i < 2; i++) { const g = carrack(); g.visible = false; R.add(g); this.ships.carrack.push({ g, full: g.children[g.children.length - 1], limp: null, seats: [V(0, 3.2, 8)] }); }
     for (let i = 0; i < 10; i++) { const g = korakora(); g.visible = false; R.add(g); this.ships.kora.push({ g, full: null, limp: null, seats: [V(0, 1.25, -8.2), V(2.6, 1.25, -4), V(-2.6, 1.25, -1.5)] }); }
+    for (const list of Object.values(this.ships)) for (const sh of list) sh.g.traverse((o) => { (o as THREE.Mesh).receiveShadow = false; });
     this.scale = balance(0); this.scale.position.set(A.table[0] + 0.4, A.table[1] - 0.05, A.table[2] - 0.1); this.scale.scale.setScalar(0.9); R.add(this.scale);
     // map lamps: Ternate first, then every island of the realm outward (by distance)
     const isl = this.sets.islets.map(([lo, la]) => ({ lo, la, d: Math.hypot(lo - 127.33, la - 0.79) })).sort((p, q) => p.d - q.d);
-    const t0 = sw(9, 11), t1 = (SHOTS[15].b / FPS) - 0.4;
+    const t0 = sw(9, 11), t1 = (SHOTS[15].b / FPS) - 0.75;
     isl.forEach((p, i) => this.dots.push({ p: this.sets.mapXZ(p.lo, p.la), t0: t0 + (t1 - t0) * (i / Math.max(1, isl.length - 1)) ** 0.8, big: i === 0 }));
   }
 
@@ -129,6 +130,7 @@ export class World {
     const sunDir = this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    if (id === 12) { const k = smooth((t - (sw(6, 11) - 0.05)) / 0.3); if (k > 0) { this.hemi.intensity *= 1 - 0.5 * k; this.sun.intensity *= 1 - 0.75 * k; this.hemi.color.lerp(new THREE.Color("#6a7ab0"), 0.6 * k); } } // the candle is out
     this.sun.castShadow = s.light !== "night" && s.light !== "interior";
     const Rr = THREE.MathUtils.clamp(dist * 1.2 + 8, 14, s.set === "map" ? 400 : 200);
     this.sun.position.copy(focus).addScaledVector(sunDir, 600); this.sun.target.position.copy(focus);
@@ -242,7 +244,7 @@ export class World {
       const k = smooth((t - d.t0) / 0.35);
       if (k <= 0) continue;
       const pop = d.big ? backOut(clamp01((t - d.t0) / 0.35)) : k;
-      const w = (d.big ? 6.0 : 3.0) * pop;
+      const w = (d.big ? 30.0 : 13.0) * pop;
       out.push({ key: d.big ? "dotBig" : "dot", cw: 256, ch: 256, draw: (p) => fxLamp(p, d.big), x: d.p[0], y: 1.2, z: d.p[2], w, h: w, flat: true, soft: true, opacity: 1, glow: d.big ? 1.7 : 1.35, nofog: true });
     }
   }

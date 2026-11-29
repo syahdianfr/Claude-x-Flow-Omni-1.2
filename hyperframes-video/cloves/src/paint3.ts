@@ -194,6 +194,13 @@ export const mapLandTex = () => ctex("mapland", 1024, 1024, (g, r) => {
 });
 export const tex = THREE; // keep the three import used for type-only consumers
 /** dried cloves spread on a tarp: thousands of small dark-brown nail shapes with round heads */
+/** painted jungle slope: canopy crowns in three greens, darker ravines running down (u = around, v = down) */
+export const jungleTex = () => ctex("jungle", 1024, 1024, (g, r) => {
+  const S = 1024; g.fillStyle = "#4e8c4c"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 9; i++) { let x = U(r, 0, S); const w = U(r, 14, 30); g.strokeStyle = "rgba(34,74,52,0.5)"; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x, -10); for (let y = 30; y <= S + 40; y += 40) { x += U(r, -12, 12); g.lineTo(x, y); } g.stroke(); }
+  const greens = ["#5c9e54", "#3f7c46", "#6aae5c", "#4a8a4a"];
+  for (let i = 0; i < 900; i++) { const x = U(r, 0, S), y = U(r, 0, S), rr = U(r, 9, 22), c = greens[i % 4]; wrap(S, x, y, 30, (xx, yy) => { g.fillStyle = c; g.beginPath(); g.arc(xx, yy, rr, 0, Math.PI * 2); g.fill(); g.fillStyle = "rgba(255,255,220,0.18)"; g.beginPath(); g.arc(xx - rr * 0.3, yy - rr * 0.3, rr * 0.45, 0, Math.PI * 2); g.fill(); }); }
+});
 export const cloveTarpTex = () => ctex("cloveTarp", 1024, 1024, (g, r) => {
   // stylised (oversized) drying cloves: reddish-brown sticks with a darker round head, raked into soft rows
   const S = 1024; g.fillStyle = "#4a2a1c"; g.fillRect(0, 0, S, S);

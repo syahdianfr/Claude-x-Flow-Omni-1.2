@@ -100,11 +100,12 @@ export const fxWayang = (p: Pen, t: number, scene: 0 | 1) => {
 };
 
 /** Chinese cash coin (round, square hole) spinning: s = 1 face-on .. 0 edge-on; canvas 200 x 200 */
-export const fxCoin = (p: Pen, s: number) => {
+export const fxCoin = (p: Pen, s: number, round = false) => {
   const w = Math.max(0.12, Math.abs(s)) * 80;
   p.ol = 5;
   p.poly(ell(100, 100, w, 80), "#d4a640", 5);
   p.poly(ell(100, 100, w * 0.8, 64), null, 2.5);
+  if (round) { if (Math.abs(s) > 0.3) p.poly(ell(100, 100, w * 0.42, 34), "#e8c45a", 2); return; } // European ducat
   if (Math.abs(s) > 0.3) p.poly([[100 - w * 0.22, 82], [100 + w * 0.22, 82], [100 + w * 0.22, 118], [100 - w * 0.22, 118]], "#7a5a2a", 3);
 };
 /** monsoon wind streaks (curved white strokes), u = phase; canvas 800 x 300 */

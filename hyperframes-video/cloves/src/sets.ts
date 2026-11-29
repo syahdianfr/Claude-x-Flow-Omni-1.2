@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { Batch, V, box, plan, cyl, col, lam, unlit } from "./geo";
 import { rep } from "./paint";
-import { groundTex, mapLandTex, cloveTarpTex } from "./paint3";
+import { groundTex, mapLandTex, cloveTarpTex, jungleTex } from "./paint3";
 import {
   MAT, m4, palm, banana, bush, stiltHouse, masjidJawa, balai, payung, pier, stall, sack, basket, frustum4, tajug,
   cloveTree, oldCloveTree, volcano, fort, iceTruck, cloveTarp, House,
@@ -35,13 +35,14 @@ export type Sets = Record<string, THREE.Group> & { cannons: THREE.Object3D[]; ma
 
 export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): Sets => {
   const mk = () => { const g = new THREE.Group(); root.add(g); return g; };
-  const forest = phMat("leaves", 40, 30, "#9fd08a"), rockM = phMat("volc", 30, 10, "#b9a89a");
+  const forest = lam("jungleSlope", () => ({ map: rep(jungleTex(), 22, 1) })), rockM = phMat("volc", 12, 3, "#b9a89a");
+  const noShadow = (bb: Batch, parent: THREE.Object3D) => { const g = bb.build(new THREE.Group(), false); g.traverse((o) => { (o as THREE.Mesh).receiveShadow = false; }); parent.add(g); };
   // ======== TERNATE ========
   const ternate = mk(), b = new Batch(), [TX, , TZ] = TERNATE;
   groundPoly(b, rect(TX - 900, TZ + 12, TX + 900, TZ + 420), GROUND, phMat("grass", 1, 1, "#d6efb2"), 3, 10);
   groundPoly(b, rect(TX - 900, TZ - 4, TX + 900, TZ + 14), GROUND - 0.05, phMat("sand", 1, 1, "#fff3d8"), 3, 6);
   b.add(plan(rect(TX - 900, TZ - 14, TX + 900, TZ - 3), -1.5, 0.35), lam("shallowT", () => ({ color: "#e2cf9e" })));
-  volcano(b, TX, TZ + 1350, 1000, 760, forest, rockM);
+  { const bvo = new Batch(); volcano(bvo, TX, TZ + 1350, 1000, 760, forest, rockM); noShadow(bvo, ternate); }
   // village on the coastal plain, the kedaton and the sultan's mosque behind, the fort by the shore to the west
   const houses: [number, number, number][] = [[-40, 40, 0.1], [-20, 56, -0.1], [10, 44, 0.2], [30, 60, 0], [50, 40, -0.2], [70, 56, 0.1], [-60, 64, 0.2],
     [90, 44, 0], [110, 62, -0.1], [-30, 84, 0], [20, 90, 0.15], [60, 92, -0.1], [100, 88, 0.1], [-70, 96, 0], [130, 40, 0.1], [150, 70, -0.1]];
@@ -49,7 +50,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
   balai(b, TX + 20, GROUND, TZ + 150, Math.PI);
   for (const sx of [-1, 1]) payung(b, TX + 20 + sx * 5.2, GROUND + 1.4, TZ + 145.5, 3.4);
   masjidJawa(b, TX + 70, GROUND, TZ + 140, Math.PI, 1.1, 4, "ijuk", MAT.white());
-  fort(b, TX - 160, GROUND, TZ + 40, phMat("coral", 1, 1, "#fff6ea"), phMat("tiles", 1, 1, "#ffe2d0"));
+  fort(b, TX - 160, GROUND, TZ + 40, phMat("coral", 1, 1, "#fff6ea"), col("#c46a46")); // plain terracotta roofs (tiled texture read as bleachers)
   pier(b, TX + 40, 1.7, TZ + 8, TZ - 40, 3.4);
   for (let i = 0; i < 12; i++) sack(b, TX + 38.6 + (i % 4) * 0.7, 1.7, TZ - 14 - Math.floor(i / 4) * 0.8, "cloves", 0.8);
   for (let i = 0; i < 6; i++) stall(b, TX - 10 + i * 9, GROUND, TZ + 22 + (i % 2) * 3, (hash(i) - 0.5) * 0.4);
@@ -61,7 +62,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
     cloveTree(b, x, GROUND, z, 8 + 4 * hash(i, 13), true, i);
   }
   for (let i = 0; i < 14; i++) banana(b, TX - 100 + hash(i, 14) * 260, GROUND, TZ + 100 + hash(i, 15) * 60, 3.4, hash(i, 16) * 6);
-  b.add(cyl(46, 22, 9, 16).translate(AFO[0], GROUND + 4.5, AFO[2] + 4), phMat("grass", 6, 2, "#cfe8aa")); // the Afo knoll
+  b.add(cyl(46, 22, 9, 16).translate(AFO[0], GROUND + 4.5, AFO[2] + 4), phMat("grass", 6, 2, "#a9d4a0")); // the Afo knoll
   oldCloveTree(b, AFO[0], GROUND + 9, AFO[2]);
   b.build(ternate);
   const cannons: THREE.Object3D[] = [];
@@ -76,7 +77,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
   for (let i = 0; i < 18; i++) place(i % 3 ? "shrub2" : "fern", ternate, TX - 80 + hash(i, 31) * 240, GROUND, TZ + 30 + hash(i, 32) * 90, 1.2 + hash(i, 33));
   // ======== THE FIVE CLOVE ISLANDS (north to south) + Halmahera's coast to the east ========
   const isles = mk(), bi = new Batch(), [IX, , IZ] = ISLES;
-  ISLE_LIST.forEach(([dz, r, h]) => volcano(bi, IX, IZ + dz, r, h, forest, rockM));
+  { const bvo = new Batch(); ISLE_LIST.forEach(([dz, r, h]) => volcano(bvo, IX, IZ + dz, r, h, forest, rockM)); noShadow(bvo, isles); }
   bi.add(new THREE.CylinderGeometry(2600, 3200, 120, 24, 1, false).toNonIndexed().scale(0.5, 1, 1.6).translate(IX + 3600, 50, IZ + 2600), forest);
   bi.build(isles, false);
   // ======== MING PALACE HALL ========
@@ -125,7 +126,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
   bs.build(ice);
   // ======== THE GROVE THE DUTCH BURN ========
   const grove = mk(), bv = new Batch(), [VX, , VZ] = GROVE;
-  volcano(bv, VX, VZ + 420, 360, 140, forest, rockM);
+  { const bvo = new Batch(); volcano(bvo, VX, VZ + 420, 360, 140, forest, rockM); noShadow(bvo, grove); }
   groundPoly(bv, rect(VX - 260, VZ - 4, VX + 260, VZ + 160), GROUND, phMat("grass", 1, 1, "#d6efb2"), 3, 10);
   groundPoly(bv, rect(VX - 260, VZ - 14, VX + 260, VZ - 2), GROUND - 0.05, phMat("sand", 1, 1, "#fff3d8"), 3, 6);
   for (let i = 0; i < 70; i++) { const x = VX - 60 + hash(i, 51) * 120, z = VZ + 8 + hash(i, 52) * 70; if (z < VZ + 26 && Math.abs(x - VX) < 22) continue; cloveTree(bv, x, GROUND, z, 8 + 3 * hash(i, 53), true, 100 + i); }
@@ -153,7 +154,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
   br.add(box(RX, 4.9, RZ, 10, 0.2, 9, 2), MAT.teakD());
   br.add(box(RX, 2.6, RZ + 4.28, 1.4, 1.8, 0.04), unlit("#2a3a5a", 0.9)); // a small high window (night)
   br.add(box(RX, 0.70, RZ, 2.4, 0.08, 1.2, 1), MAT.teak()); for (const sx of [-1.1, 1.1]) for (const sz of [-0.5, 0.5]) br.add(box(RX + sx, 0.34, RZ + sz, 0.08, 0.68, 0.08), MAT.teakD());
-  for (const sx of [-1, 1]) { br.add(box(RX + sx * 1.25, 0.45, RZ + 0.2, 0.6, 0.08, 0.6, 1), MAT.teakD()); } // backless stools: a chair back hid the captain from the 3/4 camera
+  for (const sx of [-1, 1]) br.add(box(RX + sx * 1.22, 0.45, RZ + 0.55, 0.42, 0.08, 0.42, 1), MAT.teakD()); // small stools set behind the sitters (camera side is -x/-z)
   br.add(cyl(0.035, 0.04, 0.24, 10).translate(RX, 0.88, RZ), col("#f2ead8")); br.add(cyl(0.09, 0.11, 0.03, 12).translate(RX, 0.755, RZ), col("#c9a24a")); // candle in a brass holder
   br.build(room, false);
   // ======== MAP OF MALUKU ========

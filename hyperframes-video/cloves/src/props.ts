@@ -578,7 +578,7 @@ export const fort = (b: Batch, x: number, y: number, z: number, wall: THREE.Mate
     else A(box(cx, H / 2, cz, sx, H, sz, 3), wall);
     for (let k = -S / 2 + 1.2; k < S / 2; k += 2.4) { // crenellations
       const px = sx > sz ? cx + k : cx, pz = sx > sz ? cz : cz + k;
-      A(box(px, H + 0.45, pz, sx > sz ? 1.2 : sz + 0.2, 0.9, sx > sz ? sz + 0.2 : 1.2, 3), wall);
+      A(box(px, H + 0.45, pz, sx > sz ? 1.2 : sx + 0.2, 0.9, sx > sz ? sz + 0.2 : 1.2, 3), wall); // merlon: 1.2 along the wall, wall-thick across
     }
   }
   for (const [bx, bz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) { // angle bastions (diamond)
