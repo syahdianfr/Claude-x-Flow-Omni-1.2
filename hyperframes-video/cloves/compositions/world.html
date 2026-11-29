@@ -1,0 +1,155 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #world-gl, #world-over { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #world-over { opacity: 0; }
+    #world-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
+    <div id="world-stage" class="clip" data-start="0" data-duration="77.6" data-track-index="0">
+      <canvas id="world-gl" width="1440" height="2560"></canvas>
+      <canvas id="world-over" width="1440" height="2560"></canvas>
+      <div id="world-flash"></div>
+    </div>
+  </div>
+  <script>
+    // ===== The camera of "The Clove Island", directed in HyperFrames =====
+    // One GSAP timeline per shot (nested in this scene's timeline at the shot's first frame, crossfades included).
+    // Each shot animates its own camera proxy: pos / look / fov / roll keys (glides are smootherstep-like eases,
+    // cuts are sets), a linear push-in k1 so no hold is ever static, punch-ins k2 on key words and impact kicks.
+    // Times are VO seconds (shorts/nusantara/voice/words.json at 1.3x). The three.js world draws whatever the
+    // timeline says in the hf-seek listener (assets/js/world.js, built from src/). Key times come from NUS.sw (VO word onsets).
+    const N = window.NUS, A = N.A, F = N.FPS;
+    const R = (o, x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
+    const GLIDE = "power2.inOut";
+    const tl = gsap.timeline({ paused: true });
+    const P = {}, CT = {};
+    const st = (k) => ({ px: k.pos[0], py: k.pos[1], pz: k.pos[2], lx: k.look[0], ly: k.look[1], lz: k.look[2], fov: k.fov, roll: k.roll });
+    /** keys: [{t, pos, look, fov?, roll?, dur?, cut?, ease?}] (missing fields carry over); push: per-frame dolly rate;
+     *  punches: [[t, extraRate, frames]]; kicks: [[t, gain]] */
+    function shot(id, keys, push = 0.0022, punches = [], kicks = []) {
+      const [fa, fb] = N.shotSpan(id), t0 = fa / F, dur = (fb - fa) / F;
+      const p = (P[id] = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0, fov: 40, roll: 0, k1: 1, k2: 1, kick: 0 });
+      const ct = (CT[id] = gsap.timeline());
+      let prev = { fov: 40, roll: 0, ...keys[0] };
+      ct.set(p, st(prev), 0);
+      for (const k0 of keys.slice(1)) {
+        const k = { ...prev, ...k0 }, at = Math.max(0, k.t - t0);
+        if (k.cut) ct.set(p, st(k), at);
+        else ct.fromTo(p, st(prev), { ...st(k), duration: k.dur ?? 0.8, ease: k.ease ?? GLIDE, immediateRender: false }, at);
+        prev = k;
+      }
+      ct.fromTo(p, { k1: 1 }, { k1: Math.exp(-push * (fb - fa)), duration: dur, ease: "none" }, 0);
+      let prod = 1;
+      for (const [tp, extra, n] of punches) {
+        const from = prod; prod *= Math.exp(-extra * n);
+        ct.fromTo(p, { k2: from }, { k2: prod, duration: n / F, ease: "sine.inOut", immediateRender: false }, Math.max(0, tp - t0));
+      }
+      for (const [tk, g] of kicks) {
+        for (let n = 0; n <= 7; n++) ct.set(p, { kick: n < 7 ? g * (n % 2 ? -1 : 1) * (1 - n / 7) ** 1.5 : 0 }, Math.max(0, tk - t0) + n / F);
+      }
+      ct.set(p, {}, dur); // the shot timeline spans the whole shot
+      tl.add(ct, t0);
+    }
+    /** camera state of shot id at frame f (seeks only that shot's timeline) */
+    function camOf(id, f) {
+      const [fa] = N.shotSpan(id), p = P[id];
+      CT[id].seek(Math.max(0, (f - fa) / F), false);
+      const k = p.k1 * p.k2, look = [p.lx, p.ly, p.lz], pos = [p.px, p.py, p.pz];
+      const fov = (360 / Math.PI) * Math.atan(Math.tan((p.fov * Math.PI) / 360) * k); // push-in = slow zoom
+      if (!p.kick) return { pos, look, fov, roll: p.roll };
+      const d = [look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]], L = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;
+      const m = (3 / 640) * Math.tan((p.fov * Math.PI) / 360) * L * p.kick;
+      return { pos, look: [look[0] - (d[2] / h) * m, look[1] + 0.6 * m, look[2] + (d[0] / h) * m], fov, roll: p.roll + p.kick * 0.004 };
+    }
+
+    const T0 = (id) => N.SHOTS[id - 1].a / F, sw = N.sw;
+    const TR = A.TERNATE, IS = A.ISLES, CH = A.CHINA, EU = A.EUROPE, GI = A.giri, BL = A.balai, FT = A.FORT, RM = A.ROOM, MK = A.market;
+    const JP = A.jpier, MP = A.mPier, TK = A.truck, GV = A.GROVE, AF = A.AFO, TP = A.tarps, BN = A.bench, MAPC = A.MAP;
+    // Axis note: looking toward +z, world +x is screen-left; looking toward -z, +x is screen-right.
+    // 1 one island ten kilometres across: Gamalama rising out of the sea, the town at its foot
+    shot(1, [
+      { t: 0, pos: R(TR, 420, 260, -2700), look: R(TR, 0, 300, 900), fov: 42, roll: 0.0 },
+      { t: 0.2, dur: sw(0, 13) - 0.2, ease: "sine.inOut", pos: R(TR, 360, 200, -2300), look: R(TR, 0, 280, 900) },
+    ], 0.0012);
+    // 2 a dried flower bud: the clove branch, a picker, the dried clove pops
+    shot(2, [{ t: T0(2), pos: R(TR, -100, 2.9, 175.8), look: R(TR, -100, 2.7, 180.0), fov: 40, roll: 0.02 }], 0.0026, [[sw(0, 16), 0.006, 14]]);
+    // 3 one of only five islands: the chain from the west, a lamp on each
+    shot(3, [
+      { t: T0(3), pos: R(IS, -2700, 1150, -1300), look: R(IS, 200, 200, 2300), fov: 46, roll: 0.0 },
+      { t: T0(3) + 0.3, dur: 2.6, ease: "sine.inOut", pos: R(IS, -2500, 1050, -1000), look: R(IS, 200, 200, 2300) },
+    ], 0.0012);
+    // 4 Ming court: a courtier sweetens his breath before he bows to the emperor
+    shot(4, [
+      { t: T0(4), pos: R(CH, 1.4, 1.6, -3.4), look: R(CH, 0.2, 2.3, 6.0), fov: 42, roll: 0.0 },
+      { t: sw(2, 9), dur: 0.8, pos: R(CH, 1.1, 1.7, -2.4), look: R(CH, 0.1, 2.4, 6.0), fov: 40 },
+    ], 0.0022);
+    // 5 in Europe: the merchant, the scale, gold on the other pan
+    shot(5, [{ t: T0(5), pos: R(EU, 0.5, 1.5, -2.3), look: R(EU, 0.2, 1.2, 1.9), fov: 40, roll: 0.03 }], 0.0026, [[sw(2, 17), 0.007, 14]]);
+    // 6 ships from Java, Malacca, Gujarat sail east, Ternate ahead
+    shot(6, [
+      { t: T0(6), pos: R(TR, 40, 7.5, -262), look: R(TR, 40, 36, 300), fov: 42, roll: -0.02 },
+      { t: T0(6) + 0.05, dur: 4.6, ease: "none", pos: R(TR, 40, 7.5, -262 + 27.6), look: R(TR, 40, 36, 327.6) },
+    ], 0.0014);
+    // 7 Javanese middlemen count their profit on the pier
+    shot(7, [{ t: T0(7), pos: R(JP, 0.3, 1.3, 7.6), look: R(JP, 0, 0.95, -0.4), fov: 38, roll: 0.02 }], 0.0024);
+    // 8 Malacca taxes every sack: the harbourmaster takes his coin as the porters pass
+    shot(8, [{ t: T0(8), pos: R(MP, 0.4, 1.35, 8.2), look: R(MP, -0.1, 0.9, -0.4), fov: 38, roll: -0.02 }], 0.0024);
+    // 9 he studies Islam in Java: Giri at dawn, the ruler of Ternate and his teacher
+    shot(9, [{ t: T0(9), pos: R(GI, 0.4, 1.7, -11.5), look: R(GI, 0, 1.4, -4.0), fov: 40, roll: 0.0 }], 0.0022);
+    // 10 clove money turns the island into a sultanate
+    shot(10, [
+      { t: T0(10), pos: R(BL, 0.8, 2.6, -8.0), look: R(BL, 0, 2.8, 1.2), fov: 36, roll: 0.0 },
+      { t: T0(10) + 0.6, dur: 0.8, pos: R(BL, 0.5, 2.6, -7.0), look: R(BL, 0, 2.9, 1.2), fov: 35, roll: 0.03 },
+    ], 0.0022);
+    // 11 the Portuguese arrive and build a fort
+    shot(11, [{ t: T0(11), pos: R(FT, -30, 9, -150), look: R(FT, -8, 7, 0), fov: 42, roll: 0.02 }], 0.0016);
+    // 12 1570, the peace talks; then the empty seat
+    shot(12, [{ t: T0(12), pos: R(RM, 0.2, 1.5, -6.0), look: R(RM, 0, 1.05, 0.3), fov: 44, roll: 0.0 }], 0.0022, [[sw(6, 11), 0.006, 14]]);
+    // 13 luckily for the Portuguese: the captain on his wall
+    shot(13, [{ t: T0(13), pos: R(FT, 2.0, 10.4, -30.5), look: R(FT, 1.4, 8.6, -22.6), fov: 38, roll: 0.03 }], 0.0024);
+    // 14 unluckily: Baabullah on the prow of his kora-kora, the fleet behind
+    shot(14, [
+      { t: T0(14), pos: R(TR, -57.4, 1.9, -97.0), look: R(TR, -60.8, 3.2, -102.0), fov: 40, roll: 0.04 },
+      { t: T0(14) + 0.05, dur: 3.0, ease: "none", pos: R(TR, -57.4, 1.9, -88.0), look: R(TR, -60.8, 3.2, -93.0) },
+    ], 0.0028, [[sw(8, 5), 0.008, 14]], [[sw(8, 5), 0.8]]);
+    // 15 the five-year siege, then the white flag
+    shot(15, [
+      { t: T0(15), pos: R(FT, 46, 34, -110), look: R(FT, 0, 4, -18), fov: 44, roll: 0.0 },
+      { t: sw(9, 7), dur: 0.9, pos: R(FT, 40, 26, -80), look: R(FT, 14, 8, -22), fov: 40 },
+    ], 0.0014);
+    // 16 seventy-two islands light up
+    shot(16, [{ t: T0(16), pos: R(MAPC, 40, 330, 260), look: R(MAPC, 0, 0, 20), fov: 44 }], 0.0008);
+    // 17 the only supply sets the price: everyone bids for one sack
+    shot(17, [{ t: T0(17), pos: R(MK, 0.4, 2.0, -10.5), look: R(MK, 0, 1.1, 0.2), fov: 44, roll: 0.02 }], 0.0024);
+    // 18 the only ice-cream truck on the hottest day
+    shot(18, [{ t: T0(18), pos: R(TK, 4.6, 2.0, -15.0), look: R(TK, 0.6, 1.7, -3.0), fov: 44, roll: 0.02 }], 0.0022);
+    // 19 Ternate was that truck: ships queue to its pier
+    shot(19, [
+      { t: T0(19), pos: R(TR, 230, 110, -420), look: R(TR, 30, 8, -110), fov: 44 },
+      { t: T0(19) + 0.2, dur: 2.6, ease: "sine.inOut", pos: R(TR, 190, 90, -360), look: R(TR, 30, 8, -100) },
+    ], 0.001);
+    // 20 the Dutch burn the clove trees
+    shot(20, [{ t: T0(20), pos: R(GV, 1.0, 2.8, 1.0), look: R(GV, 0, 3.6, 26), fov: 44, roll: -0.03 }], 0.0022);
+    // 21 the old tree survives; a Frenchman sneaks its seedlings out
+    shot(21, [{ t: T0(21), pos: R(AF, 1.2, 10.6, -22.5), look: R(AF, -0.4, 11.8, -5.0), fov: 46, roll: 0.02 }], 0.0018);
+    // 22 Indonesia grows more cloves than anyone: drying on the road
+    shot(22, [{ t: T0(22), pos: R(TP, 1.5, 4.6, -8.0), look: R(TP, 0, 0.2, -0.5), fov: 46, roll: 0.0 }], 0.0022);
+    // 23 ...and smokes most of them in kretek
+    shot(23, [{ t: T0(23), pos: R(BN, 0.6, 0.85, -3.1), look: R(BN, 0.1, 0.9, -0.1), fov: 38, roll: 0.02 }], 0.0026);
+
+    // the white flash after the hook
+    for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);
+    tl.set("#world-flash", { opacity: 0 }, 0);
+
+    function renderAt(t) { N.render(t, camOf); }
+    window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.world = N.init(document.getElementById("world-gl"), document.getElementById("world-over"), camOf).then(() => {
+      window.__timelines = window.__timelines || {};
+      window.__timelines["world"] = tl;
+      renderAt(0);
+    });
+  </script>
+</template>
