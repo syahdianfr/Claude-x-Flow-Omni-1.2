@@ -331,8 +331,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   if (id === 17) {
     const [X, Y, Z] = A.market;
-    stand(out, cam, W2(ternMan(1), 55, "seller"), [X, Y, Z + 1.2], { mode: "stand", expr: "grin", blink: lidAt(t, 55), prop: "sack" }, 1.15); // the one sack
-    const bidders: [number, number, Outfit][] = [[-1.05, -0.6, ARAB], [1.05, -0.7, GUJ], [-0.55, -2.2, HUI], [0.55, -2.3, localMan(3)], [-1.6, 0.6, PSOLDIER(0)], [1.6, 0.5, localMan(6)]];
+    stand(out, cam, W2(ternMan(1), 55, "seller"), [X - 0.19, Y, Z + 1.2], { mode: "stand", expr: "grin", blink: lidAt(t, 55), prop: "sack" }, 1.15); // the one sack, centred between the two front coins (the camera sits 0.3 off axis)
+    const bidders: [number, number, Outfit][] = [[-1.05, -0.6, ARAB], [1.05, -0.7, GUJ], [-0.7, -2.2, HUI], [0.7, -2.3, localMan(3)], [-1.6, 0.6, PSOLDIER(0)], [1.6, 0.5, localMan(6)]];
     bidders.forEach(([x, z, o], i) => { const up = t > S0 + 0.3 + i * 0.22; stand(out, cam, W2(o, 56 + i, "bid" + i), [X + x, Y, Z + z], { mode: "stand", expr: up ? "grin" : "smile", blink: lidAt(t, 56 + i), prop: up ? "coin" : null, facing: x < 0 ? 1 : -1 });
       if (up) out.fx.push({ key: `coin1`, cw: 200, ch: 200, draw: (p) => fxCoin(p, 1), x: X + x + 0.35 * (x < 0 ? 1 : -1), y: Y + 1.8, z: Z + z, w: 0.17, h: 0.17, glow: 1.15 }); });
   }
