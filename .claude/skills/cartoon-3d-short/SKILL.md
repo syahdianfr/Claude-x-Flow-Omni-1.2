@@ -259,3 +259,29 @@ Project `hyperframes-video/cloves/` (a copy of nusantara), audio + voice in `sho
 - Keep the 55 MB `assets/js/world.js` bundle out of git (rebuild with `./build.sh`).
 - Story-specific traps: a historical murder is shown by absence (an empty seat, the victim's turban left on the table, a
   candle going out), never the act. A volcano island needs a cloud cap or summit wisp, or it reads as a green cone.
+- Verifier traps from the clove short (two Opus rounds; check these on any history short):
+  - Bare masts with yards read as crosses (worst behind a gloating colonial after a Muslim ruler's murder): set the
+    sails, or keep ships out of the frame.
+  - A tiered cone crown with single red dots reads as a Christmas tree: clove (and other fruit) trees get lumpy egg
+    canopies with buds in small clusters.
+  - Flames placed in the background can land exactly on a character's hat: check the projection, put fire in the
+    tree crowns between people, and draw torch flames on the card at the torch tip.
+  - A dropped turban split by a gold band reads as a hamburger: draw it exactly as worn (same dome, wraps, band).
+  - Dotted iket caps + button shirts on everyone read as modern prayer caps / shirts and erase regions: wrapped
+    headcloths, wrap tops (`wrap: true`), robes without buttons; regional headwear (tengkolok for Malacca).
+  - A red pagri + full black beard reads Sikh; a Ming emperor's black cap with a front badge reads police; a black
+    coat + flat cap reads priest; a black Dutch suit + wide hat reads undertaker. Use the period-correct cue
+    (white turban, winged cap, breastplate + morion, white collar + orange sash).
+  - Cloves on a brown tarp read as soil: use the blue plastic tarp (terpal) seen in Indonesian villages, and draw
+    individual buds big in the foreground.
+  - Photo textures tiled over km-scale terrain stripe and moire: paint a cartoon texture (jungleTex) and turn off
+    shadow receiving on huge meshes; flat-faceted curved sails give a sawtooth two-tone edge (smooth normals via
+    mergeVertices before computeVertexNormals).
+  - The vertical frame is narrow: two people at a table never fit side by side; use a 3/4 view with the important
+    one nearer the camera, and keep the camera low enough that the table edge meets chests, not necks.
+  - "Shown by absence" beats need an exposure change the eye notices: a DOM vignette overlay in the composition
+    (`#world-dim`, radial gradient with a pool of light on the empty place) works; dimming scene lights alone did not
+    change the measured brightness (cards are unlit).
+  - Debug tools: `scripts/dbgcam.mjs` (camera override stills) and a pixel/mesh probe found a 3x-scaled Poly Haven
+    rock swallowing the market camera, and a fort merlon bug stretching 46 m across the courtyard.
+  - HyperFrames renders frame 0 before the first seek lands: check it and patch it from frame 1 before muxing.
