@@ -9,7 +9,7 @@ const comp = fs.readFileSync(path.join(root, "compositions/world.html"), "utf8")
 const script = comp.split("<script>")[1].split("</script>")[0];
 const style = comp.split("<style>")[1].split("</style>")[0];
 const html = `<html><head><style>body{margin:0;width:720px;height:1280px;overflow:hidden;position:relative}${style}</style></head><body>
-<div id="root"><canvas id="world-gl" width="720" height="1280"></canvas><canvas id="world-over" width="720" height="1280"></canvas><div id="world-flash"></div></div>
+<div id="root"><canvas id="world-gl" width="720" height="1280"></canvas><canvas id="world-over" width="720" height="1280"></canvas><div id="world-dim"></div><div id="world-flash"></div></div>
 <script src="/assets/lib/gsap.min.js"></script><script src="/assets/js/world.js"></script><script>${script}</script></body></html>`;
 fs.writeFileSync(path.join(root, "dbg_tmp.html"), html);
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200); fs.createReadStream(p).pipe(r); }).listen(8779);

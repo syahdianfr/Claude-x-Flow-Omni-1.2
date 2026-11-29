@@ -48,7 +48,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
     [90, 44, 0], [110, 62, -0.1], [-30, 84, 0], [20, 90, 0.15], [60, 92, -0.1], [100, 88, 0.1], [-70, 96, 0], [130, 40, 0.1], [150, 70, -0.1]];
   houses.forEach(([x, z, yaw], i) => phHouse(b, TX + x, GROUND, TZ + z, Math.PI + yaw, 6 + hash(i, 3) * 1.5, 5));
   balai(b, TX + 20, GROUND, TZ + 150, Math.PI);
-  for (const sx of [-1, 1]) payung(b, TX + 20 + sx * 5.2, GROUND + 1.4, TZ + 145.5, 3.4);
+  payung(b, TX + 20, GROUND + 1.4, TZ + 152.6, 3.4); // the royal parasol behind the throne spot
   masjidJawa(b, TX + 70, GROUND, TZ + 140, Math.PI, 1.1, 4, "ijuk", MAT.white());
   fort(b, TX - 160, GROUND, TZ + 40, phMat("coral", 1, 1, "#fff6ea"), col("#c46a46")); // plain terracotta roofs (tiled texture read as bleachers)
   pier(b, TX + 40, 1.7, TZ + 8, TZ - 40, 3.4);
@@ -69,7 +69,7 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
   for (const [bx, bz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) cannons.push(place("cannon", ternate, FORT[0] + bx * 23, GROUND + 7.6, FORT[2] + bz * 23, 1.6, bz < 0 ? Math.PI : 0));
   // Poly Haven coast-rock fields (~45 x 50 m at scale 1): seaward-facing (yaw ~PI puts their long side in the water),
   // kept off the village, pier and market (a 3x field once swallowed the market camera)
-  for (let i = 0; i < 10; i++) { const x = TX - 430 + i * 95 + hash(i, 21) * 20; if (x > TX - 100 && x < TX + 140) continue;
+  for (let i = 0; i < 10; i++) { const x = TX - 430 + i * 95 + hash(i, 21) * 20; if (x > TX - 300 && x < TX + 200) continue;
     place(i % 2 ? "rocks1" : "rocks2", ternate, x, -0.4, TZ - 16 - hash(i, 22) * 4, 0.9 + 0.4 * hash(i, 23), Math.PI + (hash(i, 24) - 0.5) * 0.6); }
   for (let i = 0; i < 5; i++) place(i % 2 ? "tree1" : "tree2", ternate, TX - 120 + i * 60 + hash(i, 25) * 10, GROUND, TZ + 18 + hash(i, 26) * 8, 1.4, hash(i, 27) * 6);
   for (let i = 0; i < 6; i++) place(i % 2 ? "basket1" : "basket2", ternate, TX + 41.8 + (i % 2) * 0.8, 1.7, TZ - 18 - Math.floor(i / 2) * 0.9, 1.6);
@@ -149,12 +149,12 @@ export const buildSets = (root: THREE.Object3D, maluku: [number, number][][]): S
   // ======== THE TALKS ROOM (inside the fort) ========
   const room = mk(), br = new Batch(), [RX, , RZ] = ROOMP;
   br.add(box(RX, -0.1, RZ, 10, 0.2, 9, 2), phMat("wood", 3, 3, "#f0d8b8"));
-  for (const sx of [-1, 1]) br.add(box(RX + sx * 5, 2.4, RZ, 0.4, 4.8, 9, 2), phMat("coral", 2, 1, "#f6ead8"));
-  br.add(box(RX, 2.4, RZ + 4.5, 10, 4.8, 0.4, 2), phMat("coral", 2, 1, "#f6ead8"));
-  br.add(box(RX, 4.9, RZ, 10, 0.2, 9, 2), MAT.teakD());
+  for (const sx of [-1, 1]) br.add(box(RX + sx * 5, 3.2, RZ - 1, 0.4, 6.4, 12, 2), phMat("coral", 2, 1, "#f6ead8"));
+  br.add(box(RX, 3.2, RZ + 4.5, 10.4, 6.4, 0.4, 2), phMat("coral", 2, 1, "#f6ead8"));
+  br.add(box(RX, 4.9, RZ - 1, 12, 0.3, 13, 2), MAT.teakD()); br.add(box(RX - 1, 2.5, RZ - 6.5, 12, 5.2, 0.4, 2), phMat("coral", 2, 1, "#f6ead8")); // ceiling + a wall behind the camera (no sky through the corner)
   br.add(box(RX, 2.6, RZ + 4.28, 1.4, 1.8, 0.04), unlit("#2a3a5a", 0.9)); // a small high window (night)
   br.add(box(RX, 0.70, RZ, 2.4, 0.08, 1.2, 1), MAT.teak()); for (const sx of [-1.1, 1.1]) for (const sz of [-0.5, 0.5]) br.add(box(RX + sx, 0.34, RZ + sz, 0.08, 0.68, 0.08), MAT.teakD());
-  for (const sx of [-1, 1]) br.add(box(RX + sx * 1.22, 0.45, RZ + 0.55, 0.42, 0.08, 0.42, 1), MAT.teakD()); // small stools set behind the sitters (camera side is -x/-z)
+  for (const sx of [-1, 1]) br.add(box(RX + sx * 0.8, 0.45, RZ + 0.36, 0.42, 0.08, 0.42, 1), MAT.teakD()); // small stools just behind the sitters (hidden by them; empty after)
   br.add(cyl(0.035, 0.04, 0.24, 10).translate(RX, 0.88, RZ), col("#f2ead8")); br.add(cyl(0.09, 0.11, 0.03, 12).translate(RX, 0.755, RZ), col("#c9a24a")); // candle in a brass holder
   br.build(room, false);
   // ======== MAP OF MALUKU ========

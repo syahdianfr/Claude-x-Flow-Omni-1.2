@@ -235,6 +235,7 @@ export class World {
     this.pool.flush();
     for (const a of usedA) a.bind();
     for (const e3 of usedF) e3.bind();
+    if (id === 21) focus.lerp(V(A.AFO[0] + 3.3, A.AFO[1] + 9.9, A.AFO[2] - 23), smooth((t - sw(13, 10)) / 0.6)); // focus pulls to Poivre
     return focus;
   }
 

@@ -202,9 +202,9 @@ export const jungleTex = () => ctex("jungle", 1024, 1024, (g, r) => {
   for (let i = 0; i < 900; i++) { const x = U(r, 0, S), y = U(r, 0, S), rr = U(r, 9, 22), c = greens[i % 4]; wrap(S, x, y, 30, (xx, yy) => { g.fillStyle = c; g.beginPath(); g.arc(xx, yy, rr, 0, Math.PI * 2); g.fill(); g.fillStyle = "rgba(255,255,220,0.18)"; g.beginPath(); g.arc(xx - rr * 0.3, yy - rr * 0.3, rr * 0.45, 0, Math.PI * 2); g.fill(); }); }
 });
 export const cloveTarpTex = () => ctex("cloveTarp", 1024, 1024, (g, r) => {
-  // stylised (oversized) drying cloves: reddish-brown sticks with a darker round head, raked into soft rows
-  const S = 1024; g.fillStyle = "#4a2a1c"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 5200; i++) {
+  // stylised (oversized) cloves spread thin to dry on a blue plastic tarp (terpal), so single buds read against it
+  const S = 1024; g.fillStyle = "#3a6fae"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 2600; i++) {
     const x = U(r, 0, S), y = U(r, 0, S), a = U(r, 0, TAU), L = U(r, 22, 34), row = 0.5 + 0.5 * Math.sin((y / S) * TAU * 6);
     g.strokeStyle = jit(r, row > 0.5 ? "#9a5a36" : "#7e4528", 0.25, 6, 0.2); g.lineWidth = U(r, 5, 7); g.lineCap = "round";
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();

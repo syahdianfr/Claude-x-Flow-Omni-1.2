@@ -99,7 +99,7 @@ export const shotSpan = (id: number): [number, number] => {
   return [s.a - x0 / 2, s.b + x1 / 2];
 };
 // ---------------- lens ----------------
-const DOF_BY_SHOT: Record<number, number> = { 1: 0, 2: 14, 3: 0, 4: 4, 5: 12, 6: 0, 7: 10, 8: 10, 9: 4, 10: 9, 11: 0, 12: 12, 13: 10, 14: 8, 15: 0, 16: 0, 17: 10, 18: 8, 19: 0, 20: 2, 21: 2, 22: 6, 23: 10 };
+const DOF_BY_SHOT: Record<number, number> = { 1: 0, 2: 14, 3: 0, 4: 4, 5: 12, 6: 0, 7: 10, 8: 10, 9: 4, 10: 9, 11: 0, 12: 12, 13: 10, 14: 8, 15: 0, 16: 0, 17: 4, 18: 8, 19: 0, 20: 2, 21: 2, 22: 6, 23: 10 };
 export const dofAt = (id: number, _f: number) => DOF_BY_SHOT[id] ?? 0;
 // legacy constants for the reused Java-port builder
 export const PIERY = PIER_Y;

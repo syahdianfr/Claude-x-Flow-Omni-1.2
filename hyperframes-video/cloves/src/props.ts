@@ -6,7 +6,7 @@
 // plants, a gamelan set and the wayang screen, a modern grand mosque and a soto stall. Everything is low-poly,
 // flat-shaded and two-tone lit so the ink pass can draw its silhouettes and creases.
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, V, box, plan, cyl, col, lam, unlit, quad } from "./geo";
 import { rep } from "./paint";
 import { thatchTex, gedekTex, teakTex, andesiteTex, redBrickTex, plasterTex, sailTex, batikTex, hullTex } from "./paint3";
@@ -365,7 +365,8 @@ export const sailGeo = (pts: THREE.Vector3[], billow: number, n: THREE.Vector3, 
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  g.computeVertexNormals();
+  { const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); const nn = m.toNonIndexed(); g.setAttribute("normal", nn.attributes.normal); g.setAttribute("position", nn.attributes.position); g.setAttribute("uv", nn.attributes.uv); }
+  if (false)   g.computeVertexNormals();
   return g;
 };
 export type ShipKind = "dhow" | "junk" | "indian";
@@ -545,13 +546,12 @@ export const cloveTree = (b: Batch, x: number, y: number, z: number, h: number, 
   const rr = (k: number) => { const v = Math.sin(seed * 91.7 + k * 13.3) * 4375.85; return v - Math.floor(v); };
   b.add(cyl(0.22 * h / 10, 0.14 * h / 10, h * 0.45, 7).translate(x, y + h * 0.22, z), col("#7d7268"));
   const lv = [col("#2f6e3a"), col("#3a7d40"), col("#2a6334")];
-  for (let i = 0; i < 6; i++) {
-    const t = i / 5, r = h * (0.3 - 0.2 * t), cy = y + h * (0.38 + 0.55 * t);
-    b.add(new THREE.IcosahedronGeometry(r, 1).toNonIndexed().scale(1, 0.85, 1).translate(x + (rr(i) - 0.5) * 0.4, cy, z + (rr(i + 7) - 0.5) * 0.4), lv[i % 3]);
-  }
-  if (buds) for (let i = 0; i < 18; i++) {
-    const a = rr(i + 20) * Math.PI * 2, t = rr(i + 40), r = h * (0.3 - 0.2 * t) * 0.95, cy = y + h * (0.38 + 0.55 * t);
-    b.add(new THREE.IcosahedronGeometry(h * 0.018, 0).toNonIndexed().translate(x + Math.cos(a) * r, cy + (rr(i + 60) - 0.5) * h * 0.06, z + Math.sin(a) * r), col(i % 3 ? "#d4554a" : "#e98a6a"));
+  // egg-shaped, lumpy canopy (real clove trees are dense ovals), buds in small clusters at the outer twigs
+  const blobs: [number, number, number, number][] = [[0, 0.52, 0, 0.27], [0.15, 0.46, 0.05, 0.2], [-0.14, 0.47, -0.06, 0.2], [0.02, 0.66, 0.1, 0.23], [-0.06, 0.64, -0.12, 0.21], [0.05, 0.8, 0, 0.17], [0.13, 0.62, -0.1, 0.16], [-0.13, 0.6, 0.12, 0.16]];
+  blobs.forEach(([dx, dy, dz, r], i) => b.add(new THREE.IcosahedronGeometry(h * r, 1).toNonIndexed().scale(1, 1.08, 1).translate(x + h * dx + (rr(i) - 0.5) * 0.3, y + h * dy, z + h * dz + (rr(i + 7) - 0.5) * 0.3), lv[i % 3]));
+  if (buds) for (let i = 0; i < 9; i++) {
+    const a = rr(i + 20) * Math.PI * 2, cy = y + h * (0.58 + 0.24 * rr(i + 40)), r = h * 0.25;
+    for (let k = 0; k < 3; k++) b.add(new THREE.IcosahedronGeometry(h * 0.012, 0).toNonIndexed().translate(x + Math.cos(a) * r + (k - 1) * h * 0.012, cy + (k % 2) * h * 0.014, z + Math.sin(a) * r), col(k === 1 ? "#e0a050" : "#c9503f"));
   }
 };
 /** an ancient clove tree (the Afo legend): massive gnarled trunk, wide spreading crown */

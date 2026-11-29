@@ -551,7 +551,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     if (!imp) for (const sd of [-1, 1]) p.poly(R([[cx + sd * wb * 0.6, yb - ht * 0.62], [cx + sd * (wb + 0.42 * W), yb - ht * 0.72], [cx + sd * (wb + 0.44 * W), yb - ht * 0.48], [cx + sd * wb * 0.6, yb - ht * 0.42]]), c, 2 * u);
     p.shadedFill(capP, c, mul(c, [0.8, 0.8, 0.9]), light, wb, 0.4); p.poly(capP, null, ow);
     if (imp) { // yishan guan: two wings standing up behind the crown, gold edging (no front badge: it read as a police cap)
-      for (const sd of [-1, 1]) p.poly(R([[cx + sd * wb * 0.18, yb - ht * 0.9], [cx + sd * (wb * 0.2 + 0.2 * W), yb - ht * 1.75], [cx + sd * (wb * 0.2 + 0.34 * W), yb - ht * 1.6], [cx + sd * wb * 0.5, yb - ht * 0.8]]), c, 2 * u);
+      for (const sd of [-1, 1]) { const [ex, ey] = R([[cx + sd * (wb * 0.66), yb - ht * 1.3]])[0]; p.ell(ex, ey, 0.065 * W, 0.19 * HH, c, 2 * u, 0, 360, sd * 22); } // two slim upturned wings (yishan guan)
       p.shadedFill(capP, c, mul(c, [0.8, 0.8, 0.9]), light, wb, 0.4); p.poly(capP, null, ow);
       p.band(R([[cx - wb * 0.98, yb - 0.04 * HH], [cx + wb * 0.98, yb - 0.04 * HH]]), "#d9b04a", 3 * u, 0.6 * u); }
   } else if (o.hat === "morion" || o.hat === "flatcap" || o.hat === "widebrim" || o.hat === "tricorne") {
@@ -828,7 +828,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const top: P2 = prop === "rake" ? [hx + 30 * u, hy - 0.9 * HH] : [hx + 6 * u, hy - 0.7 * HH], bot: P2 = prop === "rake" ? [hx - 34 * u, hy + 0.85 * HH] : [hx - 4 * u, hy + 0.4 * HH];
       p.band([bot, top], "#8a6a40", 3.2 * u, 0.8 * u, "round");
       if (prop === "rake") { p.band([[bot[0] - 26 * u, bot[1] + 4 * u], [bot[0] + 26 * u, bot[1] - 2 * u]], "#6a5a4a", 3 * u, 0.8 * u); for (let k = -3; k <= 3; k++) p.stroke([[bot[0] + k * 8 * u, bot[1] + 1 * u], [bot[0] + k * 8 * u, bot[1] + 10 * u]], 2 * u, INK); }
-      else p.poly([[top[0] - 7 * u, top[1] + 6 * u], [top[0] + 7 * u, top[1] + 6 * u], [top[0] + 5 * u, top[1] + 14 * u], [top[0] - 5 * u, top[1] + 14 * u]], "#5a4a3a", 1.4 * u);
+      else { p.poly([[top[0] - 7 * u, top[1] + 6 * u], [top[0] + 7 * u, top[1] + 6 * u], [top[0] + 5 * u, top[1] + 14 * u], [top[0] - 5 * u, top[1] + 14 * u]], "#5a4a3a", 1.4 * u);
+        p.poly([[top[0] - 11 * u, top[1] + 4 * u], [top[0] - 6 * u, top[1] - 18 * u], [top[0], top[1] - 34 * u], [top[0] + 6 * u, top[1] - 16 * u], [top[0] + 11 * u, top[1] + 4 * u]], "#ff8a2a", 1.6 * u); // lit
+        p.poly([[top[0] - 5 * u, top[1] + 2 * u], [top[0], top[1] - 18 * u], [top[0] + 5 * u, top[1] + 2 * u]], "#ffe07a", 0); }
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "pot" && a === arms[arms.length - 1]) {
       const by = hy + 2 * u;
