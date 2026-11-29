@@ -5,3 +5,4 @@ audio/*.wav
 audio/__pycache__/
 preview/*.m4a
 *.mp4
+voice/takes/
