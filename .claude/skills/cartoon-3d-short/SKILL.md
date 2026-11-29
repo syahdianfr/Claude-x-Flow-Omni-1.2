@@ -285,3 +285,17 @@ Project `hyperframes-video/cloves/` (a copy of nusantara), audio + voice in `sho
   - Debug tools: `scripts/dbgcam.mjs` (camera override stills) and a pixel/mesh probe found a 3x-scaled Poly Haven
     rock swallowing the market camera, and a fort merlon bug stretching 46 m across the courtyard.
   - HyperFrames renders frame 0 before the first seek lands: check it and patch it from frame 1 before muxing.
+  - Patching a finished chunk (frame 0, or a shot fixed after its chunk rendered) without breaking the lossless
+    concat: re-encode only that chunk with the x264 options HF wrote into its SEI (`strings c00.mp4 | grep x264`):
+    `-c:v libx264 -preset fast -profile:v high -bf 0 -crf 16 -x264-params aq-mode=3:aq-strength=0.8:threads=2:lookahead-threads=1
+    -pix_fmt yuv420p -color_* bt709 -video_track_timescale 15360`. Compare SPS/PPS (`-bsf:v h264_mp4toannexb`, NAL
+    types 7/8) against the other chunks; identical headers mean `concat -c copy` stays valid. Keep the replaced
+    original under a name outside the `c[0-9]*` glob (e.g. `orig_c02.mp4`).
+  - To fix one shot late, render just that span (`render --start a --end b`, start a few frames early: HF frame 0 is
+    junk) and splice its frames into the chunk with a trim/concat filter at the same encoder settings. The world is
+    stateless in t, so overlap frames match the chunk at ~50 dB PSNR: check that before splicing. HF renders one at a
+    time per account, so a segment render queues behind a running chunk.
+  - Rebuild `world.js` atomically (esbuild to `world.new.js`, then `mv`) if a chunk render is running: later chunks
+    load the new bundle.
+  - A prop placed dead behind a front-facing card reads as growing out of the head (a parasol pole in a turban):
+    offset poles and posts to the side of the shoulder.
