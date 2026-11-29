@@ -165,11 +165,14 @@ export const fxCloveBranch = (p: Pen) => {
   };
   for (const [x, y, a] of [[200, 500, -2.4], [260, 430, 0.4], [330, 380, -2.0], [430, 300, 0.7], [500, 250, -1.9], [560, 200, 0.2]] as const) leaf(x, y, a, 170);
   for (const [cx, cy] of [[300, 330], [470, 190], [620, 120]] as const) {
-    for (let i = 0; i < 9; i++) {
-      const a = -Math.PI / 2 + (i - 4) * 0.28, L = 70 + (i % 3) * 14, bx = cx + Math.cos(a) * L, by = cy + Math.sin(a) * L;
-      p.stroke([[cx, cy + 40], [bx, by + 22]], 6, "#b8584a");
-      p.poly([[bx - 9, by + 24], [bx + 9, by + 24], [bx + 7, by - 6], [bx - 7, by - 6]], "#d4554a", 4);
-      p.ell(bx, by - 10, 11, 11, i % 2 ? "#e98a6a" : "#f0a080", 4);
+    // a dense upright cluster of club-shaped buds: green stalks, red bodies flaring under four sepals, a dark-red ball
+    // of unopened petals on top (no pale round "heads": a loose row of those read as tiny people)
+    for (let i = 0; i < 14; i++) {
+      const a = -Math.PI / 2 + (i - 6.5) * 0.17, L = 46 + (i % 4) * 10, bx = cx + Math.cos(a) * L, by = cy + Math.sin(a) * L;
+      p.stroke([[cx, cy + 30], [bx, by + 26]], 5, "#8aa04a");
+      p.poly([[bx - 4, by + 28], [bx + 4, by + 28], [bx + 9, by - 2], [bx - 9, by - 2]], i % 3 ? "#c9503f" : "#b8462f", 3);
+      p.poly([[bx - 9, by - 1], [bx - 14, by - 13], [bx - 3, by - 5]], "#d86a4a", 2.4); p.poly([[bx + 9, by - 1], [bx + 14, by - 13], [bx + 3, by - 5]], "#d86a4a", 2.4);
+      p.ell(bx, by - 9, 7.5, 7.5, "#97302c", 3);
     }
   }
 };

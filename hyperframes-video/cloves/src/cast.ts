@@ -215,7 +215,7 @@ const BAAB: Outfit = { jacket: "#a8302a", pants: "#3a2a2a", boots: "#4a2a1a", ha
 const WARRIOR = (v: number): Outfit => ({ jacket: ["#3a3030", "#5a2a2a", "#2a3a3a"][v % 3], pants: ["#8a2a2a", "#2a2a3a"][v % 2], boots: "#3a2a1a", hat: "iket", cap: "#b8302a", skin: SK[(v + 1) % 5] });
 const EMPEROR: Outfit = { jacket: "#e3b23c", pants: "#c7902a", boots: "#3a2a1a", dress: "#d9a63a", hat: "imperial", moustache: "#1d1512", skin: "#f0caa0", build: "stout" };
 const COURTIER: Outfit = { jacket: "#a8302a", pants: "#6a2020", boots: "#1d1512", dress: "#9a2a26", hat: "wusha", skin: "#f0caa0" };
-const EUROM: Outfit = { jacket: "#6a4a32", pants: "#3a2a22", boots: "#2a1a14", dress: "#5a2a2a", hat: "flatcap", cap: "#2a2430", beard: "#6a4a30", skin: "#f2c9a8" };
+const EUROM: Outfit = { jacket: "#6a4a32", pants: "#3a2a22", boots: "#2a1a14", dress: "#5a2a2a", hat: "flatcap", cap: "#2a2430", moustache: "#6a4a30", skin: "#f2c9a8" };
 const DUTCH = (v: number): Outfit => ({ jacket: ["#2e3440", "#3a3030", "#4a3a2a"][v % 3], pants: "#5a4a3a", boots: "#2a2424", hat: "widebrim", cap: "#2a2a2e", band: "#e07a2a", moustache: "#5a3a20", skin: "#f2c9a8" });
 const POIVRE: Outfit = { jacket: "#2f4a7a", pants: "#e9e2cf", boots: "#2a2424", hat: "tricorne", skin: "#f2c9a8", buttons: "#e8c45a" };
 const FARMER = (v: number): Outfit => ({ jacket: ["#e8d9b8", "#3e6a8a", "#c25a3a", "#5a7a4a"][v % 4], pants: ["#3a3a4a", "#5a4a3a"][v % 2], boots: "#3a2a22", hat: v % 2 ? "hijab" : "peci", cap: ["#c25a7a", "#1f1c22", "#3f6f8a", "#1f1c22"][v % 4], skin: SK[v % 5] });
@@ -230,8 +230,8 @@ export const shipsFor = (id: number, t: number): ShipPose[] => {
     { kind: "dhow", pos: rel(T, 44, 0, -140 + 6 * u), yaw: Math.PI + 0.05, sail: "full" },
     { kind: "junk", pos: rel(T, 56, 0, -178 + 6 * u), yaw: Math.PI, sail: "full" },
     { kind: "indian", pos: rel(T, 30, 0, -196 + 6 * u), yaw: Math.PI + 0.1, sail: "full" }]; }
-  if (id === 11) { const u = t - SHOTS[10].a / FPS; return [{ kind: "carrack", pos: rel(FORT, -26, -GROUND, -105 + 4 * u), yaw: Math.PI + 0.1, sail: "full" }]; }
-  if (id === 13) return [{ kind: "carrack", pos: rel(FORT, 30, -GROUND, -60), yaw: 0.4, sail: "limp" }];
+  if (id === 11) { const u = t - SHOTS[10].a / FPS; return [{ kind: "carrack", pos: rel(FORT, -36 + 2.2 * u, -GROUND, -100 + 3.3 * u), yaw: Math.PI + 0.6, sail: "full" }]; } // broadside, heading for the shore
+  if (id === 13) return [{ kind: "carrack", pos: rel(FORT, -6, -GROUND, -72), yaw: 1.3, sail: "limp" }];
   if (id === 14) { const u = t - SHOTS[13].a / FPS; for (let i = 0; i < 6; i++) out.push({ kind: "kora", pos: rel(T, -60 - i * 26 + (i % 2) * 8, 0, -110 - (i % 3) * 22 + 3 * u), yaw: Math.PI - 0.1, sail: "full" }); return out; }
   if (id === 15) { for (let i = 0; i < 10; i++) { const a = -Math.PI * 0.95 + (i / 9) * Math.PI * 0.9; out.push({ kind: "kora", pos: [FORT[0] + Math.cos(a) * 48, 0, FORT[2] - 36 + Math.sin(a) * 26], yaw: a + Math.PI / 2, sail: "full" }); } out.push({ kind: "carrack", pos: rel(FORT, 30, -GROUND, -60), yaw: 0.4, sail: "limp" }); return out; }
   if (id === 19) { const u = t - SHOTS[18].a / FPS; const kinds = ["dhow", "junk", "indian", "dhow", "junk", "indian", "dhow", "junk"] as const;
@@ -276,7 +276,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   if (id === 5) {
     const [X, Y, Z] = A.table;
-    stand(out, cam, W2(EUROM, 15, "euro"), [X - 0.4, 0, Z + 1.3], { mode: "stand", expr: t > sw(2, 17) - L ? "shock" : "nervous", blink: lidAt(t, 15), facing: 1, prop: "palm" });
+    stand(out, cam, W2(EUROM, 15, "euro"), [X - 0.95, 0, Z + 1.9], { mode: "stand", expr: t > sw(2, 17) - L ? "shock" : "nervous", blink: lidAt(t, 15), facing: 1, prop: "palm" });
     for (let k = 0; k < 5; k++) { const u = (t - sw(2, 16) - k * 0.1) / 0.8; if (u > 0 && u < 1) { const c = Math.round(Math.cos(u * 10 + k) * 10) / 10; out.fx.push({ key: `coin${c}`, cw: 200, ch: 200, draw: (p) => fxCoin(p, c), x: X + 0.5 + (k - 2) * 0.15, y: Y + 0.5 + 0.8 * Math.sin(u * Math.PI), z: Z - 0.2, w: 0.14, h: 0.14, glow: 1.15 }); } }
   }
   if (id === 7) {
@@ -292,8 +292,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   if (id === 9) {
     const [X, Y, Z] = A.giri;
-    stand(out, cam, W2(ZAINAL, 30, "zainal"), [X - 0.9, Y + 0.7, Z - 5.2], { mode: "cross", expr: "smile_closed", blink: lidAt(t, 30), facing: 1 }, 1, {}, front, false);
-    stand(out, cam, W2(TEACHER, 31, "teacher"), [X + 0.9, Y + 0.7, Z - 5.4], { mode: "cross", expr: "smile", blink: lidAt(t, 31), facing: -1, prop: "palm" }, 1, {}, front, false);
+    stand(out, cam, W2(ZAINAL, 30, "zainal"), [X - 0.65, Y + 0.7, Z - 5.2], { mode: "cross", expr: "smile_closed", blink: lidAt(t, 30), facing: 1 }, 1, {}, front, false);
+    stand(out, cam, W2(TEACHER, 31, "teacher"), [X + 0.65, Y + 0.7, Z - 5.4], { mode: "cross", expr: "smile", blink: lidAt(t, 31), facing: -1, prop: "palm" }, 1, {}, front, false);
   }
   if (id === 10) {
     const [X, Y, Z] = A.balai, py = Y + 1.4 + 0.4;
@@ -304,12 +304,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 11) for (let i = 0; i < 4; i++) stand(out, cam, W2(PSOLDIER(i), 40 + i, "ps" + i), [FORT[0] - 9 + i * 6, FORT[1] + 7.0, FORT[2] - 22.6], { mode: "stand", expr: "stern", blink: lidAt(t, 40 + i) }, 1, {}, front, false);
   if (id === 12) {
     const [X, , Z] = ROOM, gone = t > sw(6, 11) - L;
-    if (!gone) stand(out, cam, W2(HAIRUN, 45, "hairun"), [X - 1.1, 0, Z + 0.2], { mode: "sit", expr: "smile", blink: lidAt(t, 45), facing: 1 }, 1, {}, front, false);
-    else out.fx.push({ key: "turban", cw: 300, ch: 200, draw: fxTurban, x: X - 0.5, y: 0.98, z: Z, w: 0.36, h: 0.24 });
-    stand(out, cam, W2(CAPTAIN, 46, "captain"), [X + 1.1, 0, Z + 0.2], { mode: "sit", expr: gone ? "stern" : "smile_closed", blink: lidAt(t, 46), facing: -1 }, 1, {}, front, false);
+    if (!gone) stand(out, cam, W2(HAIRUN, 45, "hairun"), [X - 1.0, 0, Z + 0.2], { mode: "sit", expr: "smile", blink: lidAt(t, 45), facing: 1 }, 1, {}, front, false);
+    else out.fx.push({ key: "turban", cw: 300, ch: 220, draw: fxTurban, x: X - 0.62, y: 0.91, z: Z, w: 0.5, h: 0.37 }); // his turban left on the table
+    stand(out, cam, W2(CAPTAIN, 46, "captain"), [X + 1.0, 0, Z + 0.2], { mode: "sit", expr: gone ? "stern" : "smile_closed", blink: lidAt(t, 46), facing: -1 }, 1, {}, front, false);
     const ph = Math.round(((t * 3) % 1) * 12) / 12;
-    if (!gone || t < sw(6, 11) + 0.15) out.fx.push({ key: `torch${ph}`, cw: 200, ch: 300, draw: (p) => fxTorch(p, ph), x: X, y: 1.12, z: Z, w: 0.08, h: 0.12, glow: 2.2 });
-    if (gone) smoke(X, 1.05, Z, 2, 0.12, 0);
+    if (!gone || t < sw(6, 11) + 0.15) out.fx.push({ key: `torch${ph}`, cw: 200, ch: 300, draw: (p) => fxTorch(p, ph), x: X, y: 1.05, z: Z, w: 0.1, h: 0.15, glow: 2.2 });
+    if (gone) smoke(X, 1.02, Z, 2, 0.12, 0);
   }
   if (id === 13) {
     stand(out, cam, W2(CAPTAIN, 46, "captain"), [FORT[0] + 2, FORT[1] + 7.0, FORT[2] - 22.6], { mode: "stand", expr: "grin", blink: lidAt(t, 46), prop: "crossed" }, 1, {}, front, false);
@@ -327,8 +327,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   if (id === 17) {
     const [X, Y, Z] = A.market;
-    stand(out, cam, W2(ternMan(1), 55, "seller"), [X, Y, Z + 1.2], { mode: "stand", expr: "grin", blink: lidAt(t, 55), prop: "crossed" });
-    const bidders: [number, number, Outfit][] = [[-1.8, -1.4, ARAB], [1.8, -1.2, GUJ], [-0.9, -2.6, HUI], [0.9, -2.8, localMan(3)], [-2.6, -3.0, PSOLDIER(0)], [2.6, -3.2, localMan(6)]];
+    stand(out, cam, W2(ternMan(1), 55, "seller"), [X, Y, Z + 1.2], { mode: "stand", expr: "grin", blink: lidAt(t, 55), prop: "sack" }); // the one sack
+    const bidders: [number, number, Outfit][] = [[-1.05, -0.6, ARAB], [1.05, -0.7, GUJ], [-0.55, -2.2, HUI], [0.55, -2.3, localMan(3)], [-1.6, 0.6, PSOLDIER(0)], [1.6, 0.5, localMan(6)]];
     bidders.forEach(([x, z, o], i) => { const up = t > S0 + 0.3 + i * 0.22; stand(out, cam, W2(o, 56 + i, "bid" + i), [X + x, Y, Z + z], { mode: "stand", expr: up ? "grin" : "smile", blink: lidAt(t, 56 + i), prop: up ? "coin" : null, facing: x < 0 ? 1 : -1 });
       if (up) out.fx.push({ key: `coin1`, cw: 200, ch: 200, draw: (p) => fxCoin(p, 1), x: X + x + 0.35 * (x < 0 ? 1 : -1), y: Y + 2.25, z: Z + z, w: 0.16, h: 0.16, glow: 1.15 }); });
   }
@@ -363,5 +363,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
 };
 /** the talks room inside the fort (a small interior set far from the island) */
 export const ROOM: V3 = [-12000, 0, 800];
-const fxTurban = (p: Pen) => { p.ol = 6; p.ell(150, 110, 110, 60, "#f8f6ef", 6); p.arc(150, 100, 90, 30, 200, 340, 4, "#c9c4b8"); p.band([[50, 118], [250, 118]], "#d9b04a", 12, 3); };
+/** Hairun's white turban (domed wraps, gold band) lying on the table */
+const fxTurban = (p: Pen) => {
+  p.ol = 6; p.ell(150, 170, 128, 40, "#e9e4d6", 6); p.ell(150, 120, 112, 86, "#f8f6ef", 6, 180, 360); p.ell(150, 150, 118, 30, "#f8f6ef", 0);
+  for (const [cy, rx, ry] of [[150, 108, 56], [132, 96, 46], [114, 76, 32]] as const) p.arc(150, cy, rx, ry, 200, 330, 4, "#cfc8b8");
+  p.band([[38, 160], [262, 160]], "#d9b04a", 13, 3); p.ell(150, 40, 26, 10, "#d9b04a", 4);
+};
 export { fxBurst, clamp01, backOut, FPS, TERNATE, ISLES, ST, sw, PORT, MALACCA, PIER_Y, GROUND };

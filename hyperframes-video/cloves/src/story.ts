@@ -52,22 +52,22 @@ export type ShotDef = { id: number; a: number; b: number; light: Light; set: Set
 // [sentence, offset s] start of each shot (the next shot's start is this one's end)
 const PLAN: [number, number, Light, SetName, Partial<ShotDef>?][] = [
   [0, -0.1, "day", "ternate", { sunAz: 120, fogNear: 600, fogFar: 9000 }], // 1 one island ten kilometres across
-  [0, 99, "day", "ternate", { sunAz: 100 }],                                 // 2 a dried flower bud (resolved below)
+  [0, 99, "day", "ternate", { sunAz: 100, fogNear: 500, fogFar: 8000 }],                                 // 2 a dried flower bud (resolved below)
   [1, -0.1, "day", "isles", { sunAz: 110, fogNear: 1500, fogFar: 16000 }],   // 3 one of only five islands
   [2, -0.1, "interior", "china"],                                           // 4 courtiers sweeten their breath
   [2, 98, "interior", "europe"],                                            // 5 in Europe, a fortune
-  [3, -0.1, "day", "ternate", { sunAz: 90 }],                               // 6 ships from Java, Malacca, Gujarat
+  [3, -0.1, "day", "ternate", { sunAz: 90, fogNear: 500, fogFar: 8000 }],                               // 6 ships from Java, Malacca, Gujarat
   [4, -0.1, "day", "port", { sunAz: 90 }],                                  // 7 Javanese middlemen
   [4, 97, "day", "malacca", { sunAz: 80 }],                                 // 8 Malacca taxes every sack
   [5, -0.1, "dawn", "giri", { sunAz: 140, sunEl: 12, fogNear: 400, fogFar: 9000 }], // 9 studies Islam in Java
-  [5, 96, "day", "ternate", { sunAz: 110 }],                                // 10 clove money -> a sultanate
-  [6, -0.1, "day", "ternate", { sunAz: 80 }],                               // 11 the Portuguese, the fort
+  [5, 96, "day", "ternate", { sunAz: 110, fogNear: 500, fogFar: 8000 }],                                // 10 clove money -> a sultanate
+  [6, -0.1, "day", "ternate", { sunAz: 80, fogNear: 500, fogFar: 8000 }],                               // 11 the Portuguese, the fort
   [6, 95, "interior", "room"],                                              // 12 1570, the talks
-  [7, -0.1, "golden", "ternate", { sunAz: 150, sunEl: 10 }],                // 13 luckily
+  [7, -0.1, "golden", "ternate", { sunAz: 150, sunEl: 10, fogNear: 300, fogFar: 5000 }],                // 13 luckily
   [8, -0.1, "golden", "ternate", { sunAz: 30, sunEl: 9 }],                  // 14 unluckily: Baabullah
-  [9, -0.1, "day", "ternate", { sunAz: 100 }],                              // 15 the five-year siege
+  [9, -0.1, "day", "ternate", { sunAz: 100, fogNear: 500, fogFar: 8000 }],                              // 15 the five-year siege
   [9, 94, "map", "map"],                                                    // 16 seventy-two islands
-  [10, -0.1, "day", "ternate", { sunAz: 90 }],                              // 17 the only supply sets the price
+  [10, -0.1, "day", "ternate", { sunAz: 30, fogNear: 500, fogFar: 8000 }],                              // 17 the only supply sets the price
   [11, -0.1, "day", "ice", { sunAz: 100, sunEl: 66 }],                      // 18 the ice-cream truck
   [11, 93, "day", "ternate", { sunAz: 120, fogNear: 600, fogFar: 9000 }],   // 19 Ternate was that truck
   [12, -0.1, "golden", "grove", { sunAz: 145, sunEl: 10 }],                   // 20 the Dutch burn the trees

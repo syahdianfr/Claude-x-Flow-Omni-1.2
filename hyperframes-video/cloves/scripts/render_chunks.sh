@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")/.."
 HF="node $(cd ../.. && pwd)/.claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.9.104"
 OUT=renders/chunks; mkdir -p "$OUT"
-EDGES=(0 11.9333 23.9 35.8667 47.8 59.7333 71.7)
+EDGES=(0 10.6 21.2333 31.8333 42.4333 53.0667 63.6667)
 LAST=$((${#EDGES[@]}-1)); END=${2:-$LAST}
 for ((i=${1:-0}; i<END; i++)); do
   f=$OUT/c$(printf %02d $i).mp4

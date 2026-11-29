@@ -6,7 +6,7 @@
     #world-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
   </style>
   <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
-    <div id="world-stage" class="clip" data-start="0" data-duration="71.7" data-track-index="0">
+    <div id="world-stage" class="clip" data-start="0" data-duration="63.6667" data-track-index="0">
       <canvas id="world-gl" width="1440" height="2560"></canvas>
       <canvas id="world-over" width="1440" height="2560"></canvas>
       <div id="world-flash"></div>
@@ -85,7 +85,7 @@
       { t: sw(2, 9), dur: 0.8, pos: R(CH, 1.1, 1.7, -2.4), look: R(CH, 0.1, 2.4, 6.0), fov: 40 },
     ], 0.0022);
     // 5 in Europe: the merchant, the scale, gold on the other pan
-    shot(5, [{ t: T0(5), pos: R(EU, 0.5, 1.5, -2.3), look: R(EU, 0.2, 1.2, 1.9), fov: 40, roll: 0.03 }], 0.0026, [[sw(2, 17), 0.007, 14]]);
+    shot(5, [{ t: T0(5), pos: R(EU, 0.3, 1.6, -3.2), look: R(EU, -0.2, 1.35, 1.9), fov: 40, roll: 0.03 }], 0.0026, [[sw(2, 17), 0.007, 14]]);
     // 6 ships from Java, Malacca, Gujarat sail east, Ternate ahead
     shot(6, [
       { t: T0(6), pos: R(TR, 40, 7.5, -262), look: R(TR, 40, 36, 300), fov: 42, roll: -0.02 },
@@ -96,32 +96,32 @@
     // 8 Malacca taxes every sack: the harbourmaster takes his coin as the porters pass
     shot(8, [{ t: T0(8), pos: R(MP, 0.4, 1.35, 8.2), look: R(MP, -0.1, 0.9, -0.4), fov: 38, roll: -0.02 }], 0.0024);
     // 9 he studies Islam in Java: Giri at dawn, the ruler of Ternate and his teacher
-    shot(9, [{ t: T0(9), pos: R(GI, 0.4, 1.7, -11.5), look: R(GI, 0, 1.4, -4.0), fov: 40, roll: 0.0 }], 0.0022);
+    shot(9, [{ t: T0(9), pos: R(GI, 0.3, 1.7, -12.2), look: R(GI, 0, 1.4, -4.0), fov: 40, roll: 0.0 }], 0.0016);
     // 10 clove money turns the island into a sultanate
     shot(10, [
       { t: T0(10), pos: R(BL, 0.8, 2.6, -8.0), look: R(BL, 0, 2.8, 1.2), fov: 36, roll: 0.0 },
       { t: T0(10) + 0.6, dur: 0.8, pos: R(BL, 0.5, 2.6, -7.0), look: R(BL, 0, 2.9, 1.2), fov: 35, roll: 0.03 },
     ], 0.0022);
     // 11 the Portuguese arrive and build a fort
-    shot(11, [{ t: T0(11), pos: R(FT, -30, 9, -150), look: R(FT, -8, 7, 0), fov: 42, roll: 0.02 }], 0.0016);
+    shot(11, [{ t: T0(11), pos: R(FT, -46, 22, -172), look: R(FT, -12, 5, 0), fov: 42, roll: 0.02 }], 0.0016);
     // 12 1570, the peace talks; then the empty seat
-    shot(12, [{ t: T0(12), pos: R(RM, 0.2, 1.5, -6.0), look: R(RM, 0, 1.05, 0.3), fov: 44, roll: 0.0 }], 0.0022, [[sw(6, 11), 0.006, 14]]);
+    shot(12, [{ t: T0(12), pos: R(RM, 4.2, 1.2, -3.0), look: R(RM, 0, 0.88, 0.2), fov: 44, roll: 0.0 }], 0.0012, [[sw(6, 11), 0.004, 14]]); // 3/4 view so both fit the vertical frame
     // 13 luckily for the Portuguese: the captain on his wall
-    shot(13, [{ t: T0(13), pos: R(FT, 2.0, 10.4, -30.5), look: R(FT, 1.4, 8.6, -22.6), fov: 38, roll: 0.03 }], 0.0024);
+    shot(13, [{ t: T0(13), pos: R(FT, 2.4, 8.4, -18.0), look: R(FT, 1.6, 8.0, -22.6), fov: 40, roll: 0.03 }], 0.0022); // from inside the fort: the captain against the sea
     // 14 unluckily: Baabullah on the prow of his kora-kora, the fleet behind
     shot(14, [
       { t: T0(14), pos: R(TR, -57.4, 1.9, -97.0), look: R(TR, -60.8, 3.2, -102.0), fov: 40, roll: 0.04 },
       { t: T0(14) + 0.05, dur: D(14), ease: "none", pos: R(TR, -57.4, 1.9, -97.0 + 3 * D(14)), look: R(TR, -60.8, 3.2, -102.0 + 3 * D(14)) }, // 3 m/s with the prow
-    ], 0.0028, [[sw(8, 5), 0.008, 14]], [[sw(8, 5), 0.8]]);
+    ], 0.0028, [[sw(8, 7), 0.008, 14]], [[sw(8, 7), 0.8]]);
     // 15 the five-year siege, then the white flag
     shot(15, [
-      { t: T0(15), pos: R(FT, 46, 34, -110), look: R(FT, 0, 4, -18), fov: 44, roll: 0.0 },
-      { t: sw(9, 7), dur: 0.9, pos: R(FT, 40, 26, -80), look: R(FT, 14, 8, -22), fov: 40 },
+      { t: T0(15), pos: R(FT, 60, 48, -140), look: R(FT, 0, 4, -10), fov: 44, roll: 0.0 },
+      { t: sw(9, 7), dur: 0.9, pos: R(FT, 44, 30, -96), look: R(FT, 6, 8, -22), fov: 40 },
     ], 0.0014);
     // 16 seventy-two islands light up
     shot(16, [{ t: T0(16), pos: R(MAPC, 40, 330, 260), look: R(MAPC, 0, 0, 20), fov: 44 }], 0.0008);
     // 17 the only supply sets the price: everyone bids for one sack
-    shot(17, [{ t: T0(17), pos: R(MK, 0.4, 2.0, -10.5), look: R(MK, 0, 1.1, 0.2), fov: 44, roll: 0.02 }], 0.0024);
+    shot(17, [{ t: T0(17), pos: R(MK, 0.3, 1.8, -7.6), look: R(MK, 0, 1.2, 1.2), fov: 44, roll: 0.02 }], 0.0018);
     // 18 the only ice-cream truck on the hottest day
     shot(18, [{ t: T0(18), pos: R(TK, 4.6, 2.0, -15.0), look: R(TK, 0.6, 1.7, -3.0), fov: 44, roll: 0.02 }], 0.0022);
     // 19 Ternate was that truck: ships queue to its pier
@@ -132,9 +132,9 @@
     // 20 the Dutch burn the clove trees
     shot(20, [{ t: T0(20), pos: R(GV, 1.0, 2.8, 1.0), look: R(GV, 0, 3.6, 26), fov: 44, roll: -0.03 }], 0.0022);
     // 21 the old tree survives; a Frenchman sneaks its seedlings out
-    shot(21, [{ t: T0(21), pos: R(AF, 1.2, 10.6, -22.5), look: R(AF, -0.4, 11.8, -5.0), fov: 46, roll: 0.02 }], 0.0018);
+    shot(21, [{ t: T0(21), pos: R(AF, 3.0, 9.8, -17), look: R(AF, 0.5, 12.8, 0), fov: 52, roll: 0.02 }], 0.0014);
     // 22 Indonesia grows more cloves than anyone: drying on the road
-    shot(22, [{ t: T0(22), pos: R(TP, 1.5, 4.6, -8.0), look: R(TP, 0, 0.2, -0.5), fov: 46, roll: 0.0 }], 0.0022);
+    shot(22, [{ t: T0(22), pos: R(TP, 1.0, 2.4, -5.5), look: R(TP, 0, 0.7, 0), fov: 44, roll: 0.0 }], 0.0018);
     // 23 ...and smokes most of them in kretek
     shot(23, [{ t: T0(23), pos: R(BN, 0.6, 0.85, -3.1), look: R(BN, 0.1, 0.9, -0.1), fov: 38, roll: 0.02 }], 0.0026);
 

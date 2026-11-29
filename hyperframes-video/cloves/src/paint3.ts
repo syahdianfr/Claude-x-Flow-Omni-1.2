@@ -195,11 +195,13 @@ export const mapLandTex = () => ctex("mapland", 1024, 1024, (g, r) => {
 export const tex = THREE; // keep the three import used for type-only consumers
 /** dried cloves spread on a tarp: thousands of small dark-brown nail shapes with round heads */
 export const cloveTarpTex = () => ctex("cloveTarp", 1024, 1024, (g, r) => {
-  const S = 1024; g.fillStyle = "#5a3424"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 9000; i++) {
-    const x = U(r, 0, S), y = U(r, 0, S), a = U(r, 0, TAU), L = U(r, 9, 15);
-    g.strokeStyle = jit(r, "#6e3e28", 0.25, 6, 0.2); g.lineWidth = U(r, 2.2, 3.4); g.lineCap = "round";
+  // stylised (oversized) drying cloves: reddish-brown sticks with a darker round head, raked into soft rows
+  const S = 1024; g.fillStyle = "#4a2a1c"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 5200; i++) {
+    const x = U(r, 0, S), y = U(r, 0, S), a = U(r, 0, TAU), L = U(r, 22, 34), row = 0.5 + 0.5 * Math.sin((y / S) * TAU * 6);
+    g.strokeStyle = jit(r, row > 0.5 ? "#9a5a36" : "#7e4528", 0.25, 6, 0.2); g.lineWidth = U(r, 5, 7); g.lineCap = "round";
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
-    g.fillStyle = jit(r, "#7a4a30", 0.2, 6, 0.2); g.beginPath(); g.arc(x, y, U(r, 2.4, 3.6), 0, TAU); g.fill();
+    g.fillStyle = jit(r, "#5a2e1c", 0.2, 6, 0.2); g.beginPath(); g.arc(x, y, U(r, 5.5, 7.5), 0, TAU); g.fill();
+    if (i % 3 === 0) { g.fillStyle = "rgba(255,210,170,0.35)"; g.beginPath(); g.arc(x - 1.5, y - 1.5, 2, 0, TAU); g.fill(); }
   }
 });
