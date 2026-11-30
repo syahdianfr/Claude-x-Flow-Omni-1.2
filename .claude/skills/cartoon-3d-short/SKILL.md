@@ -305,3 +305,40 @@ Project `hyperframes-video/cloves/` (a copy of nusantara), audio + voice in `sho
     load the new bundle.
   - A prop placed dead behind a front-facing card reads as growing out of the head (a parasol pole in a turban):
     offset poles and posts to the side of the shoulder.
+
+## Third HyperFrames short ("What If Britain Had Won?", 2026-11-30): walking full shots, tracking camera
+Project `hyperframes-video/redcoats/` (copy of cloves with a new story / sets / cast), voice + audio in `shorts/redcoats/`.
+- User direction "kamera 90% full shot ada karakternya berjalan": ~90 % of screen time is a FULL SHOT (head to toe) of
+  someone WALKING with the camera moving. Script adjusted to a walking motif ("walk away", "walked out", "walk free").
+- One source of truth for motion: `story.ts WALKS[id] = {p0, yaw, v, stop?, pace?, delay?}`; `walkAt(id, t)` (with
+  `groundAt` for steps / porches), `walkKeys(id)` (start, delay end, stop) and `walkPhase` (1 cycle = 2 steps per
+  second at any speed). The cast places the lead walker there; the composition's `track(id, o0, l0, fov, roll, o1, l1,
+  push, kicks)` keys LINEAR glides between the walk key times so the walker holds its place in frame, offsets eased
+  o0 -> o1 so the camera also arcs. Followers = `follow(P, dir, back, side)`.
+- Walker drawing (`walker()` in cast.ts): side view when crossing (march cycle, stride = v * foreshortening / 1.6 / scale
+  so the feet stay planted), front view when coming toward the lens (march with lift 38 for civilians: "stroll" barely
+  moves the legs). Never walk a card AWAY from the lens: cards face the camera, so it reads as moonwalking.
+- Carried things: `hold = true` bends the near arm ("tuck" side prop) or puts both hands in front ("hands"), and
+  `held()` puts the fx at that hand. Props floating beside swinging arms were flagged twice. Money bags became a
+  `bags` prop drawn inside the card.
+- `scripts/export_timeline.sh` writes `assets/data/timeline.json` (shot spans, walker timings, phase offsets) so the
+  sound script lands footsteps on the walkers' actual footfalls (`steps(id, surface)`), column boots in step.
+- Lighting trap: shot `sunAz` is measured from the camera's forward axis, so az < 90 BACKLIGHTS the subject (facades
+  went purple); use az 130-160 for front-lit facades. Strongly violet shade/lift read as tarmac, puddles and a purple
+  highway to the verifier: keep shade near-neutral, cool only on snow.
+- Poly Haven traps: simplified pine/fir GLBs lose their needles (bare poles): build procedural cones; `dark_rock` is
+  too dark for steps / pavements (use `white_stucco` tinted); the `modular_wooden_pier` at 2x scale becomes a giant
+  scaffold; `rock_moss_set_02` spreads wide and swallowed a walker.
+- Flat fx cards for a map line rendered white in places: draw the line as a mesh ribbon in pieces and reveal them in
+  `world.update`. An fx door leaf 5 mm from the doorway plane z-fought away: keep fx cards >= 5 cm off surfaces.
+- Verifier traps from this short (check on any history short):
+  - a black queue bow landing on a neighbour's upper lip reads as a toothbrush moustache: keep bows small and brown and
+    keep figures from overlapping heads;
+  - wig side rolls drawn as stacked discs read as headphones and a straight hairline reads as a helmet: small temple
+    curls inside the head outline + a scalloped edge above the eyes;
+  - pastel pink / white / light-blue arcs read as the trans flag: a rainbow must be a saturated full spectrum;
+  - a red baseball cap on "America" reads as MAGA; red tape crossing on white reads as the Red Cross;
+  - a red cloth turban drawn as a dome reads as a bike helmet, golden light turns brown skin orange (stereotype risk):
+    pale calico turban, brown skin tones, front light;
+  - British flags: the 1606 King's Colours (no red saltire) for 1776, the Red Ensign big enough that the canton reads
+    (a small plain red flag reads communist / pirate), the 1801 Union flag only for the modern scenes.
