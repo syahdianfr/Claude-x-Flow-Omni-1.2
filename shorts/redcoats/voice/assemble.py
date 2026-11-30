@@ -10,7 +10,7 @@ script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
 SPELL = {}
-DICT = {"unluckily": "AH N L AH K AH L IY", "appalachian": "AE P AH L EY CH AH N"}
+DICT = {"unluckily": "AH N L AH K AH L IY"}
 def words_of(l):
     for k, v in SPELL.items(): l = l.replace(k, v)
     return [w.lower() for w in re.findall(r"[A-Za-z']+", l)]

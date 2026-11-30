@@ -191,6 +191,11 @@ def steps(i, kind, db, p=0.0, soldier=False, r=None, extra=0, t_end=None):
 def boom(r, size=1.0, dur=1.4):
     n = ns(dur); t = np.arange(n) / SR
     return fades(np.sin(phase(70 * (1 + 0.6 * np.exp(-t / 0.03)))) * np.exp(-t / (0.2 * size)) * 1.6 + bp(r.standard_normal(n), 500, 4000) * np.exp(-t / 0.02), 0.0, 0.2)
+def mixa(*xs):
+    """sum mono signals of different lengths (zero-padded)"""
+    n = max(len(x) for x in xs); out = np.zeros(n)
+    for x in xs: out[:len(x)] += x
+    return out
 def boing(r, f0=300, dur=0.5):
     t = tt(dur); f = f0 * (1 + 1.2 * (1 - np.exp(-t / 0.08))) * (1 + 0.06 * np.sin(TAU * 18 * t) * np.exp(-t / 0.2))
     return np.sin(phase(f)) * np.exp(-t / 0.18) * 0.7
@@ -247,7 +252,8 @@ def build_sfx():
     # 13 the door slam; porch and path footsteps; 14 the porch boards under the pacing
     ts = wt(10, "slammed")
     ev(T0(13), "suburb birds", G.bird_chirps(T1(14) - T0(13) + 0.3, r, 0.5), -18, 0.2)
-    ev(ts - 0.02, "door slam", boom(r, 0.8) + G.wood_crack(r) * 0.3, -3, 0.1)
+    slam = boom(r, 0.8); wc = G.wood_crack(r); m = min(len(slam), len(wc)); slam[:m] += wc[:m] * 0.3
+    ev(ts - 0.02, "door slam", slam, -3, 0.1)
     steps(13, "wood", -5)
     steps(14, "wood", -8)
     # 15 / 16 Ottawa: wind and snow crunch; distant sleigh bells in 1867, the city in 1982
@@ -261,7 +267,7 @@ def build_sfx():
     steps(17, "stone", -7)
     t = SP0(17)
     while t < T1(17): ev(t, "coin flip", G.clink(r, 3200, 0.2), -10, 0.2); t += 1.1
-    ev(T0(18) + 0.05, "coin ring", I.glock(m2f(96), 0.4, r, 1.8) + G.clink(r, 2800, 0.5), -8, 0.1)
+    ev(T0(18) + 0.05, "coin ring", mixa(I.glock(m2f(96), 0.4, r, 1.8), G.clink(r, 2800, 0.5)), -8, 0.1)
     steps(19, "stone", -7)
     for k in range(int((T1(19) - T0(19)) / 0.5)): ev(T0(19) + k * 0.5, "paper", paper(r), -14, 0.2)
     # 20 Webster: cobbles, the pop of the u; 21 the country road, birds, the u hopping

@@ -112,7 +112,7 @@ export const WALKS: Record<number, Walk> = {
   3: { p0: rel(SQUARE, -5, 0, -4), yaw: 80 * D, v: 1.3 },          // the officer crosses the square
   4: { p0: rel(SQUARE, 3, 0, 9), yaw: -90 * D, v: 1.0 },           // the signers file along the hall front
   5: { p0: rel(SQUARE, 0, 0, 12), yaw: 180 * D, v: 1.15 },         // Washington walks toward the camera
-  7: { p0: rel(RIDGE, -4.4, 0, 0), yaw: 90 * D, v: 1.1, stop: 3.4 }, // the settler walks up to the fence and is stopped
+  7: { p0: rel(RIDGE, -3.3, 0, 0), yaw: 90 * D, v: 1.1, stop: 2.3 }, // the settler walks up to the fence and is stopped
   8: { p0: rel(VALLEY, -6, 0, 0), yaw: 90 * D, v: 1.1 },           // the family walks along the river path
   9: { p0: rel(PLANT, 0, 0, 10), yaw: 180 * D, v: 1.05 },          // out of the gate, down the oak road
   10: { p0: rel(FIELD, -3.5, 0, 0), yaw: 90 * D, v: 1.0 },         // farmer and child through the field, past the cannon
