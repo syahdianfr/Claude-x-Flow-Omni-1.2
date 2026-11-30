@@ -11,7 +11,7 @@ import { mapLandTex } from "./paint3";
 import { m4, bush, tree } from "./props";
 import {
   georgian, stateHouse, railFence, wegiwa, corn, liveOak, plantationHouse, gateFence, barn, bank, terrace, porchHouse, mailbox,
-  picket, parliament, shop, pillarBox, phoneBox, flagPole, pine,
+  picket, parliament, shop, pillarBox, phoneBox, flagPole, pine, fieldGun,
 } from "./props_us";
 import { place, phMat } from "./assets";
 import { HARBOR, SQUARE, RIDGE, VALLEY, PLANT, FIELD, BANK, SUBURB, OTTAWA, MAIN, MAP, QUAY_Y, V3, mapXZ, APPALACHIANS } from "./story";
@@ -93,8 +93,8 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   barn(bf, FX + 16, 0, FZ + 34, Math.PI + 0.3);
   for (let i = 0; i < 18; i++) tree(bf, FX - 90 + i * 11 + hash(i, 41) * 4, 0, FZ + 60 + hash(i, 42) * 30, 9 + 4 * hash(i, 43));
   for (let i = 0; i < 12; i++) bush(bf, FX - 30 + hash(i, 44) * 60, 0, FZ + 6 + hash(i, 45) * 6, 0.7 + 0.4 * hash(i, 46));
+  fieldGun(bf, FX + 1.6, 0, FZ + 2.6, 0, 1.0); // broadside to the lens, muzzle toward +x (the walkers' heading)
   bf.build(field);
-  place("cannon", field, FX + 3.2, 0, FZ + 2.6, 1.15, Math.PI * 0.62);
   // ======== LONDON: THE BANK ========
   const bankS = mk(), bb2 = new Batch(), [BX, , BZ] = BANK;
   groundPoly(bb2, rect(BX - 200, BZ - 200, BX + 200, BZ + 200), 0, phMat("asphalt", 1, 1, "#b8b4ae"), 3, 5);

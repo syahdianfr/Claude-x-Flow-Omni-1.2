@@ -291,3 +291,22 @@ export const pine = (b: Batch, x: number, y: number, z: number, h: number, snow 
     if (snow) b.add(new THREE.ConeGeometry(r * 0.62, hh * 0.42, 9).toNonIndexed(), sn, m4(x, cy + hh * 0.3, z));
   }
 };
+
+/** a field gun gone quiet: spoked wheels, a wooden trail carriage (Poly Haven planks), an iron barrel along +x
+ *  (muzzle at +x), axle at the origin; scale s */
+export const fieldGun = (b: Batch, x: number, y: number, z: number, yaw: number, s = 1) => {
+  const M = m4(x, y, z, yaw, 0, 0, s), iron = col("#3c3d44"), wood = phMat("planks", 1, 1, "#9a6a44"), rim = col("#4a3424");
+  for (const sz of [-0.62, 0.62]) {
+    b.add(cyl(0.62, 0.62, 0.1, 18).rotateX(Math.PI / 2).translate(0, 0.62, sz), rim, M);
+    b.add(cyl(0.5, 0.5, 0.12, 18).rotateX(Math.PI / 2).translate(0, 0.62, sz), wood, M);
+    for (let k = 0; k < 6; k++) b.add(box(0, 0, 0, 0.07, 0.95, 0.05).rotateZ((k * Math.PI) / 6).translate(0, 0.62, sz + Math.sign(sz) * 0.07), rim, M);
+    b.add(cyl(0.1, 0.1, 0.2, 10).rotateX(Math.PI / 2).translate(0, 0.62, sz + Math.sign(sz) * 0.08), iron, M);
+  }
+  b.add(cyl(0.06, 0.06, 1.3, 8).rotateX(Math.PI / 2).translate(0, 0.62, 0), iron, M); // axle
+  for (const sz of [-0.22, 0.22]) b.add(box(0, 0, 0, 2.2, 0.16, 0.12).rotateZ(0.28).translate(-0.95, 0.38, sz), wood, M); // trail cheeks
+  b.add(box(-2.0, 0.08, 0, 0.4, 0.16, 0.5), wood, M); // trail end on the ground
+  const bar = cyl(0.17, 0.12, 2.1, 14).rotateZ(-Math.PI / 2 + 0.06); // barrel, muzzle toward +x, a little raised
+  b.add(bar.translate(0.45, 0.9, 0), iron, M);
+  b.add(cyl(0.15, 0.15, 0.1, 14).rotateZ(-Math.PI / 2).translate(1.5, 0.97, 0), iron, M); // muzzle ring
+  b.add(new THREE.SphereGeometry(0.19, 12, 8).toNonIndexed().translate(-0.62, 0.86, 0), iron, M); // breech knob
+};

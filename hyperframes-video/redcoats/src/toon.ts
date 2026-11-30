@@ -31,6 +31,8 @@ export const mul = (c: string, m: C3) => {
   return `#${ch((n >> 16) & 255, m[0])}${ch((n >> 8) & 255, m[1])}${ch(n & 255, m[2])}`;
 };
 export const shade = (c: string, k: number) => mul(c, [k, k, k]);
+/** relative luminance 0..1 of a hex colour (sRGB, rough) */
+export const lum = (c: string) => { const n = parseInt(c.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
 export const mix = (a: string, b: string, t: number) => {
   const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
   const ch = (s: number) => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t).toString(16).padStart(2, "0");
@@ -639,7 +641,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "cross" ? sole - 0.3 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
-  const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
+  const darkCoat = lum(o.jacket) < 0.2, legCol = mix(o.pants, INK, 0.55), armCol = darkCoat ? mix(o.jacket, "#ffffff", 0.3) : mix(o.jacket, INK, 0.5), footCol = o.boots;
   const legW = 5.8 * u, footW = 7.5 * u;
   // ---- legs + feet (not rotated) ----
   p.rot = null;
@@ -765,6 +767,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else arms.push({ pts: hang(1, sw), front: false });
   }
   const drawArm = (a: Arm) => {
+    if (darkCoat && a.front) p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 8.4 * u, INK);
     p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
     if (prop === "palm" && a === arms[arms.length - 1]) { const [x, y] = a.pts[2]; p.ell(x, y - 2 * u, 7 * u, 9 * u, skin, 2 * u); for (let k = -1; k <= 1; k++) p.stroke([[x + k * 3.5 * u, y - 8 * u], [x + k * 4 * u, y - 15 * u]], 3 * u, skin); }
     else if (prop === "kretek" && a === arms[arms.length - 1]) { const [x, y] = a.pts[2]; p.band([[x + 2 * u, y - 4 * u], [x + 24 * u, y - 13 * u]], "#efe6d2", 3.4 * u, 0.7 * u, "round"); p.dot(x + 25 * u, y - 13 * u, 2.8 * u, "#ff8a3a"); p.dot(x, y, 5.5 * u); }
@@ -1019,7 +1022,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const T: Blob = { a: (o.build === "stout" ? 0.36 : 0.31) * W, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.5, egg: 0.1, asym: 0.06,
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
-  const armCol = mix(o.jacket, INK, 0.5), farArm = mix(o.jacket, INK, 0.68);
+  const darkCoat = lum(o.jacket) < 0.2, armCol = darkCoat ? mix(o.jacket, "#ffffff", 0.3) : mix(o.jacket, INK, 0.5), farArm = mix(o.jacket, INK, 0.68);
   const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH], aLen = 0.95 * HH;
   const swingArm = (ang: number): [P2, P2, P2] => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
@@ -1056,6 +1059,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
+  if (darkCoat) p.stroke(curve(near[0], near[1], near[2]), 8.4 * u, INK);
   p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], 5.5 * u);
   // ---- head ----
   const hx = 300 + 4 * u;

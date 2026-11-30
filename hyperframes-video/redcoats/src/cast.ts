@@ -207,9 +207,9 @@ const screenFwd = (cam: CamInfo, d: [number, number]) => Math.sign(d[0] * cam.ri
 /** something carried in the tucking hand of a walker drawn with hold = true */
 const held = (out: Stage, cam: CamInfo, view: { side: boolean }, key: string, cw: number, ch: number, draw: (p: Pen) => void, P: V3, d: [number, number], w: number, h: number) =>
   view.side ? carry(out, cam, key, cw, ch, draw, P, 1.0, w, h, 0.22, 0.22 * screenFwd(cam, d)) : carry(out, cam, key, cw, ch, draw, P, 0.95, w, h, 0.24, 0);
-const flagFx = (out: Stage, t: number, kind: "kings" | "ensign" | "jack", x: number, y: number, z: number, w: number, i: number) => {
+const flagFx = (out: Stage, t: number, kind: "kings" | "ensign" | "jack", x: number, y: number, z: number, w: number, i: number, mirror = false) => {
   const ph = q(((t * 0.8 + i * 0.37) % 1 + 1) % 1, 12);
-  out.fx.push({ key: `flag${kind}${ph}`, cw: 420, ch: 260, draw: (p) => fxFlagUK(p, kind, ph), x, y, z, w, h: w * 0.62 });
+  out.fx.push({ key: `flag${kind}${ph}`, cw: 420, ch: 260, draw: (p) => fxFlagUK(p, kind, ph), x, y, z, w: mirror ? -w : w, h: w * 0.62 }); // mirror: hoist on the right
 };
 
 // ---------------- the fleet ----------------
@@ -260,16 +260,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 3) {
     const P = walkAt(3, t), d = walkDir(3), E = follow(P, d, 1.1, 0.8), sf = screenFwd(cam, d);
     walker(out, cam, t, W2(OFFICER, 30, "off"), P, d, 1.3, true, { expr: "grin", blink: lidAt(t, 30) }, 1, true, 0);
-    walker(out, cam, t, W2(REDCOAT(5), 50, "ens"), [E[0], E[1], E[2]], d, 1.3, true, { expr: "stern", blink: lidAt(t, 50) }, 1, true, 0);
-    carry(out, cam, "pole", 24, 400, (p) => { p.g.fillStyle = "#6a4a30"; p.g.fillRect(6, 0, 12, 400); }, E, 1.3, 0.05, 2.3, -0.16, 0.34 * sf);
-    { const [cx2, cz2] = toCam(cam, E); flagFx(out, t, "kings", E[0] - cx2 * 0.16 + cam.right.x * (0.34 * sf + 0.62 * sf), E[1] + 2.2, E[2] - cz2 * 0.16 + cam.right.z * (0.34 * sf + 0.62 * sf), 1.2, 7); }
+    walker(out, cam, t, W2({ ...REDCOAT(5), rifle: false }, 50, "ens"), [E[0], E[1], E[2]], d, 1.3, true, { expr: "stern", blink: lidAt(t, 50) }, 1, true, 0, true);
+    carry(out, cam, "pole", 24, 400, (p) => { p.g.fillStyle = "#6a4a30"; p.g.fillRect(6, 0, 12, 400); }, E, 1.95, 0.05, 2.2, 0.24, 0.22 * sf);
+    { const [cx2, cz2] = toCam(cam, E), lx = 0.22 * sf - 0.6 * sf; flagFx(out, t, "kings", E[0] + cx2 * 0.23 + cam.right.x * lx, E[1] + 2.66, E[2] + cz2 * 0.23 + cam.right.z * lx, 1.2, 7, sf > 0); }
     for (let k = 0; k < 5; k++) stand(out, cam, W2(colonist(30 + k), 60 + k, "sq" + k), rel(SQUARE, -6 + k * 3.2, 0, 14 + (k % 2) * 1.5), { mode: "stand", expr: k % 2 ? "nervous" : "shock", blink: lidAt(t, 60 + k), facing: (k < 2 ? 1 : -1) as 1 | -1 });
   }
   // ---- 4: the signers file out under guard, a drummer in front ----
   if (id === 4) {
     const P = walkAt(4, t), d = walkDir(4);
     for (let i = 0; i < 6; i++) walker(out, cam, t, W2(signer(i), 70 + i, "sg" + i), follow(P, d, i * 1.7, 0), d, 1.0, true, { expr: (["nervous", "pained", "nervous", "shock", "nervous", "pained"] as Expr[])[i], blink: lidAt(t, 70 + i) });
-    for (let i = 0; i < 5; i++) walker(out, cam, t, W2(REDCOAT(i + 2), 80 + i, "gd" + i), follow(P, d, i * 1.7 + 0.85, 1.95), d, 1.0, true, { expr: "stern", blink: lidAt(t, 80 + i) }, 1, true, 0);
+    for (let i = 0; i < 5; i++) walker(out, cam, t, W2({ ...REDCOAT(i + 2), rifle: false }, 80 + i, "gd" + i), follow(P, d, i * 1.7 + 0.85, 2.3), d, 1.0, true, { expr: "stern", blink: lidAt(t, 80 + i) }, 1, true, 0);
     const Dm = follow(P, d, -1.35, 0.55);
     walker(out, cam, t, W2(DRUMMER, 86, "drm"), Dm, d, 1.0, true, { expr: "stern", blink: lidAt(t, 86) }, 1, true, 0);
     carry(out, cam, "drum", 260, 240, fxDrum, Dm, 0.62, 0.42, 0.38, 0.2);
@@ -315,10 +315,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(10, t), d = walkDir(10);
     walker(out, cam, t, W2(FARMER, 130, "farm"), P, d, 1.0, true, { expr: "smile_closed", blink: lidAt(t, 130) });
     walker(out, cam, t, W2(FARMKID, 131, "fkid"), follow(P, d, -0.6, 0.85), d, 1.0, true, { expr: "grin", blink: lidAt(t, 131) });
-    const C = rel(FIELD, 3.2, 0, 2.6);
-    for (let k = 0; k < 7; k++) out.fx.push({ key: `flw${k % 4}`, cw: 300, ch: 260, draw: (p) => fxFlowers(p, k % 4), x: C[0] - 1.6 + k * 0.55, y: 0.36, z: C[2] - 0.7 + (k % 3) * 0.45, w: 0.85, h: 0.74 });
+    const C = rel(FIELD, 1.6, 0, 2.6); // field gun: axle at C, barrel to x C+1.55, trail to C-2.2, wheels at z C+-0.62
+    for (let k = 0; k < 6; k++) out.fx.push({ key: `flw${k % 4}`, cw: 300, ch: 260, draw: (p) => fxFlowers(p, k % 4), x: C[0] - 1.8 + k * 0.6, y: 0.2, z: C[2] - 0.85, w: 0.5, h: 0.42 }); // tufts at the wheels
+    for (let k = 0; k < 6; k++) out.fx.push({ key: `flw${(k + 2) % 4}`, cw: 300, ch: 260, draw: (p) => fxFlowers(p, (k + 2) % 4), x: C[0] - 2.2 + k * 0.75, y: 0.42, z: C[2] + 1.0, w: 0.95, h: 0.84 }); // grown up behind
     const sing = Math.round(t * 4) % 2 === 0;
-    out.fx.push({ key: `bird${sing}`, cw: 160, ch: 140, draw: (p) => fxBird(p, sing), x: C[0] + 0.35, y: 1.12, z: C[2] - 0.1, w: 0.24, h: 0.21 });
+    out.fx.push({ key: `bird${sing}`, cw: 160, ch: 140, draw: (p) => fxBird(p, sing), x: C[0] + 1.1, y: 1.1, z: C[2], w: 0.24, h: 0.21 }); // on the barrel
   }
   // ---- 12: unluckily: the owner comes down the bank steps with his compensation ----
   if (id === 12) {
@@ -351,11 +352,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(id, t), d = walkDir(id), v = WALKS[id].v;
     if (id === 15) {
       const v15 = walker(out, cam, t, W2(POL1867, 160, "pol"), P, d, v, true, { expr: "smile_closed", blink: lidAt(t, 160) }, 1, false, undefined, true);
-      held(out, cam, v15, "scroll", 300, 140, fxScroll, P, d, 0.46, 0.22);
+      held(out, cam, v15, "scroll", 300, 140, (p) => fxScroll(p, POL1867.skin!), P, d, 0.46, 0.22);
       for (let k = 0; k < 4; k++) stand(out, cam, W2(townsfolk(k + 2), 161 + k, "tf" + k), rel(OTTAWA, -9 + k * 5.5, 0, 3 + (k % 2) * 2), { mode: "stand", expr: "smile", blink: lidAt(t, 161 + k), facing: (k % 2 ? 1 : -1) as 1 | -1 });
     } else {
       const v16 = walker(out, cam, t, W2(WOMAN82, 166, "w82"), P, d, v, true, { expr: t > wt(11, "war") - 0.4 ? "grin" : "smile_closed", blink: lidAt(t, 166) }, 1, false, undefined, true);
-      held(out, cam, v16, "folder", 220, 170, fxFolder, P, d, 0.36, 0.28);
+      held(out, cam, v16, "folder", 220, 170, (p) => fxFolder(p, WOMAN82.skin!), P, d, 0.36, 0.28);
       for (let k = 0; k < 4; k++) walker(out, cam, t, W2(coat82(k), 167 + k, "c82" + k), rel(OTTAWA, -14 + k * 9 + 0.9 * (t - T0) * (k % 2 ? 1 : -1), 0, 4 + (k % 2) * 3), [k % 2 ? 1 : -1, 0], 0.9, true, { expr: "smile", blink: lidAt(t, 167 + k) });
     }
     snow(7);
@@ -383,7 +384,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 20) {
     const P = walkAt(20, t), d = walkDir(20), sf = screenFwd(cam, d), tu = wt(13, "u");
     const v20 = walker(out, cam, t, W2(WEBSTER, 190, "web"), P, d, 1.1, true, { expr: t > tu ? "smile_closed" : "stern", blink: lidAt(t, 190) }, 1, false, undefined, true);
-    held(out, cam, v20, "book", 260, 200, fxBook, P, d, 0.44, 0.34);
+    held(out, cam, v20, "book", 260, 200, (p) => fxBook(p, WEBSTER.skin!), P, d, 0.44, 0.34);
     const k = (t - tu + L) / 0.9;
     if (k > 0) {
       const B = follow(P, d, 0, 0), x0 = B[0] + cam.right.x * 0.12 * sf, z0 = B[2] + cam.right.z * 0.12 * sf;
@@ -391,7 +392,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const y = k < 1 ? 1.1 + 0.7 * Math.sin(Math.PI * k) - 1.1 * k : hop, sq = k < 1 ? 1 : hop < 0.04 ? 0.8 : 1.08;
       out.fx.push({ key: `letU${sq}`, cw: 260, ch: 300, draw: (p) => fxLetterU(p, sq), x: x0 - d[0] * back, y: P[1] + y + 0.14, z: z0 - d[1] * back, w: 0.26, h: 0.3 });
     }
-    for (let k2 = 0; k2 < 4; k2++) stand(out, cam, W2(townsfolk(k2), 191 + k2, "wt" + k2), rel(SQUARE, -8 + k2 * 4.5, 0, 9 + (k2 % 2) * 2), { mode: "stand", expr: "smile", blink: lidAt(t, 191 + k2), facing: (k2 % 2 ? 1 : -1) as 1 | -1 });
+    for (let k2 = 0; k2 < 4; k2++) stand(out, cam, W2(townsfolk(k2), 191 + k2, "wt" + k2), rel(SQUARE, -10 + k2 * 6, 0, 14 + (k2 % 2) * 2.5), { mode: "stand", expr: "smile", blink: lidAt(t, 191 + k2), facing: (k2 % 2 ? 1 : -1) as 1 | -1 });
   }
   // ---- 21: you would still be spelling it with a u ----
   if (id === 21) {

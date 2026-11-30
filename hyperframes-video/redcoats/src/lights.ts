@@ -42,7 +42,7 @@ export const LIGHTS = {
     charTint: [1.0, 0.8, 0.6], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
     actorShadow: true,
     fog: "#f0b98e", fogNear: 50, fogFar: 800,
-    sunCol: "#ffb066", sunI: 5.2, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
+    sunCol: "#ffb066", sunI: 5.2, sky: "#d8c8b8", ground: "#7a6a5a", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03, grade: "golden",
   },
   // dawn over the rice terraces (kiara_1_dawn + spruit_sunrise): low sun to one side, rose key, lavender shade

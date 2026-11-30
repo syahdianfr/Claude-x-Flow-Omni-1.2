@@ -10,6 +10,12 @@ const rect = (x0: number, y0: number, x1: number, y1: number): P2[] => [[x0, y0]
 /** a diagonal band from a to b, half-width w, as a polygon */
 const diag = (a: P2, b: P2, w: number): P2[] => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = (-dy / L) * w, ny = (dx / L) * w; return [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]; };
 
+/** a cartoon hand gripping the near edge of a carried thing: palm oval + thumb, ink outline */
+const grip = (p: Pen, x: number, y: number, r: number, skin: string) => {
+  p.ell(x, y, r, r * 0.78, skin, 4);
+  p.ell(x - r * 0.75, y - r * 0.55, r * 0.34, r * 0.5, skin, 3.5, 0, 360, -30);
+  for (let k = 0; k < 3; k++) p.stroke([[x - r * 0.35 + k * r * 0.35, y + r * 0.2], [x - r * 0.35 + k * r * 0.35, y + r * 0.62]], 2.5);
+};
 /** union flag in the box (x0, y0)-(x1, y1); jack = 1801 version with the red saltire of St Patrick */
 const union = (p: Pen, x0: number, y0: number, x1: number, y1: number, jack: boolean) => {
   const W = x1 - x0, H = y1 - y0, u = H / 30;
@@ -49,15 +55,16 @@ export const fxMoneyBag = (p: Pen) => {
 /** a gold coin seen at angle s (1 = face on), small; canvas 120 x 120 */
 export const fxGold = (p: Pen, s: number) => { const w = Math.max(0.12, Math.abs(s)) * 48; p.ol = 4; p.poly(ellP(60, 60, w, 48), "#e2b84a", 4); if (Math.abs(s) > 0.4) p.poly(ellP(60, 60, w * 0.72, 34), null, 2.5); };
 /** rolled parchment with a red ribbon and wax seal; canvas 300 x 140 */
-export const fxScroll = (p: Pen) => {
+export const fxScroll = (p: Pen, skin = "") => {
   p.ol = 6;
   p.poly(rect(40, 30, 260, 110), "#f2e3bf", 6);
   p.ell(40, 70, 18, 40, "#e6d2a6", 6); p.ell(260, 70, 18, 40, "#e6d2a6", 6);
   p.poly(rect(140, 30, 158, 110), "#b8302a", 4); p.ell(149, 112, 16, 14, "#a8282a", 4);
+  if (skin) grip(p, 96, 92, 26, skin);
 };
 /** a huge dictionary, closed, seen from the fore-edge: cream page block with page lines, leather covers, a spine
  *  with gold bands at the left; canvas 260 x 200 */
-export const fxBook = (p: Pen) => {
+export const fxBook = (p: Pen, skin = "") => {
   p.ol = 7;
   p.poly([[34, 30], [228, 22], [236, 46], [42, 56]], "#6a3a24", 6); // top cover
   p.poly([[42, 56], [236, 46], [236, 160], [42, 172]], "#f4ecd8", 6); // page block
@@ -65,6 +72,7 @@ export const fxBook = (p: Pen) => {
   p.poly([[42, 172], [236, 160], [238, 178], [44, 190]], "#6a3a24", 6); // bottom cover
   p.poly([[14, 40], [42, 56], [44, 190], [16, 176]], "#5a2e1c", 6); // spine
   for (const y of [70, 100, 130, 160]) p.stroke([[18, y - 12], [42, y]], 5, "#d9b04a");
+  if (skin) grip(p, 132, 172, 30, skin);
 };
 /** a tall wobbly stack of paper tied with red tape; canvas 220 x 420, k = wobble */
 export const fxPaperStack = (p: Pen, k: number) => {
@@ -73,7 +81,7 @@ export const fxPaperStack = (p: Pen, k: number) => {
   p.stroke([[30, 236], [190, 236]], 6, "#9a7a52"); p.stroke([[30, 248], [190, 248]], 4, "#9a7a52"); // brown twine, one way only
 };
 /** a manila folder; canvas 220 x 170 */
-export const fxFolder = (p: Pen) => { p.ol = 5; p.poly([[20, 40], [80, 40], [96, 24], [200, 24], [200, 150], [20, 150]], "#e3c27a", 6); p.poly(rect(28, 56, 192, 150), "#efd394", 4); p.stroke([[40, 80], [150, 80]], 3, "#b89a5a"); };
+export const fxFolder = (p: Pen, skin = "") => { p.ol = 5; p.poly([[20, 40], [80, 40], [96, 24], [200, 24], [200, 150], [20, 150]], "#e3c27a", 6); p.poly(rect(28, 56, 192, 150), "#efd394", 4); p.stroke([[40, 80], [150, 80]], 3, "#b89a5a"); if (skin) grip(p, 110, 140, 22, skin); };
 /** a single sheet of paper (the curfew list); canvas 140 x 180 */
 export const fxSheet = (p: Pen) => { p.ol = 4; p.poly([[20, 16], [124, 10], [128, 164], [16, 170]], "#fbfaf4", 5); for (let i = 0; i < 6; i++) p.stroke([[34, 44 + i * 20], [110, 40 + i * 20]], 4, "#8a9ab0"); };
 /** backpack seen from behind / the side; canvas 200 x 240 */
