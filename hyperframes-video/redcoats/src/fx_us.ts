@@ -55,19 +55,22 @@ export const fxScroll = (p: Pen) => {
   p.ell(40, 70, 18, 40, "#e6d2a6", 6); p.ell(260, 70, 18, 40, "#e6d2a6", 6);
   p.poly(rect(140, 30, 158, 110), "#b8302a", 4); p.ell(149, 112, 16, 14, "#a8282a", 4);
 };
-/** a huge dictionary (closed, spine toward the viewer); canvas 260 x 200 */
+/** a huge dictionary, closed, seen from the fore-edge: cream page block with page lines, leather covers, a spine
+ *  with gold bands at the left; canvas 260 x 200 */
 export const fxBook = (p: Pen) => {
   p.ol = 7;
-  p.poly([[30, 40], [220, 26], [236, 160], [44, 178]], "#f4ecd8", 7); // page block
-  p.poly([[22, 50], [212, 34], [228, 170], [36, 186]], "#6a3a24", 7);
-  for (const k of [0.22, 0.78]) p.stroke([[22 + 14 * k, 50 + 136 * k], [212 + 16 * k, 34 + 136 * k]], 7, "#d9b04a");
-  p.poly([[60, 92], [180, 82], [184, 122], [64, 132]], "#5a2e1c", 3);
+  p.poly([[34, 30], [228, 22], [236, 46], [42, 56]], "#6a3a24", 6); // top cover
+  p.poly([[42, 56], [236, 46], [236, 160], [42, 172]], "#f4ecd8", 6); // page block
+  for (let k = 1; k < 9; k++) p.stroke([[46, 56 + k * 12.6], [232, 46 + k * 12.4]], 2, "#c9bda2");
+  p.poly([[42, 172], [236, 160], [238, 178], [44, 190]], "#6a3a24", 6); // bottom cover
+  p.poly([[14, 40], [42, 56], [44, 190], [16, 176]], "#5a2e1c", 6); // spine
+  for (const y of [70, 100, 130, 160]) p.stroke([[18, y - 12], [42, y]], 5, "#d9b04a");
 };
 /** a tall wobbly stack of paper tied with red tape; canvas 220 x 420, k = wobble */
 export const fxPaperStack = (p: Pen, k: number) => {
   p.ol = 5;
   for (let i = 0; i < 16; i++) { const y = 400 - i * 24, dx = Math.sin(i * 0.9 + k * 2) * 6 * (i / 16); p.poly(rect(30 + dx, y - 24, 190 + dx, y), i % 2 ? "#f8f6ef" : "#ecebe4", 4); }
-  p.stroke([[110, 30], [110, 400]], 8, "#c8282e"); p.stroke([[30, 210], [190, 210]], 8, "#c8282e");
+  p.stroke([[30, 236], [190, 236]], 6, "#9a7a52"); p.stroke([[30, 248], [190, 248]], 4, "#9a7a52"); // brown twine, one way only
 };
 /** a manila folder; canvas 220 x 170 */
 export const fxFolder = (p: Pen) => { p.ol = 5; p.poly([[20, 40], [80, 40], [96, 24], [200, 24], [200, 150], [20, 150]], "#e3c27a", 6); p.poly(rect(28, 56, 192, 150), "#efd394", 4); p.stroke([[40, 80], [150, 80]], 3, "#b89a5a"); };
@@ -117,9 +120,9 @@ export const fxLetterU = (p: Pen, sq: number, blink = false) => {
 };
 /** a rainbow arc; canvas 1024 x 520 (soft) */
 export const fxRainbow = (p: Pen) => {
-  const g = p.g, cols = ["#ff5a5a", "#ffa04a", "#ffe066", "#7ad46a", "#5aa8ff", "#8a6aff"];
+  const g = p.g, cols = ["#e8302a", "#f28a1e", "#f6d32a", "#3fae3a", "#2a6ee0", "#6a3ac8"];
   g.lineCap = "butt";
-  cols.forEach((c, i) => { g.strokeStyle = c; g.globalAlpha = 0.55; g.lineWidth = 34; g.beginPath(); g.arc(512, 520, 470 - i * 34, Math.PI, 2 * Math.PI); g.stroke(); });
+  cols.forEach((c, i) => { g.strokeStyle = c; g.globalAlpha = 0.85; g.lineWidth = 35; g.beginPath(); g.arc(512, 520, 470 - i * 34, Math.PI, 2 * Math.PI); g.stroke(); });
   g.globalAlpha = 1;
 };
 /** falling snow (a tile of flakes); canvas 512 x 512, soft */

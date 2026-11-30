@@ -23,12 +23,12 @@ export const sash = (b: Batch, M: THREE.Matrix4, x: number, y: number, zf: numbe
   if (shutter) for (const s of [-1, 1]) b.add(box(x + s * (w / 2 + 0.33), y, zf + 0.06, 0.42, h + 0.1, 0.06), col(shutter), M);
 };
 /** panelled door with a fanlight */
-export const door = (b: Batch, M: THREE.Matrix4, x: number, y0: number, zf: number, c = "#2f4a3a", w = 1.1, h = 2.2) => {
+export const door = (b: Batch, M: THREE.Matrix4, x: number, y0: number, zf: number, c = "#2f4a3a", w = 1.1, h = 2.2, step = true) => {
   b.add(box(x, y0 + h / 2 + 0.2, zf + 0.04, w + 0.4, h + 0.5, 0.08), col("#f4f1e8"), M);
   b.add(box(x, y0 + h / 2, zf + 0.09, w, h, 0.04), col(c), M);
   for (const s of [-1, 1]) for (const k of [0.3, 0.72]) b.add(box(x + s * w * 0.22, y0 + h * k, zf + 0.115, w * 0.32, h * 0.3, 0.02), col(c, 0.9), M);
   b.add(box(x, y0 + h + 0.18, zf + 0.09, w, 0.28, 0.03), GLASS(), M);
-  b.add(box(x, y0 + 0.08, zf + 0.35, w + 0.8, 0.16, 0.7), phMat("stucco", 1, 1, "#d8d0c4"), M); // stone step
+  if (step) b.add(box(x, y0 + 0.08, zf + 0.35, w + 0.8, 0.16, 0.7), phMat("stucco", 1, 1, "#d8d0c4"), M); // stone step
 };
 
 /** Georgian brick row house: brick walls, white cornice + sash windows, slate gable roof, end chimneys */
@@ -158,17 +158,16 @@ export const gateFence = (b: Batch, x: number, y: number, z: number, half: numbe
     b.add(box(0, 0, 0, 1.9, 0.1, 0.05).rotateZ(s * 0.62).translate(-s * 0.85, 0.85, 0), white, G);
   }
 };
-/** red barn with white trim and a gambrel roof */
+/** red barn with white trim and a gable roof */
 export const barn = (b: Batch, x: number, y: number, z: number, yaw: number) => {
   const M = m4(x, y, z, yaw), red = phMat("clap", 1, 1, "#c4473a"), white = col("#f4f1e8");
-  b.add(box(0, 2.6, 0, 10, 5.2, 14, 1.2), red, M);
-  for (const s of [-1, 1]) { b.add(box(0, 0, 0, 3.0, 0.18, 14.6).rotateZ(-s * 0.95).translate(s * 4.15, 6.3, 0), phMat("slate", 1, 1, "#7a6a64"), M); b.add(box(0, 0, 0, 2.9, 0.18, 14.6).rotateZ(-s * 0.32).translate(s * 1.38, 7.9, 0), phMat("slate", 1, 1, "#7a6a64"), M); }
-  b.add(box(0, 6.8, 7.02, 7.2, 3.4, 0.1), red, M);
-  b.add(box(0, 1.9, 7.05, 4.2, 3.8, 0.06), col("#a8372e"), M);
-  for (const d of [1, -1]) b.add(box(0, 0, 0, 5.4, 0.2, 0.05).rotateZ(d * 0.72).translate(0, 1.9, 7.1), white, M);
-  b.add(box(0, 1.9, 7.1, 4.4, 0.2, 0.05), white, M);
+  b.add(box(0, 2.8, 0, 14, 5.6, 10, 1.2), red, M);
+  b.add(gable(14, 5, 5.6, 9.4, 0.5), phMat("slate", 1, 1, "#7a6a64"), M);
+  b.add(gableEnd(-7, 5, 5.6, 9.4, true), red, M); b.add(gableEnd(7, 5, 5.6, 9.4), red, M);
+  b.add(box(0, 1.9, 5.04, 4.2, 3.8, 0.06), col("#a8372e"), M);
+  for (const d2 of [1, -1]) b.add(box(0, 0, 0, 5.4, 0.2, 0.05).rotateZ(d2 * 0.72).translate(0, 1.9, 5.1), white, M);
+  b.add(box(0, 1.9, 5.1, 4.4, 0.2, 0.05), white, M); b.add(box(0, 3.85, 5.1, 4.6, 0.2, 0.06), white, M);
 };
-
 /** London bank: Portland-stone front, six Corinthian-ish columns, a pediment, wide steps, rusticated base */
 export const bank = (b: Batch, x: number, y: number, z: number, yaw: number) => {
   // depth (local z, front +z): facade z 2, landing 2..5 at y 3.2, portico columns z 4.2, steps z 5 (top) .. 7.9 (bottom)
@@ -199,7 +198,7 @@ export const porchHouse = (b: Batch, x: number, y: number, z: number, yaw: numbe
   b.add(box(0, 0.9 + H / 2, 0, W, H, D, 1.2), clap, M);
   b.add(gable(W, D / 2, 0.9 + H, 0.9 + H + 3.4, 0.5), phMat("slate", 1, 1, "#5f6670"), M);
   for (const s of [-1, 1]) b.add(gableEnd(s * W / 2, D / 2, 0.9 + H, 0.9 + H + 3.4, s < 0), clap, M);
-  door(b, M, -1.6, 0.9, D / 2, "#b8352e", 1.0, 2.15);
+  door(b, M, -1.6, 0.9, D / 2, "#b8352e", 1.0, 2.15, false); // no step: it would swallow feet on the porch
   for (const wx of [1.6, 3.6]) sash(b, M, wx, 2.5, D / 2, 1.1, 1.5, "#fbfbf8");
   for (const wx of [-3, 0.4, 3.2]) sash(b, M, wx, 5.0, D / 2, 1.0, 1.25, "#fbfbf8");
   b.add(box(0, 0.86, D / 2 + 1.5, W, 0.12, 3.0, 1), phMat("wood", 1, 1, "#c8b8a4"), M); // porch deck (top y 0.92)

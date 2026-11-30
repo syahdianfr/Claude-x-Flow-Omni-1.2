@@ -16,7 +16,7 @@ export type LightPreset = {
 };
 const DAY: LightPreset = {
   az: 75, el: 50,
-  lit: [1.58, 1.5, 1.33], shade: [0.3, 0.29, 0.36], lift: [0.05, 0.06, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
+  lit: [1.58, 1.5, 1.33], shade: [0.33, 0.32, 0.37], lift: [0.06, 0.065, 0.095], lambert: 0.35, sideK: 0.84, term: 0.2,
   charTint: [1.0, 0.95, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.9, 0.96],
   actorShadow: true,
   fog: "#bcd6ee", fogNear: 60, fogFar: 900,
@@ -38,7 +38,7 @@ export const LIGHTS = {
   map: { ...DAY, el: 62, fog: "#cfe2f2", fogNear: 400, fogFar: 3000, lift: [0.07, 0.08, 0.12], actorShadow: false },
   golden: {
     az: 20, el: 9,
-    lit: [1.5, 0.76, 0.34], shade: [0.22, 0.18, 0.28], lift: [0.05, 0.05, 0.13], lambert: 0.35, sideK: 0.82, term: 0.08,
+    lit: [1.5, 0.82, 0.46], shade: [0.26, 0.22, 0.28], lift: [0.06, 0.055, 0.1], lambert: 0.35, sideK: 0.82, term: 0.08,
     charTint: [1.0, 0.8, 0.6], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
     actorShadow: true,
     fog: "#f0b98e", fogNear: 50, fogFar: 800,
@@ -48,7 +48,7 @@ export const LIGHTS = {
   // dawn over the rice terraces (kiara_1_dawn + spruit_sunrise): low sun to one side, rose key, lavender shade
   dawn: {
     az: 55, el: 10,
-    lit: [1.55, 0.98, 0.74], shade: [0.2, 0.19, 0.36], lift: [0.05, 0.06, 0.16], lambert: 0.35, sideK: 0.82, term: 0.1,
+    lit: [1.55, 1.02, 0.8], shade: [0.25, 0.23, 0.32], lift: [0.06, 0.06, 0.12], lambert: 0.35, sideK: 0.82, term: 0.1,
     charTint: [1.0, 0.87, 0.8], charShade: 0.87, charGrad: 0.09, bodyGrad: 0.22, sideTint: [0.86, 0.82, 0.96],
     actorShadow: true,
     fog: "#e9bfae", fogNear: 150, fogFar: 4200,

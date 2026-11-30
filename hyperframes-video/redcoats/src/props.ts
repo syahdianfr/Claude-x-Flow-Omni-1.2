@@ -31,7 +31,7 @@ export const MAT = {
   white: () => texM("plasterW", () => plasterTex("#f1ece2"), 1, 1),
   cream: () => texM("plasterC", () => plasterTex("#efe1c2"), 1, 1),
   green: () => texM("plasterG", () => plasterTex("#8fbf9a"), 1, 1),
-  sailC: () => texM("sailCM", () => sailTex("cotton"), 1, 1, THREE.DoubleSide),
+  sailC: () => lam("sailPlain", () => ({ color: "#f3eee2", side: THREE.DoubleSide })), // plain canvas (stains read as soot)
   sailM: () => texM("sailMM", () => sailTex("mat"), 1, 1, THREE.DoubleSide),
   sailI: () => texM("sailIM", () => sailTex("indian"), 1, 1, THREE.DoubleSide),
   batikRoyal: () => texM("batikRoyal", () => batikTex("#e3b23c", "#b8822a"), 5, 5, THREE.DoubleSide),

@@ -6,7 +6,7 @@
 // camera, with the stride matched to the apparent ground speed so the feet stay planted.
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow, fxBurst, fxDrum, townsfolk } from "./toon";
-import { fxFlagUK, fxMoneyBag, fxGold, fxScroll, fxBook, fxPaperStack, fxFolder, fxSheet, fxBackpack, fxBedroll, fxKingCoin, fxLetterU, fxRainbow, fxSnow, fxFlowers, fxBird, fxLine, fxSlam } from "./fx_us";
+import { fxFlagUK, fxGold, fxScroll, fxBook, fxPaperStack, fxFolder, fxSheet, fxBackpack, fxBedroll, fxKingCoin, fxLetterU, fxRainbow, fxSnow, fxFlowers, fxBird, fxLine, fxSlam } from "./fx_us";
 import { FPS, SHOTS, V3, smooth, clamp01, backOut, Light, A, rel, QUAY_Y, HARBOR, SQUARE, RIDGE, VALLEY, PLANT, FIELD, BANK, SUBURB, OTTAWA, MAIN, ST, sw, wt,
   WALKS, walkAt, walkDir, walkPhase, walkSense, shotSpan, mapXZ, APPALACHIANS } from "./story";
 import { NOINK } from "./ink";
@@ -129,7 +129,7 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1) => {
   const hl = Math.hypot(SUN.x, SUN.z) || 1, ox = -SUN.x / hl, oz = -SUN.z / hl, rot = Math.atan2(-ox, -oz);
   if (LNAME === "day") {
     const el = Math.asin(Math.min(0.99, Math.max(0.1, SUN.y)));
-    const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h, tc = hexOf([0.42, 0.44, 0.62], 1);
+    const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h, tc = hexOf([0.5, 0.5, 0.6], 1);
     out.fx.push({ key: `blob|shadow|${tc}`, cw: 128, ch: 256, draw: (p) => fxShadow(p, tc), x: x + ox * c, y: y + 0.018, z: z + oz * c, w: 0.72 * sc, h, flat: true, rot });
   }
   const cc = hexOf(CONTACT[LNAME], 1);
@@ -146,13 +146,13 @@ const REDCOAT = (v: number): Outfit => ({ jacket: "#b8282a", pants: "#ece6d6", b
 const OFFICER: Outfit = { jacket: "#c42a2c", pants: "#ece6d6", boots: "#1d1a1e", hat: "tricorne", cap: "#1d1a1e", buttons: "#e8c45a", sash: "#8a2a3a", sword: true, skin: SKW[0], build: "stout" };
 const DRUMMER: Outfit = { jacket: "#b8282a", pants: "#ece6d6", boots: "#1d1a1e", hat: "tricorne", cap: "#1d1a1e", belt: "#f4f1e8", buttons: "#e9e5da", skin: SKW[4], build: "kid" };
 const signer = (v: number): Outfit => ({ jacket: ["#5a3a2a", "#2a2a32", "#4a2a3a", "#3a4a3a", "#6a5a3a", "#3a3a52"][v % 6], pants: ["#d9c8a0", "#2a2a32", "#5a4a3a"][v % 3], boots: "#1d1a1e",
-  hat: "hair", hair: "#eceae4", scarf: "#f4f1e8", skin: SKW[(v + 2) % 5], glasses: v === 3, build: v === 1 ? "stout" : "adult" });
-const WASHINGTON: Outfit = { jacket: "#26406e", pants: "#d9c08a", boots: "#1d1a1e", hat: "tricorne", cap: "#1d1a1e", buttons: "#e8c45a", scarf: "#f4f1e8", skin: "#f2c9a8" };
+  hat: v % 3 === 2 ? "tricorne" : "wig", cap: "#2a2420", hair: "#e9e6e0", rolls: "#e9e6e0", scarf: "#f4f1e8", skin: SKW[(v + 2) % 5], glasses: v === 3, build: v === 1 ? "stout" : "adult" });
+const WASHINGTON: Outfit = { jacket: "#26406e", pants: "#d9c08a", boots: "#1d1a1e", hat: "tricorne", cap: "#1d1a1e", buttons: "#e8c45a", scarf: "#f4f1e8", skin: "#f2c9a8", lapel: "#d9c08a", rolls: "#e6e2da" }; // Continental blue with buff facings
 const SETTLER: Outfit = { jacket: "#e6dcc4", pants: "#6a5040", boots: "#4a3a2a", hat: "widebrim", cap: "#5a4a3a", band: "#3a2a20", skin: SKW[3], sash: "#7a3a2a" };
-const SHAWNEE_M: Outfit = { jacket: "#efe6d2", pants: "#8a2a2a", boots: "#7a5a3a", hat: "turban", cap: "#b8302a", band: "#d8d8d4", skin: "#b9805a", sash: "#2f4a7a" };
-const SHAWNEE_W: Outfit = { jacket: "#c25a3a", pants: "#3a2a2a", boots: "#7a5a3a", dress: "#2f3f6a", hat: "hair", hair: "#1d1512", skin: "#c08a62" };
-const SHAWNEE_K: Outfit = { jacket: "#e8dcc4", pants: "#5a3a2a", boots: "#7a5a3a", hat: "hair", hair: "#1d1512", skin: "#c49068", build: "kid" };
-const SHAWNEE_E: Outfit = { jacket: "#3f6f8a", pants: "#5a3a2a", boots: "#7a5a3a", hat: "turban", cap: "#e8dcc4", skin: "#a8744e", build: "stout" };
+const SHAWNEE_M: Outfit = { jacket: "#e9dcc4", pants: "#8a2a2a", boots: "#7a5a3a", hat: "turban", cap: "#e6d8bc", band: "#a8302a", skin: "#93664a", sash: "#2f4a7a" };
+const SHAWNEE_W: Outfit = { jacket: "#b8573e", pants: "#3a2a2a", boots: "#7a5a3a", dress: "#2f3f6a", hat: "sanggul", hair: "#1d1512", band: "#d8d8d4", skin: "#9c6c4e" };
+const SHAWNEE_K: Outfit = { jacket: "#e8dcc4", pants: "#5a3a2a", boots: "#7a5a3a", hat: "hair", hair: "#1d1512", skin: "#a07050", build: "kid" };
+const SHAWNEE_E: Outfit = { jacket: "#3f6f8a", pants: "#5a3a2a", boots: "#7a5a3a", hat: "turban", cap: "#d9cdb2", band: "#2f4a7a", skin: "#8a5e44", build: "stout" };
 const freedM = (v: number): Outfit => ({ jacket: ["#e9e2d0", "#c9b48a", "#dfe4e8"][v % 3], pants: ["#6a5a44", "#4a4a5a", "#7a5a3a"][v % 3], boots: "#3a2a20",
   hat: v % 2 ? "widebrim" : "hair", cap: "#c9a86a", band: "#7a5a3a", hair: "#1d1512", skin: SKB[v % 5] });
 const freedW = (v: number): Outfit => ({ jacket: ["#d9a03a", "#3f6f8a", "#e9e2d0"][v % 3], pants: "#3a2a20", boots: "#3a2a20", dress: ["#7a3a3a", "#4a5a7a", "#5a6a3a"][v % 3],
@@ -162,14 +162,14 @@ const OWNER: Outfit = { jacket: "#26262c", pants: "#5a5a62", boots: "#1d1a1e", h
 const DOORMAN: Outfit = { jacket: "#2f2f3a", pants: "#3a3a44", boots: "#1d1a1e", hat: "tophat", cap: "#2a2a30", scarf: "#f4f1e8", skin: SKW[2] };
 const FARMER: Outfit = { jacket: "#c25a3a", pants: "#3b4a6a", boots: "#4a3a2a", hat: "widebrim", cap: "#d9b878", band: "#7a5a3a", skin: SKW[3] };
 const FARMKID: Outfit = { jacket: "#f2c33a", pants: "#3b5b9a", boots: "#5a3b2a", hat: "hair", hair: "#c98a4a", skin: SKW[4], build: "kid" };
-const TEEN_A: Outfit = { jacket: "#2f5aa8", pants: "#3b4a6a", boots: "#f4f1ea", hat: "cap", cap: "#c8352c", skin: SKW[1] };
+const TEEN_A: Outfit = { jacket: "#f2efe6", pants: "#3b4a6a", boots: "#f4f1ea", hat: "cap", cap: "#24407a", skin: SKW[1] };
 const TEEN_B: Outfit = { jacket: "#c8352c", pants: "#3a3a48", boots: "#f4f1ea", hat: "hair", hair: "#5a3b2a", skin: SKW[0] };
 const MOM: Outfit = { jacket: "#6a4a8a", pants: "#3b3f52", boots: "#3a2a22", hat: "hair", hair: "#3a2a20", skin: SKW[2] };
 const POL1867: Outfit = { jacket: "#1f1c22", pants: "#4a4a52", boots: "#1d1a1e", hat: "tophat", cap: "#1d1a1e", scarf: "#f4f1e8", beard: "#7a6a5a", skin: SKW[0], build: "stout" };
-const WOMAN82: Outfit = { jacket: "#3a5a8a", pants: "#2a2a32", boots: "#3a2a22", dress: "#2a3a5a", hat: "hair", hair: "#8a5a3a", scarf: "#c8486a", skin: SKW[4] };
+const WOMAN82: Outfit = { jacket: "#3a5a8a", pants: "#2a2a32", boots: "#3a2a22", dress: "#7a3a4a", hat: "sanggul", hair: "#8a5a3a", band: "#c8486a", scarf: "#c8486a", skin: SKW[4] };
 const FLATCAP: Outfit = { jacket: "#3a6a5a", pants: "#2a2a32", boots: "#3a2a22", hat: "flatcap", cap: "#5a4a3a", skin: SKW[3] };
 const CLERK: Outfit = { jacket: "#2f3a5a", pants: "#2f3a5a", boots: "#1d1a1e", hat: "hair", hair: "#2a201a", glasses: true, skin: SKW[1] };
-const WEBSTER: Outfit = { jacket: "#26262c", pants: "#3a3a42", boots: "#1d1a1e", hat: "hair", hair: "#d8d4cc", scarf: "#f4f0e6", skin: SKW[2] };
+const WEBSTER: Outfit = { jacket: "#26262c", pants: "#3a3a42", boots: "#1d1a1e", hat: "hair", hair: "#bdb8b0", scarf: "#f4f0e6", skin: SKW[2] };
 const SCHOOLKID: Outfit = { jacket: "#f2c33a", pants: "#3b5b9a", boots: "#c8352c", hat: "hair", hair: "#2a201a", skin: SKB[2], build: "kid" };
 const modernUS = (v: number): Outfit => ({ jacket: ["#2f5a8a", "#8a3a2a", "#3a6a4a", "#e9e4da", "#6a3a6a", "#c88a2a"][v % 6], pants: ["#2a2a32", "#3b4a6a", "#3a3a3a"][v % 3], boots: "#2a2424",
   hat: v % 4 === 1 ? "cap" : "hair", cap: "#2f4a7a", hair: ["#1d1512", "#8a5a3a", "#5a3b2a", "#d9b878"][v % 4], skin: (v % 3 ? SKW : SKB)[v % 5], dress: v % 5 === 2 ? "#5a3a6a" : undefined });
@@ -230,7 +230,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     for (let k = 0; k < n; k++) {
       const a = ((t * 0.16 + k / n) % 1 + 1) % 1, r = 2.5 + (k % 4) * 2.2, lat = ((k * 1.618) % 1 - 0.5) * r * 0.9;
       out.fx.push({ key: `snow${k % 3}`, cw: 512, ch: 512, draw: (p) => fxSnow(p, k % 3), x: cam.pos.x + fx0 * r + cam.right.x * lat, y: cam.pos.y + 2.4 - a * 4.8,
-        z: cam.pos.z + fz0 * r + cam.right.z * lat, w: 0.9 + (k % 3) * 0.5, h: 0.9 + (k % 3) * 0.5, soft: true, opacity: 0.55 + 0.1 * (k % 3), nofog: true });
+        z: cam.pos.z + fz0 * r + cam.right.z * lat, w: 0.55 + (k % 3) * 0.3, h: 0.55 + (k % 3) * 0.3, soft: true, opacity: 0.5 + 0.1 * (k % 3), nofog: true });
     }
   };
   void L; void S0; void backOut; void clamp01; void ST; void sw; void A;
@@ -253,16 +253,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(3, t), d = walkDir(3), E = follow(P, d, 1.1, 0.8), sf = screenFwd(cam, d);
     walker(out, cam, t, W2(OFFICER, 30, "off"), P, d, 1.3, true, { expr: "grin", blink: lidAt(t, 30) }, 1, true, 0);
     walker(out, cam, t, W2(REDCOAT(5), 50, "ens"), [E[0], E[1], E[2]], d, 1.3, true, { expr: "stern", blink: lidAt(t, 50) }, 1, true, 0);
-    carry(out, cam, "pole", 24, 400, (p) => { p.g.fillStyle = "#6a4a30"; p.g.fillRect(6, 0, 12, 400); }, E, 1.75, 0.05, 2.7, 0.1, 0.12 * sf);
-    flagFx(out, t, "kings", E[0] - d[0] * 0.72, E[1] + 2.72, E[2] - d[1] * 0.72, 1.35, 7);
+    carry(out, cam, "pole", 24, 400, (p) => { p.g.fillStyle = "#6a4a30"; p.g.fillRect(6, 0, 12, 400); }, E, 1.3, 0.05, 2.3, -0.16, 0.34 * sf);
+    { const [cx2, cz2] = toCam(cam, E); flagFx(out, t, "kings", E[0] - cx2 * 0.16 + cam.right.x * (0.34 * sf + 0.62 * sf), E[1] + 2.2, E[2] - cz2 * 0.16 + cam.right.z * (0.34 * sf + 0.62 * sf), 1.2, 7); }
     for (let k = 0; k < 5; k++) stand(out, cam, W2(colonist(30 + k), 60 + k, "sq" + k), rel(SQUARE, -6 + k * 3.2, 0, 14 + (k % 2) * 1.5), { mode: "stand", expr: k % 2 ? "nervous" : "shock", blink: lidAt(t, 60 + k), facing: (k < 2 ? 1 : -1) as 1 | -1 });
   }
   // ---- 4: the signers file out under guard, a drummer in front ----
   if (id === 4) {
     const P = walkAt(4, t), d = walkDir(4);
     for (let i = 0; i < 6; i++) walker(out, cam, t, W2(signer(i), 70 + i, "sg" + i), follow(P, d, i * 1.7, 0), d, 1.0, true, { expr: (["nervous", "pained", "nervous", "shock", "nervous", "pained"] as Expr[])[i], blink: lidAt(t, 70 + i) });
-    for (let i = 0; i < 5; i++) walker(out, cam, t, W2(REDCOAT(i + 2), 80 + i, "gd" + i), follow(P, d, i * 2.1 + 0.5, 1.35), d, 1.0, true, { expr: "stern", blink: lidAt(t, 80 + i) }, 1, true, 0);
-    const Dm = follow(P, d, -2.2, 0.5);
+    for (let i = 0; i < 5; i++) walker(out, cam, t, W2(REDCOAT(i + 2), 80 + i, "gd" + i), follow(P, d, i * 1.7 + 0.85, 1.25), d, 1.0, true, { expr: "stern", blink: lidAt(t, 80 + i) }, 1, true, 0);
+    const Dm = follow(P, d, -1.35, 0.55);
     walker(out, cam, t, W2(DRUMMER, 86, "drm"), Dm, d, 1.0, true, { expr: "stern", blink: lidAt(t, 86) }, 1, true, 0);
     carry(out, cam, "drum", 260, 240, fxDrum, Dm, 0.62, 0.42, 0.38, 0.2);
   }
@@ -279,8 +279,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(7, t), d = walkDir(7), mv = walkSense(7, t) !== 0, sf = screenFwd(cam, d);
     walker(out, cam, t, W2(SETTLER, 100, "set"), P, d, 1.1, mv, { expr: mv ? "smile" : "shock", blink: lidAt(t, 100) });
     carry(out, cam, "bedroll", 240, 120, fxBedroll, P, 1.32, 0.5, 0.25, -0.06, -0.2 * sf);
-    stand(out, cam, W2(REDCOAT(3), 101, "sentry"), rel(RIDGE, 0.6, 0, -0.5), { mode: "stand", expr: "stern", blink: lidAt(t, 101), facing: -1, prop: mv ? null : "palm" });
-    for (const [z, i] of [[-11, 0], [13, 1], [-24, 2], [27, 3]] as const) stand(out, cam, W2(REDCOAT(i), 102 + i, "pat" + i), rel(RIDGE, 1.0, 0, z), { mode: "stand", expr: "stern", blink: lidAt(t, 102 + i) });
+    stand(out, cam, W2(REDCOAT(3), 101, "sentry"), rel(RIDGE, 0.6, 0, -1.0), { mode: "stand", expr: "stern", blink: lidAt(t, 101), facing: -1, prop: mv ? null : "palm" });
+    for (const [z, i] of [[-24, 2], [27, 3]] as const) stand(out, cam, W2(REDCOAT(i), 102 + i, "pat" + i), rel(RIDGE, 1.0, 0, z), { mode: "stand", expr: "stern", blink: lidAt(t, 102 + i) });
   }
   // ---- 8: a Shawnee family walks home through their town ----
   if (id === 8) {
@@ -315,9 +315,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 12: unluckily: the owner comes down the bank steps with his compensation ----
   if (id === 12) {
     const P = walkAt(12, t), d = walkDir(12);
-    walker(out, cam, t, W2(OWNER, 140, "own"), P, d, 1.05, true, { expr: "grin", blink: lidAt(t, 140), prop: "hands" });
-    for (const sd of [-1, 1]) carry(out, cam, "bag", 220, 260, fxMoneyBag, P, 0.55, 0.5, 0.58, 0.16, sd * 0.42);
-    for (let k = 0; k < 3; k++) { const a = ((t * 1.3 + k / 3) % 1 + 1) % 1, sd = k % 2 ? 1 : -1; carry(out, cam, `gold${q(Math.cos(t * 14 + k), 8)}`, 120, 120, (p) => fxGold(p, Math.cos(t * 14 + k)), P, 0.4 - a * 0.4, 0.09, 0.09, 0.25, sd * 0.5, { opacity: 1 }); }
+    walker(out, cam, t, W2(OWNER, 140, "own"), P, d, 1.05, true, { expr: "grin", blink: lidAt(t, 140), prop: "bags" });
+    for (let k = 0; k < 3; k++) { const a = ((t * 1.3 + k / 3) % 1 + 1) % 1, sd = k % 2 ? 1 : -1; carry(out, cam, `gold${q(Math.cos(t * 14 + k), 8)}`, 120, 120, (p) => fxGold(p, Math.cos(t * 14 + k)), P, 0.42 - a * 0.42, 0.08, 0.08, 0.25, sd * 0.36, { opacity: 1 }); }
     stand(out, cam, W2(DOORMAN, 141, "door"), rel(BANK, 2.6, 3.2, 9.0), { mode: "stand", expr: "smile_closed", blink: lidAt(t, 141), facing: 1 });
   }
   // ---- 13: America slams the door and walks out ----
@@ -349,25 +348,25 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       carry(out, cam, "folder", 220, 170, fxFolder, P, 1.0, 0.4, 0.31, 0.2, 0.16 * screenFwd(cam, d));
       for (let k = 0; k < 4; k++) walker(out, cam, t, W2(coat82(k), 167 + k, "c82" + k), rel(OTTAWA, -14 + k * 9 + 0.9 * (t - T0) * (k % 2 ? 1 : -1), 0, 4 + (k % 2) * 3), [k % 2 ? 1 : -1, 0], 0.9, true, { expr: "smile", blink: lidAt(t, 167 + k) });
     }
-    snow(9);
+    snow(7);
   }
   // ---- 17 / 19 / 21: main street of a British America ----
-  if (id === 17 || id === 18 || id === 19) for (const [x, i] of [[-20, 0], [4, 1], [26, 2]] as const) flagFx(out, t, "jack", MAIN[0] + x + 1.05, 6.2, MAIN[2] + 4.9, 2.0, i);
+  if (id === 17 || id === 18 || id === 19) for (const [x, i] of [[-3.5, 0], [2.5, 1], [16, 2]] as const) flagFx(out, t, "jack", MAIN[0] + x + 1.05, 6.2, MAIN[2] + 4.9, 2.0, i);
   if (id === 17) {
     const P = walkAt(17, t), d = walkDir(17), sf = screenFwd(cam, d), tossU = (((t - T0) / 1.1) % 1 + 1) % 1, spin = Math.cos(t * 22);
     walker(out, cam, t, W2(FLATCAP, 170, "fc"), P, d, 1.2, true, { expr: "whistle", blink: lidAt(t, 170) });
     carry(out, cam, `gold${q(spin, 8)}`, 120, 120, (p) => fxGold(p, spin), P, 1.25 + 0.75 * Math.sin(Math.PI * tossU), 0.1, 0.1, 0.25, 0.25 * sf);
-    stand(out, cam, W2(modernUS(3), 171, "post"), rel(MAIN, 6.5, 0.15, 3.6), { mode: "stand", expr: "smile", blink: lidAt(t, 171), facing: -1 });
+    stand(out, cam, W2(modernUS(3), 171, "post"), rel(MAIN, -0.4, 0.15, 3.7), { mode: "stand", expr: "smile", blink: lidAt(t, 171), facing: -1 });
     for (let k = 0; k < 3; k++) walker(out, cam, t, W2(modernUS(k + 5), 172 + k, "mu" + k), rel(MAIN, -12 + k * 10 + 1.1 * (t - T0) * (k % 2 ? -1 : 1), 0.15, 4.2 - (k % 2) * 0.9), [k % 2 ? -1 : 1, 0], 1.1, true, { expr: "smile", blink: lidAt(t, 172 + k) });
   }
   if (id === 18) {
     const k = backOut(clamp01((t - S0 + 0.05) / 0.55)), turn = 0.12 + 0.88 * k;
-    out.fx.push({ key: `kcoin${q(turn, 24)}`, cw: 600, ch: 600, draw: (p) => fxKingCoin(p, q(turn, 24)), x: MAIN[0] + 1.0, y: 1.55, z: MAIN[2] - 1.0, w: 0.42, h: 0.42, glow: 1.08 });
+    out.fx.push({ key: `kcoin${q(turn, 24)}`, cw: 600, ch: 600, draw: (p) => fxKingCoin(p, q(turn, 24)), x: MAIN[0] + 6.0, y: 1.55, z: MAIN[2] - 1.0, w: 0.36, h: 0.36, glow: 1.08 });
   }
   if (id === 19) {
     const P = walkAt(19, t), d = walkDir(19), sf = screenFwd(cam, d), wob = Math.sin(t * 5);
-    walker(out, cam, t, W2(CLERK, 180, "clk"), P, d, 0.9, true, { expr: "nervous", blink: lidAt(t, 180), prop: "hold" });
-    carry(out, cam, `stack${q(wob, 6)}`, 220, 420, (p) => fxPaperStack(p, q(wob, 6)), P, 1.45, 0.42, 0.8, 0.22, 0.2 * sf, { rot: wob * 0.04 });
+    walker(out, cam, t, W2(CLERK, 180, "clk"), P, d, 0.8, true, { expr: "nervous", blink: lidAt(t, 180), prop: "hands" });
+    carry(out, cam, `stack${q(wob, 6)}`, 220, 420, (p) => fxPaperStack(p, q(wob, 6)), P, 1.12, 0.4, 0.72, 0.24, 0, { rot: wob * 0.03 }); void sf;
     for (let k = 0; k < 2; k++) walker(out, cam, t, W2(modernUS(k + 8), 181 + k, "mv" + k), rel(MAIN, -6 + k * 12 + 1.0 * (t - T0) * (k ? -1 : 1), 0.15, 4.3), [k ? -1 : 1, 0], 1.0, true, { expr: "smile", blink: lidAt(t, 181 + k) });
   }
   // ---- 20: Noah Webster drops the u ----
@@ -391,7 +390,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     carry(out, cam, "pack2", 200, 240, (p) => fxBackpack(p, "#c8352c"), P, 0.88, 0.3, 0.36, -0.06, -0.16 * sf);
     const ph = (((t - T0) * 2) % 1 + 1) % 1, hop = Math.sin(Math.PI * ph) * 0.3, sq = hop < 0.03 ? 0.82 : 1.06;
     out.fx.push({ key: `letU${sq}`, cw: 260, ch: 300, draw: (p) => fxLetterU(p, sq), x: P[0] + d[0] * 0.55 + cam.right.x * 0 + toCam(cam, P)[0] * 0.5, y: P[1] + hop + 0.16, z: P[2] + d[1] * 0.55 + toCam(cam, P)[1] * 0.5, w: 0.27, h: 0.31 });
-    out.fx.push({ key: "rainbow", cw: 1024, ch: 520, draw: fxRainbow, x: FIELD[0] + 15, y: 40, z: FIELD[2] + 260, w: 240, h: 122, soft: true, opacity: 0.8, nofog: true });
+    { const ux = P[0] + d[0] * 0.55 + toCam(cam, P)[0] * 0.5, uz = P[2] + d[1] * 0.55 + toCam(cam, P)[1] * 0.5, cc = hexOf(CONTACT[LNAME], 1), ks = 1 - hop * 1.6;
+      out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (p) => fxContact(p, cc), x: ux, y: P[1] + 0.022, z: uz, w: 0.26 * ks, h: 0.18 * ks, flat: true }); }
+    out.fx.push({ key: "rainbow", cw: 1024, ch: 520, draw: fxRainbow, x: FIELD[0] + 15, y: 40, z: FIELD[2] + 260, w: 240, h: 122, soft: true, opacity: 1, nofog: true });
   }
   return out;
 };

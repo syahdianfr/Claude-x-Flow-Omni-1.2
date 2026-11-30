@@ -54,7 +54,7 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   bq.build(square);
   // ======== APPALACHIAN CREST: the 1763 line ========
   const ridge = mk(), br = new Batch(), [RX, , RZ] = RIDGE;
-  groundPoly(br, rect(RX - 400, RZ - 400, RX + 400, RZ + 400), 0, phMat("sgrass", 1, 1, "#cfe2a8"), 3, 4);
+  groundPoly(br, rect(RX - 400, RZ - 400, RX + 400, RZ + 400), 0, phMat("sgrass", 1, 1, "#cfe2a8"), 3, 9);
   railFence(br, RX - 0.2, RZ - 60, RX - 0.2, RZ + 60, 0);
   const hills = lam("hillsR", () => ({ color: "#6f9e6a" })), far1 = lam("hillsF1", () => ({ color: "#5f8fa0" })), far2 = lam("hillsF2", () => ({ color: "#7aa0c4" }));
   br.build(ridge);
@@ -68,18 +68,18 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   { const bt = new Batch(); for (let i = 0; i < 70; i++) { const x = RX - 50 + hash(i, 21) * 90, z = RZ - 50 + hash(i, 22) * 110; if (Math.abs(z - RZ) < 9 && x > RX - 16 && x < RX + 6) continue; pine(bt, x, 0, z, 9 + 6 * hash(i, 23), false, i); } bt.build(ridge); }
   // ======== SHAWNEE TOWN, OHIO VALLEY ========
   const valley = mk(), bv = new Batch(), [VX, , VZ] = VALLEY;
-  groundPoly(bv, rect(VX - 400, VZ - 400, VX + 400, VZ + 400), 0, phMat("grass", 1, 1, "#d8eab0"), 3, 6);
+  groundPoly(bv, rect(VX - 400, VZ - 400, VX + 400, VZ + 400), 0, phMat("grass", 1, 1, "#d8eab0"), 3, 11);
   groundPoly(bv, rect(VX - 400, VZ - 1.4, VX + 400, VZ + 1.4), 0.02, phMat("path", 1, 1, "#e6d6b8"), 0.5, 3);
   for (let i = 0; i < 9; i++) wegiwa(bv, VX - 26 + i * 7.5 + hash(i, 31) * 2, 0, VZ + 9 + (i % 3) * 7 + hash(i, 32) * 2, Math.PI + (hash(i, 33) - 0.5) * 0.6, 0.85 + 0.25 * hash(i, 34));
   bv.add(box(VX + 4, 2.2, VZ + 30, 16, 4.4, 7, 1), phMat("planks", 0.5, 0.5, "#b08a66")); // council house
   for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) corn(bv, VX - 52 + k * 1.3 + (r % 2) * 0.6, 0, VZ + 4 + r * 1.4, 1.9 + 0.4 * hash(r * 20 + k, 35));
   for (let i = 0; i < 26; i++) tree(bv, VX - 80 + hash(i, 36) * 160, 0, VZ + 48 + hash(i, 37) * 60, 11 + 6 * hash(i, 38));
   const vh = lam("hillsV", () => ({ color: "#7aa07a" }));
-  { const bb = new Batch(); for (let z = 0; z < 3; z++) for (let x = VX - 900; x < VX + 900; x += 160) { const g = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); g.scale(150 + 40 * hash(x, z), 50 + 40 * hash(x, z + 9), 120); bb.add(g, vh, m4(x, -10, VZ + 260 + z * 260)); } bb.build(valley, false); }
+  { const bb = new Batch(); for (let z = 0; z < 3; z++) for (let x = VX - 900; x < VX + 900; x += 160) { const g = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); g.scale(170 + 40 * hash(x, z), 22 + 16 * hash(x, z + 9), 120); bb.add(g, vh, m4(x, -6, VZ + 520 + z * 320)); } bb.build(valley, false); }
   bv.build(valley);
   // ======== PLANTATION GATE AND THE OAK ROAD ========
   const plant = mk(), bp = new Batch(), [PX, , PZ] = PLANT;
-  groundPoly(bp, rect(PX - 300, PZ - 300, PX + 300, PZ + 300), 0, phMat("grass", 1, 1, "#d6e6a6"), 3, 6);
+  groundPoly(bp, rect(PX - 300, PZ - 300, PX + 300, PZ + 300), 0, phMat("grass", 1, 1, "#d6e6a6"), 3, 11);
   groundPoly(bp, rect(PX - 2.6, PZ - 300, PX + 2.6, PZ + 70), 0.02, phMat("path", 1, 1, "#e8d2b0"), 0.5, 3);
   plantationHouse(bp, PX, 0, PZ + 80, Math.PI);
   gateFence(bp, PX, 0, PZ + 8, 60);
@@ -87,7 +87,7 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   bp.build(plant);
   // ======== THE FIELD: a cannon that never fired ========
   const field = mk(), bf = new Batch(), [FX, , FZ] = FIELD;
-  groundPoly(bf, rect(FX - 300, FZ - 300, FX + 300, FZ + 300), 0, phMat("grass", 1, 1, "#d2eaa0"), 3, 6);
+  groundPoly(bf, rect(FX - 300, FZ - 300, FX + 300, FZ + 300), 0, phMat("grass", 1, 1, "#d2eaa0"), 3, 11);
   groundPoly(bf, rect(FX - 300, FZ - 1.1, FX + 300, FZ + 1.1), 0.02, phMat("path", 1, 1, "#e8d8b8"), 0.5, 3);
   railFence(bf, FX - 120, FZ + 4.5, FX + 120, FZ + 4.5, 0);
   barn(bf, FX + 16, 0, FZ + 34, Math.PI + 0.3);
@@ -107,7 +107,7 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   for (let i = 0; i < 6; i++) place("lamp", bankS, BX - 25 + i * 10, 0.12, BZ - 3.2, 1.0, Math.PI);
   // ======== SUBURB: THE TWO TEENAGERS ========
   const suburb = mk(), bs = new Batch(), [SX, , SZ] = SUBURB;
-  groundPoly(bs, rect(SX - 200, SZ - 200, SX + 200, SZ + 200), 0, phMat("grass", 1, 1, "#cfe8a0"), 3, 5);
+  groundPoly(bs, rect(SX - 200, SZ - 200, SX + 200, SZ + 200), 0, phMat("grass", 1, 1, "#cfe8a0"), 3, 10);
   groundPoly(bs, rect(SX - 200, SZ - 16, SX + 200, SZ - 9), 0.01, phMat("asphalt", 1, 1, "#a8a8aa"), 0.5, 5);
   groundPoly(bs, rect(SX - 200, SZ - 9, SX + 200, SZ - 7.2), 0.1, phMat("stucco", 1, 1, "#d8d4cc"), 0.5, 1.5);
   groundPoly(bs, rect(SX + 0.9, SZ - 7.2, SX + 2.3, SZ + 1.8), 0.04, phMat("stucco", 1, 1, "#d8d4cc"), 0.5, 1.5);
@@ -140,13 +140,13 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   shopsN.forEach(([w, c, a, cl]) => { shop(bm, sx2 + w / 2, 0.15, MZ + 10.2, Math.PI, w, c, a, cl); sx2 += w; });
   sx2 = MX - 40;
   shopsN.slice().reverse().forEach(([w, c, a, cl]) => { shop(bm, sx2 + w / 2, 0.15, MZ - 19.4, 0, w, c, a, cl); sx2 += w + 1; });
-  pillarBox(bm, MX + 6, 0.15, MZ + 4.2);
-  phoneBox(bm, MX - 11, 0.15, MZ + 4.3);
-  for (const x of [-20, 4, 26]) flagPole(bm, MX + x, 0.15, MZ + 4.9, 7);
+  pillarBox(bm, MX - 1.0, 0.15, MZ + 4.2);
+  phoneBox(bm, MX - 6.8, 0.15, MZ + 4.3);
+  for (const x of [-3.5, 2.5, 16]) flagPole(bm, MX + x, 0.15, MZ + 4.9, 7);
   bm.build(main);
   for (let i = 0; i < 7; i++) place("lamp", main, MX - 36 + i * 12, 0.15, MZ + 1.2, 1.0, Math.PI);
   place("hydrant", main, MX + 15, 0.15, MZ + 1.4, 1.0);
-  place("bench", main, MX - 3, 0.15, MZ + 4.4, 1.0, Math.PI);
+  place("bench", main, MX + 9, 0.15, MZ + 4.4, 1.0, Math.PI);
   // ======== MAP: EASTERN NORTH AMERICA ========
   const map = mk(), bmp = new Batch(), [AX, , AZ] = MAP;
   bmp.add(plan(rect(AX - 1600, AZ - 1600, AX + 1600, AZ + 1600), -1, 0.0), lam("mapSea", () => ({ color: "#4f93c9" })));
@@ -158,11 +158,11 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
     bmp.add(g, landM);
   }
   // the Appalachians: a band of small round peaks west of the line
-  const mtn = lam("mapMtn", () => ({ color: "#6f8e56" })), mtn2 = lam("mapMtn2", () => ({ color: "#5e7e4a" }));
+  const mtn = lam("mapMtn", () => ({ color: "#8a9466" })), mtn2 = lam("mapMtn2", () => ({ color: "#76825a" }));
   for (let i = 0; i < APPALACHIANS.length - 1; i++) {
     const [a0, b0] = APPALACHIANS[i], [a1, b1] = APPALACHIANS[i + 1], n = 7;
     for (let k = 0; k < n; k++) for (let r = 0; r < 3; r++) {
-      const u = (k + hash(i * 10 + k, r)) / n, lo = a0 + (a1 - a0) * u - 0.35 - r * 0.42, la = b0 + (b1 - b0) * u + (hash(k, i + r) - 0.5) * 0.3, p = mapXZ(lo, la);
+      const u = (k + hash(i * 10 + k, r)) / n, lo = a0 + (a1 - a0) * u + [-0.62, -0.32, 0.36][r] + (hash(r, k * 3 + i) - 0.5) * 0.1, la = b0 + (b1 - b0) * u + (hash(k, i + r) - 0.5) * 0.3, p = mapXZ(lo, la);
       const hm = 9 + 7 * hash(r, k + i), g = new THREE.ConeGeometry(6.5 + 3 * hash(k, r + i), hm, 7).toNonIndexed(); bmp.add(g, r % 2 ? mtn2 : mtn, m4(p[0], 0.9 + hm / 2 - 1, p[2]));
     }
   }

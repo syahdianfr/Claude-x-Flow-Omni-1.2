@@ -115,7 +115,7 @@ export const WALKS: Record<number, Walk> = {
   7: { p0: rel(RIDGE, -4.4, 0, 0), yaw: 90 * D, v: 1.1, stop: 3.4 }, // the settler walks up to the fence and is stopped
   8: { p0: rel(VALLEY, -6, 0, 0), yaw: 90 * D, v: 1.1 },           // the family walks along the river path
   9: { p0: rel(PLANT, 0, 0, 10), yaw: 180 * D, v: 1.05 },          // out of the gate, down the oak road
-  10: { p0: rel(FIELD, -6, 0, 0), yaw: 90 * D, v: 1.0 },           // farmer and child through the field
+  10: { p0: rel(FIELD, -3.5, 0, 0), yaw: 90 * D, v: 1.0 },         // farmer and child through the field, past the cannon
   11: { p0: rel(PLANT, 1.5, 0, -12), yaw: 175 * D, v: 1.15 },      // walking free, further down the road
   12: { p0: rel(BANK, -1.0, 3.2, 8.2), yaw: 180 * D, v: 1.05 },    // the owner comes down the bank steps
   13: { p0: rel(SUBURB, 1.6, 0.92, 5.2), yaw: 180 * D, v: 1.45 },   // out of the door, down the path
@@ -123,7 +123,7 @@ export const WALKS: Record<number, Walk> = {
   15: { p0: rel(OTTAWA, -5, 0, -10), yaw: 70 * D, v: 1.0 },        // 1867: through the snow to Parliament
   16: { p0: rel(OTTAWA, 5, 0, -12), yaw: -70 * D, v: 1.15 },       // 1982: back the other way, a folder under the arm
   17: { p0: rel(MAIN, -5, 0.15, -2), yaw: 90 * D, v: 1.2 },        // down main street
-  19: { p0: rel(MAIN, 3, 0.15, 3), yaw: -90 * D, v: 0.9 },         // the clerk with the paper stack
+  19: { p0: rel(MAIN, 2, 0.15, 4.7), yaw: 180 * D, v: 0.8 },       // the clerk with the paper stack walks toward the lens
   20: { p0: rel(SQUARE, -4, 0, -2), yaw: 95 * D, v: 1.1 },         // Webster with his dictionary
   21: { p0: rel(FIELD, 12, 0, 0), yaw: 90 * D, v: 1.0 },          // a child walking to school down the country road
 };
