@@ -1,7 +1,7 @@
 # What If Britain Had Won?: sound cues (64.000 s, 48 kHz stereo)
 
 - master: -15.04 LUFS integrated, true peak -1.51 dBTP, LRA 1.9 LU
-- voice -15.35 LUFS, music -26.69 LUFS (original fife-and-drum score, ducked -3 dB under words), sfx -27.85 LUFS
+- voice -15.35 LUFS, music -26.69 LUFS (original fife-and-drum score, ducked -3 dB under words), sfx -27.90 LUFS
 
 | t (s) | frame | event | dB | pan |
 |---|---|---|---|---|
@@ -251,6 +251,8 @@
 | 40.13 | 1204 | coins | -9 | +0.3 |
 | 40.42 | 1213 | step stone | -5 | -0.1 |
 | 40.43 | 1213 | suburb birds | -18 | +0.2 |
+| 41.91 | 1257 | step wood | -5 | +0.1 |
+| 42.41 | 1272 | step wood | -5 | -0.1 |
 | 42.49 | 1275 | door slam | -3 | +0.1 |
 | 42.91 | 1287 | step wood | -5 | +0.1 |
 | 43.41 | 1302 | step wood | -5 | -0.1 |

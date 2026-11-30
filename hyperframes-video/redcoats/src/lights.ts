@@ -16,7 +16,7 @@ export type LightPreset = {
 };
 const DAY: LightPreset = {
   az: 75, el: 50,
-  lit: [1.58, 1.5, 1.33], shade: [0.33, 0.32, 0.37], lift: [0.06, 0.065, 0.095], lambert: 0.35, sideK: 0.84, term: 0.2,
+  lit: [1.58, 1.5, 1.33], shade: [0.35, 0.335, 0.35], lift: [0.05, 0.05, 0.06], lambert: 0.35, sideK: 0.84, term: 0.2,
   charTint: [1.0, 0.95, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.9, 0.96],
   actorShadow: true,
   fog: "#bcd6ee", fogNear: 60, fogFar: 900,
@@ -38,7 +38,7 @@ export const LIGHTS = {
   map: { ...DAY, el: 62, fog: "#cfe2f2", fogNear: 400, fogFar: 3000, lift: [0.07, 0.08, 0.12], actorShadow: false },
   golden: {
     az: 20, el: 9,
-    lit: [1.5, 0.82, 0.46], shade: [0.26, 0.22, 0.28], lift: [0.06, 0.055, 0.1], lambert: 0.35, sideK: 0.82, term: 0.08,
+    lit: [1.5, 0.84, 0.5], shade: [0.31, 0.26, 0.26], lift: [0.05, 0.04, 0.05], lambert: 0.35, sideK: 0.82, term: 0.08,
     charTint: [1.0, 0.8, 0.6], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
     actorShadow: true,
     fog: "#f0b98e", fogNear: 50, fogFar: 800,
@@ -48,7 +48,7 @@ export const LIGHTS = {
   // dawn over the rice terraces (kiara_1_dawn + spruit_sunrise): low sun to one side, rose key, lavender shade
   dawn: {
     az: 55, el: 10,
-    lit: [1.55, 1.02, 0.8], shade: [0.25, 0.23, 0.32], lift: [0.06, 0.06, 0.12], lambert: 0.35, sideK: 0.82, term: 0.1,
+    lit: [1.55, 1.04, 0.84], shade: [0.31, 0.28, 0.29], lift: [0.05, 0.045, 0.055], lambert: 0.35, sideK: 0.82, term: 0.1,
     charTint: [1.0, 0.87, 0.8], charShade: 0.87, charGrad: 0.09, bodyGrad: 0.22, sideTint: [0.86, 0.82, 0.96],
     actorShadow: true,
     fog: "#e9bfae", fogNear: 150, fogFar: 4200,
@@ -69,11 +69,11 @@ export const LIGHTS = {
 
 // overcast London (soft high sun, cool lift, short grey fog) and a bright snowy Ottawa day (blue shade on white snow)
 LIGHTS.grey = {
-  ...DAY, az: 40, el: 58, lit: [1.32, 1.3, 1.3], shade: [0.36, 0.37, 0.44], lift: [0.07, 0.08, 0.12], sunI: 1.9, hemiI: 0.75,
+  ...DAY, az: 40, el: 58, lit: [1.32, 1.3, 1.3], shade: [0.38, 0.38, 0.41], lift: [0.06, 0.06, 0.07], sunI: 1.9, hemiI: 0.75,
   fog: "#c6ccd6", fogNear: 40, fogFar: 520, sky: "#e4e8f0", ground: "#8e8a86", charTint: [0.98, 0.97, 0.98],
 };
 LIGHTS.snow = {
-  ...DAY, az: 60, el: 30, lit: [1.5, 1.47, 1.42], shade: [0.34, 0.38, 0.56], lift: [0.06, 0.08, 0.16], sunI: 2.5, hemiI: 0.7,
+  ...DAY, az: 60, el: 30, lit: [1.5, 1.47, 1.42], shade: [0.36, 0.39, 0.5], lift: [0.06, 0.07, 0.12], sunI: 2.5, hemiI: 0.7,
   fog: "#dfe8f4", fogNear: 60, fogFar: 700, sky: "#eef4ff", ground: "#cdd6e6",
 };
 

@@ -23,10 +23,11 @@ export const sash = (b: Batch, M: THREE.Matrix4, x: number, y: number, zf: numbe
   if (shutter) for (const s of [-1, 1]) b.add(box(x + s * (w / 2 + 0.33), y, zf + 0.06, 0.42, h + 0.1, 0.06), col(shutter), M);
 };
 /** panelled door with a fanlight */
-export const door = (b: Batch, M: THREE.Matrix4, x: number, y0: number, zf: number, c = "#2f4a3a", w = 1.1, h = 2.2, step = true) => {
+export const door = (b: Batch, M: THREE.Matrix4, x: number, y0: number, zf: number, c = "#2f4a3a", w = 1.1, h = 2.2, step = true, leaf = true) => {
   b.add(box(x, y0 + h / 2 + 0.2, zf + 0.04, w + 0.4, h + 0.5, 0.08), col("#f4f1e8"), M);
-  b.add(box(x, y0 + h / 2, zf + 0.09, w, h, 0.04), col(c), M);
-  for (const s of [-1, 1]) for (const k of [0.3, 0.72]) b.add(box(x + s * w * 0.22, y0 + h * k, zf + 0.115, w * 0.32, h * 0.3, 0.02), col(c, 0.9), M);
+  if (!leaf) b.add(box(x, y0 + h / 2, zf + 0.085, w, h, 0.02), unlit("#2a2228", 0.95), M); // open doorway (the leaf is an fx)
+  else { b.add(box(x, y0 + h / 2, zf + 0.09, w, h, 0.04), col(c), M);
+  for (const s of [-1, 1]) for (const k of [0.3, 0.72]) b.add(box(x + s * w * 0.22, y0 + h * k, zf + 0.115, w * 0.32, h * 0.3, 0.02), col(c, 0.9), M); }
   b.add(box(x, y0 + h + 0.18, zf + 0.09, w, 0.28, 0.03), GLASS(), M);
   if (step) b.add(box(x, y0 + 0.08, zf + 0.35, w + 0.8, 0.16, 0.7), phMat("stucco", 1, 1, "#d8d0c4"), M); // stone step
 };
@@ -192,13 +193,13 @@ export const terrace = (b: Batch, x: number, y: number, z: number, yaw: number, 
 };
 
 /** modern American house: clapboard, front porch with posts and railing, steps, shingle gable, chimney */
-export const porchHouse = (b: Batch, x: number, y: number, z: number, yaw: number, c = "#e9eef2") => {
+export const porchHouse = (b: Batch, x: number, y: number, z: number, yaw: number, c = "#e9eef2", swingDoor = false) => {
   const M = m4(x, y, z, yaw), clap = phMat("clap", 1, 1, c), white = col("#fbfbf8"), W = 11, D = 9, H = 5.6;
   b.add(box(0, 0.45, 0, W + 0.2, 0.9, D + 0.2, 1), phMat("brick", 1, 1, "#c9a898"), M);
   b.add(box(0, 0.9 + H / 2, 0, W, H, D, 1.2), clap, M);
   b.add(gable(W, D / 2, 0.9 + H, 0.9 + H + 3.4, 0.5), phMat("slate", 1, 1, "#5f6670"), M);
   for (const s of [-1, 1]) b.add(gableEnd(s * W / 2, D / 2, 0.9 + H, 0.9 + H + 3.4, s < 0), clap, M);
-  door(b, M, -1.6, 0.9, D / 2, "#b8352e", 1.0, 2.15, false); // no step: it would swallow feet on the porch
+  door(b, M, -1.6, 0.9, D / 2, "#b8352e", 1.0, 2.15, false, !swingDoor); // no step (it would swallow feet on the porch)
   for (const wx of [1.6, 3.6]) sash(b, M, wx, 2.5, D / 2, 1.1, 1.5, "#fbfbf8");
   for (const wx of [-3, 0.4, 3.2]) sash(b, M, wx, 5.0, D / 2, 1.0, 1.25, "#fbfbf8");
   b.add(box(0, 0.86, D / 2 + 1.5, W, 0.12, 3.0, 1), phMat("wood", 1, 1, "#c8b8a4"), M); // porch deck (top y 0.92)

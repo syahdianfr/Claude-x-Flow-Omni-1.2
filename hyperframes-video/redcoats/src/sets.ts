@@ -111,7 +111,7 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   groundPoly(bs, rect(SX - 200, SZ - 16, SX + 200, SZ - 9), 0.01, phMat("asphalt", 1, 1, "#a8a8aa"), 0.5, 5);
   groundPoly(bs, rect(SX - 200, SZ - 9, SX + 200, SZ - 7.2), 0.1, phMat("stucco", 1, 1, "#d8d4cc"), 0.5, 1.5);
   groundPoly(bs, rect(SX + 0.9, SZ - 7.2, SX + 2.3, SZ + 1.8), 0.04, phMat("stucco", 1, 1, "#d8d4cc"), 0.5, 1.5);
-  porchHouse(bs, SX, 0, SZ + 10, Math.PI);
+  porchHouse(bs, SX, 0, SZ + 10, Math.PI, "#e9eef2", true);
   for (const [dx, c] of [[-18, "#f2e6c8"], [18, "#d8e6f0"], [-36, "#e8d8e0"], [36, "#f0f0e6"]] as const) porchHouse(bs, SX + dx, 0, SZ + 12, Math.PI, c);
   picket(bs, SX - 7, SX + 0.6, 0, SZ - 6.8); picket(bs, SX + 2.6, SX + 7, 0, SZ - 6.8);
   mailbox(bs, SX + 3.0, 0, SZ - 7.6);
@@ -134,18 +134,18 @@ export const buildSets = (root: THREE.Object3D, america: [number, number][][]): 
   groundPoly(bm, rect(MX - 300, MZ - 300, MX + 300, MZ + 300), 0, phMat("asphalt", 1, 1, "#a6a6a8"), 3, 5);
   groundPoly(bm, rect(MX - 300, MZ + 0.6, MX + 300, MZ + 5.2), 0.15, phMat("stucco", 1, 1, "#d8d4cc"), 0.5, 1.5);
   groundPoly(bm, rect(MX - 300, MZ - 14.2, MX + 300, MZ - 9.6), 0.15, phMat("stucco", 1, 1, "#d8d4cc"), 0.5, 1.5);
-  bm.add(box(MX, 0.02, MZ - 4.5, 600, 0.02, 0.16), unlit("#f2f0e8", 0.9)); // centre line
   const shopsN: [number, string, string, boolean][] = [[9, "#d9a690", "#2f6a8a", false], [8, "#f2efe6", "#b8352e", true], [10, "#c99a84", "#2f7a5a", false], [9, "#e8dcc8", "#e0a030", true], [11, "#d49a84", "#3a4a8a", false], [8, "#cfe0e6", "#b8352e", true], [10, "#e2b49c", "#6a3a6a", false]];
   let sx2 = MX - 34;
   shopsN.forEach(([w, c, a, cl]) => { shop(bm, sx2 + w / 2, 0.15, MZ + 10.2, Math.PI, w, c, a, cl); sx2 += w; });
   sx2 = MX - 40;
   shopsN.slice().reverse().forEach(([w, c, a, cl]) => { shop(bm, sx2 + w / 2, 0.15, MZ - 19.4, 0, w, c, a, cl); sx2 += w + 1; });
   pillarBox(bm, MX - 1.0, 0.15, MZ + 4.2);
+  for (const dz of [-0.12, 0.12]) bm.add(box(MX, 0.025, MZ - 4.5 + dz, 600, 0.02, 0.1), unlit("#e8c040", 0.95)); // US double yellow centre line
   phoneBox(bm, MX - 6.8, 0.15, MZ + 4.3);
   for (const x of [-3.5, 2.5, 16]) flagPole(bm, MX + x, 0.15, MZ + 4.9, 7);
   bm.build(main);
   for (let i = 0; i < 7; i++) place("lamp", main, MX - 36 + i * 12, 0.15, MZ + 1.2, 1.0, Math.PI);
-  place("hydrant", main, MX + 15, 0.15, MZ + 1.4, 1.0);
+  place("hydrant", main, MX + 0.6, 0.15, MZ + 3.6, 1.0);
   place("bench", main, MX + 9, 0.15, MZ + 4.4, 1.0, Math.PI);
   // ======== MAP: EASTERN NORTH AMERICA ========
   const map = mk(), bmp = new Batch(), [AX, , AZ] = MAP;

@@ -162,3 +162,10 @@ export const fxSlam = (p: Pen, t: number) => {
   const r0 = 60 + 120 * t, r1 = 110 + 150 * t;
   for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + 0.2; p.stroke([[200 + Math.cos(a) * r0, 200 + Math.sin(a) * r0], [200 + Math.cos(a) * r1, 200 + Math.sin(a) * r1]], 10 * (1 - t) + 2, "#2a2420"); }
 };
+/** a red panelled front door leaf with a brass knob; canvas 200 x 430 */
+export const fxDoor = (p: Pen) => {
+  p.ol = 5;
+  p.poly(rect(6, 6, 194, 424), "#b8352e", 6);
+  for (const [x0, y0, x1, y1] of [[26, 30, 92, 190], [108, 30, 174, 190], [26, 220, 92, 400], [108, 220, 174, 400]]) p.poly(rect(x0, y0, x1, y1), "#a82e28", 3);
+  p.ell(36, 216, 9, 9, "#e2b84a", 2.5);
+};

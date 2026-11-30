@@ -127,7 +127,7 @@ export const WALKS: Record<number, Walk> = {
   20: { p0: rel(SQUARE, -4, 0, -2), yaw: 95 * D, v: 1.1 },         // Webster with his dictionary
   21: { p0: rel(FIELD, 12, 0, 0), yaw: 90 * D, v: 1.0 },          // a child walking to school down the country road
 };
-WALKS[13].delay = wt(10, "slammed") - shotSpan(13)[0] / FPS;
+WALKS[13].delay = wt(10, "slammed") - 0.8 - shotSpan(13)[0] / FPS;
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** lead walker position at time t (s); also used by the camera */
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */
