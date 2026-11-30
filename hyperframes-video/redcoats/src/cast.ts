@@ -192,7 +192,7 @@ const walker = (out: Stage, cam: CamInfo, t: number, who: Who, p: V3, dir: [numb
   if (view.side) stand(out, cam, who, p, fo, sc, { mode: moving ? "march" : "stand", phase: ph, stride: Math.max(0.2, (v * fsh) / 1.6 / sc), expr: fo.expr, blink: fo.blink }, view);
   else {
     const lat = dir[0] * cam.right.x + dir[1] * cam.right.z;
-    stand(out, cam, who, p, { mode: moving ? (soldier ? "march" : "stroll") : "stand", phase: ph, facing: lat > 0.4 ? 1 : lat < -0.4 ? -1 : 0, ...fo }, sc, {}, view);
+    stand(out, cam, who, p, { mode: moving ? "march" : "stand", lift: soldier ? 60 : 38, phase: ph, facing: lat > 0.4 ? 1 : lat < -0.4 ? -1 : 0, ...fo }, sc, {}, view);
   }
   return view;
 };
