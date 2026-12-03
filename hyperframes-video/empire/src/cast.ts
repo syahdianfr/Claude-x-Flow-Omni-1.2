@@ -8,7 +8,7 @@
 // with the stride matched to the apparent ground speed so the feet stay planted.
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow, perchHip } from "./toon";
-import { fxNewspaper, fxTripod, fxLedger, fxBriefcase, fxPail, fxSandwich, fxHatHand, fxBroom, fxSpireSection, fxLightPool, fxGlow } from "./fx_ny";
+import { fxNewspaper, fxTripod, fxLedger, fxBriefcase, fxPail, fxSandwich, fxHatHand, fxBroom, fxBroomLean, fxSpireSection, fxLightPool, fxGlow } from "./fx_ny";
 import { FPS, SHOTS, V3, clamp01, Light, rel, AVENUE, CROWN, LOT, FRAME, SITE, ROOF, BASE, DECK, CORR, NIGHTF, RCA,
   WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, wt } from "./story";
 import { NOINK } from "./ink";
@@ -130,11 +130,11 @@ const CONTACT: Record<Light, [number, number, number]> = { day: [0.2, 0.21, 0.33
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
 /** contact blob (and, in daylight and on the airless Moon, a long cast shadow away from the sun) */
-let NOBLOB = false;
+let NOBLOB = false, NOCAST = false;
 const blob = (out: Stage, x: number, y: number, z: number, sc = 1) => {
   if (NOBLOB) return;
   const hl = Math.hypot(SUN.x, SUN.z) || 1, ox = -SUN.x / hl, oz = -SUN.z / hl, rot = Math.atan2(-ox, -oz);
-  if (LNAME === "day" || LNAME === "moon") {
+  if ((LNAME === "day" || LNAME === "moon") && !NOCAST) {
     const el = Math.asin(Math.min(0.99, Math.max(0.1, SUN.y)));
     const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h, tc = hexOf(LNAME === "moon" ? [0.16, 0.16, 0.2] : [0.5, 0.5, 0.6], 1);
     out.fx.push({ key: `blob|shadow|${tc}`, cw: 128, ch: 256, draw: (p) => fxShadow(p, tc), x: x + ox * c, y: y + 0.018, z: z + oz * c, w: 0.72 * sc, h, flat: true, rot });
@@ -174,20 +174,21 @@ const woman30 = (v: number): Outfit => ({ jacket: ["#8a4a5a", "#4a5a7a", "#6a7a5
   hat: "sanggul", hair: HAIR[(v + 2) % 6], band: "#c8a46a", skin: SKW[(v + 1) % 5] });
 const CREW: Outfit = { jacket: "#3a4252", pants: "#3a4252", boots: "#2a2220", hat: "flatcap", cap: "#3a3a40", skin: SKW[0] };
 const CLERK: Outfit = { ...suit30(4), tie: "#7a2a2a" };
-const JANITOR: Outfit = { jacket: "#c8c2b0", pants: "#4a5a7a", boots: "#2a2220", bib: "#4a5a7a", hat: "cap", cap: "#4a5a7a", moustache: "#d8d4cc", skin: SKB[2] };
+const JANITOR: Outfit = { jacket: "#c8c2b0", pants: "#4a5a7a", boots: "#2a2220", bib: "#4a5a7a", hat: "cap", cap: "#4a5a7a", moustache: "#d8d4cc", skin: SKW[0], build: "stout" };
+const DOORMAN = (v: number): Outfit => ({ jacket: "#5a2a34", pants: "#2a2a30", boots: "#171518", hat: "cap", cap: "#5a2a34", buttons: "#e8c45a", shirt: "#f4f1e8", skin: v ? SKW[2] : SKB[3] });
 const ROOFER: Outfit = { ...suit30(5), jacket: "#e6e0d0", braces: "#3a2a20", tie: "#3a4a6a", skin: SKW[2] };
 /** shot 16: the same passer-by in 1931, 1944 (a sailor on leave), 1955 and 1965 (no hat at last) */
 const ERA: Outfit[] = [
   { jacket: "#4a4038", pants: "#4a4038", boots: "#171518", tie: "#7a2a2a", shirt: "#f4f1e8", hat: "fedora", cap: "#5a4a3a", band: "#1e1b1c", skin: SKW[3], hair: "#3a2a20" },
   { jacket: "#f4f2ec", pants: "#f4f2ec", boots: "#1e1d22", hat: "dixie", cap: "#f4f2ec", skin: SKW[3], hair: "#3a2a20" },
   { jacket: "#6a6c72", pants: "#6a6c72", boots: "#171518", tie: "#2a3a5a", shirt: "#f4f3ee", hat: "fedora", cap: "#3a3a40", band: "#1e1b1c", skin: SKW[3], hair: "#3a2a20" },
-  { jacket: "#2a2c34", pants: "#2a2c34", boots: "#171518", tie: "#1e1e22", shirt: "#f4f3ee", hat: "hair", hair: "#3a2a20", skin: SKW[3] },
+  { jacket: "#b89a6a", pants: "#4a4a52", boots: "#3a2a20", shirt: "#f4f3ee", hat: "hair", hair: "#9a7a52", skin: SKW[3], glasses: true },
 ];
 /** ground height above the set's base level under (x, z): kerbs and pavements are 0.2 m, asphalt 0.04 m */
 const dyOf = (id: number) => {
   const set = SHOTS[id - 1].set;
   if (set === "avenue") return (x: number, _z: number) => (Math.abs(Math.abs(x - AVENUE[0]) - 12) <= 3 ? 0.2 : 0.04);
-  if (set === "lot") return (_x: number, z: number) => { const r = z - LOT[2]; return r >= 1.5 && r <= 6.5 ? 0.2 : 0.04; };
+  if (set === "lot") return (_x: number, z: number) => (z - LOT[2] >= 1.5 ? 0.2 : 0.17);
   if (set === "site") return (_x: number, z: number) => { const r = z - SITE[2]; return r >= 8 && r <= 12 ? 0.2 : 0.04; };
   if (set === "base") return (_x: number, z: number) => { const r = z - BASE[2]; return r >= -14.5 && r <= -9.5 ? 0.2 : 0.04; };
   return (_x: number, _z: number) => 0;
@@ -233,7 +234,7 @@ const held = (out: Stage, cam: CamInfo, view: { side: boolean }, key: string, cw
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
-  LNAME = s.light; SUN = cam.sun.clone().normalize(); NOBLOB = id === 7 || id === 17; DY = dyOf(id);
+  LNAME = s.light; SUN = cam.sun.clone().normalize(); NOBLOB = id === 7 || id === 17; NOCAST = id === 11; DY = dyOf(id); // 11: long shadows would run into the doors
   const [fa, fb] = shotSpan(id), T0 = fa / FPS, T1 = fb / FPS, U = clamp01((t - T0) / Math.max(0.1, T1 - T0));
   const B = (i: number) => lidAt(t, i);
   const facing = (k: number) => (k % 2 ? 1 : -1) as 1 | -1;
@@ -260,7 +261,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     carry(out, cam, "paper" + NEWSBOY.skin, 240, 200, (p) => fxNewspaper(p, NEWSBOY.skin!), P, 0.7, 0.46, 0.38, 0.24, 0);
     walker(out, cam, t, W2(suit30(5), 41, "rd"), Q, d, 1.3, true, { expr: "neutral", blink: B(41) }, 1, undefined, true);
     carry(out, cam, "paper" + suit30(5).skin, 240, 200, (p) => fxNewspaper(p, suit30(5).skin!), Q, 1.4, 0.56, 0.47, 0.24, 0);
-    for (let k = 0; k < 3; k++) stand(out, cam, W2(k === 2 ? woman30(2) : suit30(k + 1), 42 + k, "av" + k), rel(AVENUE, -13.6 + k * 1.6, 0, 158 + k * 3), { mode: "stand", expr: "smile", blink: B(42 + k), facing: facing(k + 1) });
+    for (let k = 0; k < 3; k++) stand(out, cam, W2(k === 2 ? woman30(2) : suit30(k + 1), 42 + k, "av" + k), rel(AVENUE, -12.8 + k * 1.5, 0, 158 + k * 3), { mode: "stand", expr: "smile", blink: B(42 + k), facing: facing(k + 1) });
   }
   // ---- 5: March 1930: surveyors walk the empty lot at Fifth and 34th ----
   if (id === 5) {
@@ -279,7 +280,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const back = i * 1.25 + (i % 3) * 0.12, side = i % 2 ? 0.38 : -0.32;
       walker(out, cam, t, W2(labourer(i), 60 + i, "ln" + i), follow(P, d, back, side), d, 1.1, true, { expr: (["smile_closed", "neutral", "smile", "nervous"] as Expr[])[i % 4], blink: B(60 + i) }, 1, hh(i, 4));
     }
-    stand(out, cam, W2(FOREMAN, 77, "fg"), rel(LOT, 3.0, 0, 8.8), { mode: "stand", expr: "stern", blink: B(77), facing: -1, prop: "point" });
+    stand(out, cam, W2(FOREMAN, 77, "fg"), rel(LOT, 1.25, 0, 7.6), { mode: "stand", expr: "stern", blink: B(77), facing: -1, prop: "point" });
   }
   // ---- 7: walking the high steel at 250 m, unbothered ----
   if (id === 7) {
@@ -292,7 +293,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(8, t), d = walkDir(8);
     const v8 = walker(out, cam, t, W2(FOREMAN, 80, "fm"), P, d, 1.1, true, { expr: U > 0.4 ? "grin" : "smile_closed", blink: B(80) }, 1, undefined, true);
     held(out, cam, v8, "ledger" + FOREMAN.skin, 200, 150, (p) => fxLedger(p, FOREMAN.skin!), P, d, 0.36, 0.27);
-    stand(out, cam, W2(iron(4), 81, "tb"), rel(SITE, 1.0, 1.35, 1.7), { mode: "stand", expr: "smile", blink: B(81), facing: -1, prop: "point" });
+    stand(out, cam, W2(iron(4), 81, "tb"), rel(SITE, 3.6, 1.35, 1.7), { mode: "stand", expr: "smile", blink: B(81), facing: -1, prop: "point" });
     stand(out, cam, W2(iron(2), 82, "tb2"), rel(SITE, 9.5, 0, 10.6), { mode: "stand", expr: "smile_closed", blink: B(82), facing: 1 });
   }
   // ---- 9: across 34th Street the frame climbs floor by floor; a man crossing his roof does a double take ----
@@ -305,22 +306,23 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 10: 410 days: ironworkers walk down the avenue toward us, the finished tower over everything behind them ----
   if (id === 10) {
     const P = walkAt(10, t), d = walkDir(10);
-    for (let i = 0; i < 4; i++) walker(out, cam, t, W2(iron(i + 5, i === 2), 100 + i, "wk" + i), follow(P, d, (i >> 1) * 1.5 + (i & 1) * 0.3, i & 1 ? 0.9 : 0), d, 1.1, true,
-      { expr: (["grin", "laugh", "smile", "grin"] as Expr[])[i], blink: B(100 + i), ...(i === 1 && U > 0.45 ? { prop: "point" as const } : {}) }, 1, hh(i, 6));
+    const V10: [number, number][] = [[0, 0], [1.0, 1.05], [1.1, -1.1], [2.3, 0.45]];
+    for (let i = 0; i < 4; i++) walker(out, cam, t, W2(iron(i + 5, i === 0), 100 + i, "wk" + i), follow(P, d, V10[i][0], V10[i][1]), d, 1.1, true,
+      { expr: (["grin", "laugh", "smile", "grin"] as Expr[])[i], blink: B(100 + i), ...(i === 2 && U > 0.45 ? { prop: "point" as const } : {}) }, 1, hh(i, 6));
   }
   // ---- 11: under budget: the accountant walks out of the lobby hugging a happy ledger ----
   if (id === 11) {
     const P = walkAt(11, t), d = walkDir(11);
     const v11 = walker(out, cam, t, W2(ACCT, 110, "acct"), P, d, 1.0, true, { expr: "grin", blink: B(110) }, 1, undefined, true);
     held(out, cam, v11, "ledger" + ACCT.skin, 200, 150, (p) => fxLedger(p, ACCT.skin!), P, d, 0.4, 0.3);
-    stand(out, cam, W2(suit30(2), 111, "dm0"), rel(BASE, -0.5, 0, -9.85), { mode: "stand", expr: "smile", blink: B(111), facing: 1 });
-    stand(out, cam, W2(suit30(3), 112, "dm1"), rel(BASE, 3.4, 0, -9.85), { mode: "stand", expr: "shock", blink: B(112), facing: -1, prop: "crossed" });
+    stand(out, cam, W2(DOORMAN(0), 111, "dm0"), rel(BASE, -0.5, 0, -9.85), { mode: "stand", expr: "smile", blink: B(111), facing: 1 });
+    stand(out, cam, W2(DOORMAN(1), 112, "dm1"), rel(BASE, 3.4, 0, -9.85), { mode: "stand", expr: "shock", blink: B(112), facing: -1, prop: "crossed" });
   }
   // ---- 12: the 86th-floor deck: a couple walks toward us; he points at an airship far out over the city ----
   if (id === 12) {
     const P = walkAt(12, t), d = walkDir(12), tp = wt(10, "airships") - 0.5, pt = t > tp;
     walker(out, cam, t, W2(suit30(3), 120, "vis"), P, d, 1.0, true, { expr: pt ? "grin" : "smile_closed", blink: B(120), ...(pt ? { prop: "point" as const } : {}) });
-    walker(out, cam, t, W2(woman30(0), 121, "vis2"), follow(P, d, 0.5, 0.75), d, 1.0, true, { expr: pt ? "laugh" : "smile", blink: B(121) });
+    walker(out, cam, t, W2(woman30(0), 121, "vis2"), follow(P, d, 0.5, -0.8), d, 1.0, true, { expr: pt ? "laugh" : "smile", blink: B(121) });
   }
   // ---- 13: one held on, for three minutes (insert): the airship at the mast, two tiny visitors at the parapet ----
   if (id === 13) {
@@ -336,12 +338,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 15) {
     const P = walkAt(15, t), d = walkDir(15);
     const v15 = walker(out, cam, t, W2(JANITOR, 150, "jan"), P, d, 1.25, true, { expr: "whistle", blink: B(150) }, 1, undefined, true);
-    held(out, cam, v15, "broom", 120, 380, fxBroom, P, d, 0.36, 1.14);
+    { const sf = screenFwd(cam, d); carry(out, cam, "broomlean", 220, 380, fxBroomLean, P, 0.6, v15.side && sf < 0 ? -0.66 : 0.66, 1.14, 0.22, 0.12 * sf); }
     for (let k = 0; k < 14; k++) {
       const lx = NIGHTF[0] - 11.1 + k * 1.4 + 0.6;
       if (P[0] <= lx - 0.3) continue;
       out.fx.push({ key: "pool", cw: 256, ch: 256, draw: fxLightPool, x: lx, y: 0.03, z: NIGHTF[2] + 6.6, w: 2.6, h: 2.6, flat: true, rot: 0, soft: true, opacity: 1, glow: 1 });
-      out.fx.push({ key: "glow", cw: 128, ch: 128, draw: fxGlow, x: lx, y: 3.12, z: NIGHTF[2] + 6.6, w: 1.1, h: 1.1, soft: true, opacity: 1, glow: 1.2, nofog: true });
+      out.fx.push({ key: "glow", cw: 128, ch: 128, draw: fxGlow, x: lx, y: 3.06, z: NIGHTF[2] + 6.6, w: 0.75, h: 0.75, soft: true, opacity: 1, glow: 1.2, nofog: true });
     }
   }
   // ---- 16: tallest for almost forty years: one passer-by, decade after decade (1931, 1944, 1955, 1965) ----

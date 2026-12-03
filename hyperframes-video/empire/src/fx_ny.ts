@@ -74,6 +74,13 @@ export const fxBroom = (p: Pen) => {
   p.poly([[30, 300], [90, 300], [104, 372], [16, 372]], "#d8b85a", 5);
   for (let k = 0; k < 6; k++) p.stroke([[30 + k * 12, 310], [22 + k * 15, 366]], 2.5, "#a88a3a");
 };
+/** a push broom leaning back from its bristles (front, on the floor) to the hand, 220 x 380 */
+export const fxBroomLean = (p: Pen) => {
+  p.ol = 5;
+  p.band([[178, 318], [34, 14]], "#a8784a", 8, 3, "round");
+  p.poly([[146, 312], [206, 312], [214, 372], [134, 372]], "#d8b85a", 5);
+  for (let k = 0; k < 6; k++) p.stroke([[148 + k * 11, 322], [140 + k * 14, 366]], 2.5, "#a88a3a");
+};
 /** a red-hot rivet in flight with a short glowing trail, 160 x 60 */
 export const fxRivet = (p: Pen) => {
   p.g.globalAlpha = 0.45; p.band([[16, 34], [120, 30]], "#ff9a3a", 14, 0, "round"); p.g.globalAlpha = 1;

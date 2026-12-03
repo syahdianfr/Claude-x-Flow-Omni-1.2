@@ -118,6 +118,18 @@ export const frameShell = (b: Batch, x: number, z: number, w: number, d: number,
   for (let y = y0 + 3.8; y < Math.min(y1, slabsTo); y += 3.8) b.add(box(x, y, z, w - 0.6, 0.25, d - 0.6), col("#9a9c9e"));
 };
 
+/** a steel frame of real members (for frames seen from the street): columns every ~6 m round the outside, a beam
+ *  round each 4 m storey, floor plates up to slabsTo */
+export const steelFrame = (b: Batch, x: number, z: number, w: number, d: number, y0: number, y1: number, slabsTo = y0) => {
+  const m = steelM(), h = y1 - y0, nx = Math.max(1, Math.round(w / 6)), nz = Math.max(1, Math.round(d / 6));
+  for (let i = 0; i <= nx; i++) for (const s of [-1, 1]) b.add(box(x - w / 2 + (i * w) / nx, (y0 + y1) / 2, z + (s * d) / 2, 0.42, h, 0.42), m);
+  for (let j = 1; j < nz; j++) for (const s of [-1, 1]) b.add(box(x + (s * w) / 2, (y0 + y1) / 2, z - d / 2 + (j * d) / nz, 0.42, h, 0.42), m);
+  for (let y = y0 + Math.min(4, h); y <= y1 + 0.01; y += 4) {
+    for (const s of [-1, 1]) { b.add(box(x, y - 0.25, z + (s * d) / 2, w, 0.5, 0.32), m); b.add(box(x + (s * w) / 2, y - 0.25, z, 0.32, 0.5, d), m); }
+    if (y < slabsTo) b.add(box(x, y - 0.6, z, w - 0.8, 0.2, d - 0.8), col("#9a9c9e"));
+  }
+};
+
 // ---------------- the Empire State Building ----------------
 /** massing (centre x, z; ground y = 0): [width x, depth z, y0, y1]; 86th-floor deck at 320 m, mast to 381 m */
 export const ESB_TIERS: [number, number, number, number][] = [
@@ -146,7 +158,7 @@ export const empireState = (b: Batch, x: number, z: number, mode: "day" | "night
       walls(b, x - w / 2, y0, z - d / 2, x + w / 2, yc, z + d / 2, y0 < 24 && day ? phMat("deco", 1, 1, "#ffffff") : fac, y0 < 24 ? 4 : 32, 0);
       if (yc === y1) b.add(box(x, y1 + 0.2, z, w, 0.4, d), col(day ? "#d8d2c4" : "#2a2c38"));
     }
-    if (yf > yc) frameShell(b, x, z, w, d, Math.max(y0, yc), yf, Math.max(y0, yc) + (yf - yc) * 0.6);
+    if (yf > yc) (y0 < 30 ? steelFrame : frameShell)(b, x, z, w, d, Math.max(y0, yc), yf, Math.max(y0, yc) + (yf - yc) * 0.6);
   }
   if (upTo >= ESB_TIP) esbMast(b, M, !day);
   else if (upTo > 60) for (const s of [-1, 1]) derrick(b, m4(x + s * 12, Math.min(upTo, 320), z + 4), 16, 20, 0.95);
@@ -179,20 +191,29 @@ export const chrysler = (b: Batch, x: number, z: number, spire = true, y0 = 0) =
   for (const yy of [118, 198]) b.add(box(x, y0 + yy, z, 49, 1.6, 49), col("#6a6c72"));
   chryslerCrown(b, M, spire);
 };
-/** the crown alone in local coordinates (its floor at y = 236 in M): terraces of stainless arches, triangular windows */
+/** the crown alone in local coordinates (its floor at y = base in M): five terraces, each a short square neck under a
+ *  cross vault, so every face ends in a round arch, each arch nested in the one below; dark triangular windows radiate
+ *  round every arch (the sunburst). The top reaches base + 45 (the spire hides inside it until it is raised). */
 export const chryslerCrown = (b: Batch, M: THREE.Matrix4, spire = true, base = 236) => {
-  const ss = metal("#bcc2ca", "#8a8a8a", 70), win = col("#2a2f3c");
-  const W = [30, 26, 21.5, 17, 12.5, 8.4, 5.2];
-  for (let k = 0; k < 6; k++) {
-    const y = base + k * 7;
-    b.add(frustum4(W[k], W[k + 1], 7).translate(0, y, 0), ss, M);
-    for (let f = 0; f < 4; f++) for (let j = -2; j <= 2; j++) { // sunburst windows: small triangles on each face
-      const wf = (W[k] + W[k + 1]) / 2, off = (j * wf) / 6, ry = (f * Math.PI) / 2;
-      const hw = 0.75 - 0.08 * Math.abs(j), tri = new THREE.BufferGeometry().setFromPoints([V(off - hw, 1.0, 0), V(off + hw, 1.0, 0), V(off + j * 0.25, 4.6 - 0.5 * Math.abs(j), 0)]); tri.computeVertexNormals();
-      const mm = new THREE.Matrix4().multiplyMatrices(M, m4(0, y, 0, ry)).multiply(new THREE.Matrix4().makeTranslation(0, 0, wf / 2 + 0.06));
-      b.add(tri, win, mm);
+  const ss = metal("#bcc2ca", "#8a8a8a", 70), win = col("#2a2f3c"), rib = col("#8e949c");
+  const Wd = [30, 24, 18.5, 13.5, 9], NECK = 3;
+  let y = base;
+  Wd.forEach((w, k) => {
+    const r = w / 2, sp = y + NECK; // spring line of the arches
+    b.add(box(0, y + NECK / 2, 0, w, NECK, w), ss, M);
+    for (const ry of [0, Math.PI / 2]) b.add(new THREE.CylinderGeometry(r, r, w, 28, 1, false, 0, Math.PI).toNonIndexed().rotateZ(Math.PI / 2).rotateY(ry).translate(0, sp, 0), ss, M);
+    for (let f = 0; f < 4; f++) {
+      const face = new THREE.Matrix4().multiplyMatrices(M, m4(0, 0, 0, (f * Math.PI) / 2)).multiply(new THREE.Matrix4().makeTranslation(0, 0, r + 0.05));
+      b.add(new THREE.TorusGeometry(r * 0.97, 0.18 + 0.03 * (4 - k), 4, 28, Math.PI).toNonIndexed().translate(0, sp, 0), rib, face); // the arch rim
+      const n = k < 2 ? 9 : k < 4 ? 7 : 5;
+      for (let j = 0; j < n; j++) { // sunburst windows round the arch
+        const ph = (Math.PI * (j + 0.5)) / n, dl = 0.42 / n * 2.2, r1 = r * 0.5, r2 = r * 0.86;
+        const a = V(Math.cos(ph - dl) * r1, sp + Math.sin(ph - dl) * r1, 0), c = V(Math.cos(ph + dl) * r1, sp + Math.sin(ph + dl) * r1, 0), tip = V(Math.cos(ph) * r2, sp + Math.sin(ph) * r2, 0);
+        const tri = new THREE.BufferGeometry().setFromPoints([c, a, tip]); tri.computeVertexNormals(); b.add(tri, win, face);
+      }
     }
-  }
+    y = sp + 0.6 * r;
+  });
   if (spire) b.add(new THREE.ConeGeometry(2.2, 37, 8).toNonIndexed().translate(0, base + 42 + 18.5, 0), ss, M);
 };
 
@@ -228,7 +249,7 @@ export const truck = (b: Batch, M: THREE.Matrix4, beams = 4) => {
   b.add(box(0, 1.8, 3.0, 2.1, 1.6, 1.6), cab, M);
   b.add(box(0, 1.35, 4.3, 1.6, 0.9, 1.4), cab, M);
   b.add(box(0, 2.1, 3.81, 1.7, 0.6, 0.04), col("#4a5568"), M);
-  for (const [sx, sz] of [[-1, -3.2], [1, -3.2], [-1, -2.0], [1, -2.0], [-1, 3.6], [1, 3.6]]) b.add(cyl(0.5, 0.5, 0.3, 14).rotateZ(Math.PI / 2).translate(sx * 1.0, 0.5, sz), k, M);
+  for (const [sx, sz] of [[-1, -3.2], [1, -3.2], [-1, -2.0], [1, -2.0], [-1, 3.6], [1, 3.6]]) { b.add(cyl(0.5, 0.5, 0.3, 14).rotateZ(Math.PI / 2).translate(sx * 1.0, 0.5, sz), k, M); b.add(cyl(0.2, 0.2, 0.34, 10).rotateZ(Math.PI / 2).translate(sx * 1.0, 0.5, sz), col("#9a9ca2"), M); }
   for (let i = 0; i < beams; i++) iBeam(b, new THREE.Matrix4().multiplyMatrices(M, m4(-0.75 + (i % 3) * 0.75, 1.82 + Math.floor(i / 3) * 0.47, -4.0, -Math.PI / 2)), 6.4, 0.3, 0.45);
 };
 /** a board fence (hoarding) along x from x0 to x1 at z, height h, with a gate gap [g0, g1] and a poster */

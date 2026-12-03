@@ -22,9 +22,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const mk = () => { const g = new THREE.Group(); root.add(g); return g; };
   const movers: Mover[] = [];
   /** ax "z": drives along z (from z0); ax "x": drives along x (from x), turned a quarter */
-  const addCar = (parent: THREE.Group, x: number, z0: number, v: number, c: string, era: number, shots: number[], ax: "x" | "z" = "z") => {
+  const addCar = (parent: THREE.Group, x: number, z0: number, v: number, c: string, era: number, shots: number[], ax: "x" | "z" = "z", y = 0) => {
     const yaw = ax === "z" ? (v < 0 ? Math.PI : 0) : (v < 0 ? -Math.PI / 2 : Math.PI / 2);
-    const g = new THREE.Group(), b = new Batch(); car(b, m4(0, 0, 0, yaw), c, era); b.build(g); parent.add(g); g.position.set(x, 0, z0); movers.push({ g, x, z0, v, shots, ax });
+    const g = new THREE.Group(), b = new Batch(); car(b, m4(0, 0, 0, yaw), c, era); b.build(g); parent.add(g); g.position.set(x, y, z0); movers.push({ g, x, z0, v, shots, ax });
     return g;
   };
   const CARC = ["#2a3a5a", "#5a2a2a", "#1e1d22", "#3a4a3a", "#6a5a3a", "#2a2a30"];
@@ -51,7 +51,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const esbAv = new THREE.Group(); { const eb = new Batch(); empireState(eb, ESB_AT.avenue[0], ESB_AT.avenue[2], "day"); eb.build(esbAv); } avenue.add(esbAv);
   // ======== THE CHRYSLER CROWN AT 240 m: INSIDE (spire sections) AND OUTSIDE (the spire rising) ========
   const crown = mk(), bc = new Batch(), [CX, CY, CZ] = CROWN;
-  chrysler(bc, CX, CZ, false, CY - 236); // the whole tower under the crown, so the crown never floats
+  const crownOut = new THREE.Group(); { const bx = new Batch(); chrysler(bx, CX, CZ, false, CY - 236.45); bx.build(crownOut); crown.add(crownOut); } // the tower and crown outside (hidden from inside)
   bc.add(box(CX, CY - 0.15, CZ, 29.6, 0.3, 29.6, 3), phMat("concrete", 1, 1, "#b8b4ac"));
   for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; for (const s of [-1, 1]) bc.add(box(CX + Math.cos(a) * 9 + Math.sin(a) * s * 6, CY + 10, CZ + Math.sin(a) * 9 - Math.cos(a) * s * 6, 0.5, 20, 0.5), col(STEEL)); }
   for (let y = 4; y < 22; y += 6) for (const s of [-1, 1]) { bc.add(box(CX, CY + y, CZ + s * 9, 18, 0.4, 0.4), col(STEEL)); bc.add(box(CX + s * 9, CY + y, CZ, 0.4, 0.4, 18), col(STEEL)); }
@@ -78,18 +78,18 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ======== MARCH 1930: THE EMPTY LOT AT FIFTH AND 34TH ========
   const lot = mk(), bl = new Batch(), [LX, , LZ] = LOT;
   streets(bl, LX, LZ, 900);
-  bl.add(box(LX, 0.02, LZ + 40, 120, 0.04, 64, 4), phMat("debris", 1, 1, "#a69c8e"));
-  bl.add(box(LX, 0.02, LZ - 6, 300, 0.04, 16, 6), phMat("asphalt", 1, 1, "#5e6066"));
+  bl.add(box(LX, 0.1, LZ + 40, 120, 0.2, 64, 4), phMat("debris", 1, 1, "#9a8a72"));
+  bl.add(box(LX, 0.085, LZ - 6, 300, 0.17, 16, 6), phMat("asphalt", 1, 1, "#5e6066"));
   bl.add(box(LX, 0.1, LZ + 4, 300, 0.2, 5, 3), phMat("pave", 1, 1, "#d2cec4"));
   hoarding(bl, LX - 60, LX + 60, LZ + 7, 3.2, LX - 1.7, LX + 1.7);
   for (let k = 0; k < 9; k++) bl.add(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().scale(1.6 + hash(k, 4) * 2.2, 0.6 + hash(k, 2) * 0.9, 1.4 + hash(k, 5) * 1.6)
-    .translate(LX - 40 + k * 10 + hash(k, 1) * 4, 0, LZ + 28 + hash(k, 3) * 20), phMat("debris", 1, 1, "#8e8272"));
-  for (let k = 0; k < 6; k++) bl.add(box(LX - 30 + k * 12, 0.4, LZ + 14, 0.08, 0.8, 0.08), col("#e8e4da")); // survey stakes
+    .translate(LX - 40 + k * 10 + hash(k, 1) * 4, 0.15, LZ + 28 + hash(k, 3) * 20), phMat("debris", 1, 1, "#7e6e58"));
+  for (let k = 0; k < 6; k++) { bl.add(box(LX - 30 + k * 12, 0.6, LZ + 14, 0.08, 0.8, 0.08), col("#e8e4da")); bl.add(box(LX - 30 + k * 12, 0.95, LZ + 14, 0.1, 0.08, 0.1), col("#d8443a")); } // survey stakes, red tops
   city(bl, LX, LZ, 1200, 3, (x, z) => near(x, z, LX, LZ + 30, 80, 50) || Math.abs(z - LZ + 6) < 14, 18, 110, 0.15);
   bl.build(lot);
   for (let k = 0; k < 4; k++) place("lamp1", lot, LX - 30 + k * 20, 0.2, LZ + 1.9, 1.35, 0);
   place("barrel", lot, LX + 6, 0.2, LZ + 5.6, 1.0, 0); place("crate", lot, LX + 7.2, 0.2, LZ + 5.4, 1.2, 0.3); place("cement", lot, LX - 8, 0.2, LZ + 5.5, 1.2, 0.2);
-  for (let k = 0; k < 4; k++) addCar(lot, LX - 120 + k * 70, LZ - 6 + (k % 2 ? 3 : -3), 0, CARC[(k + 2) % 6], 29, [], "x");
+  for (let k = 0; k < 4; k++) addCar(lot, LX - 120 + k * 70, LZ - 6 + (k % 2 ? 3 : -3), 0, CARC[(k + 2) % 6], 29, [], "x", 0.17);
   // ======== THE FRAME AT 250 m: COLUMNS, THE EDGE BEAM, THE DROP ========
   const frame = mk(), bf = new Batch(), [FX, FY, FZ] = FRAME;
   const fM = m4(FX, FY, FZ);
@@ -100,7 +100,6 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let gz = 0; gz <= 4; gz++) for (const y of [0, -3.8, -7.6]) iBeam(bf, new THREE.Matrix4().multiplyMatrices(fM, m4(-24, y, 1.2 + gz * 6 - (gz === 0 ? 1.2 : 0))), 48);
   for (let gx = -4; gx <= 4; gx++) for (const y of [-3.8, -7.6]) iBeam(bf, new THREE.Matrix4().multiplyMatrices(fM, m4(gx * 6, y, 25.2, Math.PI / 2)), 25);
   frameShell(bf, FX, FZ + 13, 48, 26, 0, FY - 7.6, FY - 30);
-  derrick(bf, m4(FX + 12, FY, FZ + 13), 16, 22, 0.9);
   bf.add(box(FX - 8, FY - 7.45, FZ + 8, 6, 0.3, 4), phMat("wood", 1, 1, "#a88a68")); // a plank stage below
   { const cb = new Batch(); streets(cb, FX, FZ, 2400); city(cb, FX, FZ, 2400, 4, (x, z) => near(x, z, FX, FZ + 13, 70, 50), 20, 130, 0.2); chrysler(cb, FX + 420, FZ - 900); cb.build(frame, false); }
   bf.build(frame);
@@ -112,7 +111,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   bs.add(box(SX, 0.1, SZ + 10, 400, 0.2, 4, 3), phMat("pave", 1, 1, "#d2cec4"));
   hoarding(bs, SX - 60, SX + 60, SZ + 12.2, 3.2, SX - 6, SX + 6, false);
   empireState(bs, E[0], E[2], "day", 150, 0);
-  truck(bs, m4(SX + 4, 0, SZ + 2, Math.PI / 2), 5);
+  truck(bs, m4(SX + 4.6, 0.04, SZ + 2, -Math.PI / 2), 5);
   derrick(bs, m4(SX + 1, 26, SZ + 20), 18, 26, 1.15);
   city(bs, SX, SZ, 1300, 5, (x, z) => near(x, z, E[0], E[2], 70, 40) || Math.abs(z - SZ) < 12, 18, 100, 0.2);
   bs.build(site);
@@ -156,7 +155,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   empireState(bb, EB[0], EB[2], "day");
   city(bb, BX, BZ, 1300, 7, (x, z) => near(x, z, EB[0], EB[2], 70, 40) || Math.abs(z - BZ + 22) < 14, 18, 100, 0);
   bb.build(base);
-  for (let k = 0; k < 5; k++) place("lamp1", base, BX - 40 + k * 20, 0.2, BZ - 14.2, 1.35, 0);
+  for (let k = 0; k < 4; k++) place("lamp1", base, BX - 30 + k * 20, 0.2, BZ - 14.2, 1.35, 0); // none in front of the doors (its shadow read as a figure)
   place("hydrant", base, BX + 14, 0.2, BZ - 14.0, 1.0, 0);
   const baseCars: THREE.Group[][] = [[], [], [], []];
   [29, 45, 55, 65].forEach((era, e) => { for (let k = 0; k < 6; k++) baseCars[e].push(addCar(base, BX - 140 + k * 55 + 20 * hash(k, e), BZ - 24 + (k % 2 ? 2.5 : -2.5), k % 2 ? -8 : 8, CARC[(k + e) % 6], era, [11], "x")); });
@@ -196,13 +195,13 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ======== AN OFFICE FLOOR AT NIGHT: WINDOWS ON THE CITY, CEILING LAMPS TO SWITCH ON ========
   const night = mk(), bn = new Batch(), [NX, , NZ] = NIGHTF;
   bn.add(box(NX, -0.1, NZ + 2, 30, 0.2, 14, 2.4), phMat("lino", 1, 1, "#8a7a6a"));
-  bn.add(box(NX, 3.5, NZ + 2, 30, 0.2, 14, 0, true), col("#6a6a72"));
+  bn.add(box(NX, 3.5, NZ + 2, 30, 0.2, 14, 0, true), unlit("#6e5a44", 1.0)); // a lamplit plaster ceiling (unlit, so the night tint does not turn it into sky)
   for (let k = 0; k < 8; k++) { const x = NX - 13 + k * 3.7; // the window wall behind the walker
     bn.add(box(x, 1.75, NZ + 9, 0.5, 3.5, 0.4), col("#5a5650"));
     if (k < 7) { bn.add(box(x + 1.85, 0.45, NZ + 9, 3.2, 0.9, 0.4), col("#5a5650")); bn.add(box(x + 1.85, 3.25, NZ + 9, 3.2, 0.5, 0.4), col("#5a5650")); }
   }
   for (let k = 0; k < 5; k++) bn.add(box(NX - 10 + k * 5, 1.75, NZ + 0.5, 0.45, 3.5, 0.45), col("#6e6a64"));
-  for (let k = 0; k < 14; k++) bn.add(box(NX - 11.1 + k * 1.4, 1.35, NZ + 8.78, 0.09, 0.14, 0.04), col("#d8d2c4")); // a light switch for every lamp
+  for (let k = 0; k < 14; k++) bn.add(box(NX - 11.1 + k * 1.4, 0.62, NZ + 8.78, 0.1, 0.16, 0.04), col("#e8e2d2")); // a light switch on the sill for every lamp
   { const cb = new Batch(); walls(cb, NX - 300, -60, NZ + 60, NX + 300, 160, NZ + 61, litMat("winlit", 0.95), 32);
     for (let k = 0; k < 16; k++) { const x = NX - 160 + k * 22, h = 40 + 120 * hash(k, 71), z = NZ + 40 + hash(k, 72) * 15; walls(cb, x - 8, -60, z - 6, x + 8, h, z + 6, litMat("winlit", 0.9), 32, hash(k, 73)); }
     cb.build(night, false); }
@@ -211,9 +210,11 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   place("desk", night, NX + 6, 0, NZ + 5.5, 1.0, Math.PI); place("bucket", night, NX - 13.6, 0, NZ + 8.0, 1.0, 0);
   const lamps: { on: THREE.Mesh; off: THREE.Mesh; x: number }[] = [];
   for (let k = 0; k < 14; k++) { const x = NX - 11.1 + k * 1.4 + 0.6;
-    const geo = new THREE.SphereGeometry(0.3, 12, 8);
-    const off = new THREE.Mesh(geo, col("#8a8a90")), on = new THREE.Mesh(geo, unlit("#ffe6b0", 1.5));
-    off.position.set(x, 3.15, NZ + 6.6); on.position.copy(off.position); night.add(off, on); lamps.push({ on, off, x });
+    const geo = new THREE.ConeGeometry(0.32, 0.26, 14, 1, true).toNonIndexed(), bulb = new THREE.SphereGeometry(0.11, 10, 6);
+    const off = new THREE.Mesh(geo, col("#3a4a3e")), on = new THREE.Mesh(bulb, unlit("#ffe6b0", 1.6));
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 4), col("#2a2a2e"));
+    off.material.side = THREE.DoubleSide;
+    off.position.set(x, 3.2, NZ + 6.6); on.position.set(x, 3.1, NZ + 6.6); rod.position.set(x, 3.4, NZ + 6.6); night.add(off, on, rod); lamps.push({ on, off, x });
   }
   // ======== 1932: THE LUNCH BEAM ON ANOTHER TOWER, THE EMPIRE STATE FAR AWAY ========
   const rca = mk(), bq = new Batch(), [QX, QY, QZ] = RCA, EQ = ESB_AT.rca;
@@ -223,7 +224,6 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let gx = -3; gx <= 3; gx++) for (const gz of [6, 12]) column(bq, qM, gx * 6, gz, -30, gz === 12 ? 4 : 1.0);
   for (const gz of [6, 12]) for (const y of [-3.8, -7.6]) iBeam(bq, new THREE.Matrix4().multiplyMatrices(qM, m4(-18, y, gz)), 36);
   frameShell(bq, QX, QZ + 10, 40, 22, 0, QY - 8, QY - 40);
-  derrick(bq, m4(QX - 10, QY + 2.4, QZ + 12), 14, 18, 1.0);
   { const cb = new Batch(); streets(cb, QX, QZ, 3000); city(cb, QX, QZ, 3000, 9, (x, z) => near(x, z, QX, QZ + 10, 60, 40) || near(x, z, EQ[0], EQ[2], 70, 40), 18, 120, 0.1);
     empireState(cb, EQ[0], EQ[2], "day"); chrysler(cb, QX + 700, QZ - 500); cb.build(rca, false); }
   bq.build(rca);
@@ -234,18 +234,19 @@ export const buildSets = (root: THREE.Object3D): Sets => {
       const d = m.v * (t - shotSpan(id)[0] / FPS);
       if (m.ax === "z") m.g.position.z = m.z0 + d; else m.g.position.x = m.x + d;
     }
+    crownOut.visible = id !== 2;
     if (id === 3) spire.position.y = CY + 42 - 37 + spireAt(t);
     else spire.position.y = CY + 42 - 37;
     if (id === 9) { const fl = floorsAt(t), top = fl * 3.8; for (const c of chunks) c.g.visible = c.top <= top + 0.1; roofDer.position.set(ER[0], Math.min(ESB_DECK, top), ER[2]); }
     if (id === 8) hook.position.y = liftAt(t);
     if (id === 12) { // far off, nosing in toward the mast
       const [fa, fb] = shotSpan(12), u = (t - fa / FPS) / ((fb - fa) / FPS);
-      ship.position.set(ED[0] - 420 + 60 * u, 430 - 6 * u, ED[2] - 150); ship.rotation.set(0, Math.PI + 0.05 * Math.sin(t * 0.8), 0.04 * Math.sin(t * 1.3));
+      ship.position.set(ED[0] - 250 + 40 * u, 372 - 4 * u, ED[2] - 80); ship.rotation.set(0, Math.PI + 0.05 * Math.sin(t * 0.8), 0.04 * Math.sin(t * 1.3));
     } else if (id === 13) { // moored by the nose, in profile, the tail swinging in the wind
       ship.position.set(ED[0], ESB_TIP - 1, ED[2]);
       ship.rotation.set(0, 0.32 * Math.sin(t * 0.95) + 0.1 * Math.sin(t * 2.3), -0.04 + 0.05 * Math.sin(t * 1.7));
     }
-    if (id === 15) { const jx = walkAt(15, t)[0]; for (const l of lamps) { const lit = jx > l.x - 0.3; l.on.visible = lit; l.off.visible = !lit; } }
+    if (id === 15) { const jx = walkAt(15, t)[0]; for (const l of lamps) { const lit = jx > l.x - 0.3; l.on.visible = lit; } }
     const era = id === 16 ? (() => { const [fa, fb] = shotSpan(16); return Math.max(0, Math.min(3, Math.floor(((t - fa / FPS) / ((fb - fa) / FPS)) * 4))); })() : 0;
     aveCars.forEach((cs, k) => cs.forEach((g) => (g.visible = k === era)));
     baseCars.forEach((cs, k) => cs.forEach((g) => (g.visible = k === 0)));

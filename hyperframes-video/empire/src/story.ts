@@ -107,7 +107,7 @@ export type Walk = { p0: V3; yaw: number; v: number; stop?: number; pace?: numbe
 const D = Math.PI / 180;
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(AVENUE, 11, 0, 8), yaw: 180 * D, v: 1.25 },              // two builders stride down the west sidewalk toward us
-  2: { p0: rel(CROWN, -7.5, 0, -2.4), yaw: 90 * D, v: 0.9 },               // two workers carry a spire section across the crown floor
+  2: { p0: rel(CROWN, -6.0, 0, 0.6), yaw: 90 * D, v: 0.9 },               // two workers carry a spire section across the crown floor
   4: { p0: rel(AVENUE, -10.6, 0, 150), yaw: 180 * D, v: 1.3 },            // a newsboy runs toward us, the Chrysler Building behind him
   5: { p0: rel(LOT, -9, 0, 22), yaw: 90 * D, v: 1.1 },                // surveyors walk across the empty lot
   6: { p0: rel(LOT, 0, 0, 4.6), yaw: 0, v: 1.1 },                    // the line of workers comes through the gate toward us
