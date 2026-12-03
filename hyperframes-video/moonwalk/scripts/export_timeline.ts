@@ -6,6 +6,7 @@ const out = {
   fps: FPS, total: TOTAL, sentences: ST,
   shots: SHOTS.map((s) => ({ id: s.id, a: s.a, b: s.b, span: shotSpan(s.id), light: s.light, set: s.set })),
   walks: Object.fromEntries(Object.entries(WALKS).map(([id, w]) => [id, { v: w.v, stop: w.stop ?? null, pace: w.pace ?? null, delay: w.delay ?? 0, keys: walkKeys(+id) }])),
-  phase: Object.fromEntries([[1, 10], [4, 70], [5, 90], [7, 100], [8, 110], [9, 120], [10, 130], [11, 120], [12, 140], [13, 150], [14, 151], [15, 160], [16, 166], [17, 170], [19, 180], [20, 190], [21, 200]].map(([id, i]) => [id, hh(i, 3)])),
+  // the lead walker's walk-cycle offset per shot (cast.ts: phOff ?? hh(who.i, 3); the moonwalker column uses hh(i, 5))
+  phase: { ...Object.fromEntries([[1, 10], [2, 20], [3, 30], [4, 40], [5, 60], [6, 70], [7, 80], [8, 90], [9, 100], [10, 110], [11, 120], [12, 130], [13, 140], [15, 150], [16, 160], [17, 170], [21, 210]].map(([id, i]) => [id, hh(i, 3)])), 19: hh(0, 5) },
 };
 console.log(JSON.stringify(out));

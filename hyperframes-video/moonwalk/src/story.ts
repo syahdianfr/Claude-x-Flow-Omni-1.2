@@ -71,7 +71,7 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [12, "buzz", "interior", "cabin", { sunAz: 150 }],              // 18 the felt-tip pen (insert)
   [13, -0.1, "moon", "moon", { sunAz: 140, sunEl: 16 }],          // 19 twelve men walked on the Moon
   [13, "nobody", "moon", "moon", { sunAz: 130, sunEl: 12 }],      // 20 nobody since 1972 (empty site)
-  [14, -0.1, "moon", "moon", { sunAz: 135, sunEl: 13 }],          // 21 footprints for millions of years
+  [14, -0.1, "moon", "moon", { sunAz: 135, sunEl: 13, earth: [-4, 7] }], // 21 footprints for millions of years
 ];
 const startOf = (sent: number, at: At) => {
   if (typeof at === "number") return ST[sent].s + at;
@@ -118,8 +118,8 @@ export const WALKS: Record<number, Walk> = {
   11: { p0: rel(INSIDE, ROOM.sew - 2.6, 0, 0), yaw: 90 * D, v: 1.0 },  // a seamstress carries a suit
   12: { p0: rel(NIGHTPAD, -3.4, 0, 0), yaw: 90 * D, v: 0.7 },        // a technician walks slowly past the helmets
   13: { p0: rel(OPS, 0, 0, 6.5), yaw: 180 * D, v: 1.15 },            // the crew walks out toward the van
-  15: { p0: rel(STREET, -4.5, 0, -0.6), yaw: 90 * D, v: 1.0, stop: 3.1 }, // a father and kid stop at the TV window
-  16: { p0: rel(LM_AT, 0, 0.92, -3.86), yaw: 180 * D, v: 0.55, delay: 0.7 }, // Armstrong: last rung, footpad, the surface
+  15: { p0: rel(STREET, -2.4, 0, -0.6), yaw: 90 * D, v: 1.0, stop: 1.0 }, // a father and kid stop at the TV window
+  16: { p0: rel(LM_AT, 0, 0.92, -3.86), yaw: 180 * D, v: 0.55, delay: 0.3 }, // Armstrong: last rung, footpad, the surface
   17: { p0: rel(LM_AT, -13, 0, -9.5), yaw: 80 * D, v: 1.0, lope: true },     // Aldrin lopes back toward the Eagle
   19: { p0: rel(MOON, 150, 0, 6), yaw: 180 * D, v: 1.0, lope: true },        // twelve moonwalkers in a column toward the lens
   21: { p0: rel(MOON, -300, 0, 0), yaw: 90 * D, v: 0.95, lope: true },       // the last walker and his footprints

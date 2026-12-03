@@ -320,7 +320,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 12) {
     const P = walkAt(12, t), d = walkDir(12);
     walker(out, cam, t, W2(tech(6), 130, "night"), P, d, 0.7, true, { expr: "pained", blink: B(130) });
-    for (let k = 0; k < 3; k++) out.fx.push({ key: "helmrest", cw: 200, ch: 180, draw: fxHelmetRest, x: NIGHTPAD[0] - 0.85 + k * 0.55, y: 0.62, z: NIGHTPAD[2] + 2.3, w: 0.38, h: 0.34 });
+    for (let k = 0; k < 3; k++) out.fx.push({ key: "helmrest", cw: 200, ch: 180, draw: fxHelmetRest, x: NIGHTPAD[0] - 0.95 + k * 0.62, y: 0.71, z: NIGHTPAD[2] + 2.25, w: 0.5, h: 0.45 });
   }
   // ---- 13: and kept walking: the crew walks out to the van ----
   if (id === 13) {
@@ -352,7 +352,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 16) {
     const P = walkAt(16, t), d = walkDir(16), mv = walkSense(16, t) !== 0, dz = LM_AT[2] - P[2];
     walker(out, cam, t, W2(APOLLO(0), 160, "neil"), P, d, 0.55, mv, { expr: dz > 4.6 ? "grin" : "smile_closed", blink: B(160) });
-    if (dz > 4.75) printAt(out, LM_AT[0] - 0.12, LM_AT[2] - 4.78, 0, -1);
+    if (dz > 4.66) printAt(out, LM_AT[0] - 0.12, LM_AT[2] - 4.72, 0, -1);
   }
   // ---- 17: Aldrin lopes back toward the Eagle past the flag, leaving prints ----
   if (id === 17) {
