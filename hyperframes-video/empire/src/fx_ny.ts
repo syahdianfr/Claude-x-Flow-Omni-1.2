@@ -41,13 +41,13 @@ export const fxLedger = (p: Pen, skin: string) => {
   grip(p, 160, 120, 18, skin);
 };
 /** a leather briefcase held by its handle, 200 x 170 */
-export const fxBriefcase = (p: Pen, skin: string) => {
+export const fxBriefcase = (p: Pen, skin?: string) => {
   p.ol = 5;
   p.arc(100, 52, 26, 22, 180, 360, 9, "#4a2e1e");
   p.poly(rect(24, 52, 176, 156), "#6a4028", 5);
   p.stroke([[24, 82], [176, 82]], 4, "#4a2e1e");
   p.poly(rect(92, 74, 108, 92), "#c9a24a", 3);
-  grip(p, 100, 36, 17, skin);
+  if (skin) grip(p, 100, 36, 17, skin);
 };
 /** a round-topped lunch pail, 160 x 160 */
 export const fxPail = (p: Pen, skin?: string) => {

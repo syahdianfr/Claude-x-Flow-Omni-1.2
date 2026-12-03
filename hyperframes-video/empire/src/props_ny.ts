@@ -120,13 +120,13 @@ export const frameShell = (b: Batch, x: number, z: number, w: number, d: number,
 
 /** a steel frame of real members (for frames seen from the street): columns every ~6 m round the outside, a beam
  *  round each 4 m storey, floor plates up to slabsTo */
-export const steelFrame = (b: Batch, x: number, z: number, w: number, d: number, y0: number, y1: number, slabsTo = y0) => {
+export const steelFrame = (b: Batch, x: number, z: number, w: number, d: number, y0: number, y1: number, slabsTo = y0, step = 4, cs = 0.42) => {
   const m = steelM(), h = y1 - y0, nx = Math.max(1, Math.round(w / 6)), nz = Math.max(1, Math.round(d / 6));
-  for (let i = 0; i <= nx; i++) for (const s of [-1, 1]) b.add(box(x - w / 2 + (i * w) / nx, (y0 + y1) / 2, z + (s * d) / 2, 0.42, h, 0.42), m);
-  for (let j = 1; j < nz; j++) for (const s of [-1, 1]) b.add(box(x + (s * w) / 2, (y0 + y1) / 2, z - d / 2 + (j * d) / nz, 0.42, h, 0.42), m);
-  for (let y = y0 + Math.min(4, h); y <= y1 + 0.01; y += 4) {
-    for (const s of [-1, 1]) { b.add(box(x, y - 0.25, z + (s * d) / 2, w, 0.5, 0.32), m); b.add(box(x + (s * w) / 2, y - 0.25, z, 0.32, 0.5, d), m); }
-    if (y < slabsTo) b.add(box(x, y - 0.6, z, w - 0.8, 0.2, d - 0.8), col("#9a9c9e"));
+  for (let i = 0; i <= nx; i++) for (const s of [-1, 1]) b.add(box(x - w / 2 + (i * w) / nx, (y0 + y1) / 2, z + (s * d) / 2, cs, h, cs), m);
+  for (let j = 1; j < nz; j++) for (const s of [-1, 1]) b.add(box(x + (s * w) / 2, (y0 + y1) / 2, z - d / 2 + (j * d) / nz, cs, h, cs), m);
+  for (let y = y0 + Math.min(step, h); y <= y1 + 0.01; y += step) {
+    for (const s of [-1, 1]) { b.add(box(x, y - cs * 0.6, z + (s * d) / 2, w, cs * 1.2, cs * 0.8), m); b.add(box(x + (s * w) / 2, y - cs * 0.6, z, cs * 0.8, cs * 1.2, d), m); }
+    if (y < slabsTo) b.add(box(x, y - cs * 1.4, z, w - 2 * cs, 0.2, d - 2 * cs), col("#9a9c9e"));
   }
 };
 
@@ -158,7 +158,7 @@ export const empireState = (b: Batch, x: number, z: number, mode: "day" | "night
       walls(b, x - w / 2, y0, z - d / 2, x + w / 2, yc, z + d / 2, y0 < 24 && day ? phMat("deco", 1, 1, "#ffffff") : fac, y0 < 24 ? 4 : 32, 0);
       if (yc === y1) b.add(box(x, y1 + 0.2, z, w, 0.4, d), col(day ? "#d8d2c4" : "#2a2c38"));
     }
-    if (yf > yc) (y0 < 30 ? steelFrame : frameShell)(b, x, z, w, d, Math.max(y0, yc), yf, Math.max(y0, yc) + (yf - yc) * 0.6);
+    if (yf > yc) steelFrame(b, x, z, w, d, Math.max(y0, yc), yf, Math.max(y0, yc) + (yf - yc) * 0.6, 4, y0 < 30 ? 0.42 : 0.6);
   }
   if (upTo >= ESB_TIP) esbMast(b, M, !day);
   else if (upTo > 60) for (const s of [-1, 1]) derrick(b, m4(x + s * 12, Math.min(upTo, 320), z + 4), 16, 20, 0.95);

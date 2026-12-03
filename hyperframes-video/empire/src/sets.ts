@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { Batch, box, cyl, col, unlit, metal } from "./geo";
 import { m4 } from "./props";
 import { hash, city, streets, nyBuilding, waterTank, empireState, esbDeck, chrysler, chryslerCrown, car, truck, hoarding, airship, iBeam, column, derrick,
-  frameShell, walls, STEEL, LIME, ESB_DECK, ESB_TIP } from "./props_ny";
+  frameShell, steelFrame, walls, STEEL, LIME, ESB_DECK, ESB_TIP } from "./props_ny";
 import { place, phMat, litMat } from "./assets";
 import { AVENUE, CROWN, LOT, FRAME, SITE, ROOF, BASE, DECK, CORR, NIGHTF, RCA, ESB_AT, CHRYSLER_AT, spireAt, floorsAt, liftAt, shotSpan, FPS, walkAt } from "./story";
 
@@ -41,7 +41,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     nyBuilding(ba, AX + s * 28, z, 22, 24, hh2, i + 3, hh2 > 110 && hash(i, 32) < 0.6);
   }
   city(ba, AX, AZ + 400, 1400, 1, (x, z) => Math.abs(x - AX) < 46 || near(x, z, CHRYSLER_AT[0], CHRYSLER_AT[2], 50, 50) || near(x, z, ESB_AT.avenue[0], ESB_AT.avenue[2], 75, 45), 20, 120, 0.3);
-  chrysler(ba, CHRYSLER_AT[0], CHRYSLER_AT[2]);
+  chrysler(ba, CHRYSLER_AT[0], CHRYSLER_AT[2], false);
+  const avSpire = new THREE.Group(); { const sb = new Batch(); sb.add(new THREE.ConeGeometry(2.2, 37, 8).toNonIndexed().translate(CHRYSLER_AT[0], 236 + 42 + 18.5, CHRYSLER_AT[2]), metal("#bcc2ca", "#8a8a8a", 70)); sb.build(avSpire); avenue.add(avSpire); }
   for (let k = 0; k < 10; k++) { const z = AZ - 20 + k * 30; ba.add(box(AX + (k % 2 ? 14.4 : -14.4), 0.6, z, 0.2, 1.2, 0.2), col("#2a2a30")); }
   ba.build(avenue);
   for (let k = 0; k < 12; k++) place("lamp1", avenue, AX + (k % 2 ? 14.6 : -14.6), 0.2, AZ - 30 + k * 32, 1.35, k % 2 ? -Math.PI / 2 : Math.PI / 2);
@@ -54,12 +55,13 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const crownOut = new THREE.Group(); { const bx = new Batch(); chrysler(bx, CX, CZ, false, CY - 236.45); bx.build(crownOut); crown.add(crownOut); } // the tower and crown outside (hidden from inside)
   bc.add(box(CX, CY - 0.15, CZ, 29.6, 0.3, 29.6, 3), phMat("concrete", 1, 1, "#b8b4ac"));
   for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; for (const s of [-1, 1]) bc.add(box(CX + Math.cos(a) * 9 + Math.sin(a) * s * 6, CY + 10, CZ + Math.sin(a) * 9 - Math.cos(a) * s * 6, 0.5, 20, 0.5), col(STEEL)); }
-  for (let y = 4; y < 22; y += 6) for (const s of [-1, 1]) { bc.add(box(CX, CY + y, CZ + s * 9, 18, 0.4, 0.4), col(STEEL)); bc.add(box(CX + s * 9, CY + y, CZ, 0.4, 0.4, 18), col(STEEL)); }
+  for (let y = 4; y < 22; y += 6) for (const s of [-1, 1]) { bc.add(box(CX, CY + y, CZ + s * 9, 18, 0.4, 0.4), col(STEEL)); if (s > 0) bc.add(box(CX + s * 9, CY + y, CZ, 0.4, 0.4, 18), col(STEEL)); }
   bc.add(box(CX, CY + 21, CZ, 3.2, 42, 3.2, 0), phMat("girder", 1 / 8, 1 / 8, "#ffffff")); // the hoisting shaft up the middle
   { const shell = phMat("rust", 1, 1, "#9a9ea6"), glow = unlit("#fff1d2", 1.25);
     [[12.5, 0, 7], [10.2, 7, 14], [8.0, 14, 21]].forEach(([hw, y0, y1], lv) => { // the crown from inside: three terraces, stepping in
       for (const s of [-1, 1]) { bc.add(box(CX, CY + (y0 + y1) / 2, CZ + s * hw, 2 * hw, y1 - y0, 0.3, 3), shell); bc.add(box(CX + s * hw, CY + (y0 + y1) / 2, CZ, 0.3, y1 - y0, 2 * hw, 3), shell); }
       const nextHw = [10.2, 8.0, 3.0][lv]; // the ledge where the next terrace steps in
+      for (const s of [-1, 1]) { bc.add(box(CX, CY + y1 - 0.45, CZ + s * (nextHw + 0.15), 2 * nextHw + 0.6, 1.2, 0.3), col(STEEL)); bc.add(box(CX + s * (nextHw + 0.15), CY + y1 - 0.45, CZ, 0.3, 1.2, 2 * nextHw + 0.6), col(STEEL)); } // ring beam under the ledge's inner edge
       for (const s of [-1, 1]) { bc.add(box(CX, CY + y1, CZ + s * (hw + nextHw) / 2, 2 * hw, 0.3, hw - nextHw), shell); bc.add(box(CX + s * (hw + nextHw) / 2, CY + y1, CZ, hw - nextHw, 0.3, 2 * hw), shell); }
       for (let k = -3; k <= 3; k++) { const x = k * (hw / 4); if (Math.abs(x) > hw - 1) continue;
         for (const s of [-1, 1]) { bc.add(box(CX + x, CY + y0 + 3.6, CZ + s * (hw - 0.2), 0.7, 2.6, 0.06), glow); bc.add(box(CX + s * (hw - 0.2), CY + y0 + 3.6, CZ + x, 0.06, 2.6, 0.7), glow); } }
@@ -78,13 +80,13 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ======== MARCH 1930: THE EMPTY LOT AT FIFTH AND 34TH ========
   const lot = mk(), bl = new Batch(), [LX, , LZ] = LOT;
   streets(bl, LX, LZ, 900);
-  bl.add(box(LX, 0.1, LZ + 40, 120, 0.2, 64, 4), phMat("debris", 1, 1, "#9a8a72"));
+  bl.add(box(LX, 0.1, LZ + 40, 120, 0.2, 64, 4), phMat("debris", 1, 1, "#d4bf98"));
   bl.add(box(LX, 0.085, LZ - 6, 300, 0.17, 16, 6), phMat("asphalt", 1, 1, "#5e6066"));
   bl.add(box(LX, 0.1, LZ + 4, 300, 0.2, 5, 3), phMat("pave", 1, 1, "#d2cec4"));
   hoarding(bl, LX - 60, LX + 60, LZ + 7, 3.2, LX - 1.7, LX + 1.7);
   for (let k = 0; k < 9; k++) bl.add(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().scale(1.6 + hash(k, 4) * 2.2, 0.6 + hash(k, 2) * 0.9, 1.4 + hash(k, 5) * 1.6)
     .translate(LX - 40 + k * 10 + hash(k, 1) * 4, 0.15, LZ + 28 + hash(k, 3) * 20), phMat("debris", 1, 1, "#7e6e58"));
-  for (let k = 0; k < 6; k++) { bl.add(box(LX - 30 + k * 12, 0.6, LZ + 14, 0.08, 0.8, 0.08), col("#e8e4da")); bl.add(box(LX - 30 + k * 12, 0.95, LZ + 14, 0.1, 0.08, 0.1), col("#d8443a")); } // survey stakes, red tops
+  for (let k = 0; k < 10; k++) { const sx = LX - 30 + k * 6, sz = LZ + 27 + (k % 2) * 3; bl.add(box(sx, 0.6, sz, 0.1, 0.8, 0.1), col("#e8e4da")); bl.add(box(sx, 0.98, sz, 0.14, 0.1, 0.14), col("#d8443a")); } // survey stakes, red tops
   city(bl, LX, LZ, 1200, 3, (x, z) => near(x, z, LX, LZ + 30, 80, 50) || Math.abs(z - LZ + 6) < 14, 18, 110, 0.15);
   bl.build(lot);
   for (let k = 0; k < 4; k++) place("lamp1", lot, LX - 30 + k * 20, 0.2, LZ + 1.9, 1.35, 0);
@@ -140,8 +142,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     const g = new THREE.Group(), cb = new Batch();
     for (const [w, d, y0, y1] of [[60, 30, 30, 262], [38, 46, 30, 262], [46, 26, 262, 292], [30, 34, 262, 292], [34, 24, 292, 320]] as [number, number, number, number][]) {
       const a = Math.max(y, y0), c = Math.min(y + 7.6, y1); if (c <= a) continue;
-      cb.add(box(ER[0], (a + c) / 2, ER[2], w, c - a, d), phMat("girder", 1 / 8, 1 / 8, "#ffffff"));
-      cb.add(box(ER[0], c - 0.2, ER[2], w - 0.6, 0.25, d - 0.6), col("#9a9c9e"));
+      steelFrame(cb, ER[0], ER[2], w, d, a, c, c, 3.8, 0.9);
     }
     cb.build(g); roofS.add(g); chunks.push({ g, top: y + 7.6 });
   }
@@ -234,7 +235,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
       const d = m.v * (t - shotSpan(id)[0] / FPS);
       if (m.ax === "z") m.g.position.z = m.z0 + d; else m.g.position.x = m.x + d;
     }
-    crownOut.visible = id !== 2;
+    crownOut.visible = id !== 2; avSpire.visible = id !== 1;
     if (id === 3) spire.position.y = CY + 42 - 37 + spireAt(t);
     else spire.position.y = CY + 42 - 37;
     if (id === 9) { const fl = floorsAt(t), top = fl * 3.8; for (const c of chunks) c.g.visible = c.top <= top + 0.1; roofDer.position.set(ER[0], Math.min(ESB_DECK, top), ER[2]); }

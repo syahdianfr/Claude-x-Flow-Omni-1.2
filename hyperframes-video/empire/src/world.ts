@@ -202,7 +202,7 @@ export class World {
       const sx = p.card ? (p.card[0] / 1.296) * sc2 : sc2, sy = p.card ? (p.card[1] / 2.16) * sc2 : sc2;
       a.mesh.scale.set(p.mirror ? -sx : sx, sy, sc2);
       if (p.card) a.mesh.position.y -= 0.03 * sy;
-      a.mesh.castShadow = L.actorShadow;
+      a.mesh.castShadow = L.actorShadow && s.id !== 11; // 11: shadows on the dark doors read as ghosts
       usedA.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;

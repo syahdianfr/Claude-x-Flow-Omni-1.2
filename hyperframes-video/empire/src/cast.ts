@@ -182,7 +182,7 @@ const ERA: Outfit[] = [
   { jacket: "#4a4038", pants: "#4a4038", boots: "#171518", tie: "#7a2a2a", shirt: "#f4f1e8", hat: "fedora", cap: "#5a4a3a", band: "#1e1b1c", skin: SKW[3], hair: "#3a2a20" },
   { jacket: "#f4f2ec", pants: "#f4f2ec", boots: "#1e1d22", hat: "dixie", cap: "#f4f2ec", skin: SKW[3], hair: "#3a2a20" },
   { jacket: "#6a6c72", pants: "#6a6c72", boots: "#171518", tie: "#2a3a5a", shirt: "#f4f3ee", hat: "fedora", cap: "#3a3a40", band: "#1e1b1c", skin: SKW[3], hair: "#3a2a20" },
-  { jacket: "#b89a6a", pants: "#4a4a52", boots: "#3a2a20", shirt: "#f4f3ee", hat: "hair", hair: "#9a7a52", skin: SKW[3], glasses: true },
+  { jacket: "#b89a6a", pants: "#4a4a52", boots: "#3a2a20", shirt: "#f4f3ee", hat: "hair", hair: "#c8a060", skin: SKW[3], build: "stout" },
 ];
 /** ground height above the set's base level under (x, z): kerbs and pavements are 0.2 m, asphalt 0.04 m */
 const dyOf = (id: number) => {
@@ -191,6 +191,7 @@ const dyOf = (id: number) => {
   if (set === "lot") return (_x: number, z: number) => (z - LOT[2] >= 1.5 ? 0.2 : 0.17);
   if (set === "site") return (_x: number, z: number) => { const r = z - SITE[2]; return r >= 8 && r <= 12 ? 0.2 : 0.04; };
   if (set === "base") return (_x: number, z: number) => { const r = z - BASE[2]; return r >= -14.5 && r <= -9.5 ? 0.2 : 0.04; };
+  if (set === "deck") return (_x: number, _z: number) => 0.4; // the tower's top cap sits 0.4 m over the deck floor
   return (_x: number, _z: number) => 0;
 };
 let DY = (_x: number, _z: number) => 0;
@@ -267,7 +268,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 5) {
     const P = walkAt(5, t), d = walkDir(5), Q = follow(P, d, 1.7, 0.5), sf = screenFwd(cam, d);
     walker(out, cam, t, W2(SURVEY, 50, "sv"), P, d, 1.1, true, { expr: "smile_closed", blink: B(50) }, 1, undefined, true);
-    carry(out, cam, "tripod", 160, 420, fxTripod, P, 0.95, 0.5, 1.3, 0.24, 0.24 * sf);
+    carry(out, cam, "tripod", 160, 420, fxTripod, P, 0.8, 0.5, 1.3, 0.24, 0.24 * sf);
     const v5 = walker(out, cam, t, W2(CHAIN, 51, "ch"), Q, d, 1.1, true, { expr: "smile", blink: B(51) }, 1, undefined, true);
     held(out, cam, v5, "ledger" + CHAIN.skin, 200, 150, (p) => fxLedger(p, CHAIN.skin!), Q, d, 0.36, 0.27);
     stand(out, cam, W2(suit30(0), 52, "own"), rel(LOT, -2.5, 0, 34), { mode: "stand", expr: "grin", blink: B(52), facing: 1, prop: "point" });
@@ -332,13 +333,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 14) {
     const P = walkAt(14, t), d = walkDir(14);
     walker(out, cam, t, W2(CLERK, 140, "clerk"), P, d, 1.1, true, { expr: "whistle", blink: B(140) });
-    carry(out, cam, "brief" + CLERK.skin, 200, 170, (p) => fxBriefcase(p, CLERK.skin!), P, 0.55, 0.42, 0.36, 0.12, 0.36);
+    carry(out, cam, "brief", 200, 170, (p) => fxBriefcase(p), P, 0.62, 0.42, 0.36, 0.12, 0.25); // handle under his own hand
   }
   // ---- 15: lights on in empty floors: the night janitor walks the window wall, switching on every lamp ----
   if (id === 15) {
     const P = walkAt(15, t), d = walkDir(15);
     const v15 = walker(out, cam, t, W2(JANITOR, 150, "jan"), P, d, 1.25, true, { expr: "whistle", blink: B(150) }, 1, undefined, true);
-    { const sf = screenFwd(cam, d); carry(out, cam, "broomlean", 220, 380, fxBroomLean, P, 0.6, v15.side && sf < 0 ? -0.66 : 0.66, 1.14, 0.22, 0.12 * sf); }
+    { const sf = screenFwd(cam, d); carry(out, cam, "broomlean", 220, 380, fxBroomLean, P, 0.57, v15.side && sf < 0 ? -0.66 : 0.66, 1.14, 0.22, 0.26 * sf); } // handle at his hand
     for (let k = 0; k < 14; k++) {
       const lx = NIGHTF[0] - 11.1 + k * 1.4 + 0.6;
       if (P[0] <= lx - 0.3) continue;
