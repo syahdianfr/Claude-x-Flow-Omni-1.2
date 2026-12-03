@@ -97,11 +97,11 @@
     // 5 engineers to seamstresses: side by side past the first stage on its dolly
     track(5, [-0.7, 1.45, -5.6], [0.6, 1.25, 1.5], 38, 0.02, [-0.3, 1.45, -5.2]);
     // 6 four percent of the budget: a slice of the pie walks off
-    track(6, [-0.5, 1.5, -5.0], [0.9, 1.25, 2.5], 40, -0.02, [-0.2, 1.5, -4.6]);
+    track(6, [-0.5, 1.5, -5.0], [0.6, 1.25, 2.5], 40, -0.02, [-0.2, 1.5, -4.6]);
     // 7 the biggest rocket ever: tilting up the Saturn V as the technician walks
-    track(7, [-0.8, 0.7, -6.0], [0.6, 1.75, 6.0], 50, 0.02, [-0.5, 0.75, -6.0], [0.6, 5.55, 6.0]);
+    track(7, [-0.8, 0.7, -6.0], [0.6, 1.75, 6.0], 52, 0.02, [-0.5, 0.75, -6.0], [0.6, 3.8, 6.0]);
     // 8 taller than the Statue of Liberty: the family between them, a wide low angle
-    track(8, [-0.6, 1.0, -6.5], [0.3, 7.0, 10.0], 60, -0.01, [-0.3, 1.05, -6.2]);
+    track(8, [-0.6, 1.3, -6.5], [0.3, 5.0, 10.0], 64, -0.01, [-0.3, 1.35, -6.2]);
     // 9 four kilobytes: the computer carried past the mainframes
     track(9, [-0.6, 1.5, -4.6], [0.7, 1.2, 2.0], 40, 0.02, [-0.3, 1.5, -4.3]);
     // 10 woven by hand: along the rope-memory looms
@@ -109,7 +109,7 @@
     // 11 the suits and the Playtex bras
     track(11, [-0.6, 1.5, -4.6], [0.8, 1.25, 2.0], 40, 0.02, [-0.3, 1.5, -4.2]);
     // 12 1967: past three empty helmets at the pad, at night
-    track(12, [-0.2, 0.95, -4.7], [1.1, 2.0, 6.0], 44, -0.02, [0.1, 0.95, -4.3]);
+    track(12, [-0.2, 0.95, -4.7], [1.0, 1.6, 2.3], 44, -0.02, [0.1, 0.95, -4.3]);
     // 13 and kept walking: the crew walks out toward us
     track(13, [0.5, 1.6, -5.6], [0.0, 1.5, 1.5], 38, 0.02, [0.25, 1.6, -5.0]);
     // 14 the Eagle lands (insert): low on the surface, a slow push
@@ -117,7 +117,7 @@
     // 15 six hundred million watched: a father and son stop at the TV window
     track(15, [-0.2, 1.45, -6.9], [1.3, 1.35, 3.6], 44, -0.02, [0.1, 1.45, -6.3]);
     // 16 Armstrong steps down from the last rung onto the Moon, toward us
-    track(16, [0.9, 1.0, -4.6], [0.0, 2.2, 3.0], 44, 0.02, [0.6, 0.95, -4.2]);
+    track(16, [1.6, 1.0, -6.8], [0.0, 1.0, 3.0], 44, 0.02, [1.2, 0.8, -6.2]);
     // 17 Aldrin lopes back toward the Eagle past the flag
     track(17, [-1.0, 1.3, -6.5], [1.2, 1.4, 3.0], 40, -0.02, [-0.6, 1.3, -6.1]);
     // 18 the felt-tip pen goes into the broken breaker (insert)
@@ -127,7 +127,7 @@
     // 20 nobody has been back: the empty site, a slow dolly
     glide(20, [R(S2, -0.5, 1.7, -19), R(S2, 0.3, 1.45, -4)], [R(S2, 0.1, 1.6, -16.5), R(S2, 0.3, 1.4, -4)], 50, -0.01, 0.0012);
     // 21 footprints for millions of years: pull back to the trail as the last walker lopes on
-    track(21, [-1.2, 1.3, -6.0], [1.4, 1.2, 2.5], 40, 0.02, [-3.4, 2.7, -8.8], [-0.6, 0.6, 1.0], 0.0008);
+    track(21, [-1.2, 1.3, -6.0], [1.4, 1.2, 2.5], 40, 0.02, [-3.4, 4.5, -8.8], [-0.6, 0.4, 1.0], 0.0008);
 
     // the white flash after the hook
     for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);

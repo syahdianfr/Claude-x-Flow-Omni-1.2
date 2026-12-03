@@ -12,7 +12,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { LIGHTS } from "./lights";
-import { TOTAL, FPS, SHOTS, XFADE, FLASHES, layersAt, shotSpan, dofAt, A, sw, ST, wt, walkAt, walkKeys } from "./story";
+import { TOTAL, FPS, SHOTS, XFADE, FLASHES, layersAt, shotSpan, dofAt, A, sw, ST, wt, walkAt, walkKeys, WALKS } from "./story";
 import { loadAssets } from "./assets";
 
 const makeBloom = (H: number) => {
@@ -61,6 +61,7 @@ const draw = (id: number, f: number, cs: CamState) => {
   noInkFallback(world.root);
   cam.getWorldDirection(fwd);
   fpt.copy(target);
+  if (WALKS[id]) { const w = walkAt(id, f / FPS); fpt.set(w[0], w[1] + 1.0, w[2]); } // walking shots focus on the walker, not the look point
   lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   lens.cInf = dofAt(id, f);
   gradeFor(grade, LIGHTS[SHOTS[id - 1].light].grade);

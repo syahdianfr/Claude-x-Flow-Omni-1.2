@@ -255,7 +255,6 @@ export const lunarModule = (b: Batch, x: number, y: number, z: number, yaw = 0, 
     const a = (k * Math.PI) / 2, cx = Math.sin(a), cz = -Math.cos(a), top = V3(cx * 1.9, 2.8, cz * 1.9), pad = V3(cx * 4.1, 0.25, cz * 4.1);
     b.add(strut(top, pad, 0.16), grey, M); b.add(strut(V3(cx * 2.0, 1.6, cz * 2.0), pad.clone().lerp(top, 0.35), 0.1), grey, M);
     b.add(cyl(0.48, 0.48, 0.2, 14).translate(pad.x, 0.1, pad.z), gold2, M);
-    b.add(cyl(0.04, 0.04, 1.6, 6).translate(pad.x, 0.9, pad.z), grey, M);
   }
   for (let r = 0; r < 9; r++) b.add(box(0, 0.92 + r * 0.24, -3.4 + r * 0.12, 0.7, 0.04, 0.05), grey, M); // ladder rungs on the forward leg
   for (const s of [-1, 1]) b.add(strut(V3(s * 0.36, 0.9, -3.42), V3(s * 0.36, 3.0, -2.35), 0.05), grey, M);

@@ -83,7 +83,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   launcher(bd, DX, 0.03, DZ + 40);
   saturnV(bd, DX, 7.63, DZ + 40);
   liberty(bd, DX + 58, 0, DZ + 40, Math.PI);
-  for (let i = 0; i < 40; i++) { const x = DX - 200 + hash(i, 21) * 400, z = DZ - 130 + hash(i, 22) * 110; if (Math.abs(x - DX) < 20 || Math.abs(x - DX - 58) < 26) continue; palm(bd, x, 0, z, 7 + 4 * hash(i, 23), 0.05, hash(i, 24) * 6); }
+  for (let i = 0; i < 40; i++) { const x = DX - 200 + hash(i, 21) * 400, z = DZ - 90 + hash(i, 22) * 70; if (Math.abs(x - DX) < 20 || Math.abs(x - DX - 58) < 26) continue; palm(bd, x, 0, z, 7 + 4 * hash(i, 23), 0.05, hash(i, 24) * 6); }
   for (let i = 0; i < 40; i++) bd.add(box(DX - 60 + i * 3, 0.5, DZ - 136.5, 0.08, 1.0, 0.08), col("#8d949c"));
   bd.add(box(DX, 0.95, DZ - 136.5, 120, 0.06, 0.06), col("#8d949c"));
   bd.build(pad);
@@ -109,7 +109,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (const yy of [1.95, 1.0]) bn.add(box(NX, yy, NZ + 4.4, 90, 0.05, 0.05), col("#8d949c"));
   for (const x of [-30, 30]) { bn.add(cyl(0.2, 0.25, 14, 8).translate(NX + x, 7, NZ + 20), col("#5a5e66")); bn.add(box(NX + x, 14, NZ + 19.6, 2.4, 1.0, 0.3), unlit("#fff6e0", 1.3)); }
   bn.build(night);
-  place("bench", night, NX - 0.3, 0, NZ + 2.3, 1.0, 0);
+  place("bench", night, NX - 0.3, 0, NZ + 2.3, 1.0, Math.PI); // seat toward the lens, backrest behind the helmets
   // ======== THE CREW BUILDING AND THE VAN ========
   const ops = mk(), bo = new Batch(), [OX, , OZ] = OPS;
   groundPoly(bo, rect(OX - 400, OZ - 400, OX + 400, OZ + 400), 0, phMat("asphalt", 1, 1, "#8c8e96"), 3, 5);
@@ -151,7 +151,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   { const bb = new Batch(), hl = col("#8e8e94"); for (let a = 0; a < 40; a++) { const ang = (a / 40) * Math.PI * 2, d = 1300 + 300 * hash(a, 1), g = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); g.scale(260, 40 + 50 * hash(a, 2), 200); bb.add(g, hl, m4(MX + Math.cos(ang) * d, -14, MZ + Math.sin(ang) * d)); } bb.build(moon, false); }
   lunarModule(bl, SITE2[0], 0, SITE2[2], 0.3, false);
   rover(bl, SITE2[0] + 3.2, 0, SITE2[2] - 3.5, 0.6);
-  bl.add(cyl(0.03, 0.03, 2.4, 6).translate(SITE2[0] - 1.6, 1.2, SITE2[2] - 9.0), col("#d9dce0"));
+  bl.add(cyl(0.03, 0.03, 2.4, 6).translate(SITE2[0] - 0.9, 1.2, SITE2[2] - 9.5), col("#d9dce0"));
   bl.build(moon);
   for (let i = 0; i < 90; i++) {
     const x = MX - 400 + hash(i, 51) * 800, z = MZ - 40 + hash(i, 52) * 140;

@@ -1,7 +1,7 @@
 # How America Walked to the Moon: sound cues (56.767 s, 48 kHz stereo)
 
-- master: -15.02 LUFS integrated, true peak -1.51 dBTP, LRA 1.8 LU
-- voice -15.45 LUFS, music -26.78 LUFS (original score, ducked -3 dB under words), sfx -25.89 LUFS
+- master: -15.02 LUFS integrated, true peak -1.49 dBTP, LRA 1.8 LU
+- voice -15.47 LUFS, music -26.79 LUFS (original score, ducked -3 dB under words), sfx -25.80 LUFS
 
 | t (s) | frame | event | dB | pan |
 |---|---|---|---|---|
@@ -191,8 +191,6 @@
 | 33.42 | 1003 | step concrete | -8 | -0.1 |
 | 33.92 | 1018 | step concrete | -8 | +0.1 |
 | 34.42 | 1033 | step concrete | -8 | -0.1 |
-| 34.92 | 1048 | step concrete | -8 | +0.1 |
-| 35.42 | 1063 | step concrete | -8 | -0.1 |
 | 35.55 | 1066 | transition | -20 | +0.0 |
 | 35.80 | 1074 | applause | -15 | +0.0 |
 | 35.80 | 1074 | ventilators | -18 | +0.0 |
@@ -210,17 +208,29 @@
 | 37.06 | 1112 | steps suit | -11 | -0.5 |
 | 37.20 | 1116 | steps suit | -13 | -0.0 |
 | 37.32 | 1120 | shutter | -14 | +0.0 |
-| 37.42 | 1122 | transition | -20 | +0.0 |
 | 37.42 | 1123 | step suit | -5 | -0.1 |
-| 37.47 | 1124 | descent engine | -9 | +0.0 |
 | 37.57 | 1127 | steps suit | -11 | -0.0 |
 | 37.58 | 1127 | steps suit | -13 | +0.1 |
-| 38.27 | 1148 | radio beep | -18 | +0.3 |
+| 37.92 | 1138 | step suit | -5 | +0.1 |
+| 38.01 | 1140 | steps suit | -13 | +0.0 |
+| 38.30 | 1149 | steps suit | -11 | +0.4 |
+| 38.42 | 1153 | step suit | -5 | -0.1 |
+| 38.57 | 1157 | steps suit | -11 | +0.4 |
+| 38.69 | 1161 | steps suit | -13 | +0.0 |
+| 38.92 | 1168 | step suit | -5 | +0.1 |
+| 39.16 | 1175 | steps suit | -13 | +0.1 |
+| 39.17 | 1175 | steps suit | -11 | +0.3 |
+| 39.42 | 1183 | step suit | -5 | -0.1 |
+| 39.45 | 1184 | transition | -20 | +0.0 |
+| 39.50 | 1185 | descent engine | -9 | +0.0 |
 | 39.60 | 1188 | dust | -16 | +0.0 |
-| 39.67 | 1190 | radio beep | -18 | +0.3 |
+| 39.78 | 1193 | steps suit | -13 | -0.2 |
+| 39.80 | 1194 | steps suit | -11 | -0.4 |
+| 40.30 | 1209 | radio beep | -18 | +0.3 |
 | 41.00 | 1230 | contact | -4 | +0.0 |
 | 41.48 | 1244 | transition | -20 | +0.0 |
 | 41.60 | 1248 | radio beep | -18 | +0.3 |
+| 41.70 | 1251 | radio beep | -18 | +0.3 |
 | 41.73 | 1252 | tv static | -18 | +0.2 |
 | 41.73 | 1252 | street night | -20 | +0.0 |
 | 41.91 | 1257 | step concrete | -6 | +0.1 |

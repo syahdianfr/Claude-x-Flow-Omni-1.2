@@ -207,7 +207,7 @@ const held = (out: Stage, cam: CamInfo, view: { side: boolean }, key: string, cw
 };
 /** boot prints: flat cards (toe forward) */
 const printAt = (out: Stage, x: number, z: number, dx: number, dz: number) =>
-  out.fx.push({ key: "print", cw: 128, ch: 256, draw: fxPrint, x, y: 0.021, z, w: 0.2, h: 0.4, flat: true, rot: Math.atan2(-dx, -dz) });
+  out.fx.push({ key: "print", cw: 128, ch: 256, draw: fxPrint, x, y: 0.045, z, w: 0.24, h: 0.48, flat: true, rot: Math.atan2(-dx, -dz) });
 /** the trail of a walker's boot prints, from where the shot began up to just behind its heels (2 per second) */
 const trail = (out: Stage, id: number, t: number, max = 60) => {
   const w = WALKS[id], [dx, dz] = walkDir(id), D = walkDist(id, t), step = w.v * 0.5, n = Math.floor((D - 0.35) / step);
@@ -239,7 +239,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(2, t), d = walkDir(2), tm = wt(1, "moon");
     walker(out, cam, t, W2(PRESIDENT, 20, "jfk"), P, d, 1.05, true, { expr: t > tm - 0.3 ? "grin" : "smile_closed", blink: B(20), ...(t > tm - 0.25 ? { prop: "point" as const } : {}) });
     for (let i = 0; i < 4; i++) walker(out, cam, t, W2(suitM(i), 21 + i, "aide" + i), follow(P, d, 1.4 + (i >> 1) * 1.3, i % 2 ? 0.95 : -0.95), d, 1.05, true, { expr: i % 2 ? "nervous" : "neutral", blink: B(21 + i) });
-    out.fx.push({ key: "moonpale", cw: 512, ch: 512, draw: (p) => fxMoonBig(p, true), x: CAPITOL[0] + 38, y: 120, z: CAPITOL[2] + 420, w: 26, h: 26, soft: true, opacity: 0.8, nofog: true });
+    out.fx.push({ key: "moonpale", cw: 512, ch: 512, draw: (p) => fxMoonBig(p, true), x: CAPITOL[0] - 38, y: 120, z: CAPITOL[2] + 420, w: 26, h: 26, soft: true, opacity: 0.8, nofog: true });
   }
   // ---- 3: how do you walk to the Moon? An astronaut on a country road, a huge Moon rising ahead ----
   if (id === 3) {
@@ -258,7 +258,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 5: from engineers to seamstresses: side by side past the first stage on its dolly ----
   if (id === 5) {
-    const P = walkAt(5, t), d = walkDir(5), Q = follow(P, d, 0.25, -0.85);
+    const P = walkAt(5, t), d = walkDir(5), Q = follow(P, d, -0.8, -0.5);
     const v5 = walker(out, cam, t, W2(engineer(2), 60, "eng"), P, d, 1.2, true, { expr: "grin", blink: B(60) }, 1, undefined, true);
     held(out, cam, v5, "clip", 160, 210, (p) => fxClipboard(p, engineer(2).skin!), P, d, 0.22, 0.29);
     const v5b = walker(out, cam, t, W2(woman(3), 61, "sew"), Q, d, 1.2, true, { expr: "smile", blink: B(61) }, 1, undefined, true);
@@ -319,8 +319,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 12: 1967: three empty helmets on a bench at the pad; a technician walks slowly past ----
   if (id === 12) {
     const P = walkAt(12, t), d = walkDir(12);
-    walker(out, cam, t, W2(tech(6), 130, "night"), P, d, 0.7, true, { expr: "pained", blink: B(130) });
-    for (let k = 0; k < 3; k++) out.fx.push({ key: "helmrest", cw: 200, ch: 180, draw: fxHelmetRest, x: NIGHTPAD[0] - 0.95 + k * 0.62, y: 0.71, z: NIGHTPAD[2] + 2.25, w: 0.5, h: 0.45 });
+    if (walkSense(12, t) !== 0) walker(out, cam, t, W2(tech(6), 130, "night"), P, d, 0.7, true, { expr: "pained", blink: B(130) });
+    else stand(out, cam, W2(tech(6), 130, "night"), P, { mode: "stand", expr: "pained", blink: B(130), facing: 1, headTilt: 0.12 });
+    for (let k = 0; k < 3; k++) out.fx.push({ key: "helmrest", cw: 200, ch: 180, draw: fxHelmetRest, x: NIGHTPAD[0] - 0.95 + k * 0.62, y: 0.71, z: NIGHTPAD[2] + 2.15, w: 0.5, h: 0.45 });
   }
   // ---- 13: and kept walking: the crew walks out to the van ----
   if (id === 13) {
@@ -329,7 +330,6 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const Q = follow(P, d, i * 1.45, i === 1 ? 0.35 : -0.2), vi = walker(out, cam, t, W2(CREW(i + 1), 140 + i, "crew" + i), Q, d, 1.15, true, { expr: i === 0 ? "grin" : "smile_closed", blink: B(140 + i) }, 1, undefined, true);
       held(out, cam, vi, "vent", 200, 160, fxVent, Q, d, 0.36, 0.29);
     }
-    walker(out, cam, t, W2(tech(7), 143, "lead"), follow(P, d, -1.6, 0.6), d, 1.15, true, { expr: "smile", blink: B(143) });
     for (let k = 0; k < 8; k++) stand(out, cam, W2(k % 3 === 0 ? woman(k) : k % 3 === 1 ? engineer(k) : tech(k), 144 + k, "fan" + k), rel(OPS, (k % 2 ? 4.5 : -4.5) + (k % 4 > 1 ? 0.7 : 0), 0, -1 + (k >> 1) * 2.4),
       { mode: "stand", expr: k % 2 ? "grin" : "laugh", blink: B(144 + k), facing: (k % 2 ? -1 : 1) as 1 | -1, prop: k % 3 === 0 ? "point" : null });
   }
@@ -352,7 +352,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 16) {
     const P = walkAt(16, t), d = walkDir(16), mv = walkSense(16, t) !== 0, dz = LM_AT[2] - P[2];
     walker(out, cam, t, W2(APOLLO(0), 160, "neil"), P, d, 0.55, mv, { expr: dz > 4.6 ? "grin" : "smile_closed", blink: B(160) });
-    if (dz > 4.66) printAt(out, LM_AT[0] - 0.12, LM_AT[2] - 4.72, 0, -1);
+    if (dz > 4.8) printAt(out, LM_AT[0] - 0.12, LM_AT[2] - 4.85, 0, -1);
   }
   // ---- 17: Aldrin lopes back toward the Eagle past the flag, leaving prints ----
   if (id === 17) {
@@ -373,11 +373,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 19: twelve men walked on the Moon: a column of twelve lopes toward us ----
   if (id === 19) {
     const P = walkAt(19, t), d = walkDir(19);
-    for (let i = 0; i < 12; i++) walker(out, cam, t, W2(APOLLO(i), 190 + i, "mw" + i), follow(P, d, i * 2.0, i % 2 ? 0.55 : -0.45), d, 1.0, true, { expr: i < 2 ? "grin" : "smile_closed", blink: B(190 + i) }, 1, hh(i, 5), false, true);
+    for (let i = 0; i < 12; i++) walker(out, cam, t, W2(APOLLO(i), 190 + i, "mw" + i), follow(P, d, i * 1.7, -0.45 * i + (i % 2 ? 0.25 : 0)), d, 1.0, true, { expr: i < 2 ? "grin" : "smile_closed", blink: B(190 + i) }, 1, hh(i, 5), false, true);
   }
   // ---- 20: nobody has been back: an empty site, its flag, rover and prints ----
   if (id === 20) {
-    flag(out, cam, SITE2[0] - 1.6, SITE2[2] - 9.0, 2.4, 1.05);
+    flag(out, cam, SITE2[0] - 0.9, SITE2[2] - 9.5, 2.4, 1.05);
     for (let k = 0; k < 70; k++) { const a = hh(k, 61) * Math.PI * 2, r = 2 + 9 * hh(k, 62), ax = Math.cos(a + 1.7), az = Math.sin(a + 1.7); printAt(out, SITE2[0] + 0.5 + Math.cos(a) * r * 0.7 + (k % 2) * 0.24 * az, SITE2[2] - 6.5 + Math.sin(a) * r * 0.5 - (k % 2) * 0.24 * ax, ax, az); }
   }
   // ---- 21: no wind: the last walker leaves a trail of prints that could last millions of years ----

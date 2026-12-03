@@ -64,7 +64,7 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [7, -0.1, "interior", "inside", { sunAz: 150 }],                // 11 the suits and the bras
   [8, -0.1, "night", "nightpad", { sunAz: 120, sunEl: 30 }],      // 12 1967: three empty helmets
   [9, -0.1, "day", "ops", { sunAz: 150, sunEl: 40 }],             // 13 kept walking: the walkout
-  [10, -0.1, "moon", "moon", { sunAz: 120, sunEl: 14 }],          // 14 the Eagle lands
+  [10, "eagle", "moon", "moon", { sunAz: 120, sunEl: 14 }],        // 14 the Eagle lands (the 1969 walkout runs on until "Eagle")
   [11, -0.1, "night", "street", { sunAz: 150, sunEl: 25 }],       // 15 six hundred million watched
   [11, "neil", "moon", "moon", { sunAz: 125, sunEl: 14 }],        // 16 Armstrong steps down
   [12, -0.1, "moon", "moon", { sunAz: 130, sunEl: 14 }],          // 17 Aldrin walks back to the LM
@@ -116,10 +116,10 @@ export const WALKS: Record<number, Walk> = {
   9: { p0: rel(INSIDE, ROOM.comp - 4, 0, 0), yaw: 90 * D, v: 1.0 }, // the computer carried past the mainframes
   10: { p0: rel(INSIDE, ROOM.rope - 4, 0, 0), yaw: 90 * D, v: 0.95 }, // along the rope-memory looms
   11: { p0: rel(INSIDE, ROOM.sew - 2.6, 0, 0), yaw: 90 * D, v: 1.0 },  // a seamstress carries a suit
-  12: { p0: rel(NIGHTPAD, -3.4, 0, 0), yaw: 90 * D, v: 0.7 },        // a technician walks slowly past the helmets
+  12: { p0: rel(NIGHTPAD, -3.4, 0, 0), yaw: 90 * D, v: 0.7, stop: 2.0 },        // a technician walks slowly past the helmets
   13: { p0: rel(OPS, 0, 0, 6.5), yaw: 180 * D, v: 1.15 },            // the crew walks out toward the van
   15: { p0: rel(STREET, -2.4, 0, -0.6), yaw: 90 * D, v: 1.0, stop: 1.0 }, // a father and kid stop at the TV window
-  16: { p0: rel(LM_AT, 0, 0.92, -3.86), yaw: 180 * D, v: 0.55, delay: 0.3 }, // Armstrong: last rung, footpad, the surface
+  16: { p0: rel(LM_AT, 0, 0.92, -3.45), yaw: 180 * D, v: 1.0, delay: 0.15 }, // Armstrong: last rung, footpad, the surface
   17: { p0: rel(LM_AT, -13, 0, -9.5), yaw: 80 * D, v: 1.0, lope: true },     // Aldrin lopes back toward the Eagle
   19: { p0: rel(MOON, 150, 0, 6), yaw: 180 * D, v: 1.0, lope: true },        // twelve moonwalkers in a column toward the lens
   21: { p0: rel(MOON, -300, 0, 0), yaw: 90 * D, v: 0.95, lope: true },       // the last walker and his footprints
@@ -141,7 +141,7 @@ export const walkSense = (id: number, t: number) => {
 };
 /** ground height under a walker (the LM ladder and footpad) */
 export const groundAt = (id: number, x: number, z: number, y0: number) => {
-  if (id === 16) { const d = LM_AT[2] - z; return 0.92 - 0.71 * smooth((d - 4.0) / 0.22) - 0.19 * smooth((d - 4.5) / 0.2); } // last rung -> footpad -> surface (soft hops)
+  if (id === 16) { const d = LM_AT[2] - z; return 0.92 - 0.71 * smooth((d - 3.5) / 0.2) - 0.19 * smooth((d - 4.6) / 0.2); } // last rung -> footpad -> surface (soft hops)
   return y0;
 };
 /** times (s) where a walker's motion changes, from span start to span end: the camera keys its tracking glides here */
@@ -167,5 +167,5 @@ export const walkAt = (id: number, t: number): V3 => {
 };
 
 // ---------------- lens ----------------
-const DOF_BY_SHOT: Record<number, number> = { 1: 6, 2: 8, 3: 4, 4: 8, 5: 7, 6: 8, 7: 3, 8: 3, 9: 9, 10: 9, 11: 9, 12: 8, 13: 7, 14: 2, 15: 9, 16: 5, 17: 4, 18: 12, 19: 4, 20: 3, 21: 4 };
+const DOF_BY_SHOT: Record<number, number> = { 1: 6, 2: 8, 3: 4, 4: 8, 5: 7, 6: 8, 7: 3, 8: 1, 9: 9, 10: 9, 11: 9, 12: 3, 13: 7, 14: 2, 15: 5, 16: 5, 17: 4, 18: 12, 19: 4, 20: 3, 21: 4 };
 export const dofAt = (id: number, _f: number) => DOF_BY_SHOT[id] ?? 0;
