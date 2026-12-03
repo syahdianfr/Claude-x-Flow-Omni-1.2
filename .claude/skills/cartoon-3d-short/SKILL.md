@@ -342,3 +342,27 @@ Project `hyperframes-video/redcoats/` (copy of cloves with a new story / sets / 
     pale calico turban, brown skin tones, front light;
   - British flags: the 1606 King's Colours (no red saltire) for 1776, the Red Ensign big enough that the canton reads
     (a small plain red flag reads communist / pirate), the 1801 Union flag only for the modern scenes.
+
+## Fourth HyperFrames short ("How America Walked to the Moon", 2026-12-03): 1961-1972, walking + moon
+
+Project `hyperframes-video/moonwalk/`, script `shorts/moonwalk/SCRIPT.md`, sound `shorts/moonwalk/audio/moonwalk_audio.py`.
+Same pipeline as the third short (cloned F5-TTS VO at 1.3x, `track()` walking camera, `export_timeline.sh` footfalls).
+About 89% of screen time is a moving full shot of walking characters; only three inserts (landing, pen in the switch,
+flag site) have no walker.
+- Poly Haven grass / concrete / asphalt diffuse maps are BROWN: tinting them gives mud. `assets.ts greyOf()` turns
+  each ground texture into luminance (mean 0.82, contrast 0.6) so the material tint alone sets the colour.
+- `box()` skips its bottom face by default: a room ceiling built with it is invisible from inside. Pass bottom = true.
+- Model scale traps: `shelves` comes in at ~21 m (scale 0.1), moon rocks are pebbles (scale 2-12, mixed), and
+  `street_lamp_02` is a lamp head, not a post (build the post from cylinders).
+- Depth of field focused on the camera's look point blurred the walker when the look point sat ahead of them: in
+  walking shots set the focus point to `walkAt(id, t)` + 1 m.
+- Boot prints as flat fx cards 2 cm above the regolith flickered and vanished: lift them to 4.5 cm and enlarge them
+  (0.24 x 0.48 m).
+- Low gravity: `lope` on the walker = a hop (`lopeAt`) with a shadow blob that shrinks while airborne; prints trail
+  behind with `trail(out, id, t, max)`. Moon light needs a long, hard shadow (`CONTACT.moon`).
+- A step down from a ladder must be shot side-on from low and wide (the verifier could not see it from the front),
+  with the ground height `groundAt` stepping rung -> footpad -> regolith on the walk distance.
+- Things that sit on a bench must face the lens: the backrest hid three helmets until the bench turned 180°.
+- The lunar module's thin footpad probe rods read as spikes or poles stuck in the ground: leave them out.
+- Moving one shot boundary (the 1969 walkout running on to "Eagle") cut the insert after it to 2 s and raised the walking
+  share. Every boundary change needs `export_timeline.sh` + a remix before the render.
