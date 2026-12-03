@@ -37,7 +37,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     const z = AZ - 60 + k * 26, i = k * 2 + (s > 0 ? 1 : 0), h = 26 + 70 * hash(i, 31) ** 2 + (k % 7 === 3 ? 90 : 0);
     if (s < 0 && Math.abs(z - CHRYSLER_AT[2]) < 50) continue;
     if (s > 0 && Math.abs(z - ESB_AT.avenue[2]) < 72) continue;
-    nyBuilding(ba, AX + s * 28, z, 22, 24, h, i + 3, h > 110 && hash(i, 32) < 0.6);
+    const hh2 = s > 0 && z > 120 && z < 480 ? Math.min(h, 52) : h; // keep the sightline from the west sidewalk to the tower clear
+    nyBuilding(ba, AX + s * 28, z, 22, 24, hh2, i + 3, hh2 > 110 && hash(i, 32) < 0.6);
   }
   city(ba, AX, AZ + 400, 1400, 1, (x, z) => Math.abs(x - AX) < 46 || near(x, z, CHRYSLER_AT[0], CHRYSLER_AT[2], 50, 50) || near(x, z, ESB_AT.avenue[0], ESB_AT.avenue[2], 75, 45), 20, 120, 0.3);
   chrysler(ba, CHRYSLER_AT[0], CHRYSLER_AT[2]);
@@ -50,8 +51,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const esbAv = new THREE.Group(); { const eb = new Batch(); empireState(eb, ESB_AT.avenue[0], ESB_AT.avenue[2], "day"); eb.build(esbAv); } avenue.add(esbAv);
   // ======== THE CHRYSLER CROWN AT 240 m: INSIDE (spire sections) AND OUTSIDE (the spire rising) ========
   const crown = mk(), bc = new Batch(), [CX, CY, CZ] = CROWN;
-  const crownM = m4(CX, CY - 236, CZ);
-  chryslerCrown(bc, crownM, false);
+  chrysler(bc, CX, CZ, false, CY - 236); // the whole tower under the crown, so the crown never floats
   bc.add(box(CX, CY - 0.15, CZ, 29.6, 0.3, 29.6, 3), phMat("concrete", 1, 1, "#b8b4ac"));
   for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; for (const s of [-1, 1]) bc.add(box(CX + Math.cos(a) * 9 + Math.sin(a) * s * 6, CY + 10, CZ + Math.sin(a) * 9 - Math.cos(a) * s * 6, 0.5, 20, 0.5), col(STEEL)); }
   for (let y = 4; y < 22; y += 6) for (const s of [-1, 1]) { bc.add(box(CX, CY + y, CZ + s * 9, 18, 0.4, 0.4), col(STEEL)); bc.add(box(CX + s * 9, CY + y, CZ, 0.4, 0.4, 18), col(STEEL)); }

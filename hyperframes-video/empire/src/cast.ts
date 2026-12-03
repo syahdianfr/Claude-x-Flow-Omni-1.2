@@ -313,8 +313,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(11, t), d = walkDir(11);
     const v11 = walker(out, cam, t, W2(ACCT, 110, "acct"), P, d, 1.0, true, { expr: "grin", blink: B(110) }, 1, undefined, true);
     held(out, cam, v11, "ledger" + ACCT.skin, 200, 150, (p) => fxLedger(p, ACCT.skin!), P, d, 0.4, 0.3);
-    stand(out, cam, W2(suit30(2), 111, "dm0"), rel(BASE, -5.5, 0, -9.6), { mode: "stand", expr: "smile", blink: B(111), facing: 1 });
-    stand(out, cam, W2(suit30(3), 112, "dm1"), rel(BASE, 6.5, 0, -9.6), { mode: "stand", expr: "shock", blink: B(112), facing: -1, prop: "crossed" });
+    stand(out, cam, W2(suit30(2), 111, "dm0"), rel(BASE, -0.5, 0, -9.85), { mode: "stand", expr: "smile", blink: B(111), facing: 1 });
+    stand(out, cam, W2(suit30(3), 112, "dm1"), rel(BASE, 3.4, 0, -9.85), { mode: "stand", expr: "shock", blink: B(112), facing: -1, prop: "crossed" });
   }
   // ---- 12: the 86th-floor deck: a couple walks toward us; he points at an airship far out over the city ----
   if (id === 12) {
