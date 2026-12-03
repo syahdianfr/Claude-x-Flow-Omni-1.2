@@ -7,7 +7,7 @@ const out = {
   shots: SHOTS.map((s) => ({ id: s.id, a: s.a, b: s.b, span: shotSpan(s.id), light: s.light, set: s.set })),
   walks: Object.fromEntries(Object.entries(WALKS).map(([id, w]) => [id, { v: w.v, stop: w.stop ?? null, pace: w.pace ?? null, delay: w.delay ?? 0, keys: walkKeys(+id) }])),
   // the lead walker's walk-cycle offset per shot (cast.ts: phOff ?? hh(who.i, 3); lines and pairs pass their own phOff)
-  phase: { ...Object.fromEntries([[1, 10], [4, 40], [5, 50], [7, 70], [8, 80], [9, 90], [11, 110], [12, 120], [13, 130], [14, 140], [15, 150], [16, 160]].map(([id, i]) => [id, hh(i, 3)])),
+  phase: { ...Object.fromEntries([[1, 10], [4, 40], [5, 50], [7, 70], [8, 80], [9, 90], [11, 110], [12, 120], [14, 140], [15, 150], [16, 160]].map(([id, i]) => [id, hh(i, 3)])),
     2: 0, 6: hh(0, 4), 10: hh(0, 6), 17: hh(0, 8) },
 };
 console.log(JSON.stringify(out));

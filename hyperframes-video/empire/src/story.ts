@@ -44,7 +44,7 @@ export const RCA: V3 = [6000, 260, 6000];     // 1932: a beam high on another to
 export const rel = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
 /** where the Empire State Building stands in each set that shows it (centre of its base, ground y = 0) */
 export const ESB_AT: Record<string, V3> = {
-  site: rel(SITE, 0, 0, 52), roof: [ROOF[0], 0, ROOF[2] + 300], base: rel(BASE, 0, 0, 20), deck: [DECK[0], 0, DECK[2]],
+  avenue: rel(AVENUE, 75, 0, 560), site: rel(SITE, 0, 0, 52), roof: [ROOF[0], 0, ROOF[2] + 300], base: rel(BASE, 0, 0, 20), deck: [DECK[0], 0, DECK[2]],
   rca: [RCA[0] + 120, 0, RCA[2] + 1450], frame: [FRAME[0], 0, FRAME[2]],
 };
 export const CHRYSLER_AT: V3 = rel(AVENUE, -34, 0, 650);
@@ -65,13 +65,13 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [5, -0.1, "day", "frame", { sunAz: 145, sunEl: 42, fogNear: 500, fogFar: 3400 }],       // 7 walking the high steel
   [6, -0.1, "day", "site", { sunAz: 140, sunEl: 40, fogNear: 300, fogFar: 2200 }],        // 8 just in time, straight up
   [7, -0.1, "day", "roof", { sunAz: 145, sunEl: 38, fogNear: 400, fogFar: 2800 }],        // 9 four and a half floors a week (time-lapse)
-  [8, -0.1, "day", "base", { sunAz: 150, sunEl: 44, fogNear: 400, fogFar: 3000 }],        // 10 410 days: the finished tower
+  [8, -0.1, "day", "avenue", { sunAz: 150, sunEl: 44, fogNear: 400, fogFar: 3000 }],      // 10 410 days: the finished tower over the avenue, taller than the Chrysler
   [9, -0.1, "day", "base", { sunAz: 140, sunEl: 40, fogNear: 300, fogFar: 2600 }],        // 11 under budget
-  [10, -0.1, "grey", "deck", { sunAz: 140, fogNear: 400, fogFar: 3000 }],                 // 12 a mooring mast for airships
-  [10, "one", "grey", "deck", { sunAz: 150, fogNear: 400, fogFar: 3000 }],                // 13 one held on for three minutes in the wind
+  [10, -0.1, "grey", "deck", { sunAz: 140, fogNear: 600, fogFar: 6500 }],                 // 12 a mooring mast for airships
+  [10, "one", "grey", "deck", { sunAz: 150, fogNear: 600, fogFar: 5000 }],                // 13 one held on for three minutes in the wind (insert)
   [11, -0.1, "interior", "corr", { sunAz: 150 }],                                         // 14 the Empty State Building
   [12, -0.1, "night", "nightf", { sunAz: 150, sunEl: 30 }],                               // 15 lights on in empty floors
-  [13, -0.1, "day", "base", { sunAz: 145, sunEl: 40, fogNear: 400, fogFar: 3000 }],       // 16 tallest for almost forty years
+  [13, -0.1, "day", "avenue", { sunAz: 145, sunEl: 40, fogNear: 400, fogFar: 3000 }],     // 16 tallest for almost forty years: the same avenue, decade after decade
   [14, -0.1, "day", "rca", { sunAz: 150, sunEl: 40, fogNear: 600, fogFar: 4200 }],        // 17 the lunch beam that wasn't here
 ];
 const startOf = (sent: number, at: At) => {
@@ -112,16 +112,15 @@ export const WALKS: Record<number, Walk> = {
   5: { p0: rel(LOT, -9, 0, 22), yaw: 90 * D, v: 1.1 },                // surveyors walk across the empty lot
   6: { p0: rel(LOT, 0, 0, 4.6), yaw: 0, v: 1.1 },                    // the line of workers comes through the gate toward us
   7: { p0: rel(FRAME, -5, 0, 0), yaw: 90 * D, v: 0.9 },               // the ironworker walks the edge beam
-  8: { p0: rel(SITE, -6, 0, 0), yaw: 90 * D, v: 1.1 },                // the foreman walks beside the truck as the steel goes up
+  8: { p0: rel(SITE, -3.2, 0, 0), yaw: 90 * D, v: 1.1 },                // the foreman walks beside the truck as the steel goes up
   9: { p0: rel(ROOF, -5, 0, 0), yaw: 90 * D, v: 1.0 },                // a worker crosses the neighbouring roof; the frame climbs behind
-  10: { p0: rel(BASE, -6, 0, -12), yaw: 90 * D, v: 1.1 },             // workers walk out along Fifth Avenue under the finished tower
+  10: { p0: rel(AVENUE, -11, 0, 30), yaw: 180 * D, v: 1.1 },           // ironworkers walk toward us, the finished tower at the end of the avenue
   11: { p0: rel(BASE, 1, 0, -9.35), yaw: 180 * D, v: 1.0 },            // the accountant walks out with his ledger
   12: { p0: rel(DECK, -5, 0, -9.5), yaw: 90 * D, v: 1.0 },            // a visitor walks the 86th-floor deck
-  13: { p0: [DECK[0] - 2.4, 373, DECK[2] - 4.4], yaw: 90 * D, v: 0.7 },            // the mooring crew on the platform at the top, holding his hat
   14: { p0: rel(CORR, 0, 0, 22), yaw: 180 * D, v: 1.1 },              // a lone office worker down the empty corridor
-  15: { p0: rel(NIGHTF, -12, 0, 8.15), yaw: 90 * D, v: 1.25 },             // the night janitor switches the lights on
-  16: { p0: rel(BASE, -10, 0, -12), yaw: 90 * D, v: 1.15 },            // one passer-by, decade after decade
-  17: { p0: rel(RCA, 2, 0, 0), yaw: 90 * D, v: 1.0, stop: 3.4 },     // ironworkers walk the beam and sit down to lunch
+  15: { p0: rel(NIGHTF, -11.6, 0, 8.15), yaw: 90 * D, v: 1.3 },             // the night janitor switches the lights on
+  16: { p0: rel(AVENUE, -11, 0, 60), yaw: 180 * D, v: 1.15 },          // one passer-by, decade after decade
+  17: { p0: rel(RCA, 2.8, 0, 0), yaw: 90 * D, v: 1.0, stop: 2.6 },     // ironworkers walk the beam and sit down to lunch
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */

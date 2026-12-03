@@ -7,7 +7,7 @@
     #world-dim { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 34% 22% at 58% 56%, rgba(8, 14, 36, 0) 0%, rgba(8, 14, 36, 0.5) 55%, rgba(8, 14, 36, 0.86) 100%); }
   </style>
   <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
-    <div id="world-stage" class="clip" data-start="0" data-duration="56.7667" data-track-index="0">
+    <div id="world-stage" class="clip" data-start="0" data-duration="53.9" data-track-index="0">
       <canvas id="world-gl" width="1440" height="2560"></canvas>
       <canvas id="world-over" width="1440" height="2560"></canvas>
       <div id="world-dim"></div>
@@ -91,34 +91,34 @@
     // 2 inside the crown: the spire section carried across toward the shaft (screen-left)
     track(2, [-0.8, 1.45, -6.0], [-0.5, 1.4, 3.0], 52, -0.02, [-0.6, 1.5, -5.6]);
     // 3 raised in about ninety minutes (insert): outside the crown as the spire climbs out of it
-    glide(3, [R(CR, 70, 30, -120), R(CR, 0, 44, 0)], [R(CR, 55, 36, -105), R(CR, 0, 49, 0)], 34, 0.01, 0.0012);
+    glide(3, [R(CR, 140, 12, -235), R(CR, 0, 40, 0)], [R(CR, 118, 20, -210), R(CR, 0, 46, 0)], 30, 0.01, 0.0012);
     // 4 the record lasted less than a year: the newsboy runs at us, the Chrysler behind him
     track(4, [0.3, 0.9, -4.8], [-0.4, 2.7, 6.0], 50, -0.02, [0.15, 0.9, -4.4]);
     // 5 March 1930: the surveyors cross the empty lot (screen-left)
-    track(5, [-0.6, 1.4, -6.2], [-0.2, 1.5, 3.0], 46, 0.02, [-0.4, 1.45, -5.8]);
+    track(5, [-1.0, 1.4, -6.6], [-0.7, 1.45, 3.0], 50, 0.02, [-0.8, 1.45, -6.2]);
     // 6 the Depression: from inside the lot, the line comes through the gate toward us
-    track(6, [0.6, 1.6, 7.6], [-0.2, 1.3, -3.0], 44, -0.02, [0.3, 1.6, 7.0]);
+    track(6, [0.5, 1.6, 8.8], [-0.1, 1.3, -3.0], 46, -0.02, [0.3, 1.6, 8.2]);
     // 7 walking the high steel: from inside the frame, out past the beam to the city 250 m down
     track(7, [-0.8, 0.9, 5.0], [1.6, 0.4, -4.0], 52, 0.02, [-0.6, 0.85, 4.6], [1.5, 0.3, -4.0]);
     // 8 just in time, straight up: along the truck, tilting up after the rising beam
-    track(8, [-0.5, 1.3, -6.4], [0.6, 1.6, 3.0], 56, 0.02, [-0.3, 1.2, -6.8], [1.4, 4.9, 6.0]);
+    track(8, [0.4, 1.3, -7.0], [1.6, 1.7, 3.0], 56, 0.02, [0.5, 1.2, -7.4], [2.0, 4.9, 6.0]);
     // 9 four and a half floors a week: across the roof, the frame climbing in the distance
     track(9, [-0.6, 1.0, -8.5], [0.2, 4.9, 6.0], 56, -0.02, [-0.4, 1.0, -8.0], [0.2, 5.1, 6.0]);
-    // 10 410 days: low and wide under the finished tower, tilting up
-    track(10, [-0.6, 0.55, -6.8], [0.4, 3.6, 6.0], 66, 0.02, [-0.4, 0.5, -6.4], [0.4, 5.6, 6.0]);
+    // 10 410 days: down the avenue toward us, the finished tower at its end (screen-left), taller than the Chrysler
+    track(10, [-0.4, 0.75, -7.4], [1.3, 3.9, 6.0], 58, 0.02, [-0.3, 0.75, -6.8], [1.3, 4.1, 6.0]);
     // 11 under budget: the accountant walks out of the lobby toward us
-    track(11, [0.4, 1.4, -5.6], [-0.1, 2.0, 3.0], 44, -0.02, [0.2, 1.4, -5.0]);
+    track(11, [0.8, 1.2, -7.6], [-0.2, 2.7, 3.0], 50, -0.02, [0.5, 1.2, -7.0]);
     // 12 the mooring mast: on the 86th-floor walkway, the couple toward us, an airship far out (screen-right)
-    track(12, [6.2, 0.9, 0.5], [-2.0, 2.2, -0.6], 56, 0.02, [5.6, 0.9, 0.45]);
-    // 13 one held on for three minutes: low on the top platform, the airship swinging overhead
-    track(13, [-0.4, 0.35, -6.2], [0.4, 3.4, 3.0], 52, -0.03, [-0.2, 0.35, -5.8], [0.4, 3.6, 3.0]);
+    track(12, [6.2, 1.9, 0.5], [-2.0, 1.95, -0.7], 56, 0.02, [5.6, 1.9, 0.45]);
+    // 13 one held on for three minutes (insert): the airship moored at the mast in profile, swinging in the wind
+    { const DK = A.ESB_AT.deck; glide(13, [R(DK, 32, 352, -175), R(DK, 26, 362, 0)], [R(DK, 22, 358, -160), R(DK, 22, 364, 0)], 40, -0.02, 0.0012); }
     // 14 the Empty State Building: down the empty corridor toward us
     track(14, [0.35, 1.45, -5.6], [-0.1, 1.45, 3.0], 46, 0.02, [0.15, 1.45, -5.0]);
     // 15 lights on in empty floors: along the window wall as the lamps come on
-    track(15, [-0.5, 1.45, -5.8], [0.7, 1.9, 2.0], 50, -0.02, [-0.3, 1.45, -5.4]);
+    track(15, [-0.5, 1.2, -6.0], [0.7, 1.5, 2.0], 50, -0.02, [-0.3, 1.2, -5.6]);
     // 16 tallest for almost forty years: the passer-by through four decades (a kick at each jump)
     { const [fa, fb] = N.shotSpan(16), q = [1, 2, 3].map((k) => [(fa + ((fb - fa) * k) / 4) / F, 0.9]);
-      track(16, [-0.6, 1.0, -6.8], [0.4, 3.0, 6.0], 56, 0.02, [-0.4, 1.0, -6.4], [0.4, 3.0, 6.0], 0.0012, q); }
+      track(16, [-0.3, 1.0, -7.0], [1.4, 3.6, 6.0], 58, 0.02, [-0.2, 1.0, -6.4], [1.4, 3.6, 6.0], 0.0012, q); }
     // 17 the lunch on a beam: along the line as they sit, then pulling back to the Empire State far away
     track(17, [-1.6, 1.2, -6.2], [-1.2, 1.1, 3.0], 50, 0.02, [-4.2, 4.0, -17.0], [-4.2, 6.0, 10.0], 0.0008);
 

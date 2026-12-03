@@ -132,7 +132,7 @@ const esbMast = (b: Batch, M: THREE.Matrix4, lit = false) => {
   for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.add(box(Math.cos(a) * 6.9, ESB_DECK + 25, Math.sin(a) * 6.9, 0.8, 18, 0.8).rotateY(0), lite, M); }
   b.add(cyl(5.2, 5.2, 14, 8).rotateY(Math.PI / 8).translate(0, ESB_DECK + 41, 0), al, M);
   b.add(cyl(4.4, 4.4, 5, 8).rotateY(Math.PI / 8).translate(0, ESB_DECK + 50.5, 0), lit ? unlit("#ffe9b8", 1.3) : col("#3e4350"), M); // the 102nd-floor windows
-  b.add(new THREE.ConeGeometry(4.0, 7.5, 8).toNonIndexed().rotateY(Math.PI / 8).translate(0, ESB_DECK + 56.75, 0), lite, M);
+  b.add(new THREE.ConeGeometry(4.0, 7.5, 8).toNonIndexed().rotateY(Math.PI / 8).translate(0, ESB_DECK + 56.75, 0), al, M);
   b.add(cyl(0.4, 0.15, 3, 6).translate(0, ESB_TIP - 1.5, 0), col("#8d949c"), M);
 };
 /** the whole tower; floors = how many 3.8 m storeys stand (frame above clad), mode = day / night (lit windows) */
@@ -150,8 +150,11 @@ export const empireState = (b: Batch, x: number, z: number, mode: "day" | "night
   }
   if (upTo >= ESB_TIP) esbMast(b, M, !day);
   else if (upTo > 60) for (const s of [-1, 1]) derrick(b, m4(x + s * 12, Math.min(upTo, 320), z + 4), 16, 20, 0.95);
-  if (day && upTo > 20) { // the Fifth Avenue entrance: a recessed bay and a dark metal canopy
-    b.add(box(x, 7, z - 29.05, 14, 14, 0.2), col("#3e4350"));
+  if (day && cladTo >= ESB_TIP) { // the Fifth Avenue entrance (finished tower only): a tall bay of metal and glass, doors, a canopy
+    b.add(box(x, 7, z - 29.05, 14, 14, 0.2), col("#c9ced6"));
+    for (let k = 0; k <= 7; k++) b.add(box(x - 7 + k * 2, 7, z - 29.2, 0.28, 14, 0.12), col("#7a7e88"));
+    for (const yy of [4.6, 9.2, 13.8]) b.add(box(x, yy, z - 29.2, 14, 0.32, 0.12), col("#7a7e88"));
+    b.add(box(x, 2.15, z - 29.18, 10, 4.3, 0.1), col("#3a4048"));
     b.add(box(x, 6.2, z - 30.2, 16, 0.5, 2.4), col("#4a4c54"));
   }
 };
@@ -178,14 +181,14 @@ export const chrysler = (b: Batch, x: number, z: number, spire = true, y0 = 0) =
 };
 /** the crown alone in local coordinates (its floor at y = 236 in M): terraces of stainless arches, triangular windows */
 export const chryslerCrown = (b: Batch, M: THREE.Matrix4, spire = true, base = 236) => {
-  const ss = metal("#d4d8de", "#9a9a9a", 70), win = col("#3a3f4c");
+  const ss = metal("#bcc2ca", "#8a8a8a", 70), win = col("#2a2f3c");
   const W = [30, 26, 21.5, 17, 12.5, 8.4, 5.2];
   for (let k = 0; k < 6; k++) {
     const y = base + k * 7;
     b.add(frustum4(W[k], W[k + 1], 7).translate(0, y, 0), ss, M);
     for (let f = 0; f < 4; f++) for (let j = -2; j <= 2; j++) { // sunburst windows: small triangles on each face
       const wf = (W[k] + W[k + 1]) / 2, off = (j * wf) / 6, ry = (f * Math.PI) / 2;
-      const tri = new THREE.BufferGeometry().setFromPoints([V(off - 0.5, 1.4, 0), V(off + 0.5, 1.4, 0), V(off, 3.6, 0)]); tri.computeVertexNormals();
+      const hw = 0.75 - 0.08 * Math.abs(j), tri = new THREE.BufferGeometry().setFromPoints([V(off - hw, 1.0, 0), V(off + hw, 1.0, 0), V(off + j * 0.25, 4.6 - 0.5 * Math.abs(j), 0)]); tri.computeVertexNormals();
       const mm = new THREE.Matrix4().multiplyMatrices(M, m4(0, y, 0, ry)).multiply(new THREE.Matrix4().makeTranslation(0, 0, wf / 2 + 0.06));
       b.add(tri, win, mm);
     }

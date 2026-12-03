@@ -302,11 +302,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     held(out, cam, v9, "paper" + ROOFER.skin, 240, 200, (p) => fxNewspaper(p, ROOFER.skin!), P, d, 0.42, 0.35);
     stand(out, cam, W2(woman30(1), 91, "lw"), rel(ROOF, 6.5, 0, 4.5), { mode: "stand", expr: U > 0.4 ? "shock" : "smile", blink: B(91), facing: 1 });
   }
-  // ---- 10: 410 days: ironworkers walk out along Fifth Avenue under the finished tower ----
+  // ---- 10: 410 days: ironworkers walk down the avenue toward us, the finished tower over everything behind them ----
   if (id === 10) {
     const P = walkAt(10, t), d = walkDir(10);
-    for (let i = 0; i < 4; i++) walker(out, cam, t, W2(iron(i + 5, i === 2), 100 + i, "wk" + i), follow(P, d, i * 1.25, i % 2 ? 0.55 : 0), d, 1.1, true,
-      { expr: (["grin", "laugh", "smile", "grin"] as Expr[])[i], blink: B(100 + i) }, 1, hh(i, 6));
+    for (let i = 0; i < 4; i++) walker(out, cam, t, W2(iron(i + 5, i === 2), 100 + i, "wk" + i), follow(P, d, (i >> 1) * 1.5 + (i & 1) * 0.3, i & 1 ? 0.9 : 0), d, 1.1, true,
+      { expr: (["grin", "laugh", "smile", "grin"] as Expr[])[i], blink: B(100 + i), ...(i === 1 && U > 0.45 ? { prop: "point" as const } : {}) }, 1, hh(i, 6));
   }
   // ---- 11: under budget: the accountant walks out of the lobby hugging a happy ledger ----
   if (id === 11) {
@@ -322,11 +322,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     walker(out, cam, t, W2(suit30(3), 120, "vis"), P, d, 1.0, true, { expr: pt ? "grin" : "smile_closed", blink: B(120), ...(pt ? { prop: "point" as const } : {}) });
     walker(out, cam, t, W2(woman30(0), 121, "vis2"), follow(P, d, 0.5, 0.75), d, 1.0, true, { expr: pt ? "laugh" : "smile", blink: B(121) });
   }
-  // ---- 13: one held on, for three minutes: the mooring crew at the very top clamps his cap in the wind ----
+  // ---- 13: one held on, for three minutes (insert): the airship at the mast, two tiny visitors at the parapet ----
   if (id === 13) {
-    const P = walkAt(13, t), d = walkDir(13);
-    walker(out, cam, t, W2(CREW, 130, "crew"), P, d, 0.7, true, { expr: "nervous", blink: B(130) });
-    carry(out, cam, "hathand" + CREW.skin, 160, 120, (p) => fxHatHand(p, CREW.skin!), P, 1.68, 0.24, 0.18, 0.12, 0);
+    for (let k = 0; k < 2; k++) stand(out, cam, W2(k ? woman30(0) : suit30(3), 130 + k, "tiny" + k), rel(DECK, -6 + k * 0.7, 0, -11.2), { mode: "stand", expr: "shock", blink: B(130 + k), facing: facing(k) });
   }
   // ---- 14: the Empty State Building: one clerk whistles down an empty corridor ----
   if (id === 14) {
@@ -339,11 +337,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const P = walkAt(15, t), d = walkDir(15);
     const v15 = walker(out, cam, t, W2(JANITOR, 150, "jan"), P, d, 1.25, true, { expr: "whistle", blink: B(150) }, 1, undefined, true);
     held(out, cam, v15, "broom", 120, 380, fxBroom, P, d, 0.36, 1.14);
-    for (let k = 0; k < 7; k++) {
-      const lx = NIGHTF[0] - 11.1 + k * 3.7 + 1.0;
-      if (P[0] <= lx - 0.7) continue;
-      out.fx.push({ key: "pool", cw: 256, ch: 256, draw: fxLightPool, x: lx, y: 0.03, z: NIGHTF[2] + 6.6, w: 3.8, h: 3.8, flat: true, soft: true, opacity: 1, glow: 1 });
-      out.fx.push({ key: "glow", cw: 128, ch: 128, draw: fxGlow, x: lx, y: 3.12, z: NIGHTF[2] + 6.6, w: 1.4, h: 1.4, soft: true, opacity: 1, glow: 1.2, nofog: true });
+    for (let k = 0; k < 14; k++) {
+      const lx = NIGHTF[0] - 11.1 + k * 1.4 + 0.6;
+      if (P[0] <= lx - 0.3) continue;
+      out.fx.push({ key: "pool", cw: 256, ch: 256, draw: fxLightPool, x: lx, y: 0.03, z: NIGHTF[2] + 6.6, w: 2.6, h: 2.6, flat: true, rot: 0, soft: true, opacity: 1, glow: 1 });
+      out.fx.push({ key: "glow", cw: 128, ch: 128, draw: fxGlow, x: lx, y: 3.12, z: NIGHTF[2] + 6.6, w: 1.1, h: 1.1, soft: true, opacity: 1, glow: 1.2, nofog: true });
     }
   }
   // ---- 16: tallest for almost forty years: one passer-by, decade after decade (1931, 1944, 1955, 1965) ----
