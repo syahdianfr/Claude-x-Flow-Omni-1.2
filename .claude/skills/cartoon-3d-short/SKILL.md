@@ -366,3 +366,27 @@ flag site) have no walker.
 - The lunar module's thin footpad probe rods read as spikes or poles stuck in the ground: leave them out.
 - Moving one shot boundary (the 1969 walkout running on to "Eagle") cut the insert after it to 2 s and raised the walking
   share. Every boundary change needs `export_timeline.sh` + a remix before the render.
+
+## Fifth HyperFrames short ("The Tower Built in 410 Days", 2026-12-03): Empire State, 1929-1970 New York
+
+Project `hyperframes-video/empire/`, script `shorts/empire/SCRIPT.md`, sound `shorts/empire/audio/empire_audio.py`.
+Same pipeline as the moon short. 17 shots, 53.9 s, about 92% walking full shots (inserts: the Chrysler crown, the roof).
+- `streets()` city-block slabs top out at 0.16 m. Any set ground (lot debris, asphalt, mounds) must sit above that,
+  and each area needs its own walker height offset (`dyOf`: lot 0.17-0.2, observation deck 0.4).
+- Tier cap boxes (0.4 m thick at y1+0.2) quietly raise a roof floor: the deck walkers sank to the shins until
+  `dyOf(deck)` matched the cap. Check feet in a still after every new cap or slab.
+- Actor shadow-map shadows falling on dark doors read as a ghost standing in the doorway. Turn `castShadow` off for
+  that shot (`L.actorShadow && s.id !== 11`) and keep the contact blob.
+- A stepped Art Deco crown reads from five tiers of crossed half-cylinders (`CylinderGeometry(..., 0, PI)`), a torus
+  rim on each arch and radial dark triangle windows. Give the hero crown its own group so it can be hidden in the shot
+  that builds it, and keep the spire a separate group hidden until the shot where it is raised.
+- An unfinished tower reads as open steel (`steelFrame()`: columns every ~6 m, beams every 4 m, slabs only on the lower
+  60%), not as a grey box. Derricks on top read as clutter and were removed.
+- Cap the street buildings near the hero tower (52 m along the avenue) so the hero stands out against the skyline.
+- A briefcase or broom in hand is an fx card on `carry()`; draw the hand grip only when a skin colour is passed, or
+  it shows as a floating blob.
+- Heavier steel geometry made `hyperframes check` take over 5 minutes and each 9 s 2K chunk about 33 minutes: run both
+  in the background, one render invocation at a time.
+- `glitch_scan.py` on a concat of chunks decoded 809 frames for 808 (frame 0 doubled), so hard cuts were flagged AT the
+  shot start instead of one frame before. Tile the frames around a flagged cut with ffmpeg `select` before calling it
+  broken.
