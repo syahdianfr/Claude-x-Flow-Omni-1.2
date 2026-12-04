@@ -12,5 +12,5 @@ edit("index.html", lambda s: re.sub(r'data-duration="[0-9.]+"', f'data-duration=
 edit("compositions/world.html", lambda s: re.sub(r'(id="world-stage"[^>]*data-duration=")[0-9.]+', rf'\g<1>{dur}', s))
 edges = [round(total * k / 6) / 30 for k in range(7)]
 es = " ".join(f"{e:.4f}".rstrip("0").rstrip(".") if e else "0" for e in edges)
-edit("scripts/render_chunks.sh", lambda s: re.sub(r"EDGES=\([^)]*\)", f"EDGES=({es})", s).replace("tower_410_days_2k", "new_york_walked_home_2k"))
+edit("scripts/render_chunks.sh", lambda s: re.sub(r"EDGES=\([^)]*\)", f"EDGES=({es})", s).replace("new_york_walked_home_2k", "decade_america_logged_on_2k"))
 print("TOTAL", total, "frames =", dur, "s; edges", es)

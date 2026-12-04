@@ -92,4 +92,26 @@ gen_text 0 That September, the first thing ever sold on the site that became ee-
 
 
 Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:54<00:00, 234.29s/it]100%|██████████| 1/1 [03:54<00:00, 234.29s/it]
+7 8.28 s That September, the first thing ever sold on the site that b
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 The buyer said he collected broken laser pointers.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:26<00:00, 146.01s/it]100%|██████████| 1/1 [02:26<00:00, 146.01s/it]
+8 2.85 s The buyer said he collected broken laser pointers.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In nineteen ninety-eight, two Stanford students rented a garage in Menlo Park for seventeen hundred dollars a month, to build a search engine called Google.
+
+
+Generating audio in 1 batches...
   0%|          | 0/1 [00:00<?, ?it/s]
