@@ -1,7 +1,7 @@
 # The Day New York Walked Home: sound cues (73.233 s, 48 kHz stereo)
 
-- master: -15.02 LUFS integrated, true peak -1.48 dBTP, LRA 2.0 LU
-- voice -15.28 LUFS, music -26.59 LUFS (original score, ducked -3 dB under words), sfx -31.41 LUFS
+- master: -15.02 LUFS integrated, true peak -1.48 dBTP, LRA 1.9 LU
+- voice -15.27 LUFS, music -26.56 LUFS (original score, ducked -3 dB under words), sfx -31.41 LUFS
 
 | t (s) | frame | event | dB | pan |
 |---|---|---|---|---|

@@ -150,13 +150,13 @@ def compose():
     S.add(cello(m2f(38), T_IMPACT1 - 1.4 - (T_IMPACT1 - 2.6), 0.3, r), T_IMPACT1 - 2.6, 0, 0.25)
     # B the impacts: silence for the boom, then a low string drone (D, A), a timpani under the second impact
     tb = T_IMPACT1 + 1.4
-    S.add(cello(m2f(38), s_(6) - tb + 0.3, 0.42, r), tb, -0.1, 0.42, 0.4)
-    S.add(cello(m2f(45), s_(6) - tb - 0.6, 0.32, r), tb + 0.9, 0.15, 0.32, 0.4)
-    S.add(I.timpani(m2f(38), 0.8, r, 3.0), T_IMPACT2 + 0.25, 0, 0.5)
-    S.add(I.pad([m2f(50), m2f(57), m2f(62), m2f(65)], s_(6) - T_IMPACT2 - 0.6, 0.35, r, 1.4, 1.4, 900, 6), T_IMPACT2 + 1.0, 0, 0.3, 0.4)
+    S.add(cello(m2f(38), s_(6) - tb + 0.3, 0.42, r), tb, -0.1, 0.28, 0.4)
+    S.add(cello(m2f(45), s_(6) - tb - 0.6, 0.32, r), tb + 0.9, 0.15, 0.22, 0.4)
+    S.add(I.timpani(m2f(38), 0.7, r, 3.0), T_IMPACT2 + 0.25, 0, 0.3)
+    S.add(I.pad([m2f(50), m2f(57), m2f(62), m2f(65)], s_(6) - T_IMPACT2 - 0.6, 0.35, r, 1.4, 1.4, 900, 6), T_IMPACT2 + 1.0, 0, 0.18, 0.4)
     # the store window: a trembling high violin over the pad
     trem = lambda tt_: 0.8 + 0.2 * np.sin(TAU * 6.5 * tt_)
-    S.add(I.pad([m2f(50), m2f(57), m2f(62)], s_(6) - s_(5) + 0.4, 0.3, r, 0.8, 1.0, 800, 6, trem=trem), s_(5) - 0.1, 0, 0.3, 0.4)
+    S.add(I.pad([m2f(50), m2f(57), m2f(62)], s_(6) - s_(5) + 0.4, 0.3, r, 0.8, 1.0, 800, 6, trem=trem), s_(5) - 0.1, 0, 0.2, 0.4)
     S.add(bowed(m2f(81), s_(6) - s_(5) - 0.3, 0.32, r, vib=6.2), s_(5) + 0.2, 0.2, 0.2, 0.4)
     # C the stairs: a slow D minor piano ostinato, steady as steps, strings underneath
     tC0, tC1 = s_(6) - 0.15, s_(8) - 0.3
