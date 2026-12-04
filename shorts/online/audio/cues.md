@@ -1,7 +1,7 @@
 # The Decade America Logged On: sound cues (67.100 s, 48 kHz stereo)
 
 - master: -15.01 LUFS integrated, true peak -1.51 dBTP, LRA 2.1 LU
-- voice -15.09 LUFS, music -26.27 LUFS (original score, ducked -3 dB under words), sfx -31.45 LUFS
+- voice -15.09 LUFS, music -26.27 LUFS (original score, ducked -3 dB under words), sfx -31.44 LUFS
 
 | t (s) | frame | event | dB | pan |
 |---|---|---|---|---|
@@ -36,7 +36,6 @@
 | 10.55 | 316 | step carpet | -5 | +0.1 |
 | 11.05 | 331 | step carpet | -5 | -0.1 |
 | 11.51 | 345 | enter | -13 | +0.1 |
-| 11.55 | 346 | step carpet | -5 | +0.1 |
 | 11.71 | 351 | modem handshake | +0 | +0.1 |
 | 14.27 | 428 | kitchen room tone | -23 | +0.0 |
 | 14.68 | 440 | step lino | -5 | +0.1 |
