@@ -1,0 +1,237 @@
+// Poly Haven CC0 assets (and procedural 1930s facade textures) embedded in the bundle (no fetch at render time): texture diffuse maps (data URLs, decoded at
+// init), simplified GLB models (scripts/fetch_polyhaven.py + the gltf-transform prep) restyled to the two-tone toon
+// material so they sit in the cartoon world, and the HDRI used for the sea reflection.
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { twoTone } from "./shade";
+import grass from "../assets/polyhaven/tex/leafy_grass_diff_1k.jpg";
+import asphalt from "../assets/polyhaven/tex/asphalt_02_diff_1k.jpg";
+import stucco from "../assets/polyhaven/tex/white_stucco_diff_1k.jpg";
+import concrete from "../assets/polyhaven/tex/concrete_floor_02_diff_1k.jpg";
+import lino from "../assets/polyhaven/tex/old_linoleum_flooring_01_diff_1k.jpg";
+import plaster from "../assets/polyhaven/tex/painted_plaster_wall_diff_1k.jpg";
+import brick from "../assets/polyhaven/tex/red_brick_03_diff_1k.jpg";
+import brick2 from "../assets/polyhaven/tex/brick_wall_001_diff_1k.jpg";
+import wood from "../assets/polyhaven/tex/wooden_planks_diff_1k.jpg";
+import rust from "../assets/polyhaven/tex/rusty_metal_02_diff_1k.jpg";
+import pave from "../assets/polyhaven/tex/concrete_pavement_diff_1k.jpg";
+import terrazzo from "../assets/polyhaven/tex/terrazzo_tiles_diff_1k.jpg";
+import debris from "../assets/polyhaven/tex/concrete_debris_diff_1k.jpg";
+import granite from "../assets/polyhaven/tex/granite_tile_diff_1k.jpg";
+import hdrDay from "../assets/polyhaven/hdri/kloofendal_48d_partly_cloudy_puresky_1k.hdr";
+import hydrant from "../assets/models/fire_hydrant.glb";
+import bench from "../assets/models/painted_wooden_bench.glb";
+import desk from "../assets/models/metal_office_desk.glb";
+import clipboard from "../assets/models/clipboard.glb";
+import crate from "../assets/models/wooden_crate_01.glb";
+import barrel from "../assets/models/Barrel_01.glb";
+import ladder from "../assets/models/wooden_ladder.glb";
+import lamp1 from "../assets/models/street_lamp_01.glb";
+import toolbox from "../assets/models/metal_toolbox.glb";
+import bucket from "../assets/models/wooden_bucket_01.glb";
+import cement from "../assets/models/cement_bag.glb";
+import chair from "../assets/models/WoodenChair_01.glb";
+import cagelamp from "../assets/models/caged_hanging_light.glb";
+import sledge from "../assets/models/sledgehammer_01.glb";
+
+const TEX_SRC = { grass, asphalt, stucco, concrete, lino, plaster, brick, brick2, wood, rust, pave, terrazzo, debris, granite };
+const MODEL_SRC = { hydrant, bench, desk, clipboard, crate, barrel, ladder, lamp1, toolbox, bucket, cement, chair, cagelamp, sledge };
+/** procedural facade / frame textures drawn at init (no fetch): generic office windows, the Empire State facade (limestone
+ *  piers, chrome-nickel steel mullion strips, aluminium spandrels), night versions with lit windows, the steel frame grid
+ *  (alpha cut-out), a 1930 hoarding poster of the tower (a picture, no lettering) */
+const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names"] as const;
+export type TexName = keyof typeof TEX_SRC | (typeof PROC)[number];
+export type ModelName = keyof typeof MODEL_SRC;
+export const PH = { tex: {} as Record<TexName, THREE.Texture>, model: {} as Record<ModelName, THREE.Object3D>, env: null as THREE.DataTexture | null };
+
+const u8buf = (u8: Uint8Array) => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) as ArrayBuffer;
+const toonMats = new Map<THREE.Material, THREE.Material>();
+/** restyle a Poly Haven model: two-tone Lambert with the base-colour map (alpha cut-out kept for leaves), shadows on */
+const toonify = (root: THREE.Object3D, sat = 1.0) => {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const src = m.material as THREE.MeshStandardMaterial;
+    let t = toonMats.get(src);
+    if (!t) {
+      const cut = !!src.map && (src.alphaTest > 0 || src.transparent || src.alphaMap !== null);
+      t = twoTone(new THREE.MeshLambertMaterial({ map: src.map ?? null, color: src.color?.clone().multiplyScalar(sat) ?? new THREE.Color(1, 1, 1),
+        alphaTest: cut ? 0.5 : 0, side: cut || src.side === THREE.DoubleSide ? THREE.DoubleSide : THREE.FrontSide }));
+      if (src.map) src.map.colorSpace = THREE.SRGBColorSpace;
+      toonMats.set(src, t);
+    }
+    m.material = t; m.castShadow = true; m.receiveShadow = true;
+  });
+  return root;
+};
+
+/** ground textures become neutral detail (luminance around 0.82, contrast eased): the tint alone sets the colour, so
+ *  Poly Haven's brown leaf litter and warm concrete can be painted cartoon green, cool grey or lunar grey */
+const GREY = new Set(["grass", "asphalt", "concrete", "lino", "pave", "debris", "terrazzo", "rust", "granite"]);
+const greyOf = (img: HTMLImageElement) => {
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d")!; g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+  let sum = 0; for (let i = 0; i < a.length; i += 4) sum += 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2];
+  const mean = sum / (a.length / 4) || 1;
+  for (let i = 0; i < a.length; i += 4) {
+    const l = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2], v = Math.max(0, Math.min(255, 255 * (0.82 + 0.82 * 0.6 * (l / mean - 1))));
+    a[i] = a[i + 1] = a[i + 2] = v;
+  }
+  g.putImageData(d, 0, 0);
+  return c;
+};
+const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+};
+/** one tile = 8 x 8 window bays of 4 m (32 m): a generic 1920s office facade in grey (the material tint sets the wall colour) */
+const winTile = (lit: boolean) => (g: CanvasRenderingContext2D) => {
+  const C = 64;
+  g.fillStyle = lit ? "#2a2c3a" : "#d2d2d2"; g.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) {
+    const x = k * C, y = r * C, on = lit && hh(r * 8 + k, 7) < 0.36;
+    g.fillStyle = lit ? (on ? (hh(r * 8 + k, 8) < 0.5 ? "#ffd68a" : "#ffe9b8") : "#161824") : "#3e4350";
+    g.fillRect(x + 18, y + 12, 28, 38);
+    if (!lit) { g.fillStyle = "#8c8c8c"; g.fillRect(x + 30, y + 12, 4, 38); g.fillRect(x + 18, y + 28, 28, 3); g.fillStyle = "#ececec"; g.fillRect(x + 15, y + 50, 34, 4); }
+  }
+};
+/** the Empire State facade, one tile = 8 bays x 8 storeys (each bay 4 m wide, each storey 4 m): limestone piers, a
+ *  bright metal strip down each pier, dark windows over aluminium spandrels */
+const esbTile = (lit: boolean) => (g: CanvasRenderingContext2D) => {
+  const C = 64;
+  g.fillStyle = lit ? "#2b2d38" : "#e9e3d6"; g.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) {
+    const x = k * C, y = r * C, on = lit && hh(r * 8 + k, 11) < 0.55;
+    g.fillStyle = lit ? (on ? "#ffdd94" : "#1a1c26") : "#3b4250"; g.fillRect(x + 20, y + 6, 24, 40);
+    g.fillStyle = lit ? "#3a3c48" : "#a9aeb6"; g.fillRect(x + 20, y + 46, 24, 18);
+  }
+  if (!lit) for (let k = 0; k < 8; k++) { g.fillStyle = "#cfd4da"; g.fillRect(k * C + 14, 0, 4, 512); g.fillRect(k * C + 46, 0, 4, 512); }
+};
+/** structural steel seen from outside: columns every 6 m, floor beams every 4 m, open between (alpha cut-out) */
+const girderTile = (g: CanvasRenderingContext2D) => {
+  g.clearRect(0, 0, 256, 256);
+  g.fillStyle = "#9a5244";
+  for (let k = 0; k < 2; k++) g.fillRect(k * 128, 0, 12, 256);
+  for (let r = 0; r < 4; r++) g.fillRect(0, r * 64, 256, 9);
+  g.fillStyle = "#7a3e34"; for (let k = 0; k < 2; k++) g.fillRect(k * 128 + 9, 0, 3, 256);
+};
+/** a hoarding poster: the planned tower in silhouette against a sky, a sunburst behind it (no words) */
+const posterTile = (g: CanvasRenderingContext2D) => {
+  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#f6c86a"); gr.addColorStop(1, "#e47a4a"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = "rgba(255,240,200,0.55)"; for (let k = 0; k < 18; k++) { const a0 = (k / 18) * Math.PI * 2; g.beginPath(); g.moveTo(256, 300); g.arc(256, 300, 520, a0, a0 + 0.09); g.fill(); }
+  g.fillStyle = "#2b3150";
+  const T: [number, number, number][] = [[150, 360, 512], [120, 300, 360], [80, 140, 300], [60, 110, 140], [40, 90, 110], [22, 52, 90], [8, 14, 52]];
+  for (const [w, y0, y1] of T) g.fillRect(256 - w, y1 === 512 ? y0 : y0, 2 * w, (y1 === 512 ? 512 : y1) - y0);
+  g.fillRect(253, 0, 6, 20);
+  g.fillStyle = "#3c8a5c"; g.fillRect(0, 470, 512, 42);
+  g.strokeStyle = "#1c1f30"; g.lineWidth = 14; g.strokeRect(7, 7, 498, 498);
+};
+/** Art Deco banding for the base storeys: cream stone with a dark zigzag frieze */
+const decoTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#e3dccb"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#6a6458"; g.beginPath(); for (let k = 0; k <= 8; k++) g.lineTo(k * 32, k % 2 ? 20 : 44); g.lineTo(256, 56); g.lineTo(0, 56); g.fill();
+  g.fillStyle = "#3e4350"; for (let k = 0; k < 4; k++) g.fillRect(k * 64 + 18, 90, 28, 120);
+  g.fillStyle = "#b9b0a0"; for (let k = 0; k < 4; k++) g.fillRect(k * 64 + 18, 210, 28, 10);
+};
+/** the Twin Towers facade, one tile = 16 m x 16 m: aluminium-clad columns every metre with narrow dark windows between,
+ *  a thin spandrel line at every storey (3.66 m); bright silver in sun */
+const wtcTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#d9dde2"; g.fillRect(0, 0, 512, 512);
+  for (let k = 0; k < 16; k++) { g.fillStyle = "#4a5260"; g.fillRect(k * 32 + 12, 0, 13, 512); g.fillStyle = "#f2f4f6"; g.fillRect(k * 32 + 2, 0, 5, 512); }
+  for (let r = 0; r < 5; r++) { g.fillStyle = "#b6bcc4"; g.fillRect(0, Math.round(r * 117.1), 512, 7); }
+};
+/** One World Trade Center's glass: sky reflection banded by storey, faint mullions (tile 12 m) */
+const glassTile = (g: CanvasRenderingContext2D) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#a9c6e6"); gr.addColorStop(1, "#7f9fc6"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 4; r++) { g.fillStyle = "rgba(230,240,250,0.55)"; g.fillRect(0, r * 64, 256, 3); }
+  for (let k = 0; k < 8; k++) { g.fillStyle = "rgba(60,80,110,0.35)"; g.fillRect(k * 32, 0, 2, 256); }
+};
+/** a television picture of the morning: blue sky, two grey towers, a plume of smoke drifting off (no text) */
+const tvTile = (g: CanvasRenderingContext2D) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#5f9ad8"); gr.addColorStop(1, "#a9cdef"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#7a8494"; g.fillRect(0, 214, 256, 42);
+  for (let k = 0; k < 9; k++) { g.fillStyle = k % 2 ? "#8a93a2" : "#6c7686"; g.fillRect(k * 30, 190 - (k * 37) % 40, 24, 70); }
+  g.fillStyle = "#c9ced6"; g.fillRect(96, 46, 26, 180); g.fillRect(132, 60, 26, 166); g.fillRect(108, 20, 3, 28);
+  for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${70 + i * 6},${70 + i * 6},${76 + i * 6},${0.9 - i * 0.05})`; g.beginPath(); g.arc(112 + i * 11, 70 - i * 2 + (i % 3) * 3, 12 + i * 2.2, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#ff9a3a"; g.beginPath(); g.arc(110, 76, 7, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.08)"; for (let y = 0; y < 256; y += 4) g.fillRect(0, y, 256, 1);
+};
+/** painted clapboard siding (tile 4 m): horizontal boards with shadow lines, a white grey (tint sets the colour) */
+const clapTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#e8e8e8"; g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 16; r++) { g.fillStyle = "#9a9a9a"; g.fillRect(0, r * 16 + 13, 256, 3); g.fillStyle = "#f8f8f8"; g.fillRect(0, r * 16, 256, 2); }
+};
+/** the memorial's falling water: white streaks on blue grey, scrolled down the walls (tile 4 m) */
+const fallsTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#6f8496"; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 64; k++) { const x = k * 4 + (hh(k, 3) * 3) | 0; g.fillStyle = `rgba(240,246,250,${0.45 + 0.5 * hh(k, 4)})`; g.fillRect(x, 0, 2, 256); }
+  for (let k = 0; k < 40; k++) { g.fillStyle = "rgba(255,255,255,0.7)"; g.fillRect((hh(k, 5) * 256) | 0, (hh(k, 6) * 256) | 0, 3, 18); }
+};
+/** a 1990s office facade (tile 16 m): ribbon windows, light stone (tint sets the colour) */
+const modernTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#dcdcdc"; g.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 4; r++) { g.fillStyle = "#4a5466"; g.fillRect(0, r * 128 + 30, 512, 70); g.fillStyle = "#7f8aa0"; g.fillRect(0, r * 128 + 30, 512, 10);
+    for (let k = 0; k < 8; k++) { g.fillStyle = "#c8c8c8"; g.fillRect(k * 64, r * 128 + 30, 6, 70); } }
+};
+/** the bronze parapet: rows of tiny incised marks, too small to read as letters */
+const namesTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#4a3e30"; g.fillRect(0, 0, 512, 128);
+  for (let r = 0; r < 5; r++) for (let x = 6; x < 506;) { const w = 18 + hh(r * 97 + x, 2) * 46; g.fillStyle = "#2a2018"; g.fillRect(x, 14 + r * 22, w, 6); g.fillStyle = "#8a7a60"; g.fillRect(x, 20 + r * 22, w, 1); x += w + 14 + hh(x, r) * 10; }
+};
+const makeProc = () => {
+  PH.tex.win = canvasTex(512, 512, winTile(false)); PH.tex.winlit = canvasTex(512, 512, winTile(true));
+  PH.tex.esb = canvasTex(512, 512, esbTile(false)); PH.tex.esblit = canvasTex(512, 512, esbTile(true));
+  PH.tex.girder = canvasTex(256, 256, girderTile); PH.tex.poster = canvasTex(512, 512, posterTile); PH.tex.deco = canvasTex(256, 256, decoTile);
+  PH.tex.wtc = canvasTex(512, 512, wtcTile); PH.tex.glass = canvasTex(256, 256, glassTile); PH.tex.tv = canvasTex(256, 256, tvTile); PH.tex.clap = canvasTex(256, 256, clapTile);
+  PH.tex.falls = canvasTex(256, 256, fallsTile); PH.tex.modern = canvasTex(512, 512, modernTile); PH.tex.names = canvasTex(512, 128, namesTile);
+};
+export const loadAssets = async () => {
+  makeProc();
+  await Promise.all(Object.entries(TEX_SRC).map(([k, url]) => new Promise<void>((res) => {
+    const img = new Image();
+    img.onload = () => { const t = new THREE.Texture(GREY.has(k) ? greyOf(img) : img); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; PH.tex[k as TexName] = t; res(); };
+    img.onerror = () => res();
+    img.src = url as unknown as string;
+  })));
+  const gl = new GLTFLoader();
+  await Promise.all(Object.entries(MODEL_SRC).map(async ([k, bin]) => {
+    try { const g = await gl.parseAsync(u8buf(bin as unknown as Uint8Array), ""); PH.model[k as ModelName] = toonify(g.scene); }
+    catch (e) { console.warn("model", k, (e as Error).message); PH.model[k as ModelName] = new THREE.Group(); }
+  }));
+  try {
+    const tex = new HDRLoader().parse(u8buf(hdrDay as unknown as Uint8Array));
+    const dt = new THREE.DataTexture(tex.data as Uint16Array, tex.width, tex.height, THREE.RGBAFormat, tex.type);
+    dt.mapping = THREE.EquirectangularReflectionMapping; dt.minFilter = THREE.LinearFilter; dt.magFilter = THREE.LinearFilter; dt.generateMipmaps = false; dt.needsUpdate = true;
+    PH.env = dt;
+  } catch { PH.env = null; }
+};
+/** a placed copy of a Poly Haven model (shares geometry + materials), uniform scale s, yaw */
+export const place = (name: ModelName, parent: THREE.Object3D, x: number, y: number, z: number, s = 1, yaw = 0) => {
+  const c = PH.model[name].clone(true);
+  c.position.set(x, y, z); c.scale.setScalar(s); c.rotation.y = yaw; parent.add(c);
+  return c;
+};
+/** unlit textured material (lit night windows): the texture shows as painted, fog applies */
+const litMats = new Map<string, THREE.Material>();
+export const litMat = (name: TexName, k = 1) => {
+  const key = `${name}|${k}`;
+  let m = litMats.get(key);
+  if (!m) { m = new THREE.MeshBasicMaterial({ map: PH.tex[name] ?? null, color: new THREE.Color(k, k, k) }); litMats.set(key, m); }
+  return m;
+};
+/** tiled two-tone material from a Poly Haven texture (repeat in world metres via geometry UVs / rep) */
+const texMats = new Map<string, THREE.Material>();
+export const phMat = (name: TexName, rx = 1, ry = 1, tint = "#ffffff", side: THREE.Side = THREE.FrontSide) => {
+  const key = `${name}|${rx}|${ry}|${tint}|${side}`;
+  let m = texMats.get(key);
+  if (!m) {
+    const t = PH.tex[name]?.clone(); if (t) { t.repeat.set(rx, ry); t.needsUpdate = true; }
+    const cut = name === "girder";
+    m = twoTone(new THREE.MeshLambertMaterial({ map: t ?? null, color: tint, side: cut ? THREE.DoubleSide : side, alphaTest: cut ? 0.5 : 0 }));
+    texMats.set(key, m);
+  }
+  return m;
+};

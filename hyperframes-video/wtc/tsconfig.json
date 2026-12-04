@@ -1,0 +1,4 @@
+{ "compilerOptions": { "target": "ES2020", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "skipLibCheck": true,
+  "resolveJsonModule": true, "lib": ["ES2021", "DOM"], "typeRoots": ["../../remotion-video/node_modules/@types"], "baseUrl": ".",
+  "paths": { "three": ["../../remotion-video/node_modules/@types/three"], "three/*": ["../../remotion-video/node_modules/@types/three/*"], "postprocessing": ["../../remotion-video/node_modules/postprocessing"] } },
+  "include": ["src/**/*.ts", "src/media.d.ts", "src/hdr.d.ts"] }

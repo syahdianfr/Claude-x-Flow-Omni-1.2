@@ -1,0 +1,183 @@
+/tmp/claude-0/f5env/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Download Vocos from huggingface charactr/vocos-mel-24khz
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+vocab :  /tmp/claude-0/f5env/lib/python3.13/site-packages/f5_tts/infer/examples/vocab.txt
+token :  custom
+model :  /tmp/claude-0/hf/hub/models--SWivid--F5-TTS/snapshots/84e5a410d9cead4de2f847e7c9369a6440bdfaca/F5TTS_v1_Base/model_1250000.safetensors 
+
+Converting audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In nineteen seventy-three, two towers opened in Lower Manhattan, a hundred and ten floors each, the tallest buildings on Earth.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:34<00:00, 154.04s/it]100%|██████████| 1/1 [02:34<00:00, 154.04s/it]
+0 7.25 s In nineteen seventy-three, two towers opened in Lower Manhat
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 A year later, a wire walker crossed between them, back and forth, for nearly an hour.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:08<00:00, 128.50s/it]100%|██████████| 1/1 [02:08<00:00, 128.50s/it]
+1 4.85 s A year later, a wire-walker crossed between them, back and f
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 On the clear morning of September eleventh, two thousand and one, terrorists hijacked four passenger planes.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:16<00:00, 136.78s/it]100%|██████████| 1/1 [02:16<00:00, 136.78s/it]
+2 6.17 s On the clear morning of September eleventh, two thousand and
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 At eight forty-six, the first plane crashed into the North Tower.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:55<00:00, 115.45s/it]100%|██████████| 1/1 [01:55<00:00, 115.45s/it]
+3 3.7 s At eight forty-six, the first plane crashed into the North T
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Seventeen minutes later, a second plane hit the South Tower, as millions watched live on television.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:16<00:00, 136.12s/it]100%|██████████| 1/1 [02:16<00:00, 136.12s/it]
+4 5.71 s Seventeen minutes later, a second plane hit the South Tower,
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 A third hit the Pentagon, and on the fourth, passengers fought back.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:58<00:00, 118.78s/it]100%|██████████| 1/1 [01:58<00:00, 118.78s/it]
+5 3.87 s A third hit the Pentagon, and on the fourth, passengers foug
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Below the fires, thousands of people walked down the stairs, floor after floor, and most of them got out.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:27<00:00, 147.71s/it]100%|██████████| 1/1 [02:27<00:00, 147.71s/it]
+6 5.99 s Below the fires, thousands of people walked down the stairs,
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Firefighters were walking up those same stairs.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:57<00:00, 117.69s/it]100%|██████████| 1/1 [01:57<00:00, 117.69s/it]
+7 2.68 s Firefighters were walking up those same stairs.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 By ten twenty-eight, both towers had fallen.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:47<00:00, 107.89s/it]100%|██████████| 1/1 [01:47<00:00, 107.89s/it]
+8 2.51 s By ten twenty-eight, both towers had fallen.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Two thousand nine hundred and seventy-seven people were killed that day, among them three hundred and forty-three New York firefighters.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:47<00:00, 167.21s/it]100%|██████████| 1/1 [02:47<00:00, 167.21s/it]
+9 7.77 s Two thousand nine hundred and seventy-seven people were kill
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 With the subways stopped, New Yorkers walked home across the bridges, covered in grey dust.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:17<00:00, 137.36s/it]100%|██████████| 1/1 [02:17<00:00, 137.36s/it]
+10 5.19 s With the subways stopped, New Yorkers walked home across the
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Others went to the water, where ferries, tugboats and fishing boats carried nearly half a million people off Manhattan in under nine hours, more than Dun-kirk.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:39<00:00, 219.16s/it]100%|██████████| 1/1 [03:39<00:00, 219.16s/it]
+11 9.09 s Others went to the water, where ferries, tugboats and fishin
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Over America, the sky was closed for the first time ever, and every plane had to land.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:37<00:00, 157.94s/it]100%|██████████| 1/1 [02:37<00:00, 157.94s/it]
+12 4.91 s Over America, the sky was closed for the first time ever, an
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Thirty-eight landed in Gander, a Canadian town of under ten thousand, which took in about sixty-six hundred stranded strangers.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:58<00:00, 178.63s/it]100%|██████████| 1/1 [02:58<00:00, 178.63s/it]
+13 7.25 s Thirty-eight landed in Gander, a Canadian town of under ten 
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In the rubble, workers found a pear tree, burned and broken, but alive.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:38<00:00, 158.34s/it]100%|██████████| 1/1 [02:38<00:00, 158.34s/it]
+14 4.04 s In the rubble, workers found a pear tree, burned and broken,
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Today two pools fill the towers' footprints, nearly three thousand names around them, and that Survivor Tree grows beside them.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]
