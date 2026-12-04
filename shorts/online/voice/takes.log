@@ -70,4 +70,26 @@ gen_text 0 In nineteen ninety-five, Net-scape, a company just sixteen months old
 
 
 Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [05:59<00:00, 359.91s/it]100%|██████████| 1/1 [05:59<00:00, 359.91s/it]
+5 9.14 s In nineteen ninety-five, Netscape, a company just sixteen mo
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 That summer, a man who had quit his job on Wall Street started selling books online from his garage near Seattle.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [04:55<00:00, 295.03s/it]100%|██████████| 1/1 [04:55<00:00, 295.03s/it]
+6 6.45 s That summer, a man who had quit his job on Wall Street start
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 That September, the first thing ever sold on the site that became ee-bay was a broken laser pointer, for fourteen dollars and eighty-three cents.
+
+
+Generating audio in 1 batches...
   0%|          | 0/1 [00:00<?, ?it/s]

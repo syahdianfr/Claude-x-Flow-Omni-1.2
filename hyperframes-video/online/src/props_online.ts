@@ -143,7 +143,7 @@ export const wallPhone = (b: Batch, hs: Batch, M: THREE.Matrix4) => {
 
 // ---------------- rooms ----------------
 /** an interior room x0..x1, z0..z1, height h: floor, ceiling, four walls (thin boxes, so each shows its inner face) */
-export const room = (b: Batch, x0: number, x1: number, z0: number, z1: number, h: number, wall: THREE.Material, floor: THREE.Material, ceil = col("#ece6da")) => {
+export const room = (b: Batch, x0: number, x1: number, z0: number, z1: number, h: number, wall: THREE.Material, floor: THREE.Material, ceil = unlit("#d9d0c0", 1)) => {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
   b.add(box(cx, -0.05, cz, w + 0.4, 0.1, d + 0.4, 3), floor);
   b.add(box(cx, h + 0.05, cz, w + 0.4, 0.1, d + 0.4, 0, true), ceil);
@@ -239,10 +239,10 @@ export const bareTree = (b: Batch, x: number, z: number, h: number, seed: number
   const bark = col("#4a3a34"), sn = col("#f4f6fa");
   b.add(cyl(0.2, 0.13, h * 0.45, 7).translate(x, h * 0.225, z), bark);
   for (let k = 0; k < 5; k++) {
-    const a = k * 1.26 + hash(seed, k) * 0.8, tilt = 0.45 + 0.35 * hash(k, seed), L = h * (0.38 + 0.18 * hash(seed, k + 5)), y0 = h * (0.4 + 0.08 * k / 5);
-    const g = cyl(0.04, 0.1, L, 5); g.translate(0, L / 2, 0); g.rotateZ(-tilt); g.rotateY(a); g.translate(x, y0, z); b.add(g, bark);
+    const a = k * 1.26 + hash(seed, k) * 0.8, tilt = 0.3 + 0.3 * hash(k, seed), L = h * (0.34 + 0.14 * hash(seed, k + 5)), y0 = h * (0.4 + 0.08 * k / 5);
+    const g = cyl(0.06, 0.13, L, 6); g.translate(0, L / 2, 0); g.rotateZ(-tilt); g.rotateY(a); g.translate(x, y0, z); b.add(g, bark);
     const ex = x + Math.sin(tilt) * L * Math.cos(a), ey = y0 + Math.cos(tilt) * L, ez = z - Math.sin(tilt) * L * Math.sin(a);
-    for (let j = 0; j < 3; j++) { const l2 = L * 0.4, t2 = cyl(0.015, 0.035, l2, 4); t2.translate(0, l2 / 2, 0); t2.rotateZ(-(tilt * 0.6 + j * 0.3 - 0.2)); t2.rotateY(a + (j - 1) * 0.7); t2.translate(ex - (Math.sin(tilt) * L * Math.cos(a)) * 0.3, ey - Math.cos(tilt) * L * 0.3, ez + Math.sin(tilt) * L * Math.sin(a) * 0.3); b.add(t2, bark); }
+    for (let j = 0; j < 3; j++) { const l2 = L * 0.45, t2 = cyl(0.025, 0.055, l2, 5); t2.translate(0, l2 / 2, 0); t2.rotateZ(-(tilt * 0.6 + j * 0.3 - 0.2)); t2.rotateY(a + (j - 1) * 0.7); t2.translate(ex - (Math.sin(tilt) * L * Math.cos(a)) * 0.3, ey - Math.cos(tilt) * L * 0.3, ez + Math.sin(tilt) * L * Math.sin(a) * 0.3); b.add(t2, bark); }
     if (snow) b.add(box(x + Math.sin(tilt) * L * 0.25 * Math.cos(a), y0 + Math.cos(tilt) * L * 0.25 + 0.06, z - Math.sin(tilt) * L * 0.25 * Math.sin(a), 0.22, 0.06, 0.22), sn);
   }
 };

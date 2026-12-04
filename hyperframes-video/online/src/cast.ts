@@ -382,7 +382,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     G.forEach(([b, sd, o], i) => {
       const Q = follow(P, d, b, sd);
       const vw = walker(out, cam, t, W2(o, 150 + i, "td" + i), Q, d, 1.15, true, { expr: (["smile_closed", "smile", "neutral", "smile_closed", "smile"] as Expr[])[i], blink: B(150 + i), headTilt: 0.12 }, 1, hh(i, 19), true);
-      held(out, cam, vw, "phone" + o.skin, 120, 200, (p) => fxPhone(p, o.skin!), Q, d, 0.12, 0.2);
+      held(out, cam, vw, "phone" + o.skin, 120, 200, (p) => fxPhone(p, o.skin!), Q, d, 0.15, 0.25);
     });
     for (let k = 0; k < 4; k++) { const o = today(k + 6), Q: V3 = [MAIN[0] + (k % 2 ? -11.0 : -12.6), 0, P[2] - 8 - k * 7 + 1.1 * (t - T0) * (k % 2 ? -1 : 1)];
       const vw = walker(out, cam, t, W2(o, 156 + k, "tq" + k), Q, [0, k % 2 ? -1 : 1], 1.1, true, { expr: "smile_closed", blink: B(156 + k), headTilt: 0.12 }, 1, hh(k, 5), true);

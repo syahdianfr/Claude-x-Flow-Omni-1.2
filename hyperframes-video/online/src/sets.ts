@@ -95,7 +95,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     for (let k = 0; k < 8; k++) bh.add(box(KX - 2.7 + k * 0.8, 0.45, KZ + 2.54, 0.02, 0.8, 0.02), col("#7a5a3a"));
     windowLit(bh, T(KX + 0.8, 1.45, KZ + 3.12), 1.2, 0.9, "#e8c8a0");
     bh.add(box(KX + 3.7, 0.9, KZ + 2.6, 0.8, 1.8, 0.75), col("#e8e4d8")); bh.add(box(KX + 3.32, 1.2, KZ + 2.6, 0.03, 0.04, 0.3), col("#8a8a8a")); // fridge
-    bh.add(box(KX + 0.4, 0.72, KZ - 0.8, 1.2, 0.05, 0.9), col("#b8956a")); for (const [dx, dz] of [[-0.5, -0.35], [0.5, -0.35], [-0.5, 0.35], [0.5, 0.35]]) bh.add(box(KX + 0.4 + dx, 0.36, KZ - 0.8 + dz, 0.05, 0.72, 0.05), col("#8a6a48"));
+    bh.add(box(KX + 1.6, 0.72, KZ + 1.75, 1.0, 0.05, 0.6), col("#b8956a")); for (const [dx, dz] of [[-0.42, -0.25], [0.42, -0.25], [-0.42, 0.25], [0.42, 0.25]]) bh.add(box(KX + 1.6 + dx, 0.36, KZ + 1.75 + dz, 0.05, 0.72, 0.05), col("#8a6a48"));
     wallPhone(bh, hs, T(KX - 4.15, 1.5, KZ + 0.9, -Math.PI / 2));
     hs.build(handset); house.add(handset);
     bh.add(box(KX - 4.17, 1.1, KZ - 1.2, 0.03, 0.5, 0.4), col("#f2eee4")); // a calendar, blank
@@ -152,7 +152,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   bn.add(box(NX, 0.04, NZ - 7, 6.6, 0.08, 14, 3), phMat("concrete", 1, 1, "#9a968e"));          // the driveway
   bn.add(box(NX, 0.03, NZ - 16, 300, 0.06, 8, 6), phMat("asphalt", 1, 1, "#5a5c62"));
   garageHouse(bn, T(NX, 0, NZ), { wall: "#7a6a58", roof: "#3a3a40", books: true });
-  for (let k = 0; k < 26; k++) spruce(bn, NX - 40 + k * 3.4 + hash(k, 1) * 2, NZ + 14 + hash(k, 2) * 10, 16 + 10 * hash(k, 3));
+  for (let k = 0; k < 26; k++) spruce(bn, NX - 40 + k * 3.4 + hash(k, 1) * 2, NZ + 24 + hash(k, 2) * 12, 15 + 8 * hash(k, 3));
   for (let k = 0; k < 10; k++) spruce(bn, NX - 14 - hash(k, 4) * 10, NZ - 4 + k * 2.4, 13 + 8 * hash(k, 5));
   for (let k = 0; k < 8; k++) spruce(bn, NX + 22 + hash(k, 6) * 8, NZ - 6 + k * 3, 14 + 8 * hash(k, 7));
   for (let k = 0; k < 40; k++) spruce(bn, NX - 120 + k * 6, NZ - 32 - hash(k, 8) * 14, 15 + 9 * hash(k, 9));

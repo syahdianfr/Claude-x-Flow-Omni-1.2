@@ -3,7 +3,7 @@
 import pw from "/opt/node-tools/node_modules/playwright/index.js"; const { chromium } = pw;
 import http from "node:http"; import fs from "node:fs"; import path from "node:path";
 const root = process.argv[2], outDir = process.argv[3], arg = process.argv[4];
-let times = arg === "shots" || arg.startsWith("ids:") ? [] : arg.split(",").map(Number);
+let times = arg === "shots" || arg === "tri" || arg.startsWith("ids:") || arg.startsWith("tri:") ? [] : arg.split(",").map(Number);
 fs.mkdirSync(outDir, { recursive: true });
 const comp = fs.readFileSync(path.join(root, "compositions/world.html"), "utf8");
 const script = comp.split("<script>")[1].split("</script>")[0];
@@ -19,6 +19,8 @@ pg.on("pageerror", (e) => console.log("ERR", e.message));
 pg.on("console", (m) => { const s = m.text(); if (!/toNonIndexed|PCFSoft|GPU stall/.test(s)) console.log("PAGE", s); });
 await pg.goto("http://localhost:8779/dbg_tmp.html");
 await pg.evaluate(() => window.__hf.buildReady.world);
+if (!times.length && arg.startsWith("tri")) { const ids = arg.startsWith("tri:") ? arg.slice(4).split(",").map(Number) : null;
+  times = await pg.evaluate((ids) => window.NUS.SHOTS.filter((s) => !ids || ids.includes(s.id)).flatMap((s) => [s.a / 30 + 0.35, (s.a + s.b) / 60, s.b / 30 - 0.35].map((x) => +x.toFixed(2))), ids); console.log("times", times.join(",")); }
 if (!times.length) { const ids = arg.startsWith("ids:") ? arg.slice(4).split(",").map(Number) : null;
   times = await pg.evaluate((ids) => window.NUS.SHOTS.filter((s) => !ids || ids.includes(s.id)).map((s) => +(((s.a + s.b) / 2 + 3) / 30).toFixed(2)), ids); console.log("times", times.join(",")); }
 for (const t of times) {
