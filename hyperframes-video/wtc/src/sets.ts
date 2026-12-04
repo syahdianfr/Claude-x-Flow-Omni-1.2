@@ -51,7 +51,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     const z = PZ + 30 + k * 34, i = k * 2 + (s > 0 ? 1 : 0), h = 18 + 40 * hash(i, 31);
     modBuilding(bp, PX + s * 28, z, 22, 28, h, i + 11);
   }
-  modCity(bp, PX, PZ, 1800, 3, (x, z) => Math.abs(x - PX) < 46 || near(x, z, WP[0], WP[2], 240, 240), 20, 120);
+  // 1974: a paved street running east from the site, low blocks either side (the towers stand side by side from here)
+  bp.add(box(WP[0] - 430, 0.1, WP[2], 560, 0.2, 60, 6), phMat("pave", 1, 1, "#cfcac0"));
+  for (let k = 0; k < 15; k++) for (const s of [-1, 1]) { const x = WP[0] - 190 - k * 34, i = 60 + k * 2 + (s > 0 ? 1 : 0); modBuilding(bp, x, WP[2] + s * 46, 26, 30, 12 + 22 * hash(i, 31), i); }
+  modCity(bp, PX, PZ, 1800, 3, (x, z) => Math.abs(x - PX) < 46 || near(x, z, WP[0], WP[2], 240, 240) || (x < WP[0] - 150 && x > WP[0] - 760 && Math.abs(z - WP[2]) < 64), 20, 120);
   bp.build(plaza);
   for (let k = 0; k < 10; k++) place("lamp1", plaza, PX + (k % 2 ? 14.6 : -14.6), 0.2, PZ + 60 + k * 50, 1.35, k % 2 ? -Math.PI / 2 : Math.PI / 2);
   for (let k = 0; k < 8; k++) addCar(plaza, PX + (k % 2 ? 4.5 : -4.5), PZ + 120 + k * 60, k % 2 ? -6 : 7, CARS73[k % 6], 65);
@@ -172,8 +175,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   ba.build(airf);
   // ======== A STREET IN GANDER ========
   const gander = mk(), bg = new Batch(), [GX, , GZ] = GANDER;
-  bg.add(box(GX, 0.02, GZ - 8, 400, 0.04, 12, 6), phMat("asphalt", 1, 1, "#5e6066"));
-  bg.add(box(GX, 0.1, GZ + 0.6, 400, 0.2, 3, 3), phMat("pave", 1, 1, "#cfcac0"));
+  bg.add(box(GX, 0.02, GZ - 7.45, 400, 0.04, 13.1, 6), phMat("asphalt", 1, 1, "#6e7076")); // up to the kerb (no bare strip of ground)
+  bg.add(box(GX, 0.1, GZ + 0.6, 400, 0.2, 3, 3), phMat("pave", 1, 1, "#9c978c"));
+  bg.add(box(GX, 0.1, GZ - 0.93, 400, 0.21, 0.08), col("#4a4742")); // a dark kerb face (the low sun no longer turns it into a glowing strip)
   bg.add(box(GX, 0.05, GZ + 12, 400, 0.1, 20, 4), phMat("grass", 1, 1, "#6e9a4e"));
   const HC = ["#c83a2e", "#e8c23a", "#3a6aa8", "#5a9a5a", "#f2efe6", "#e07a3a", "#7a4a8a"];
   for (let k = 0; k < 16; k++) house(bg, GX - 70 + k * 10, GZ + 12, 8.2, 7, HC[k % 7], k);
@@ -200,11 +204,13 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const treeCart = new THREE.Group(); { const tb = new Batch();
     tb.add(box(0, 0.62, 0, 1.4, 0.1, 0.9), col("#6a6a70")); for (const [sx, sz] of [[-0.55, -0.4], [0.55, -0.4], [-0.55, 0.4], [0.55, 0.4]]) tb.add(cyl(0.18, 0.18, 0.08, 10).rotateX(Math.PI / 2).translate(sx, 0.18, sz), col("#1e1d22"));
     for (const s of [-1, 1]) tb.add(box(s * 0.62, 0.4, 0, 0.06, 0.5, 0.06), col("#4a4a50"));
+    for (const s of [-1, 1]) tb.add(box(0.8, 0.86, s * 0.4, 0.05, 0.5, 0.05), col("#4a4a50")); // the push handle at the back (local +x)
+    tb.add(cyl(0.03, 0.03, 0.9, 8).rotateX(Math.PI / 2).translate(0.82, 1.1, 0), col("#4a4a50"));
     tb.add(new THREE.SphereGeometry(0.42, 12, 8).toNonIndexed().scale(1, 0.75, 1).translate(0, 0.98, 0), col("#a8865a")); // the root ball in burlap
     tb.add(cyl(0.08, 0.11, 1.7, 7).translate(0, 2.0, 0), col("#2a2220")); // the charred trunk, snapped off at the top
     for (const [a, l, y, tilt] of [[0.6, 0.8, 1.8, 0.9], [-0.9, 0.7, 2.1, 0.8], [2.4, 0.6, 2.4, 0.7], [3.6, 0.5, 1.6, 1.0], [-2.2, 0.55, 2.6, 0.6], [1.5, 0.45, 2.75, 0.5]] as [number, number, number, number][]) {
-      const g = cyl(0.025, 0.05, l, 5); g.translate(0, l / 2, 0); g.rotateZ(-tilt); g.rotateY(a); g.translate(0, y, 0); tb.add(g, col("#2a2220")); }
-    for (const [x, y, z] of [[0.5, 2.25, 0.3], [-0.45, 2.45, -0.35], [0.1, 2.9, 0.2], [-0.5, 1.95, 0.4]] as V3[]) tb.add(new THREE.IcosahedronGeometry(0.13, 0).toNonIndexed().scale(1.3, 0.8, 1).translate(x, y, z), col("#5aa04a")); // living sprigs
+      const g = cyl(0.025, 0.05, l, 5); g.translate(0, l / 2, 0); g.rotateZ(-tilt); g.rotateY(a); g.translate(0, y, 0); tb.add(g, col("#2a2220"));
+      if (a !== 3.6 && a !== -2.2) tb.add(new THREE.IcosahedronGeometry(0.13, 0).toNonIndexed().scale(1.3, 0.8, 1).translate(l * Math.sin(tilt) * Math.cos(a), y + l * Math.cos(tilt), -l * Math.sin(tilt) * Math.sin(a)), col("#5aa04a")); } // living sprigs on the branch tips
     tb.build(treeCart); yard.add(treeCart); }
   // ======== THE MEMORIAL PLAZA AND ONE WORLD TRADE CENTER ========
   const mem = mk(), bm = new Batch(), [MX, , MZ] = MEM;

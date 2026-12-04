@@ -1,7 +1,7 @@
 # The Day New York Walked Home: sound cues (73.233 s, 48 kHz stereo)
 
 - master: -15.02 LUFS integrated, true peak -1.48 dBTP, LRA 1.9 LU
-- voice -15.27 LUFS, music -26.56 LUFS (original score, ducked -3 dB under words), sfx -31.41 LUFS
+- voice -15.27 LUFS, music -26.56 LUFS (original score, ducked -3 dB under words), sfx -31.42 LUFS
 
 | t (s) | frame | event | dB | pan |
 |---|---|---|---|---|
@@ -70,8 +70,6 @@
 | 21.17 | 635 | sirens | -21 | +0.5 |
 | 21.38 | 641 | step concrete | -6 | -0.1 |
 | 21.88 | 656 | step concrete | -6 | +0.1 |
-| 22.38 | 671 | step concrete | -6 | -0.1 |
-| 22.88 | 686 | step concrete | -6 | +0.1 |
 | 23.85 | 716 | transition | -24 | +0.0 |
 | 24.10 | 723 | stair alarm | -24 | +0.2 |
 | 24.10 | 723 | stair murmur | -24 | +0.0 |

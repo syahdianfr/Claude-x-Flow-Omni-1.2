@@ -149,14 +149,15 @@ const glassTile = (g: CanvasRenderingContext2D) => {
   for (let r = 0; r < 4; r++) { g.fillStyle = "rgba(230,240,250,0.55)"; g.fillRect(0, r * 64, 256, 3); }
   for (let k = 0; k < 8; k++) { g.fillStyle = "rgba(60,80,110,0.35)"; g.fillRect(k * 32, 0, 2, 256); }
 };
-/** a television picture of the morning: blue sky, two grey towers, a plume of smoke drifting off (no text) */
+/** a television picture of the morning: blue sky, two grey towers, both burning, smoke drifting off (no text) */
 const tvTile = (g: CanvasRenderingContext2D) => {
   const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#5f9ad8"); gr.addColorStop(1, "#a9cdef"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   g.fillStyle = "#7a8494"; g.fillRect(0, 214, 256, 42);
   for (let k = 0; k < 9; k++) { g.fillStyle = k % 2 ? "#8a93a2" : "#6c7686"; g.fillRect(k * 30, 190 - (k * 37) % 40, 24, 70); }
   g.fillStyle = "#c9ced6"; g.fillRect(96, 46, 26, 180); g.fillRect(132, 60, 26, 166); g.fillRect(108, 20, 3, 28);
   for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${70 + i * 6},${70 + i * 6},${76 + i * 6},${0.9 - i * 0.05})`; g.beginPath(); g.arc(112 + i * 11, 70 - i * 2 + (i % 3) * 3, 12 + i * 2.2, 0, Math.PI * 2); g.fill(); }
-  g.fillStyle = "#ff9a3a"; g.beginPath(); g.arc(110, 76, 7, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(${64 + i * 6},${64 + i * 6},${70 + i * 6},${0.9 - i * 0.05})`; g.beginPath(); g.arc(148 + i * 10, 98 - i * 3 + (i % 3) * 3, 11 + i * 2.2, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#ff9a3a"; g.beginPath(); g.arc(110, 76, 7, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(146, 102, 6, 0, Math.PI * 2); g.fill();
   g.fillStyle = "rgba(255,255,255,0.08)"; for (let y = 0; y < 256; y += 4) g.fillRect(0, y, 256, 1);
 };
 /** painted clapboard siding (tile 4 m): horizontal boards with shadow lines, a white grey (tint sets the colour) */

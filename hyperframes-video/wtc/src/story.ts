@@ -124,17 +124,17 @@ export type Walk = { p0: V3; yaw: number; v: number; stop?: number; pace?: numbe
 const D = Math.PI / 180;
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(PLAZA, -12, 0, 400), yaw: 0, v: 1.2 },                 // office workers cross the plaza, away from the towers toward us
-  2: { p0: rel(PLAZA, -4, 0, 520), yaw: 90 * D, v: 1.0, stop: 3.4 },   // passers-by walk, stop and look up at the wire
+  2: { p0: rel(PLAZA, -560, 0, -171.9), yaw: 0, v: 1.0, stop: 3.4 },  // passers-by cross a street east of the site, stop and look up at the wire
   3: { p0: rel(STREET, -13.5, 0, 0), yaw: 0, v: 1.25 },                // a commuter with a coffee walks north, the towers behind him
   4: { p0: rel(STREET, -9, 0, 380), yaw: 90 * D, v: 1.15, stop: 1.15 * (T_IMPACT1 + 0.5 - shotSpan(4)[0] / FPS) }, // three walkers cross the avenue; they stop at the impact
   5: { p0: rel(HARBOR, -1, 0, 6), yaw: 180 * D, v: 1.0, stop: 1.0 * (T_IMPACT2 + 0.4 - shotSpan(5)[0] / FPS) },   // two walkers along the Brooklyn promenade stop at the railing
-  6: { p0: rel(TVSHOP, -3.4, 0, -1.8), yaw: 90 * D, v: 1.05, stop: 2.4 },// passers-by walk past the store window and stop
+  6: { p0: rel(TVSHOP, -2.1, 0, -1.8), yaw: 90 * D, v: 1.05, stop: 1.1 },// passers-by walk past the store window and stop
   7: { p0: rel(STAIR, 0.45, 0, 0.6), yaw: 0, v: 0.62 },                // office workers walk down the stairs toward us
   8: { p0: rel(STAIR, -0.55, 0, 7.6), yaw: 180 * D, v: 0.55 },         // firefighters climb toward us
   9: { p0: rel(STREET, -13.5, 0, 160), yaw: 0, v: 1.2 },               // people walk away from the cloud toward us
   10: { p0: rel(FIREH, -4.4, 0, 15), yaw: 180 * D, v: 0.6 },              // a firefighter walks slowly along the rack of helmets
   11: { p0: rel(BRIDGE, 0.3, 0, 40), yaw: 0, v: 1.15 },                // the crowd walks across the bridge toward Brooklyn
-  12: { p0: rel(PIER, 16, 0, 0), yaw: 90 * D, v: 1.15 },                // people walk out along the pier to the ferry
+  12: { p0: rel(PIER, 14, 0, 1.2), yaw: 105 * D, v: 1.15 },                // people walk out along the pier to the ferry
   13: { p0: rel(AIRF, 2, 0, 14), yaw: 0, v: 1.1 },                     // passengers walk across the apron from their plane
   14: { p0: rel(GANDER, -6, 0, 0.6), yaw: 90 * D, v: 1.0 },            // townspeople walk passengers home
   15: { p0: rel(YARD, -5, 0, 0), yaw: 90 * D, v: 0.75 },               // two workers push the tree on a cart

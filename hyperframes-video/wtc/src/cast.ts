@@ -11,7 +11,7 @@ import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, fxContact,
 import { fxBriefcase, fxNewspaper } from "./fx_ny";
 import { fxPuff, fxFire, fxWireWalker, fxCoffee, fxBlanket, fxTray, fxFlowers, fxCandle } from "./fx_wtc";
 import { FPS, SHOTS, V3, clamp01, Light, rel, smooth, easeOut, PLAZA, STREET, HARBOR, TVSHOP, STAIR, FIREH, BRIDGE, PIER, AIRF, GANDER, YARD, MEM, WTC_AT, NT_OFF, ST_OFF, POOL_AT,
-  WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, wt, stairY, flight1, flight2, T_IMPACT1, T_IMPACT2 } from "./story";
+  WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, wt, stairY, STAIR_N, STAIR_H, STAIR_D, flight1, flight2, T_IMPACT1, T_IMPACT2 } from "./story";
 import { NORTH_H, SOUTH_H, TW, MEM_W } from "./props_wtc";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -175,8 +175,8 @@ const FF = (v: number, pack = true): Outfit => ({ jacket: "#3a3226", pants: "#3a
 const DUST = "#c6c0b4";
 const dusty = (o: Outfit, k = 0.62): Outfit => {
   const out: Outfit = { ...o };
-  for (const key of ["jacket", "pants", "boots", "tie", "shirt", "hair", "cap", "dress", "lapel"] as const) { const v = o[key]; if (typeof v === "string") (out as Record<string, unknown>)[key] = mix(v, DUST, k); }
-  if (o.skin) out.skin = mix(o.skin, DUST, 0.28);
+  for (const key of ["jacket", "pants", "boots", "tie", "shirt", "hair", "cap", "dress", "lapel", "band"] as const) { const v = o[key]; if (typeof v === "string") (out as Record<string, unknown>)[key] = mix(v, DUST, k); }
+  if (o.skin) out.skin = mix(o.skin, DUST, 0.4);
   return out;
 };
 /** recovery workers: orange high-visibility jacket with silver bands, a white hard hat */
@@ -187,7 +187,7 @@ const townie = (v: number): Outfit => ({ jacket: ["#7a2a2a", "#2a4a6a", "#5a6a3a
 /** ground height above the set's base level under (x, z): pavements are 0.2 m, asphalt 0.04 m */
 const dyOf = (id: number) => {
   const set = SHOTS[id - 1].set;
-  if (set === "plaza") return (x: number, _z: number) => (Math.abs(Math.abs(x - PLAZA[0]) - 12) <= 3 ? 0.2 : 0.04);
+  if (set === "plaza") return (x: number, z: number) => (x < WTC_AT.plaza[0] - 150 && Math.abs(z - WTC_AT.plaza[2]) < 30 ? 0.2 : Math.abs(Math.abs(x - PLAZA[0]) - 12) <= 3 ? 0.2 : 0.04);
   if (set === "street") return (x: number, _z: number) => (Math.abs(Math.abs(x - STREET[0]) - 14) <= 3 ? 0.2 : 0.04);
   if (set === "tvshop") return (_x: number, z: number) => (z - TVSHOP[2] >= -4.5 && z - TVSHOP[2] <= 0.5 ? 0.2 : 0.04);
   if (set === "gander") return (_x: number, z: number) => (Math.abs(z - GANDER[2] - 0.6) <= 1.5 ? 0.2 : 0.04);
@@ -204,13 +204,20 @@ const stand = (out: Stage, cam: CamInfo, who: Who, p: V3, fo: FrontOpts, sc = 1,
   if (shadow) blob(out, p[0], y, p[2], sc);
 };
 const W2 = (o: Outfit, i: number, key: string): Who => ({ i, o, okey: key });
+/** no long coat-dress: for anyone seen both in profile and from the front in one shot (the profile card draws no dress) */
+const slacks = (o: Outfit): Outfit => ({ ...o, dress: undefined });
+/** standing height on the stairs: on the tread underfoot, dropping onto the next tread early in its depth (never sunk into a step) */
+const stepY = (z: number) => {
+  const s = Math.max(0, Math.min(STAIR_N, (z - STAIR[2]) / STAIR_D)), i = Math.floor(s), f = s - i;
+  return STAIR[1] - STAIR_H * Math.max(0, i - 1 + smooth(f / 0.35));
+};
 const toCam = (cam: CamInfo, p: V3): [number, number] => { const dx = cam.pos.x - p[0], dz = cam.pos.z - p[2], L = Math.hypot(dx, dz) || 1; return [dx / L, dz / L]; };
 /** a walker heading along dir at v m/s: side view (planted stride) or front view; lope = the lunar hop on every step */
-const walker = (out: Stage, cam: CamInfo, t: number, who: Who, p: V3, dir: [number, number], v: number, moving: boolean, fo: FrontOpts = {}, sc = 1, phOff?: number, hold = false, lope = false) => {
+const walker = (out: Stage, cam: CamInfo, t: number, who: Who, p: V3, dir: [number, number], v: number, moving: boolean, fo: FrontOpts = {}, sc = 1, phOff?: number, hold = false, lope = false, so2: Partial<SideOpts> = {}) => {
   const view = viewOf(cam, p[0], p[2], dir[0], dir[1]);
   const [cx, cz] = toCam(cam, p), c = cx * dir[0] + cz * dir[1], fsh = Math.sqrt(Math.max(0, 1 - c * c));
   const off = phOff ?? hh(who.i, 3), ph = q(walkPhase(t, off), 30), hop = lope && moving ? lopeAt(t, off) : 0, P: V3 = [p[0], p[1] + hop, p[2]];
-  if (view.side) stand(out, cam, who, P, fo, sc, { mode: moving ? "march" : "stand", phase: ph, stride: Math.max(0.2, (v * fsh) / 1.6 / sc), expr: fo.expr, blink: fo.blink, prop: hold ? "tuck" : undefined }, view, false);
+  if (view.side) stand(out, cam, who, P, fo, sc, { mode: moving ? "march" : "stand", phase: ph, stride: Math.max(0.2, (v * fsh) / 1.6 / sc), expr: fo.expr, blink: fo.blink, prop: hold ? "tuck" : undefined, ...so2 }, view, false);
   else {
     const lat = dir[0] * cam.right.x + dir[1] * cam.right.z;
     stand(out, cam, who, P, { mode: moving ? "march" : "stand", lift: lope ? 30 : 38, phase: ph, facing: lat > 0.4 ? 1 : lat < -0.4 ? -1 : 0, ...fo, ...(hold ? { prop: "hands" as const } : {}) }, sc, {}, view, false);
@@ -274,22 +281,22 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const P = WALKS[id] ? walkAt(id, t) : ([0, 0, 0] as V3), d = WALKS[id] ? walkDir(id) : ([0, 1] as [number, number]), mv = WALKS[id] ? walkSense(id, t) !== 0 : false;
   // ---- 1: 1973: office workers walk up the street, the new towers behind them ----
   if (id === 1) {
-    const G: [number, number][] = [[0, 0], [0.9, 0.95], [1.9, -0.2]];
+    const G: [number, number][] = [[0, 0], [0.9, 0.95], [1.9, -0.95]];
     G.forEach(([b, sd], i) => walker(out, cam, t, W2(i === 1 ? woman73(i) : suit73(i), 10 + i, "w73" + i), follow(P, d, b, sd), d, 1.2, true, { expr: (["smile_closed", "smile", "neutral"] as Expr[])[i], blink: B(10 + i) }, 1, hh(i, 2)));
     { const Q = follow(P, d, 0, 0); carry(out, cam, "brief", 200, 170, (p) => fxBriefcase(p), Q, 0.62, 0.42, 0.36, 0.12, 0.25); }
     for (let k = 0; k < 4; k++) walker(out, cam, t, W2(k % 2 ? woman73(k + 2) : suit73(k + 4), 14 + k, "p73" + k), [PLAZA[0] + (k % 2 ? 12.5 : -11.2), 0, P[2] - 9 - k * 7 + (k % 2 ? 4 * t % 1 : 0)], [0, k % 2 ? -1 : 1], 1.1, true, { expr: "smile", blink: B(14 + k) }, 1, hh(k, 5));
   }
   // ---- 2: 1974: passers-by stop and look up at a man walking a wire between the roofs ----
   if (id === 2) {
-    const G: [number, number][] = [[0, 0], [1.1, 0.7], [2.2, -0.4], [3.1, 0.5]];
+    const G: [number, number][] = [[0, 0], [1.0, 0.8], [2.0, -0.5], [2.95, 0.6]];
     G.forEach(([b, sd], i) => {
-      const Q = follow(P, d, b, sd), up = !mv;
-      if (mv) walker(out, cam, t, W2(i % 2 ? woman73(i + 1) : suit73(i + 2), 20 + i, "w74" + i), Q, d, 1.0, true, { expr: "smile_closed", blink: B(20 + i) }, 1, hh(i, 3));
-      else stand(out, cam, W2(i % 2 ? woman73(i + 1) : suit73(i + 2), 20 + i, "w74" + i), Q, { mode: "stand", expr: up ? (i % 2 ? "shock" : "grin") : "smile", blink: B(20 + i), facing: facing(i), headTilt: -0.25, ...(i === 0 ? { prop: "point" as const } : {}) });
+      const Q = follow(P, d, b, sd), up = !mv, o = i % 2 ? slacks(woman73(i + 1)) : suit73(i + 2);
+      if (mv) walker(out, cam, t, W2(o, 20 + i, "w74" + i), Q, d, 1.0, true, { expr: "smile_closed", blink: B(20 + i) }, 1, hh(i, 3));
+      else stand(out, cam, W2(o, 20 + i, "w74" + i), Q, { mode: "stand", expr: up ? (i % 2 ? "shock" : "grin") : "smile", blink: B(20 + i), facing: facing(i), headTilt: -0.25, ...(i === 0 ? { prop: "point" as const } : {}) });
     });
     const W = WTC_AT.plaza, a = [W[0] + NT_OFF[0] - TW / 2 + 2, NORTH_H + 1.2, W[2] + NT_OFF[2] - TW / 2 + 2], b = [W[0] + ST_OFF[0] + TW / 2 - 2, SOUTH_H + 1.2, W[2] + ST_OFF[2] + TW / 2 - 2];
     const u = 0.42 + 0.08 * Math.sin(t * 0.35);
-    out.fx.push({ key: "wirewalker", cw: 512, ch: 256, draw: fxWireWalker, x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u + 3.0, z: a[2] + (b[2] - a[2]) * u, w: 18, h: 9, nofog: true });
+    out.fx.push({ key: "wirewalker", cw: 512, ch: 256, draw: fxWireWalker, x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u + 5.0, z: a[2] + (b[2] - a[2]) * u, w: 30, h: 15, nofog: true }); // drawn ~5x life size so he reads from the street
   }
   // ---- 3: a clear morning: a commuter walks to work with a coffee; a jet passes over, low ----
   if (id === 3) {
@@ -302,7 +309,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 4: 8:46: three walkers on the crosswalk; the jet hits the North Tower; they stop ----
   if (id === 4) {
     const hitT = t >= T_IMPACT1 + 0.25;
-    const G: [number, number, Outfit][] = [[0, 0, suit01(1)], [1.0, 0.8, woman01(2)], [2.0, -0.3, casual01(1)]];
+    const G: [number, number, Outfit][] = [[0, 0, suit01(1)], [1.0, 0.8, slacks(woman01(2))], [2.0, -0.3, casual01(1)]];
     G.forEach(([b, sd, o], i) => {
       const Q = follow(P, d, b, sd);
       if (mv) walker(out, cam, t, W2(o, 40 + i, "x" + i), Q, d, 1.15, true, { expr: hitT ? "shock" : "neutral", blink: B(40 + i) }, 1, hh(i, 4));
@@ -317,8 +324,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 5) {
     const hitT = t >= T_IMPACT2 + 0.25;
     for (let i = 0; i < 2; i++) {
-      const Q = follow(P, d, i * 1.0, i ? -0.7 : 0), o = i ? woman01(5) : casual01(3);
-      if (mv) walker(out, cam, t, W2(o, 50 + i, "h" + i), Q, d, 1.0, true, { expr: "nervous", blink: B(50 + i) }, 1, hh(i, 6));
+      const Q = follow(P, d, i * 1.0, i ? -0.7 : 0), o = i ? slacks(woman01(5)) : casual01(3);
+      if (mv) walker(out, cam, t, W2(o, 50 + i, "h" + i), Q, d, 1.0, true, { expr: "nervous", blink: B(50 + i), lift: 18 }, 1, hh(i, 6));
       else stand(out, cam, W2(o, 50 + i, "h" + i), Q, { mode: "stand", expr: hitT ? "shock" : "nervous", blink: B(50 + i), facing: 1, ...(hitT && i === 1 ? { prop: "hands" as const } : {}) });
     }
     for (let k = 0; k < 4; k++) stand(out, cam, W2(k % 2 ? woman01(k + 6) : suit01(k + 8), 52 + k, "h4" + k), rel(HARBOR, 2.6, 0, 4 - k * 1.4), { mode: "stand", expr: hitT ? "shock" : "nervous", blink: B(52 + k), facing: 1 });
@@ -332,30 +339,31 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 6: the Pentagon, Flight 93: people walk past a store window of televisions and stop to watch ----
   if (id === 6) {
-    const G: [number, number, Outfit][] = [[0, 0, suit01(3)], [1.0, 0.45, woman01(0)], [1.9, -0.2, casual01(2)]];
+    // they walk toward us along the window, stop and turn to the screens (seen from a 3/4 angle: in profile, facing the sets)
+    const G: [number, number, Outfit][] = [[0, 0, suit01(3)], [1.1, 0.9, slacks(woman01(0))], [2.0, -0.5, casual01(2)]];
     G.forEach(([b, sd, o], i) => {
       const Q = follow(P, d, b, sd);
-      if (mv) walker(out, cam, t, W2(o, 60 + i, "tv" + i), Q, d, 1.05, true, { expr: "nervous", blink: B(60 + i), look: 0.6 }, 1, hh(i, 8));
-      else stand(out, cam, W2(o, 60 + i, "tv" + i), Q, { mode: "stand", expr: (["shock", "sad", "shock"] as Expr[])[i], blink: B(60 + i), facing: -1, look: -0.7, ...(i === 1 ? { prop: "hands" as const } : {}) });
+      if (mv) walker(out, cam, t, W2(o, 60 + i, "tv" + i), Q, d, 1.05, true, { expr: "nervous", blink: B(60 + i), look: -0.6 }, 1, hh(i, 8));
+      else walker(out, cam, t, W2(o, 60 + i, "tv" + i), Q, [0, 1], 0, false, { expr: (["shock", "sad", "shock"] as Expr[])[i], blink: B(60 + i) }, 1, hh(i, 8));
     });
-    for (let k = 0; k < 3; k++) stand(out, cam, W2(k === 1 ? woman01(k + 2) : suit01(k + 6), 64 + k, "tvw" + k), rel(TVSHOP, ([2.0, 3.0, -3.8] as number[])[k], 0, -1.1 - (k % 2) * 0.4), { mode: "stand", expr: "sad", blink: B(64 + k), facing: 1, look: 0.7 });
+    for (let k = 0; k < 3; k++) walker(out, cam, t, W2(k === 1 ? slacks(woman01(k + 2)) : suit01(k + 6), 64 + k, "tvw" + k), rel(TVSHOP, ([-3.9, -4.9, -6.0] as number[])[k], 0, -1.0 - (k % 2) * 0.5), [0, 1], 0, false, { expr: "sad", blink: B(64 + k) }, 1, hh(k, 21));
   }
   // ---- 7: below the fires: office workers walk down the stairs, floor after floor, hands on the rail ----
   if (id === 7) {
     for (let i = 0; i < 7; i++) {
-      const Q0 = follow(P, d, i * 1.25, 0), Q: V3 = [Q0[0], stairY(Q0[2]), Q0[2]], o = i % 3 === 1 ? woman01(i) : suit01(i + 1, i % 2 === 0);
+      const Q0 = follow(P, d, i * 1.25, ([0, 0.35, -0.2, 0.3, -0.1, 0.35, 0] as number[])[i]), Q: V3 = [Q0[0], stepY(Q0[2]), Q0[2]], o = i % 3 === 1 ? woman01(i) : suit01(i + 1, i % 2 === 0);
       walker(out, cam, t, W2(o, 70 + i, "dn" + i), Q, d, 0.62, true, { expr: (["nervous", "neutral", "sad", "nervous"] as Expr[])[i % 4], blink: B(70 + i) }, 1, hh(i, 9));
     }
   }
   // ---- 8: firefighters walk up the same stairs, the office workers coming down beside them ----
   if (id === 8) {
     for (let i = 0; i < 5; i++) {
-      const Q0 = follow(P, d, i * 1.35, 0), Q: V3 = [Q0[0], stairY(Q0[2]), Q0[2]];
-      walker(out, cam, t, W2(FF(i), 80 + i, "ff" + i), Q, d, 0.55, true, { expr: i % 2 ? "stern" : "neutral", blink: B(80 + i) }, 1, hh(i, 10));
+      const Q0 = follow(P, d, i * 1.35, ([0, 0.42, -0.05, 0.42, 0] as number[])[i]), Q: V3 = [Q0[0], stepY(Q0[2]), Q0[2]];
+      walker(out, cam, t, W2(FF(i), 80 + i, "ff" + i), Q, d, 0.55, true, { expr: "stern", blink: B(80 + i) }, 1, hh(i, 10));
     }
     const dn: [number, number] = [0, 1];
     for (let i = 0; i < 4; i++) {
-      const z = STAIR[2] + 5.6 + i * 1.6 + 0.62 * (t - T0), Q: V3 = [STAIR[0] + 0.5, stairY(z), z];
+      const z = STAIR[2] + 5.6 + i * 1.6 + 0.62 * (t - T0), Q: V3 = [STAIR[0] + 0.5, stepY(z), z];
       walker(out, cam, t, W2(i % 2 ? woman01(i + 3) : suit01(i + 4, false), 85 + i, "dn8" + i), Q, dn, 0.62, true, { expr: "nervous", blink: B(85 + i) }, 1, hh(i, 11));
     }
   }
@@ -389,23 +397,23 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       walker(out, cam, t, W2(o, 110 + i, "br" + i), follow(P, d, b, sd), d, 1.15, true, { expr: (["sad", "neutral", "nervous", "sad"] as Expr[])[i % 4], blink: B(110 + i) }, 1, hh(i, 13));
     }
     const W = WTC_AT.bridge;
-    plume(out, t, [W[0], 60, W[2]], { n: 40, dt: 0.35, t0: -1000, wind: [0.55, 0.3], speed: 8, rise: 16, s0: 60, grow: 9, smax: 230, lit: "#bdb5a8", shade: "#6c645a", op: 0.97, jitter: 30 }, 11);
+    plume(out, t, [W[0], 60, W[2]], { n: 40, dt: 0.35, t0: -1000, wind: [0.55, 0.3], speed: 15, rise: 9, s0: 60, grow: 7, smax: 150, lit: "#bdb5a8", shade: "#6c645a", op: 0.97, jitter: 30 }, 11);
   }
   // ---- 12: at the water: people walk out along the pier to the ferry; tugs and fishing boats crowd in ----
   if (id === 12) {
     for (let i = 0; i < 12; i++) {
-      const b = (Math.floor(i / 2) - 2) * 1.4 + (i % 2) * 0.5, sd = (i % 2 ? 0.9 : -0.6) + (hh(i, 3) - 0.5) * 0.4;
+      const b = (Math.floor(i / 2) - 3.5) * 1.15 + (i % 2) * 0.5, sd = (i % 2 ? 0.9 : -0.6) + (hh(i, 3) - 0.5) * 0.4;
       const o = i % 3 === 0 ? dusty(suit01(i + 1), 0.45) : i % 3 === 1 ? woman01(i + 2) : casual01(i);
       walker(out, cam, t, W2(o, 120 + i, "pr" + i), follow(P, d, b, sd), d, 1.15, true, { expr: (["nervous", "sad", "neutral"] as Expr[])[i % 3], blink: B(120 + i) }, 1, hh(i, 14));
     }
     stand(out, cam, W2({ ...casual01(4), jacket: "#e07a2a", hat: "cap", cap: "#1e2a4a" }, 132, "deck"), rel(PIER, 30, 0, -5.0), { mode: "stand", expr: "stern", blink: B(132), facing: -1, prop: "point" });
     const W = WTC_AT.pier;
-    plume(out, t, [W[0], 60, W[2]], { n: 40, dt: 0.35, t0: -1000, wind: [0.3, 0.55], speed: 8, rise: 16, s0: 60, grow: 9, smax: 230, lit: "#bdb5a8", shade: "#6c645a", op: 0.97, jitter: 30 }, 12);
+    plume(out, t, [W[0], 60, W[2]], { n: 40, dt: 0.35, t0: -1000, wind: [0.3, 0.55], speed: 15, rise: 9, s0: 60, grow: 7, smax: 150, lit: "#bdb5a8", shade: "#6c645a", op: 0.97, jitter: 30 }, 12);
   }
   // ---- 13: every plane had to land: passengers walk across the apron from their airliner ----
   if (id === 13) {
     for (let i = 0; i < 8; i++) {
-      const b = Math.floor(i / 2) * 1.5 + (i % 2) * 0.4, sd = i % 2 ? 0.8 : -0.5, o = i % 3 === 0 ? casual01(i + 3) : i % 3 === 1 ? woman01(i + 1) : suit01(i + 2);
+      const b = Math.floor(i / 2) * 1.5 + (i % 2) * 0.4, sd = ([-0.5, 0.8, 0.25, 1.45, -1.1, 0.6, -0.2, 1.2] as number[])[i], o = i % 3 === 0 ? casual01(i + 3) : i % 3 === 1 ? woman01(i + 1) : suit01(i + 2);
       walker(out, cam, t, W2(o, 130 + i, "ps" + i), follow(P, d, b, sd), d, 1.1, true, { expr: (["dazed", "neutral", "nervous", "smile_closed"] as Expr[])[i % 4], blink: B(130 + i) }, 1, hh(i, 15));
     }
   }
@@ -421,7 +429,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 15: in the rubble, a pear tree, burned and broken but alive: two workers push it out on a cart ----
   if (id === 15) {
-    for (let i = 0; i < 2; i++) walker(out, cam, t, W2(WORKER(i), 150 + i, "wk" + i), follow(P, d, i * 0.9, i ? 0.5 : -0.1), d, 0.75, true, { expr: i ? "sad" : "smile_closed", blink: B(150 + i) }, 1, hh(i, 17), true);
+    // one pushes on the cart's handle, the other walks alongside on the near side, steadying the tree
+    walker(out, cam, t, W2(WORKER(0), 150, "wk0"), P, d, 0.75, true, { expr: "smile_closed", blink: B(150) }, 1, hh(0, 17), false, false, { reach: true });
+    walker(out, cam, t, W2(WORKER(1), 151, "wk1"), follow(P, d, -1.0, 0.85), d, 0.75, true, { expr: "sad", blink: B(151) }, 1, hh(1, 17), false, false, { reach: true });
     stand(out, cam, W2(WORKER(3), 152, "wk3"), rel(YARD, -10, 0, 2.4), { mode: "stand", expr: "smile_closed", blink: B(152), facing: 1 });
   }
   // ---- 16: today: visitors walk the parapet of a pool, the water falling into the footprint ----
