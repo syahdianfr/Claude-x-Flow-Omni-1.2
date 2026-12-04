@@ -683,7 +683,7 @@ const tieFront = (p: Pen, o: Outfit, x: number, chin: number, Ta: number, HH: nu
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | "mic" | "binoculars" | "bomb" | ["shirt", string] | "point" | "crossed"
-  | "sack" | "heart" | "palm" | "puppet" | "bowl" | "hug" | "play" | ["play", number] | "hands" | "hold" | "tray" | "shake" | "kretek" | "rake" | "pot" | "torch" | "coin" | "bags" | "tuck";
+  | "sack" | "heart" | "palm" | "puppet" | "bowl" | "hug" | "play" | ["play", number] | "hands" | "hold" | "tray" | "shake" | "kretek" | "rake" | "pot" | "torch" | "coin" | "bags" | "tuck" | "phone";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -827,6 +827,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "shake") {
       const S = sh(1), fx = facing || 1;
       arms.push({ pts: [S, [tcx + 0.9 * T.a * fx + 14 * u * fx, S[1] + 0.42 * HH], [tcx + 1.5 * T.a * fx + 40 * u * fx, chin + 0.52 * HH]], front: true });
+    } else if (prop === "phone") { // the right hand up at the ear (the receiver card rides in front of it)
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.25 * T.a + 18 * u, S[1] + 0.04 * HH], [300 + 0.98 * H.a, hc + 0.3 * H.b]], front: false });
     } else if (prop === "hold") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 6 * u, S[1] + 0.4 * HH], [tcx + 1.15 * T.a + 14 * u, chin + 0.62 * HH]], front: false });

@@ -61,7 +61,7 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [10, -0.1, "day", "sf", { sunAz: 145, sunEl: 42, fogNear: 200, fogFar: 1600 }],        // 11 1999: money pours in
   [11, -0.1, "day", "sf", { sunAz: 145, sunEl: 42, fogNear: 200, fogFar: 1600 }],        // 12 March 2000: the bubble bursts
   [12, -0.1, "grey", "sf", { sunAz: 140, fogNear: 80, fogFar: 900 }],                    // 13 boxes out of the offices
-  [13, -0.1, "golden", "suburb", { sunAz: 20, sunEl: 7, fogNear: 120, fogFar: 1200, charTint: [0.8, 0.66, 0.66] }],   // 14 dusk: screens glowing in every window
+  [13, -0.1, "golden", "suburb", { sunAz: 20, sunEl: 7, fogNear: 120, fogFar: 1200, charTint: [0.56, 0.46, 0.5] }],   // 14 dusk: screens glowing in every window
   [14, -0.1, "day", "main", { sunAz: 140, sunEl: 40, fogNear: 200, fogFar: 1600 }],      // 15 today: Main Street, a phone in every hand
 ];
 const startOf = (sent: number, at: At) => {
@@ -96,7 +96,7 @@ const wtOr = (i: number, word: string, fb: number) => { try { return wt(i, word)
 /** the modem handshake: after "...and waited for this." until the next sentence */
 export const T_SCREECH = ST[2].e + 0.12, T_SCREECH_END = ST[3].s - 0.15;
 /** the browser page comes up on the den's screen when the handshake ends */
-export const T_CONNECT = T_SCREECH_END - 0.25;
+export const T_CONNECT = T_SCREECH_END - 0.6;
 /** Mum lifts the receiver of the kitchen phone */
 export const T_PICKUP = wtOr(3, "nobody", 1.2) - 0.3;
 /** the big board's line climbs from "sold" to "billion" */
@@ -113,15 +113,15 @@ const STOP4 = Math.max(0.6, 0.95 * (T_PICKUP - 0.15 - shotSpan(4)[0] / FPS));
 /** the collector stops with time left to slot the new pointer in (1 s) before the cut */
 const STOP9 = Math.max(0.6, Math.min(2.8, 0.8 * (SHOTS[8].b / FPS - 1.35 - shotSpan(9)[0] / FPS)));
 export const WALKS: Record<number, Walk> = {
-  1: { p0: rel(MAIN, 11.4, 0, -4), yaw: 0, v: 1.2 },                   // townspeople walk up the pavement past the payphone, toward us
+  1: { p0: rel(MAIN, 11.8, 0, -9), yaw: 0, v: 1.2 },                   // townspeople walk up the pavement past the payphone, toward us
   2: { p0: rel(CAMPUS, 0.3, 0, -34), yaw: 0, v: 1.1 },                 // students walk away from the lab across the snowy quad, toward us
-  3: { p0: rel(HOUSE, -1.2, 0, 0.6), yaw: 90 * D, v: 1.0, stop: 3.6 },  // a teenager walks across the den to the computer (screen-left)
+  3: { p0: rel(HOUSE, -0.9, 0, 0.6), yaw: 90 * D, v: 1.0, stop: 3.4 },  // a teenager walks across the den to the computer (screen-left)
   4: { p0: rel(KITCHEN, -3.4 + STOP4, 0, 0.6), yaw: -90 * D, v: 0.95, stop: STOP4 }, // Mum walks to the wall phone (screen-right) and lifts it
   5: { p0: rel(SUBURB, -66, 0, 4.1), yaw: 90 * D, v: 1.0 },             // the mail carrier walks along the pavement past the mailboxes (screen-left)
   6: { p0: rel(WALLST, 1.4, 0, -10), yaw: 0, v: 1.3 },                  // traders hurry up the street toward us, the board behind them
   7: { p0: rel(GARNW, -1.2, 0, 2.5), yaw: 180 * D, v: 0.9 },             // he carries parcels out of the garage toward us, to the car
   8: { p0: rel(SUBURB, 22, 0, 1.6), yaw: 0, v: 0.95 },                  // a man walks back up his path from the mailbox with a parcel
-  9: { p0: rel(COLLECT, -0.2 - STOP9, 0, 1.3), yaw: 90 * D, v: 0.8, stop: STOP9 }, // the buyer walks along his wall case and adds one (screen-left)
+  9: { p0: rel(COLLECT, 0.8 - STOP9, 0, 2.0), yaw: 90 * D, v: 0.8, stop: STOP9 }, // the buyer walks along his wall case and adds one (screen-left)
   10: { p0: rel(GARCA, -9, 0, -5.2), yaw: 90 * D, v: 1.0 },              // two students carry computers up the drive to the garage (screen-left)
   11: { p0: rel(SF, 10.4, 0, -12), yaw: 0, v: 1.1 },                    // young workers stroll toward us as banknotes rain down
   12: { p0: rel(SF, 10.4, 0, 70), yaw: 0, v: 1.0, stop: 1.0 * (T_POP + 0.25 - shotSpan(12)[0] / FPS) }, // they stop when the bubble pops
@@ -166,5 +166,5 @@ export const walkAt = (id: number, t: number): V3 => {
 };
 
 // ---------------- lens ----------------
-const DOF_BY_SHOT: Record<number, number> = { 1: 4, 2: 4, 3: 6, 4: 6, 5: 4, 6: 4, 7: 5, 8: 4, 9: 6, 10: 4, 11: 4, 12: 3, 13: 4, 14: 4, 15: 3 };
+const DOF_BY_SHOT: Record<number, number> = { 1: 4, 2: 4, 3: 6, 4: 6, 5: 2.5, 6: 4, 7: 5, 8: 4, 9: 6, 10: 4, 11: 4, 12: 3, 13: 4, 14: 4, 15: 3 };
 export const dofAt = (id: number, _f: number) => DOF_BY_SHOT[id] ?? 0;

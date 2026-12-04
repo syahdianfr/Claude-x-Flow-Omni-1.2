@@ -46,7 +46,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   place("hydrant", main, MX + 9.7, 0.2, MZ - 22, 1.0, -Math.PI / 2);
   for (let k = 0; k < 3; k++) place("bench", main, MX + 14.2, 0.2, MZ - 40 - k * 30, 1.0, -Math.PI / 2);
   const old1990 = new THREE.Group(); { const b = new Batch(); // 1990 only: the payphone, the newspaper boxes
-    payphone(b, T(MX + 9.75, 0.2, MZ - 12, Math.PI), false); payphone(b, T(MX - 9.75, 0.2, MZ - 30, Math.PI / 2));
+    payphone(b, T(MX + 9.75, 0.2, MZ - 6, Math.PI), false); payphone(b, T(MX - 9.75, 0.2, MZ - 30, Math.PI / 2));
     newsBox(b, T(MX + 9.7, 0.2, MZ - 15.6, -Math.PI / 2), "#2a4a8a"); newsBox(b, T(MX + 9.7, 0.2, MZ - 16.3, -Math.PI / 2), "#e8c23a"); newsBox(b, T(MX + 9.7, 0.2, MZ - 17.0, -Math.PI / 2), "#c8302a");
     b.build(old1990); main.add(old1990); }
   for (let k = 0; k < 10; k++) addCar(main, MX + (k % 2 ? 4.5 : -4.5), MZ - 140 + k * 36, k % 2 ? -5 : 6, CARS[k % 8]);
@@ -74,7 +74,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     room(bh, HX - 4.6, HX + 4.4, HZ - 3.4, HZ + 3.2, 2.5, panel, carpet);
     bh.add(box(HX + 3.75, 0.74, HZ + 0.9, 1.2, 0.05, 1.8), col("#7a5434"));                     // the desk
     for (const [dx, dz] of [[-0.5, -0.8], [0.5, -0.8], [-0.5, 0.8], [0.5, 0.8]]) bh.add(box(HX + 3.75 + dx, 0.37, HZ + 0.9 + dz, 0.06, 0.74, 0.06), col("#5a3a22"));
-    computer(bh, T(HX + 3.85, 0.765, HZ + 0.95, Math.PI / 2), screen);
+    computer(bh, T(HX + 3.85, 0.765, HZ + 0.95, Math.PI / 4), screen); // angled toward the room (and the lens)
     bh.add(box(HX + 4.35, 0.3, HZ - 0.6, 0.04, 0.1, 0.07), col("#f2eee4"));                     // the phone jack
     bh.add(box(HX + 4.2, 0.02, HZ - 0.6, 0.3, 0.012, 0.012), col("#e8e2d2"));                   // the phone cord, floor to desk
     bh.add(box(HX + 4.05, 0.39, HZ - 0.6, 0.012, 0.75, 0.012), col("#e8e2d2"));
@@ -109,7 +109,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bh.add(box(KX + 1.6, 0.72, KZ + 1.75, 1.0, 0.05, 0.6), col("#b8956a")); for (const [dx, dz] of [[-0.42, -0.25], [0.42, -0.25], [-0.42, 0.25], [0.42, 0.25]]) bh.add(box(KX + 1.6 + dx, 0.36, KZ + 1.75 + dz, 0.05, 0.72, 0.05), col("#8a6a48"));
     wallPhone(bh, hs, T(KX - 4.15, 1.5, KZ + 0.9, -Math.PI / 2));
     hs.build(handset); house.add(handset);
-    bh.add(box(KX - 4.17, 1.1, KZ - 1.2, 0.03, 0.5, 0.4), col("#f2eee4")); // a calendar, blank
+    bh.add(box(KX - 4.17, 1.7, KZ - 1.2, 0.04, 0.6, 0.8), col("#3a2a1e")); bh.add(box(KX - 4.145, 1.7, KZ - 1.2, 0.02, 0.5, 0.7), col("#c8603a")); // a framed picture (a plain colour field)
+    bh.add(box(KX - 4.13, 1.62, KZ - 1.32, 0.01, 0.2, 0.3), col("#e8b04a"));
     bh.add(cyl(0.28, 0.2, 0.12, 14).translate(KX - 1.5, 2.44, KZ + 0.5), unlit("#fff2d0", 1.2)); bh.add(cyl(0.3, 0.3, 0.03, 14).translate(KX - 1.5, 2.49, KZ + 0.5), col("#c8b48a"));
   }
   { // the collector's room: the wall case of broken laser pointers along the north wall, a desk lamp, a chair
@@ -141,6 +142,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     mailbox(bs, T(x + 11.6, 0, UZ - 4.6, Math.PI), ["#3a3c42", "#e8e4dc", "#2a3a5a"][k % 3], false);
     if (k % 2) leafTree(bs, x + 3, UZ - 15, 8, "#5a8a3e", k + 9);
   }
+  for (const [z, d] of [[50, 72], [-53, 74]]) bs.add(box(UX, 0.04, UZ + z, 600, 0.08, d, 4), phMat("grass", 1, 1, "#5e8a44")); // back gardens (no void behind the houses)
+  for (const z of [26, -32]) bs.add(box(UX, 0.9, UZ + z, 600, 1.8, 0.08, 3), phMat("wood", 1, 1, "#8a6a48"));                   // back fences
   for (let k = 0; k < 50; k++) leafTree(bs, UX - 300 + k * 12 + hash(k, 5) * 6, UZ + 40 + hash(k, 6) * 20, 10 + 5 * hash(k, 7), k % 3 ? "#4a7a3a" : "#5a8a3e", k);
   bs.build(suburb);
   for (let k = 0; k < 4; k++) addCar(suburb, UX - 100 + k * 70, UZ + 1.2, 0, CARS[(k + 1) % 8], "x", 0, Math.PI / 2);

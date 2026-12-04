@@ -85,11 +85,14 @@ export const palm = (b: Batch, x: number, y: number, z: number, h: number, lean:
     b.add(rod(V(px, py, pz), V(nx, ny, nz), 0.3 - 0.025 * k, 7), trunk);
     px = nx; py = ny; pz = nz;
   }
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + yaw, L = h * 0.42;
-    const fr = plan([[0, 0], [0.55, L * 0.3], [0.22, L], [-0.22, L], [-0.55, L * 0.3]], -0.05, 0.05);
-    fr.applyMatrix4(new THREE.Matrix4().makeRotationX(0.5 + 0.3 * (i % 2)));
-    b.add(fr, i % 2 ? leaf : leaf2, m4(px, py, pz, a));
+  for (let i = 0; i < 12; i++) { // arching fronds: a short rising stalk, then a long leaf drooping to a point (serrated edges)
+    const a = (i / 12) * Math.PI * 2 + yaw + 0.2 * (i % 2), L = h * (0.4 + 0.06 * (i % 3)), L1 = L * 0.38, L2 = L * 0.7, up = 0.25 + 0.15 * (i % 2), dn = 0.95 + 0.25 * (i % 3) / 2;
+    const s1 = plan([[0.08, 0], [0.42, L1 * 0.5], [0.5, L1], [-0.5, L1], [-0.42, L1 * 0.5], [-0.08, 0]], -0.04, 0.04);
+    s1.applyMatrix4(new THREE.Matrix4().makeRotationX(-up));
+    const e: [number, number][] = [[0.5, 0]]; for (let k = 1; k <= 5; k++) { const v = k / 6, w = 0.5 * (1 - v) + 0.04; e.push([w + 0.12 * (1 - v), L2 * (v - 0.06)], [w, L2 * v]); }
+    const s2 = plan([...e, [0, L2], ...e.map(([x, z]) => [-x, z] as [number, number]).reverse()], -0.04, 0.04);
+    s2.applyMatrix4(new THREE.Matrix4().makeRotationX(dn)); s2.translate(0, L1 * Math.sin(up), L1 * Math.cos(up));
+    const M = m4(px, py, pz, a); b.add(s1, i % 2 ? leaf : leaf2, M); b.add(s2, i % 2 ? leaf : leaf2, M);
   }
   for (let i = 0; i < 4; i++) b.add(new THREE.IcosahedronGeometry(0.28, 0).toNonIndexed(), col("#6b4a2a"), m4(px + Math.cos(i * 1.6) * 0.35, py - 0.35, pz + Math.sin(i * 1.6) * 0.35));
 };

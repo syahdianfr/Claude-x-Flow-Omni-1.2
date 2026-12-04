@@ -271,10 +271,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     line([[0, 0, casual90(0), "smile_closed"], [0.9, 0.85, woman90(1), "smile"], [2.1, -0.4, suit90(2), "neutral"]], 10, 1.2, 2);
     { const Q = follow(P, d, 2.1, -0.4); carry(out, cam, "brief", 200, 170, (p) => fxBriefcaseLite(p), Q, 0.62, 0.42, 0.36, 0.12, 0.25); }
-    const pp: V3 = rel(MAIN, 10.45, 0, -12.1), o = casual90(4);
-    stand(out, cam, W2(o, 14, "pay"), pp, { mode: "stand", expr: "smile", blink: B(14) });
+    const pp: V3 = rel(MAIN, 10.75, 0, -6.1), o = casual90(4);
+    stand(out, cam, W2(o, 14, "pay"), pp, { mode: "stand", expr: "smile", blink: B(14), prop: "phone" });
+    out.places[out.places.length - 1].mirror = true; // the raised arm on the phone's side (screen-left)
     atEar(out, cam, "recvL" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), pp, -0.17, 0.3, -0.25);
-    { const e = earPos(cam, pp, -0.25); cord(out, cam, [e[0], e[1] - 0.11, e[2]], [MAIN[0] + 9.95, 1.52, MAIN[2] - 11.85], 0.3); }
+    { const e = earPos(cam, pp, -0.25); cord(out, cam, [e[0], e[1] - 0.11, e[2]], [MAIN[0] + 9.95, 1.52, MAIN[2] - 5.85], 0.3); }
     for (let k = 0; k < 4; k++) walker(out, cam, t, W2(k % 2 ? woman90(k + 2) : casual90(k + 5), 15 + k, "m90" + k), [MAIN[0] + (k % 2 ? -11.0 : -12.6), 0, P[2] - 8 - k * 7 + 1.1 * (t - T0) * (k % 2 ? -1 : 1)], [0, k % 2 ? -1 : 1], 1.1, true, { expr: "smile", blink: B(15 + k) }, 1, hh(k, 5));
   }
   // ---- 2: January 1993: students carry the new browser out of the lab on floppy disks, across the snowy quad ----
@@ -304,7 +305,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const up = t >= T_PICKUP, e: Expr = up ? (t >= T_PICKUP + 0.25 ? "shock" : "neutral") : "smile_closed";
     if (!up) walker(out, cam, t, W2(o, 40, "mum"), P, d, 0.95, mv, { expr: e, blink: B(40) }, 1, hh(40, 3));
     else { // she turns to us with the receiver at her ear; its cord runs back to the wall phone
-      stand(out, cam, W2(o, 40, "mum"), P, { mode: "stand", expr: e, blink: B(40) });
+      stand(out, cam, W2(o, 40, "mum"), P, { mode: "stand", expr: e, blink: B(40), prop: "phone" });
       atEar(out, cam, "recvR" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), P, 0.17, 0.3, 0.25);
       const ea = earPos(cam, P, 0.25); cord(out, cam, [ea[0], ea[1] - 0.11, ea[2]], [KITCHEN[0] - 4.11, 1.4, KITCHEN[2] + 0.98], 0.4);
     }
@@ -315,8 +316,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     held(out, cam, vw, "disc1", 200, 200, fxDisc, P, d, 0.2, 0.2);
     carry(out, cam, "satchel", 220, 200, fxSatchel, P, 0.78, 0.5, 0.46, -0.1, 0);
     for (let k = 0; k < 56; k++) { const x = SUBURB[0] - 118 - 1.6 + k * 5; if (Math.abs(x - P[0]) < 30) out.fx.push({ key: "disc", cw: 200, ch: 200, draw: fxDisc, x, y: 1.2, z: SUBURB[2] + 2.3, w: 0.2, h: 0.2, face: Math.PI }); } // one sticking out of every mailbox
-    const nz = Math.max(7.6, 12 - 0.6 * (t - T0)), nb = rel(SUBURB, -76, 0, nz), on = casual90(8);
-    walker(out, cam, t, W2(on, 51, "nb"), nb, [0, -1], 0.6, nz > 7.6, { expr: "dazed", blink: B(51) }, 1, hh(51, 3), true);
+    const nz = Math.max(6.0, 9 - 0.6 * (t - T0)), nb = rel(SUBURB, -71, 0, nz), on = casual90(8);
+    walker(out, cam, t, W2(on, 51, "nb"), nb, [0, -1], 0.6, nz > 6.0, { expr: "dazed", blink: B(51) }, 1, hh(51, 3), true);
     lug(out, cam, ARMFUL.discs(on.skin!), nb);
     for (let k = 0; k < 9; k++) out.fx.push({ key: "disc", cw: 200, ch: 200, draw: fxDisc, x: SUBURB[0] - 80 + k * 4.3 + hh(k, 1) * 2, y: 0.17, z: SUBURB[2] + 6 + hh(k, 2) * 5, w: 0.12, h: 0.12, flat: true, rot: hh(k, 3) * 6 }); // dropped on the lawns
   }
@@ -330,7 +331,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (i === 2) carry(out, cam, "news" + o.skin, 240, 200, (p) => fxNewspaper(p, o.skin!), Q, 1.1, 0.42, 0.35, 0.3, 0);
     });
     for (let k = 0; k < 4; k++) walker(out, cam, t, W2(suit90(k + 7), 66 + k, "tw" + k), [WALLST[0] + (k % 2 ? -6.4 : -7.0), 0, P[2] - 9 - k * 6 + 1.2 * (t - T0) * (k % 2 ? -1 : 1)], [0, k % 2 ? -1 : 1], 1.2, true, { expr: "neutral", blink: B(66 + k) }, 1, hh(k, 9));
-    const u = clamp01((t - T_BOARD0) / Math.max(0.5, T_BOARD1 - T_BOARD0)), k = Math.round((0.22 + 0.78 * smooth(u)) * 40);
+    const u = clamp01((t - T_BOARD0) / Math.max(0.5, T_BOARD1 - T_BOARD0)), u0 = clamp01((t - T0) / Math.max(0.5, T_BOARD0 - T0)); // creeping up from the first frame, then the climb
+    const k = Math.round((t < T_BOARD0 ? 0.3 + 0.2 * smooth(u0) : 0.5 + 0.5 * smooth(u)) * 40);
     out.fx.push({ key: "chart" + k, cw: 512, ch: 256, draw: (p) => fxChart(p, k / 40), x: WALLST[0], y: 32, z: WALLST[2] - 94.76, w: 29, h: 13.4, face: 0, glow: 1.35, nofog: true });
   }
   // ---- 7: summer 1995, near Seattle: a man carries book parcels out of his garage to the car ----
@@ -353,7 +355,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const o: Outfit = { ...casual90(9), jacket: "#8a3a3a", hat: "hair", hair: HAIR[5], glasses: true };
     const te = T0 + (WALKS[9].stop ?? 0) / WALKS[9].v, u = clamp01((t - te - 0.2) / 0.8);
     walker(out, cam, t, W2(o, 90, "coll"), P, d, 0.8, mv, { expr: mv ? "smile_closed" : "grin", blink: B(90) }, 1, hh(80, 3), false, false, mv ? {} : { reach: u < 1 });
-    const slot: V3 = rel(COLLECT, 0.3, 1.6, 2.6), hand: V3 = [P[0] + 0.45, 1.2, P[2] + 0.15], k = smooth(u);
+    const slot: V3 = rel(COLLECT, 1.56, 1.6, 2.62), hand: V3 = [P[0] + 0.45, 1.2, P[2] + 0.15], k = smooth(u);
     if (t > te - 0.6) { const q: V3 = [hand[0] + (slot[0] - hand[0]) * k, hand[1] + (slot[1] - hand[1]) * k, hand[2] + (slot[2] - hand[2]) * k];
       out.fx.push({ key: "pointer" + o.skin + (u >= 1 ? "x" : ""), cw: 160, ch: 100, draw: u >= 1 ? (p) => { p.ol = 4; p.poly([[14, 40], [146, 40], [146, 60], [14, 60]], "#2a2a30", 4); p.poly([[130, 37], [150, 37], [150, 63], [130, 63]], "#9aa0a8", 3); p.ell(150, 50, 7, 7, "#e0302a", 2.5); } : (p) => fxPointer(p, o.skin!), x: q[0], y: q[1], z: q[2], w: 0.3, h: 0.19 }); }
   }
@@ -365,7 +367,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 11: 1999: money pours in: young workers in fleece vests stroll under a rain of banknotes ----
   if (id === 11 || id === 12) {
     const stopped = id === 12 && !mv, popped = id === 12 && t >= T_POP;
-    const G: [number, number, Outfit, Expr][] = [[0, 0, fleece(0), "grin"], [1.3, 1.2, fleece(1), "laugh"], [2.5, -1.1, { ...fleece(2), jacket: "#8a4a6a" }, "grin"], [3.8, 0.6, fleece(3), "smile"], [5.0, -0.6, fleece(4), "grin"]];
+    const G: [number, number, Outfit, Expr][] = [[0, 0, fleece(0), "grin"], [1.3, 1.3, fleece(1), "laugh"], [2.5, -1.1, { ...fleece(2), jacket: "#8a4a6a" }, "grin"], [3.8, -2.2, fleece(3), "smile"], [5.0, 1.5, fleece(4), "grin"]];
     G.forEach(([b, sd, o, e], i) => {
       const Q = follow(P, d, b, sd), ee: Expr = popped ? (i % 2 ? "shock" : "dazed") : e;
       if (stopped) stand(out, cam, W2(o, 110 + i, "sf" + i), Q, { mode: "stand", expr: ee, blink: B(110 + i), facing: facing(i), headTilt: popped ? -0.25 : 0 });
@@ -389,7 +391,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 13: within two and a half years: office workers carry their boxes out past empty, to-let windows ----
   if (id === 13) {
-    const G: [number, number, Outfit, Expr][] = [[0, 0, fleece(2), "sad"], [1.1, 0.8, woman90(0), "sad"], [2.2, -0.4, suit90(4), "dazed"], [3.3, 0.5, fleece(5), "sad"]];
+    const G: [number, number, Outfit, Expr][] = [[0, 0, fleece(2), "sad"], [1.1, -1.3, woman90(0), "sad"], [2.2, 1.6, suit90(4), "dazed"], [3.3, 0.2, fleece(5), "sad"]];
     line(G, 130, 0.9, 15, G.map(([, , o]) => ARMFUL.box(o.skin!)));
   }
   // ---- 14: dusk: a couple walks home past houses where every window glows with a screen ----
@@ -398,7 +400,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 15: today: the same Main Street, everyone walking with a phone ----
   if (id === 15) {
-    const G: [number, number, Outfit][] = [[0, 0, today(0)], [1.2, 1.15, today(1)], [2.5, -1.0, today(2)], [3.8, 0.7, today(3)], [5.1, -0.5, today(4)]];
+    const G: [number, number, Outfit][] = [[0, 0, today(0)], [1.2, 1.15, today(1)], [2.5, -1.0, today(2)], [3.8, -1.9, today(3)], [5.1, 1.3, today(4)]];
     G.forEach(([b, sd, o], i) => {
       const Q = follow(P, d, b, sd);
       const vw = walker(out, cam, t, W2(o, 150 + i, "td" + i), Q, d, 1.15, true, { expr: (["smile_closed", "smile", "neutral", "smile_closed", "smile"] as Expr[])[i], blink: B(150 + i), headTilt: 0.12 }, 1, hh(i, 19), true);

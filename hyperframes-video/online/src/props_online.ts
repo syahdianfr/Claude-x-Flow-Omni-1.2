@@ -22,7 +22,7 @@ export const shopRow = (b: Batch, xf: number, z0: number, z1: number, side: 1 | 
     const w = 8 + 2 * hash(k, seed), i = k + seed * 31, br = BR[i % 6], h = 7.2 + 1.6 * hash(i, 2), xc = xf + side * 9, zc = z + w / 2;
     b.add(box(xc, h / 2, zc, 18, h, w - 0.1, 8), phMat("brickwin" as TexName, 1, 1, br));
     b.add(box(xf + side * 0.15, h + 0.35, zc, 0.6, 0.7, w), col(shadeHex(br, 0.7)));                 // cornice
-    b.add(box(xf + side * 0.12, 3.55, zc, 0.36, 0.3, w), col("#e8e2d2"));                             // sign band (blank)
+    b.add(box(xf - side * 0.04, 3.55, zc - 0.5, 0.12, 0.42, w - 2.2), col(shadeHex(AW[(i + 2) % 5], 0.85)));    // painted fascia (no lettering)
     const isVideo = video && zc > video[0] && zc < video[1];
     b.add(box(xf - side * 0.02, 1.75, zc - 0.9, 0.06, 2.3, w - 3.4), isVideo ? litMat("shop" as TexName, 0.95) : col("#2e3a4c")); // display window
     b.add(box(xf - side * 0.03, 1.75, zc - 0.9, 0.1, 2.5, 0.12).translate(0, 0, -(w - 3.4) / 2), col("#e8e2d2"));
@@ -88,10 +88,10 @@ export const house90 = (b: Batch, M: THREE.Matrix4, c: string, seed: number, gla
   for (const s of [-1, 1]) b.add(box(s * 1.5, 1.4, -d / 2 - 1.6, 0.14, 2.6, 0.14), trim, M);
   if (garage) {
     const gx = w / 2 + 3.2;
-    b.add(box(gx, 1.6, 0.5, 6.4, 3.2, 7, 4), clap, M);
-    b.add(box(gx, 3.3, 0.5, 6.8, 0.2, 7.4), roofC, M);
-    b.add(box(gx, 1.15, -3.02, 5, 2.3, 0.06), trim, M);
-    for (let r = 0; r < 4; r++) b.add(box(gx, 0.3 + r * 0.56, -3.06, 5, 0.03, 0.02), col("#c8c4bc"), M);
+    b.add(box(gx, 1.6, 0, 6.4, 3.2, 8, 4), clap, M);
+    b.add(box(gx, 3.3, 0, 6.8, 0.2, 8.4), roofC, M);
+    b.add(box(gx, 1.15, -4.04, 5, 2.3, 0.06), trim, M);
+    for (let r = 0; r < 4; r++) b.add(box(gx, 0.3 + r * 0.56, -4.08, 5, 0.03, 0.02), col("#c8c4bc"), M);
   }
 };
 /** a one-storey house with an OPEN double garage at local x in [-3.3, 3.3] (opening at z = 0, facing -z), the house at
@@ -166,18 +166,19 @@ export const windowLit = (b: Batch, M: THREE.Matrix4, w = 1.4, h = 1.2, curtain 
 };
 /** a wall case of small glass-fronted shelves, filled with laser pointers in rows (front -z, width w, height h) */
 export const pointerCase = (b: Batch, M: THREE.Matrix4, w: number, h: number, rows = 4) => {
-  const wood = col("#6a4a30"), back = col("#2e3a4a"), red = unlit("#ff3a2a", 1.1), P = ["#2a2a30", "#9aa0a8", "#3a3a42", "#c8ccd2", "#5a5a64", "#1e1e24"];
+  const wood = col("#6a4a30"), back = col("#2e3a4a"), red = col("#c8302a"), steel = col("#9aa0a8"), P = ["#2a2a30", "#1e1e24", "#3a3a42", "#2a2e3a", "#34303a", "#1e1e24"];
   b.add(box(0, h / 2, 0.12, w + 0.12, h + 0.12, 0.06), back, M);
   for (let r = 0; r <= rows; r++) b.add(box(0, (r * h) / rows, 0, w + 0.12, 0.05, 0.3), wood, M);
   for (const s of [-1, 1]) b.add(box((s * (w + 0.12)) / 2, h / 2, 0, 0.06, h + 0.04, 0.3), wood, M);
   for (let k = 1; k < 3; k++) b.add(box(-w / 2 + (k * w) / 3, h / 2, -0.14, 0.04, h, 0.04), wood, M);
   const n = Math.floor(w / 0.42);
   for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
-    if (r === 2 && k === Math.floor(n * 0.62)) continue; // one empty slot: where the new one goes
-    const x = -w / 2 + 0.26 + k * 0.42, y = (r * h) / rows + 0.1, a = -0.25 + 0.5 * hash(k, r);
-    const g = cyl(0.03, 0.03, 0.3, 8).rotateZ(Math.PI / 2 + a).translate(x, y, -0.02);
-    b.add(g, col(P[(k + r * 2) % 6]), M);
-    b.add(new THREE.SphereGeometry(0.03, 8, 6).toNonIndexed().translate(x + 0.16 * Math.cos(a), y + 0.16 * Math.sin(a), -0.02), red, M); // the red tip
+    const x = -w / 2 + 0.26 + k * 0.42, y = (r * h) / rows + 0.1, a = -0.12 + 0.24 * hash(k, r);
+    if (r === 2 && k === n - 2) { b.add(box(x, y + 0.05, 0.085, 0.36, 0.26, 0.01), unlit("#b8c4d0", 0.9), M); continue; } // the empty slot (a pale felt patch): where the new one goes
+    const c = Math.cos(a), sn = Math.sin(a);
+    b.add(cyl(0.028, 0.028, 0.3, 8).rotateZ(Math.PI / 2 + a).translate(x, y, -0.02), col(P[(k + r * 2) % 6]), M);      // the pen-shaped body
+    b.add(cyl(0.03, 0.03, 0.05, 8).rotateZ(Math.PI / 2 + a).translate(x + 0.15 * c, y + 0.15 * sn, -0.02), steel, M);  // its steel head
+    b.add(cyl(0.012, 0.012, 0.012, 6).rotateZ(Math.PI / 2 + a).translate(x + 0.18 * c, y + 0.18 * sn, -0.02), red, M); // the small red lens
   }
 };
 
@@ -218,11 +219,24 @@ export const warehouse = (b: Batch, xf: number, z0: number, z1: number, side: 1 
   for (let z = z0 + 4; z < z1 - 3; z += 6) b.add(box(xf - side * 0.04, 1.6, z, 0.1, 3.2, 0.3), col(shadeHex(tint, 0.6)));
 };
 /** a glass office building front at x = xf along z0..z1 (side as above), lobby windows with blank lease boards */
+const PANE = new THREE.MeshBasicMaterial({ color: "#d8e6ee", transparent: true, opacity: 0.16, depthWrite: false });
+const unlitPanel = (x: number, y: number, z: number, w: number, d: number) => box(x, y, z, d, 0.04, w);
 export const glassOffice = (b: Batch, xf: number, z0: number, z1: number, side: 1 | -1, h: number, leases = true) => {
   const zc = (z0 + z1) / 2, L = z1 - z0;
-  b.add(box(xf + side * 12, h / 2, zc, 24, h, L, 12), phMat("glass", 1, 1, "#ffffff"));
+  b.add(box(xf + side * 12, (h + 4.4) / 2, zc, 24, h - 4.4, L, 12), phMat("glass", 1, 1, "#ffffff"));
   b.add(box(xf + side * 12, h + 0.6, zc, 24.4, 1.2, L + 0.4), col("#8a9098"));
-  b.add(box(xf + side * 0.6, 2.2, zc, 1.2, 4.4, L), col("#2e3a4a"));                         // the recessed lobby
+  // the ground floor: an open-plan office behind the glass, 3.4 m deep, its desks all empty
+  b.add(box(xf + side * 3.5, 2.2, zc, 0.2, 4.4, L), col("#a8b0b8")); b.add(box(xf + side * 1.7, 0.03, zc, 3.4, 0.06, L), col("#6a7078"));
+  b.add(box(xf + side * 1.7, 4.3, zc, 3.4, 0.2, L), unlit("#c8ccd2", 0.95));
+  for (const ze of [z0 + 0.1, z1 - 0.1]) b.add(box(xf + side * 1.7, 2.2, ze, 3.4, 4.4, 0.2), col("#a8b0b8"));
+  for (let z = z0 + 1.6; z < z1 - 1; z += 2.4) {
+    b.add(box(xf + side * 2.2, 0.74, z, 0.8, 0.05, 1.5), col("#d8d4cc"));
+    for (const dz of [-0.68, 0.68]) b.add(box(xf + side * 2.2, 0.37, z + dz, 0.7, 0.72, 0.05), col("#8a8e94"));
+    b.add(box(xf + side * 1.55, 0.46, z, 0.46, 0.07, 0.46), col("#3a3c44")); b.add(box(xf + side * 1.36, 0.75, z, 0.07, 0.55, 0.44), col("#3a3c44")); // a pushed-back chair
+    b.add(cyl(0.025, 0.025, 0.42, 6).translate(xf + side * 1.55, 0.21, z), col("#2a2a30"));
+  }
+  for (let k = 0; k < 6; k++) b.add(unlitPanel(xf + side * 1.7, 4.18, z0 + 4 + k * (L - 8) / 5, 1.6, 0.6), unlit("#fff6e4", 1.25)); // ceiling lights
+  b.add(box(xf - side * 0.03, 2.2, zc, 0.02, 4.4, L), PANE);                                       // the glass (faint, writes no depth)
   b.add(box(xf - side * 0.05, 4.6, zc, 0.6, 0.5, L + 0.2), col("#c8ccd2"));
   for (let z = z0 + 3; z < z1 - 1; z += 3) b.add(box(xf + side * 0.02, 2.2, z, 0.12, 4.4, 0.12), col("#c8ccd2"));
   if (leases) for (let k = 0; k < 4; k++) { const z = z0 + 6 + k * (L - 12) / 3; b.add(box(xf - side * 0.06, 2.2, z, 0.04, 1.1, 1.6), col("#f4f2ec")); b.add(box(xf - side * 0.08, 2.5, z, 0.02, 0.18, 1.3), col("#c8302a")); }
