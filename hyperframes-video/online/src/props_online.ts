@@ -21,10 +21,10 @@ export const shopRow = (b: Batch, xf: number, z0: number, z1: number, side: 1 | 
   while (z < z1) {
     const w = 8 + 2 * hash(k, seed), i = k + seed * 31, br = BR[i % 6], h = 7.2 + 1.6 * hash(i, 2), xc = xf + side * 9, zc = z + w / 2;
     b.add(box(xc, h / 2, zc, 18, h, w - 0.1, 8), phMat("brickwin" as TexName, 1, 1, br));
-    b.add(box(xf + side * 0.15, h + 0.35, zc, 0.6, 0.7, w), col(shadeHex(br, 0.7)));                 // cornice
+    b.add(box(xf + side * 0.3, h + 0.35, zc, 0.6, 0.7, w), col(shadeHex(br, 0.7)));                  // cornice (flush: no sky slit under an overhang)
     b.add(box(xf - side * 0.04, 3.55, zc - 0.5, 0.12, 0.42, w - 2.2), col(shadeHex(AW[(i + 2) % 5], 0.85)));    // painted fascia (no lettering)
     const isVideo = video && zc > video[0] && zc < video[1];
-    b.add(box(xf - side * 0.02, 1.75, zc - 0.9, 0.06, 2.3, w - 3.4), isVideo ? litMat("shop" as TexName, 0.95) : col("#2e3a4c")); // display window
+    b.add(box(xf - side * 0.02, 1.75, zc - 0.9, 0.06, 2.3, w - 3.4), isVideo ? litMat("shop" as TexName, 0.95) : litMat(("store" + (i % 3)) as TexName, 0.8)); // display window: a lit interior
     b.add(box(xf - side * 0.03, 1.75, zc - 0.9, 0.1, 2.5, 0.12).translate(0, 0, -(w - 3.4) / 2), col("#e8e2d2"));
     b.add(box(xf - side * 0.03, 1.75, zc - 0.9, 0.1, 2.5, 0.12).translate(0, 0, (w - 3.4) / 2), col("#e8e2d2"));
     b.add(box(xf - side * 0.02, 1.15, zc + w / 2 - 1.1, 0.06, 2.3, 1.1), col("#4a3a2e"));             // door
@@ -166,7 +166,7 @@ export const windowLit = (b: Batch, M: THREE.Matrix4, w = 1.4, h = 1.2, curtain 
 };
 /** a wall case of small glass-fronted shelves, filled with laser pointers in rows (front -z, width w, height h) */
 export const pointerCase = (b: Batch, M: THREE.Matrix4, w: number, h: number, rows = 4) => {
-  const wood = col("#6a4a30"), back = col("#2e3a4a"), red = col("#c8302a"), steel = col("#9aa0a8"), P = ["#2a2a30", "#1e1e24", "#3a3a42", "#2a2e3a", "#34303a", "#1e1e24"];
+  const wood = col("#6a4a30"), back = col("#c8b48e"), red = col("#c8302a"), steel = col("#9aa0a8"), P = ["#2a2a30", "#1e1e24", "#3a3a42", "#2a2e3a", "#34303a", "#1e1e24"];
   b.add(box(0, h / 2, 0.12, w + 0.12, h + 0.12, 0.06), back, M);
   for (let r = 0; r <= rows; r++) b.add(box(0, (r * h) / rows, 0, w + 0.12, 0.05, 0.3), wood, M);
   for (const s of [-1, 1]) b.add(box((s * (w + 0.12)) / 2, h / 2, 0, 0.06, h + 0.04, 0.3), wood, M);
@@ -174,7 +174,7 @@ export const pointerCase = (b: Batch, M: THREE.Matrix4, w: number, h: number, ro
   const n = Math.floor(w / 0.42);
   for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
     const x = -w / 2 + 0.26 + k * 0.42, y = (r * h) / rows + 0.1, a = -0.12 + 0.24 * hash(k, r);
-    if (r === 2 && k === n - 2) { b.add(box(x, y + 0.05, 0.085, 0.36, 0.26, 0.01), unlit("#b8c4d0", 0.9), M); continue; } // the empty slot (a pale felt patch): where the new one goes
+    if (r === 2 && k === n - 2) { b.add(box(x, y, 0.085, 0.34, 0.07, 0.01), col("#4a3624"), M); continue; } // the empty slot (a pen-shaped recess in the felt): where the new one goes
     const c = Math.cos(a), sn = Math.sin(a);
     b.add(cyl(0.028, 0.028, 0.3, 8).rotateZ(Math.PI / 2 + a).translate(x, y, -0.02), col(P[(k + r * 2) % 6]), M);      // the pen-shaped body
     b.add(cyl(0.03, 0.03, 0.05, 8).rotateZ(Math.PI / 2 + a).translate(x + 0.15 * c, y + 0.15 * sn, -0.02), steel, M);  // its steel head

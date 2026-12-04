@@ -40,7 +40,7 @@ const MODEL_SRC = { hydrant, bench, desk, clipboard, crate, barrel, ladder, lamp
 /** procedural facade / frame textures drawn at init (no fetch): generic office windows, the Empire State facade (limestone
  *  piers, chrome-nickel steel mullion strips, aluminium spandrels), night versions with lit windows, the steel frame grid
  *  (alpha cut-out), a 1930 hoarding poster of the tower (a picture, no lettering) */
-const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin", "duskwin"] as const;
+const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin", "duskwin", "store0", "store1", "store2"] as const;
 export type TexName = keyof typeof TEX_SRC | (typeof PROC)[number];
 export type ModelName = keyof typeof MODEL_SRC;
 export const PH = { tex: {} as Record<TexName, THREE.Texture>, model: {} as Record<ModelName, THREE.Object3D>, env: null as THREE.DataTexture | null };
@@ -240,6 +240,29 @@ const shopTile = (g: CanvasRenderingContext2D) => {
   const C = ["#e8503a", "#3a7ad8", "#f2c43a", "#4aa05a", "#8a4ac8", "#f2f2f2", "#e87a2a"];
   for (let r = 0; r < 4; r++) { g.fillStyle = "#5a5048"; g.fillRect(0, 50 + r * 60, 256, 6); for (let k = 0; k < 14; k++) { g.fillStyle = C[(k * 3 + r * 5) % 7]; g.fillRect(6 + k * 18, 16 + r * 60, 13, 34); } }
 };
+/** lit shop interiors behind the display glass (no lettering): 0 clothes racks + two mannequins, 1 shelves of goods,
+ *  2 a diner counter with stools under pendant lamps; a faint diagonal reflection over each */
+const storeTile = (kind: number) => (g: CanvasRenderingContext2D) => {
+  const bg = [["#efe2cc", "#c8b294"], ["#e6e0d2", "#bdb4a2"], ["#f4dcae", "#d0a878"]][kind];
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = "rgba(90,70,50,0.35)"; g.fillRect(0, 214, 512, 42);                                    // the floor
+  const C = ["#d8503a", "#3a6ac8", "#e8b83a", "#4a9a5a", "#8a4ab8", "#f4f2ec", "#e8782a", "#2a8a8a"];
+  if (kind === 0) {
+    for (const [x0, x1] of [[150, 300], [330, 490]]) { g.fillStyle = "#6a5a4a"; g.fillRect(x0, 70, x1 - x0, 5); g.fillRect(x0 + 4, 70, 4, 150); g.fillRect(x1 - 8, 70, 4, 150);
+      for (let k = 0; k < 6; k++) { const x = x0 + 14 + k * ((x1 - x0 - 28) / 6); g.fillStyle = C[(k * 3 + x0) % 8]; g.beginPath(); g.moveTo(x, 78); g.lineTo(x + 20, 78); g.lineTo(x + 24, 150); g.lineTo(x - 4, 150); g.fill(); } }
+    for (const [x, c] of [[50, "#c8302a"], [100, "#2a4a8a"]] as [number, string][]) { g.fillStyle = "#3a3236"; g.beginPath(); g.ellipse(x, 62, 11, 13, 0, 0, 7); g.fill(); g.fillRect(x - 2, 72, 4, 10);
+      g.fillStyle = c; g.beginPath(); g.moveTo(x - 16, 84); g.lineTo(x + 16, 84); g.lineTo(x + 26, 190); g.lineTo(x - 26, 190); g.fill(); g.fillStyle = "#3a3236"; g.fillRect(x - 2, 190, 4, 26); g.fillRect(x - 14, 214, 28, 4); }
+  } else if (kind === 1) {
+    for (let r = 0; r < 3; r++) { const y = 82 + r * 58; g.fillStyle = "#7a6248"; g.fillRect(0, y, 512, 7);
+      for (let k = 0; k < 22; k++) { const w = 12 + (k * 7 + r * 3) % 12, h = 22 + (k * 5 + r) % 22, x = 6 + k * 23; g.fillStyle = C[(k * 5 + r * 3) % 8]; g.fillRect(x, y - h, w, h); } }
+  } else {
+    for (let k = 0; k < 4; k++) { const x = 70 + k * 120; g.fillStyle = "#3a3030"; g.fillRect(x - 1, 0, 2, 40); const gl = g.createRadialGradient(x, 50, 2, x, 50, 60); gl.addColorStop(0, "rgba(255,240,200,0.9)"); gl.addColorStop(1, "rgba(255,220,160,0)"); g.fillStyle = gl; g.fillRect(x - 60, 0, 120, 120); g.fillStyle = "#e8c050"; g.beginPath(); g.ellipse(x, 44, 16, 9, 0, Math.PI, 0); g.fill(); }
+    g.fillStyle = "#c83a32"; g.fillRect(0, 150, 512, 40); g.fillStyle = "#f2efe6"; g.fillRect(0, 142, 512, 10);   // the counter
+    for (let k = 0; k < 7; k++) { const x = 40 + k * 72; g.fillStyle = "#b8bcc4"; g.fillRect(x - 2, 196, 4, 20); g.fillStyle = "#c83a32"; g.beginPath(); g.ellipse(x, 194, 16, 6, 0, 0, 7); g.fill(); }
+    g.fillStyle = "#f2efe6"; g.beginPath(); g.ellipse(300, 132, 26, 6, 0, 0, 7); g.fill(); g.fillStyle = "#d89a4a"; g.beginPath(); g.ellipse(300, 126, 20, 8, 0, Math.PI, 0); g.fill(); // a pie on its stand
+  }
+  g.fillStyle = "rgba(255,255,255,0.13)"; g.beginPath(); g.moveTo(120, 0); g.lineTo(200, 0); g.lineTo(100, 256); g.lineTo(20, 256); g.fill(); // reflection
+};
 /** two-storey brick shopfront upper floor (tile 8 m): sash windows with white frames on brick (tint sets brick colour) */
 const brickwinTile = (g: CanvasRenderingContext2D) => {
   g.fillStyle = "#b8b8b8"; g.fillRect(0, 0, 256, 256);
@@ -255,6 +278,7 @@ const makeProc = () => {
   PH.tex.web = canvasTex(256, 192, webTile); PH.tex.dial = canvasTex(256, 192, dialTile); PH.tex.panel = canvasTex(256, 256, panelTile);
   PH.tex.bill0 = canvasTex(512, 256, billTile(0)); PH.tex.bill1 = canvasTex(512, 256, billTile(1)); PH.tex.bill2 = canvasTex(512, 256, billTile(2));
   PH.tex.board = canvasTex(512, 256, boardTile); PH.tex.shop = canvasTex(256, 256, shopTile); PH.tex.brickwin = canvasTex(256, 256, brickwinTile); PH.tex.duskwin = canvasTex(256, 256, duskwinTile);
+  for (let k = 0; k < 3; k++) PH.tex[("store" + k) as "store0"] = canvasTex(512, 256, storeTile(k));
 };
 export const loadAssets = async () => {
   makeProc();

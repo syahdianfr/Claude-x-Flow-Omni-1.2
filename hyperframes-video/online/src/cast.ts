@@ -239,7 +239,7 @@ const ARMFUL = {
 };
 const lug = (out: Stage, cam: CamInfo, it: Item, P: V3) => carry(out, cam, it.key, it.cw, it.ch, it.draw, P, it.up, it.w, it.h, it.near ?? 0.26, it.lat ?? 0);
 /** something held up at the ear (a phone receiver, a mobile): beside the head on the camera side */
-const atEar = (out: Stage, cam: CamInfo, key: string, cw: number, ch: number, draw: (p: Pen) => void, P: V3, w: number, h: number, lat = 0.2) => carry(out, cam, key, cw, ch, draw, P, 1.55, w, h, 0.14, lat);
+const atEar = (out: Stage, cam: CamInfo, key: string, cw: number, ch: number, draw: (p: Pen) => void, P: V3, w: number, h: number, lat = 0.2, up = 1.55, rot = 0) => carry(out, cam, key, cw, ch, draw, P, up, w, h, 0.14, lat, rot ? { rot } : {});
 /** where atEar puts its card (world) */
 const earPos = (cam: CamInfo, P: V3, lat: number, up = 1.55, near = 0.14): V3 => { const [cx, cz] = toCam(cam, P); return [P[0] + cx * near + cam.right.x * lat, P[1] + DY(P[0], P[2]) + up, P[2] + cz * near + cam.right.z * lat]; };
 /** a coiled phone cord sagging from a (the receiver) to b (the phone), drawn on one camera-facing card */
@@ -274,8 +274,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const pp: V3 = rel(MAIN, 10.75, 0, -6.1), o = casual90(4);
     stand(out, cam, W2(o, 14, "pay"), pp, { mode: "stand", expr: "smile", blink: B(14), prop: "phone" });
     out.places[out.places.length - 1].mirror = true; // the raised arm on the phone's side (screen-left)
-    atEar(out, cam, "recvL" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), pp, -0.17, 0.3, -0.25);
-    { const e = earPos(cam, pp, -0.25); cord(out, cam, [e[0], e[1] - 0.11, e[2]], [MAIN[0] + 9.95, 1.52, MAIN[2] - 5.85], 0.3); }
+    atEar(out, cam, "recvL" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), pp, -0.17, 0.3, -0.23, 1.4, 0.38); // earpiece at the ear, mouthpiece toward the chin
+    { const e = earPos(cam, pp, -0.19, 1.4); cord(out, cam, [e[0], e[1] - 0.1, e[2]], [MAIN[0] + 9.95, 1.52, MAIN[2] - 5.85], 0.3); }
     for (let k = 0; k < 4; k++) walker(out, cam, t, W2(k % 2 ? woman90(k + 2) : casual90(k + 5), 15 + k, "m90" + k), [MAIN[0] + (k % 2 ? -11.0 : -12.6), 0, P[2] - 8 - k * 7 + 1.1 * (t - T0) * (k % 2 ? -1 : 1)], [0, k % 2 ? -1 : 1], 1.1, true, { expr: "smile", blink: B(15 + k) }, 1, hh(k, 5));
   }
   // ---- 2: January 1993: students carry the new browser out of the lab on floppy disks, across the snowy quad ----
@@ -306,8 +306,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (!up) walker(out, cam, t, W2(o, 40, "mum"), P, d, 0.95, mv, { expr: e, blink: B(40) }, 1, hh(40, 3));
     else { // she turns to us with the receiver at her ear; its cord runs back to the wall phone
       stand(out, cam, W2(o, 40, "mum"), P, { mode: "stand", expr: e, blink: B(40), prop: "phone" });
-      atEar(out, cam, "recvR" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), P, 0.17, 0.3, 0.25);
-      const ea = earPos(cam, P, 0.25); cord(out, cam, [ea[0], ea[1] - 0.11, ea[2]], [KITCHEN[0] - 4.11, 1.4, KITCHEN[2] + 0.98], 0.4);
+      atEar(out, cam, "recvR" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), P, 0.17, 0.3, 0.23, 1.4, -0.38);
+      const ea = earPos(cam, P, 0.19, 1.4); cord(out, cam, [ea[0], ea[1] - 0.11, ea[2]], [KITCHEN[0] - 4.11, 1.4, KITCHEN[2] + 0.98], 0.4);
     }
   }
   // ---- 5: the mail carrier walks the street: a trial disc in every mailbox; a neighbour already has an armful ----
@@ -323,7 +323,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 6: 1995: traders hurry up the street; on the big board a line shoots up through the first day ----
   if (id === 6) {
-    const G: [number, number, Outfit, Expr][] = [[0, 0, suit90(1), "grin"], [0.9, 1.1, suit90(3), "shock"], [1.7, -1.1, woman90(3), "grin"], [2.4, -2.2, suit90(5), "laugh"]];
+    const G: [number, number, Outfit, Expr][] = [[0, 0, suit90(1), "grin"], [0.9, 1.1, suit90(3), "shock"], [1.7, -1.1, woman90(3), "grin"], [2.6, -1.8, suit90(5), "laugh"]];
     G.forEach(([b, sd, o, e], i) => {
       const Q = follow(P, d, b, sd);
       walker(out, cam, t, W2(o, 60 + i, "tr" + i), Q, d, 1.3, true, { expr: e, blink: B(60 + i) }, 1, hh(i, 8), i === 1 || i === 2);

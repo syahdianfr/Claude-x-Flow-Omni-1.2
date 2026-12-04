@@ -144,6 +144,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   }
   for (const [z, d] of [[50, 72], [-53, 74]]) bs.add(box(UX, 0.04, UZ + z, 600, 0.08, d, 4), phMat("grass", 1, 1, "#5e8a44")); // back gardens (no void behind the houses)
   for (const z of [26, -32]) bs.add(box(UX, 0.9, UZ + z, 600, 1.8, 0.08, 3), phMat("wood", 1, 1, "#8a6a48"));                   // back fences
+  for (const z of [28, -34]) bs.add(box(UX, 1.7, UZ + z, 600, 3.4, 1.4, 4), col("#46703a"));                                      // tall hedges behind them
   for (let k = 0; k < 50; k++) leafTree(bs, UX - 300 + k * 12 + hash(k, 5) * 6, UZ + 40 + hash(k, 6) * 20, 10 + 5 * hash(k, 7), k % 3 ? "#4a7a3a" : "#5a8a3e", k);
   bs.build(suburb);
   for (let k = 0; k < 4; k++) addCar(suburb, UX - 100 + k * 70, UZ + 1.2, 0, CARS[(k + 1) % 8], "x", 0, Math.PI / 2);
