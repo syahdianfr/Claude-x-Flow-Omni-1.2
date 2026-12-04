@@ -40,7 +40,7 @@ const MODEL_SRC = { hydrant, bench, desk, clipboard, crate, barrel, ladder, lamp
 /** procedural facade / frame textures drawn at init (no fetch): generic office windows, the Empire State facade (limestone
  *  piers, chrome-nickel steel mullion strips, aluminium spandrels), night versions with lit windows, the steel frame grid
  *  (alpha cut-out), a 1930 hoarding poster of the tower (a picture, no lettering) */
-const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names"] as const;
+const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin"] as const;
 export type TexName = keyof typeof TEX_SRC | (typeof PROC)[number];
 export type ModelName = keyof typeof MODEL_SRC;
 export const PH = { tex: {} as Record<TexName, THREE.Texture>, model: {} as Record<ModelName, THREE.Object3D>, env: null as THREE.DataTexture | null };
@@ -182,12 +182,67 @@ const namesTile = (g: CanvasRenderingContext2D) => {
   g.fillStyle = "#4a3e30"; g.fillRect(0, 0, 512, 128);
   for (let r = 0; r < 5; r++) for (let x = 6; x < 506;) { const w = 18 + hh(r * 97 + x, 2) * 46; g.fillStyle = "#2a2018"; g.fillRect(x, 14 + r * 22, w, 6); g.fillStyle = "#8a7a60"; g.fillRect(x, 20 + r * 22, w, 1); x += w + 14 + hh(x, r) * 10; }
 };
+/** a 1990s web page on a CRT, text-free (tile = one screen): grey page, a blue title band, picture blocks, grey bars
+ *  where the words would be, a scan-line sheen */
+const webTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#c8c8c8"; g.fillRect(0, 0, 256, 192);
+  g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, 256, 18); g.fillStyle = "#e8e8e8"; g.fillRect(6, 24, 244, 160);
+  g.fillStyle = "#3a6ad8"; g.fillRect(16, 32, 120, 14);
+  g.fillStyle = "#e0b040"; g.fillRect(16, 56, 70, 52); g.fillStyle = "#4aa05a"; g.fillRect(16, 84, 70, 24); g.fillStyle = "#f2e8a0"; g.beginPath(); g.arc(66, 70, 8, 0, Math.PI * 2); g.fill();
+  for (let r = 0; r < 6; r++) { g.fillStyle = r === 2 ? "#3a5ad8" : "#8a8a8a"; g.fillRect(96, 58 + r * 9, 140 - (r % 3) * 22, 4); }
+  for (let r = 0; r < 6; r++) { g.fillStyle = "#8a8a8a"; g.fillRect(16, 120 + r * 9, 220 - (r % 4) * 30, 4); }
+  g.fillStyle = "rgba(255,255,255,0.06)"; for (let y = 0; y < 192; y += 3) g.fillRect(0, y, 256, 1);
+};
+/** the screen while the modem dials: dark blue, one small grey dialog with two lights (no words) */
+const dialTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#18306a"; g.fillRect(0, 0, 256, 192);
+  g.fillStyle = "#c8c8c8"; g.fillRect(64, 64, 128, 64); g.fillStyle = "#1e3a8a"; g.fillRect(64, 64, 128, 12);
+  g.fillStyle = "#3ad84a"; g.beginPath(); g.arc(104, 104, 8, 0, Math.PI * 2); g.fill(); g.fillStyle = "#e0c03a"; g.beginPath(); g.arc(152, 104, 8, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.05)"; for (let y = 0; y < 192; y += 3) g.fillRect(0, y, 256, 1);
+};
+/** 1970s-90s wood panelling (tile 2.4 m): vertical grooved planks, warm brown grain (tint sets the colour) */
+const panelTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#c89a6a"; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 8; k++) { const x = k * 32;
+    for (let j = 0; j < 9; j++) { g.fillStyle = `rgba(90,52,24,${0.12 + 0.12 * hh(k * 9 + j, 1)})`; g.fillRect(x + 3 + hh(k, j) * 24, 0, 1 + hh(j, k) * 2, 256); }
+    g.fillStyle = "#6a4426"; g.fillRect(x, 0, 2, 256); }
+};
+/** billboards with no words: bold abstract pictures (a sunrise, a rocket swoosh, a big dot pattern) */
+const billTile = (k: number) => (g: CanvasRenderingContext2D) => {
+  const bg = ["#f2c43a", "#3a7ad8", "#e8503a"][k]; g.fillStyle = bg; g.fillRect(0, 0, 512, 256);
+  if (k === 0) { g.fillStyle = "#e8503a"; g.beginPath(); g.arc(256, 256, 150, Math.PI, 0); g.fill(); for (let r = 0; r < 9; r++) { g.save(); g.translate(256, 256); g.rotate(Math.PI + (r + 0.5) * Math.PI / 9); g.fillStyle = "#f8e8a0"; g.fillRect(170, -8, 70, 16); g.restore(); } }
+  if (k === 1) { g.strokeStyle = "#f2f2f2"; g.lineWidth = 26; g.beginPath(); g.moveTo(40, 220); g.quadraticCurveTo(220, 200, 420, 50); g.stroke(); g.fillStyle = "#f2c43a"; g.beginPath(); g.moveTo(470, 20); g.lineTo(380, 40); g.lineTo(440, 110); g.fill(); }
+  if (k === 2) { for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + j) % 2 ? "#f8f0e0" : "#2a2a3a"; g.beginPath(); g.arc(60 + i * 78, 60 + j * 70, 26, 0, Math.PI * 2); g.fill(); } }
+  g.strokeStyle = "#f8f8f8"; g.lineWidth = 10; g.strokeRect(5, 5, 502, 246);
+};
+/** the big board: a dark screen with a faint grid (the rising line is an effect card drawn over it) */
+const boardTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#0e1a22"; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = "rgba(80,140,120,0.35)"; g.lineWidth = 2;
+  for (let x = 0; x <= 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
+  for (let y = 0; y <= 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+};
+/** a shop display window: shelves of video-tape boxes in bright colours (no titles), a dark interior */
+const shopTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#2a2a34"; g.fillRect(0, 0, 256, 256);
+  const C = ["#e8503a", "#3a7ad8", "#f2c43a", "#4aa05a", "#8a4ac8", "#f2f2f2", "#e87a2a"];
+  for (let r = 0; r < 4; r++) { g.fillStyle = "#5a5048"; g.fillRect(0, 50 + r * 60, 256, 6); for (let k = 0; k < 14; k++) { g.fillStyle = C[(k * 3 + r * 5) % 7]; g.fillRect(6 + k * 18, 16 + r * 60, 13, 34); } }
+};
+/** two-storey brick shopfront upper floor (tile 8 m): sash windows with white frames on brick (tint sets brick colour) */
+const brickwinTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#b8b8b8"; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 8) { g.fillStyle = "rgba(60,60,60,0.25)"; g.fillRect(0, y, 256, 1); for (let x = (y / 8) % 2 ? 0 : 8; x < 256; x += 16) g.fillRect(x, y, 1, 8); }
+  for (let k = 0; k < 2; k++) { const x = 40 + k * 128; g.fillStyle = "#f2f0e8"; g.fillRect(x - 4, 60, 56, 104); g.fillStyle = "#2e3a4c"; g.fillRect(x, 64, 48, 46); g.fillRect(x, 114, 48, 46); g.fillStyle = "#e8e2d2"; g.fillRect(x - 8, 164, 64, 8); }
+};
 const makeProc = () => {
   PH.tex.win = canvasTex(512, 512, winTile(false)); PH.tex.winlit = canvasTex(512, 512, winTile(true));
   PH.tex.esb = canvasTex(512, 512, esbTile(false)); PH.tex.esblit = canvasTex(512, 512, esbTile(true));
   PH.tex.girder = canvasTex(256, 256, girderTile); PH.tex.poster = canvasTex(512, 512, posterTile); PH.tex.deco = canvasTex(256, 256, decoTile);
   PH.tex.wtc = canvasTex(512, 512, wtcTile); PH.tex.glass = canvasTex(256, 256, glassTile); PH.tex.tv = canvasTex(256, 256, tvTile); PH.tex.clap = canvasTex(256, 256, clapTile);
   PH.tex.falls = canvasTex(256, 256, fallsTile); PH.tex.modern = canvasTex(512, 512, modernTile); PH.tex.names = canvasTex(512, 128, namesTile);
+  PH.tex.web = canvasTex(256, 192, webTile); PH.tex.dial = canvasTex(256, 192, dialTile); PH.tex.panel = canvasTex(256, 256, panelTile);
+  PH.tex.bill0 = canvasTex(512, 256, billTile(0)); PH.tex.bill1 = canvasTex(512, 256, billTile(1)); PH.tex.bill2 = canvasTex(512, 256, billTile(2));
+  PH.tex.board = canvasTex(512, 256, boardTile); PH.tex.shop = canvasTex(256, 256, shopTile); PH.tex.brickwin = canvasTex(256, 256, brickwinTile);
 };
 export const loadAssets = async () => {
   makeProc();

@@ -15,4 +15,59 @@ gen_text 0 In nineteen ninety, almost nobody in America had ever been online.
 
 
 Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:48<00:00, 168.16s/it]100%|██████████| 1/1 [02:48<00:00, 168.16s/it]
+0 3.77 s In nineteen ninety, almost nobody in America had ever been o
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In nineteen ninety-three, students at the University of Illinois released Mosaic, a web browser anyone could use, for free.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:29<00:00, 209.47s/it]100%|██████████| 1/1 [03:29<00:00, 209.47s/it]
+1 7.02 s In nineteen ninety-three, students at the University of Illi
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 To get online, you plugged your computer into the phone line and waited for this.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:58<00:00, 178.52s/it]100%|██████████| 1/1 [02:58<00:00, 178.52s/it]
+2 4.62 s To get online, you plugged your computer into the phone line
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 And while you were online, nobody could call your house.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:26<00:00, 146.53s/it]100%|██████████| 1/1 [02:26<00:00, 146.53s/it]
+3 3.19 s And while you were online, nobody could call your house.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 America Online mailed out so many free trial discs that at one point, half of all the C-Ds made on Earth carried its name.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:39<00:00, 219.42s/it]100%|██████████| 1/1 [03:39<00:00, 219.42s/it]
+4 6.97 s America Online mailed out so many free trial discs that at o
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In nineteen ninety-five, Net-scape, a company just sixteen months old, sold its shares to the public and ended the first day worth nearly three billion dollars.
+
+
+Generating audio in 1 batches...
   0%|          | 0/1 [00:00<?, ?it/s]

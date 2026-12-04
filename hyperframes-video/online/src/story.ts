@@ -1,9 +1,8 @@
-// "The Day New York Walked Home": places, shots, walkers and lens, timed to the cloned VO
-// (shorts/wtc/voice/words.json, 1.3x). User direction: ~90 % of screen time is a FULL SHOT of someone WALKING with
-// the camera moving; both impacts are shown, from the ground, at a distance, with walkers in the foreground. Every
-// walking shot has a lead walker path (WALKS: start, heading, speed); the cast (cast.ts) and the camera
-// (compositions/world.html, via NUS.walkAt) both read it. Shot starts are (sentence, offset s) or (sentence, word) and
-// resolve from assets/data/sentences.json (voice/assemble.py).
+// "The Decade America Logged On": places, shots, walkers and lens, timed to the cloned VO
+// (shorts/online/voice/words.json, 1.3x). User direction: ~90 % of screen time is a FULL SHOT of someone WALKING with
+// the camera moving. Every walking shot has a lead walker path (WALKS: start, heading, speed); the cast (cast.ts) and
+// the camera (compositions/world.html, via NUS.walkAt) both read it. Shot starts are (sentence, offset s) or
+// (sentence, word) and resolve from assets/data/sentences.json (voice/assemble.py).
 import SENT from "../assets/data/sentences.json";
 import TOKS from "../assets/data/words_script.json";
 export const FPS = 30;
@@ -29,52 +28,41 @@ export const wt = (i: number, word: string, n = 0) => {
 export const TOTAL = Math.ceil((ST[ST.length - 1].e + 1.2) * FPS);
 
 // ---------------- places (far apart in one scene; each set is only shown in its own shots) ----------------
-// Manhattan axes: avenues run along z (north = +z), streets along x, WEST = +x (looking north, +x is screen-left).
-export const PLAZA: V3 = [0, 0, 0];           // 1973-74: the WTC plaza, the towers just finished
-export const STREET: V3 = [3000, 0, 0];       // 2001: a downtown avenue running south to the towers
-export const HARBOR: V3 = [6000, 4, 0];       // the Brooklyn waterfront promenade across the river (walk level 4 m)
-export const TVSHOP: V3 = [9000, 0, 0];       // a Midtown street: a store window of televisions
-export const STAIR: V3 = [0, 60, 3000];       // an office stairwell inside the tower (top landing at 60 m)
-export const FIREH: V3 = [3000, 0, 3000];     // a firehouse apparatus bay
-export const BRIDGE: V3 = [6000, 15, 3000];   // the promenade of a suspension bridge to Brooklyn (15 m over the water)
-export const PIER: V3 = [9000, 2, 3000];      // a Lower Manhattan pier: ferries and tugs
-export const AIRF: V3 = [0, 0, 6000];         // Gander airfield: rows of parked airliners
-export const GANDER: V3 = [3000, 0, 6000];    // a street in Gander
-export const YARD: V3 = [6000, 0, 6000];      // the debris yard, October 2001
-export const MEM: V3 = [9000, 0, 6000];       // the Memorial plaza and One World Trade Center
+// Axes: north = +z, WEST = +x (looking north, +x is screen-left; looking south, +x is screen-right).
+export const MAIN: V3 = [0, 0, 0];            // a small-town Main Street: 1990 (payphone, newspaper boxes) and today
+export const CAMPUS: V3 = [3000, 0, 0];       // a snowy university quad, January 1993: the computing lab's hall
+export const HOUSE: V3 = [6000, 0, 0];        // a 1990s house: the den with the family computer (rooms below)
+export const KITCHEN: V3 = [6000, 0, 40];     //   its kitchen with the wall phone
+export const COLLECT: V3 = [6000, 0, 80];     //   a collector's room: a wall case of broken laser pointers
+export const SUBURB: V3 = [9000, 0, 0];       // a suburban street of mailboxes (day; dusk with screens in the windows)
+export const WALLST: V3 = [0, 0, 3000];       // a financial-district street: a columned exchange, a big board
+export const GARNW: V3 = [3000, 0, 3000];     // a house with a garage near Seattle, evergreens, overcast
+export const GARCA: V3 = [6000, 0, 3000];     // a house with a garage in Menlo Park, palms, sun
+export const SF: V3 = [9000, 0, 3000];        // a San Francisco street, 1999-2000: warehouses, billboards, a glass office
 export const rel = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
-/** the WTC site centre in each set that shows it (North Tower at +36, +66; South Tower at -36, -66) */
-export const WTC_AT: Record<string, V3> = {
-  plaza: rel(PLAZA, 0, 0, -170), street: rel(STREET, -10, 0, -1500), harbor: rel(HARBOR, 1500, -4, -420), bridge: rel(BRIDGE, -350, -15, -1700), pier: rel(PIER, -1500, -2, -280),
-};
-export const NT_OFF: V3 = [36, 0, 66], ST_OFF: V3 = [-36, 0, -66];
-export const ONE_AT: V3 = rel(MEM, -60, 0, 420); // One WTC beside the Memorial
-export const POOL_AT: V3 = rel(MEM, 0, 0, -40);
-export const A = { PLAZA, STREET, HARBOR, TVSHOP, STAIR, FIREH, BRIDGE, PIER, AIRF, GANDER, YARD, MEM, WTC_AT, ONE_AT, POOL_AT };
+export const A = { MAIN, CAMPUS, HOUSE, KITCHEN, COLLECT, SUBURB, WALLST, GARNW, GARCA, SF };
 
 // ---------------- shots ----------------
 export type Light = "day" | "golden" | "dawn" | "night" | "map" | "interior" | "grey" | "snow" | "moon";
-export type SetName = "plaza" | "street" | "harbor" | "tvshop" | "stair" | "fireh" | "bridge" | "pier" | "airf" | "gander" | "yard" | "mem";
+export type SetName = "main" | "campus" | "house" | "suburb" | "wallst" | "garnw" | "garca" | "sf";
 export type ShotDef = { id: number; a: number; b: number; light: Light; set: SetName; sunAz?: number; sunEl?: number; fogNear?: number; fogFar?: number; era?: string; earth?: [number, number]; earthSize?: number };
 type At = number | string; // seconds after the sentence's first word, or a word of that sentence ("word" or "word#n")
 const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
-  [0, -0.1, "day", "plaza", { sunAz: 140, sunEl: 40, fogNear: 500, fogFar: 4200 }],      // 1 1973: the towers open
-  [1, -0.1, "day", "plaza", { sunAz: 150, sunEl: 44, fogNear: 600, fogFar: 4600 }],      // 2 1974: the wire-walker
-  [2, -0.1, "day", "street", { sunAz: 125, sunEl: 34, fogNear: 700, fogFar: 5200 }],     // 3 a clear morning; a jet overhead
-  [3, -0.1, "day", "street", { sunAz: 125, sunEl: 34, fogNear: 700, fogFar: 5200 }],     // 4 8:46: the North Tower
-  [4, -0.1, "day", "harbor", { sunAz: 205, sunEl: 34, fogNear: 900, fogFar: 6000 }],     // 5 9:03: the South Tower, from Brooklyn
-  [5, -0.1, "day", "tvshop", { sunAz: 140, sunEl: 36, fogNear: 300, fogFar: 2600 }],     // 6 the Pentagon, Flight 93: a store window of televisions
-  [6, -0.1, "interior", "stair", { sunAz: 150 }],                                        // 7 down the stairs
-  [7, -0.1, "interior", "stair", { sunAz: 150 }],                                        // 8 firefighters going up
-  [8, -0.1, "grey", "street", { sunAz: 125, fogNear: 120, fogFar: 1500 }],               // 9 10:28: both towers down, the cloud
-  [9, -0.1, "interior", "fireh", { sunAz: 150 }],                                        // 10 2,977; 343 firefighters
-  [10, -0.1, "day", "bridge", { sunAz: 200, sunEl: 30, fogNear: 600, fogFar: 5200 }],    // 11 walking home across the bridges
-  [11, -0.1, "day", "pier", { sunAz: 210, sunEl: 28, fogNear: 600, fogFar: 5200 }],      // 12 the boatlift
-  [12, -0.1, "day", "airf", { sunAz: 150, sunEl: 26, fogNear: 600, fogFar: 4800 }],      // 13 every plane had to land
-  [13, -0.1, "golden", "gander", { sunAz: 110, sunEl: 14, fogNear: 300, fogFar: 3000 }], // 14 Gander
-  [14, -0.1, "grey", "yard", { sunAz: 140, fogNear: 60, fogFar: 700 }],                  // 15 the pear tree in the rubble
-  [15, -0.1, "day", "mem", { sunAz: 145, sunEl: 40, fogNear: 600, fogFar: 4600 }],       // 16 the Memorial pools
-  [16, -0.1, "day", "mem", { sunAz: 145, sunEl: 40, fogNear: 600, fogFar: 5200 }],       // 17 One World Trade Center
+  [0, -0.1, "day", "main", { sunAz: 140, sunEl: 40, fogNear: 200, fogFar: 1600 }],      // 1 1990: Main Street, a payphone; nobody online
+  [1, -0.1, "snow", "campus", { sunAz: 150, sunEl: 26, fogNear: 120, fogFar: 1200 }],   // 2 1993: students carry Mosaic out on floppies
+  [2, -0.1, "interior", "house", { sunAz: 150 }],                                        // 3 the den: plug into the phone line; the screech
+  [3, -0.1, "interior", "house", { sunAz: 150 }],                                        // 4 the kitchen: Mum picks up the phone
+  [4, -0.1, "day", "suburb", { sunAz: 135, sunEl: 38, fogNear: 200, fogFar: 1600 }],     // 5 AOL discs in every mailbox
+  [5, -0.1, "day", "wallst", { sunAz: 160, sunEl: 50, fogNear: 200, fogFar: 1500 }],     // 6 1995: Netscape's first day on the board
+  [6, -0.1, "grey", "garnw", { sunAz: 140, fogNear: 60, fogFar: 700 }],                  // 7 a garage near Seattle: books by mail
+  [7, -0.1, "day", "suburb", { sunAz: 215, sunEl: 34, fogNear: 200, fogFar: 1600 }],     // 8 eBay: a parcel from the mailbox
+  [8, -0.1, "interior", "house", { sunAz: 150 }],                                        // 9 the wall case of broken laser pointers
+  [9, -0.1, "day", "garca", { sunAz: 130, sunEl: 44, fogNear: 200, fogFar: 1600 }],      // 10 1998: a garage in Menlo Park
+  [10, -0.1, "day", "sf", { sunAz: 145, sunEl: 42, fogNear: 200, fogFar: 1600 }],        // 11 1999: money pours in
+  [11, -0.1, "day", "sf", { sunAz: 145, sunEl: 42, fogNear: 200, fogFar: 1600 }],        // 12 March 2000: the bubble bursts
+  [12, -0.1, "grey", "sf", { sunAz: 140, fogNear: 80, fogFar: 900 }],                    // 13 boxes out of the offices
+  [13, -0.1, "golden", "suburb", { sunAz: 20, sunEl: 7, fogNear: 120, fogFar: 1200 }],   // 14 dusk: screens glowing in every window
+  [14, -0.1, "day", "main", { sunAz: 140, sunEl: 40, fogNear: 200, fogFar: 1600 }],      // 15 today: Main Street, a phone in every hand
 ];
 const startOf = (sent: number, at: At) => {
   if (typeof at === "number") return ST[sent].s + at;
@@ -86,8 +74,8 @@ export const SHOTS: ShotDef[] = PLAN.map(([s, at, light, set, extra], i) => {
   const nx = PLAN[i + 1], b = nx ? W(startOf(nx[0], nx[1])) : TOTAL;
   return { id: i + 1, a, b, light, set, ...(extra ?? {}) };
 });
-/** crossfades (frames) at place / time changes (none into the impacts: hard cuts) */
-export const XFADE: Record<number, number> = { 3: 14, 6: 10, 7: 10, 9: 12, 10: 12, 11: 12, 12: 12, 13: 12, 14: 12, 15: 12, 16: 16 };
+/** crossfades (frames) at place / time changes (hard cuts into the kitchen and onto the bubble) */
+export const XFADE: Record<number, number> = { 2: 12, 3: 12, 5: 12, 6: 12, 7: 12, 8: 10, 9: 10, 10: 12, 11: 12, 13: 12, 14: 14, 15: 16 };
 export const FLASHES: number[] = [];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
@@ -101,45 +89,41 @@ export const shotSpan = (id: number): [number, number] => {
   const s = SHOTS[id - 1], x0 = XFADE[id] ?? 0, x1 = id < SHOTS.length ? XFADE[id + 1] ?? 0 : 0;
   return [s.a - x0 / 2, s.b + x1 / 2];
 };
+/** a word's onset, or a fallback (placeholder timings before the VO is aligned) */
+const wtOr = (i: number, word: string, fb: number) => { try { return wt(i, word); } catch { return ST[i].s + fb; } };
 
-// ---------------- the two impacts ----------------
-/** AA11 into the North Tower's north face (floors 93-99, ~355 m), flying south at 200 m/s, at the word "crashed" */
-export const T_IMPACT1 = wt(3, "crashed") + 0.15;
-/** UA175 into the South Tower's south face (floors 77-85, ~300 m), from the south-southwest at 260 m/s, banked left, at "hit" */
-export const T_IMPACT2 = wt(4, "hit") + 0.12;
-export type Flight = { hit: V3; dir: V3; v: number; climb: number; roll: number; tI: number };
-const nrm = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
-/** a flight in a set's coordinates (the WTC site centre wtc) */
-export const flight1 = (wtc: V3): Flight => ({ hit: [wtc[0] + NT_OFF[0], 355, wtc[2] + NT_OFF[2] + 31.7], dir: nrm([0.04, 0, -1]), v: 200, climb: 0.05, roll: 0.05, tI: T_IMPACT1 });
-export const flight2 = (wtc: V3): Flight => ({ hit: [wtc[0] + ST_OFF[0], 300, wtc[2] + ST_OFF[2] - 31.7], dir: nrm([0.32, 0, 1]), v: 260, climb: 0.04, roll: -0.65, tI: T_IMPACT2 });
-/** where the plane is at t (before impact; descending gently along the path), and its heading yaw */
-export const planeAt = (f: Flight, t: number): V3 => {
-  const d = f.v * (f.tI - t);
-  return [f.hit[0] - f.dir[0] * d, f.hit[1] + f.climb * d, f.hit[2] - f.dir[2] * d];
-};
+// ---------------- story beats ----------------
+/** the modem handshake: after "...and waited for this." until the next sentence */
+export const T_SCREECH = ST[2].e + 0.12, T_SCREECH_END = ST[3].s - 0.15;
+/** the browser page comes up on the den's screen when the handshake ends */
+export const T_CONNECT = T_SCREECH_END - 0.25;
+/** Mum lifts the receiver of the kitchen phone */
+export const T_PICKUP = wtOr(3, "nobody", 1.2) - 0.3;
+/** the big board's line climbs from "sold" to "billion" */
+export const T_BOARD0 = wtOr(5, "sold", 3.4), T_BOARD1 = wtOr(5, "billion", 7.2) + 0.4;
+/** the bubble over the street pops on "burst" */
+export const T_POP = wtOr(11, "burst", 2.2) + 0.05;
 
 // ---------------- walkers ----------------
 /** lead walker of a shot: position at the shot's first frame (span start), heading (radians, 0 = +z, PI/2 = +x), speed m/s */
 export type Walk = { p0: V3; yaw: number; v: number; stop?: number; pace?: number; delay?: number; lope?: boolean };
 const D = Math.PI / 180;
 export const WALKS: Record<number, Walk> = {
-  1: { p0: rel(PLAZA, -12, 0, 400), yaw: 0, v: 1.2 },                 // office workers cross the plaza, away from the towers toward us
-  2: { p0: rel(PLAZA, -560, 0, -171.9), yaw: 0, v: 1.0, stop: 3.4 },  // passers-by cross a street east of the site, stop and look up at the wire
-  3: { p0: rel(STREET, -13.5, 0, 0), yaw: 0, v: 1.25 },                // a commuter with a coffee walks north, the towers behind him
-  4: { p0: rel(STREET, -9, 0, 380), yaw: 90 * D, v: 1.15, stop: 1.15 * (T_IMPACT1 + 0.5 - shotSpan(4)[0] / FPS) }, // three walkers cross the avenue; they stop at the impact
-  5: { p0: rel(HARBOR, -1, 0, 6), yaw: 180 * D, v: 1.0, stop: 1.0 * (T_IMPACT2 + 0.4 - shotSpan(5)[0] / FPS) },   // two walkers along the Brooklyn promenade stop at the railing
-  6: { p0: rel(TVSHOP, -2.1, 0, -1.8), yaw: 90 * D, v: 1.05, stop: 1.1 },// passers-by walk past the store window and stop
-  7: { p0: rel(STAIR, 0.45, 0, 0.6), yaw: 0, v: 0.62 },                // office workers walk down the stairs toward us
-  8: { p0: rel(STAIR, -0.55, 0, 7.6), yaw: 180 * D, v: 0.55 },         // firefighters climb toward us
-  9: { p0: rel(STREET, -13.5, 0, 160), yaw: 0, v: 1.2 },               // people walk away from the cloud toward us
-  10: { p0: rel(FIREH, -4.4, 0, 15), yaw: 180 * D, v: 0.6 },              // a firefighter walks slowly along the rack of helmets
-  11: { p0: rel(BRIDGE, 0.3, 0, 40), yaw: 0, v: 1.15 },                // the crowd walks across the bridge toward Brooklyn
-  12: { p0: rel(PIER, 14, 0, 1.2), yaw: 105 * D, v: 1.15 },                // people walk out along the pier to the ferry
-  13: { p0: rel(AIRF, 2, 0, 14), yaw: 0, v: 1.1 },                     // passengers walk across the apron from their plane
-  14: { p0: rel(GANDER, -6, 0, 0.6), yaw: 90 * D, v: 1.0 },            // townspeople walk passengers home
-  15: { p0: rel(YARD, -5, 0, 0), yaw: 90 * D, v: 0.75 },               // two workers push the tree on a cart
-  16: { p0: rel(MEM, -10, 0, -6.8), yaw: 90 * D, v: 0.9 },       // visitors walk the parapet of the pool
-  17: { p0: rel(MEM, -6, 0, 8), yaw: 180 * D, v: 0.95 },              // visitors walk off the plaza; the camera rises to the tower
+  1: { p0: rel(MAIN, 11.4, 0, -4), yaw: 0, v: 1.2 },                   // townspeople walk up the pavement past the payphone, toward us
+  2: { p0: rel(CAMPUS, 0.3, 0, -34), yaw: 0, v: 1.1 },                 // students walk away from the lab across the snowy quad, toward us
+  3: { p0: rel(HOUSE, -3.3, 0, 0.6), yaw: 90 * D, v: 1.0, stop: 5.7 },  // a teenager walks across the den to the computer (screen-left)
+  4: { p0: rel(KITCHEN, 3.1, 0, 0.6), yaw: -90 * D, v: 0.95, stop: 5.5 },// Mum walks across the kitchen to the wall phone (screen-right)
+  5: { p0: rel(SUBURB, -66, 0, 4.1), yaw: 90 * D, v: 1.0 },             // the mail carrier walks along the pavement past the mailboxes (screen-left)
+  6: { p0: rel(WALLST, 1.4, 0, -10), yaw: 0, v: 1.3 },                  // traders hurry up the street toward us, the board behind them
+  7: { p0: rel(GARNW, -1.2, 0, 2.5), yaw: 180 * D, v: 0.9 },             // he carries parcels out of the garage toward us, to the car
+  8: { p0: rel(SUBURB, 22, 0, 1.6), yaw: 0, v: 0.95 },                  // a man walks back up his path from the mailbox with a parcel
+  9: { p0: rel(COLLECT, -3.0, 0, 1.3), yaw: 90 * D, v: 0.8, stop: 2.8 }, // the buyer walks along his wall case and adds one (screen-left)
+  10: { p0: rel(GARCA, -9, 0, -5.2), yaw: 90 * D, v: 1.0 },              // two students carry computers up the drive to the garage (screen-left)
+  11: { p0: rel(SF, 10.4, 0, -12), yaw: 0, v: 1.1 },                    // young workers stroll toward us as banknotes rain down
+  12: { p0: rel(SF, 10.4, 0, 70), yaw: 0, v: 1.0, stop: 1.0 * (T_POP + 0.25 - shotSpan(12)[0] / FPS) }, // they stop when the bubble pops
+  13: { p0: rel(SF, 10.2, 0, 188), yaw: 0, v: 0.9 },                    // office workers walk out with their boxes, past empty windows
+  14: { p0: rel(SUBURB, 84, 0, 4.1), yaw: -90 * D, v: 0.9 },            // a couple walks home at dusk past the glowing windows (screen-right)
+  15: { p0: rel(MAIN, 11.4, 0, -4), yaw: 0, v: 1.15 },                  // the same street today: everyone walks with a phone; we rise
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */
@@ -156,14 +140,8 @@ export const walkSense = (id: number, t: number) => {
   if (w.pace) return ((d % (2 * w.pace)) + 2 * w.pace) % (2 * w.pace) < w.pace ? 1 : -1;
   return w.stop !== undefined && d >= w.stop ? 0 : 1;
 };
-/** the stairwell: one long flight going down along +z from the top landing (z = STAIR + 0) */
-export const STAIR_N = 34, STAIR_H = 0.18, STAIR_D = 0.28;
-export const stairY = (z: number) => STAIR[1] - Math.max(0, Math.min(STAIR_N, (z - STAIR[2]) / STAIR_D)) * STAIR_H;
 /** ground height under a walker */
-export const groundAt = (id: number, x: number, z: number, y0: number) => {
-  if (id === 7 || id === 8) return stairY(z);
-  return y0;
-};
+export const groundAt = (_id: number, _x: number, _z: number, y0: number) => y0;
 /** times (s) where a walker's motion changes, from span start to span end: the camera keys its tracking glides here */
 export const walkKeys = (id: number): number[] => {
   const w = WALKS[id], [fa, fb] = shotSpan(id), t0 = fa / FPS, t1 = fb / FPS, ks = [t0];
@@ -184,5 +162,5 @@ export const walkAt = (id: number, t: number): V3 => {
 };
 
 // ---------------- lens ----------------
-const DOF_BY_SHOT: Record<number, number> = { 1: 4, 2: 2, 3: 4, 4: 3, 5: 3, 6: 6, 7: 6, 8: 6, 9: 4, 10: 6, 11: 4, 12: 4, 13: 4, 14: 5, 15: 5, 16: 4, 17: 3 };
+const DOF_BY_SHOT: Record<number, number> = { 1: 4, 2: 4, 3: 6, 4: 6, 5: 4, 6: 4, 7: 5, 8: 4, 9: 6, 10: 4, 11: 4, 12: 3, 13: 4, 14: 4, 15: 3 };
 export const dofAt = (id: number, _f: number) => DOF_BY_SHOT[id] ?? 0;

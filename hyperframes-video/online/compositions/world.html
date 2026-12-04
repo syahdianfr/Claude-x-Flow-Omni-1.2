@@ -15,11 +15,11 @@
     </div>
   </div>
   <script>
-    // ===== The camera of "The Day New York Walked Home", directed in HyperFrames =====
+    // ===== The camera of "The Decade America Logged On", directed in HyperFrames =====
     // One GSAP timeline per shot (nested in this scene's timeline at the shot's first frame, crossfades included).
     // Each shot animates its own camera proxy: pos / look / fov / roll keys (glides are smootherstep-like eases,
     // cuts are sets), a linear push-in k1 so no hold is ever static, punch-ins k2 on key words and impact kicks.
-    // Times are VO seconds (shorts/wtc/voice/words.json at 1.3x). The three.js world draws whatever the
+    // Times are VO seconds (shorts/online/voice/words.json at 1.3x). The three.js world draws whatever the
     // timeline says in the hf-seek listener (assets/js/world.js, built from src/). Key times come from NUS.sw (VO word onsets).
     const N = window.NUS, A = N.A, F = N.FPS;
     const R = (o, x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
@@ -86,42 +86,37 @@
       const [fa, fb] = N.shotSpan(id), t0 = fa / F, dur = (fb - fa) / F;
       shot(id, [{ t: t0, pos: a[0], look: a[1], fov, roll }, { t: t0, dur, ease, pos: b[0], look: b[1] }], push);
     }
-    // 1 1973: office workers walk up the street toward us, the new towers rising over the low blocks behind them
-    track(1, [0.5, 1.15, 7.5], [0.3, 4.6, -6.0], 54, 0.02, [0.4, 1.15, 7.0], [0.3, 4.8, -6.0]);
-    // 2 1974: from a street east of the site, looking west: the towers side by side; passers-by cross (screen-right), stop and look up at the wire
-    track(2, [-7.5, 0.7, -1.2], [6.0, 4.4, -1.2], 56, -0.02, [-7.0, 0.7, -1.4], [6.0, 4.6, -1.4]);
-    // 3 a clear morning: the commuter walks toward us; the jet passes over from behind the camera toward the towers
-    track(3, [-1.2, 1.1, 7.5], [-0.4, 5.5, -6.0], 58, 0.01, [-1.0, 1.0, 7.0], [-0.3, 5.5, -6.0]);
-    // 4 8:46: across the crosswalk (screen-right), the towers far down the avenue; the walkers stop at the impact
-    track(4, [-0.5, 1.0, 11.0], [1.0, 2.6, -10.0], 40, -0.02, [-0.3, 1.0, 10.2], [1.0, 2.6, -10.0]);
-    // 5 9:03, Brooklyn: the walkers stop at the railing, the North Tower burning across the river; the jet from screen-left
-    track(5, [-4.5, 1.3, 2.6], [4.56, 2.35, -1.63], 50, 0.02, [-4.3, 1.3, 2.4], [4.56, 2.35, -1.63]);
-    // 6 the store window of televisions from a 3/4 angle: passers-by walk toward us along it, stop and turn to the screens
-    track(6, [3.4, 1.45, -3.4], [-1.6, 1.5, 1.2], 50, -0.02, [3.1, 1.45, -3.1], [-1.6, 1.5, 1.2]);
-    // 7 down the stairs: from a few steps below, looking up the flight at the line coming down
-    track(7, [-0.75, 0.1, 3.0], [0.2, 1.6, -4.0], 56, 0.02, [-0.6, 0.15, 2.7], [0.2, 1.6, -4.0]);
-    // 8 the firefighters climb toward us, the office workers going down beside them
-    track(8, [-0.15, 3.0, -3.6], [0.3, 0.2, 2.0], 56, 0.02, [-0.1, 2.9, -3.3], [0.3, 0.2, 2.0]);
-    // 9 10:28: grey with dust, people walk toward us, the cloud filling the avenue behind them
-    track(9, [0.6, 1.2, 8.0], [0.4, 3.5, -6.0], 52, -0.02, [0.5, 1.2, 7.4], [0.4, 3.7, -6.0]);
-    // 10 the firehouse: a firefighter walks slowly toward us past the rack of helmets (screen-right)
-    track(10, [1.6, 1.3, -4.0], [-1.6, 1.4, 2.5], 50, 0.02, [1.5, 1.3, -3.6], [-1.6, 1.4, 2.5]);
-    // 11 across the bridge toward us, the bridge tower behind, the plume over Lower Manhattan (screen-left)
-    track(11, [-0.6, 1.5, 7.5], [-1.5, 3.6, -6.0], 50, -0.02, [-0.5, 1.5, 7.0], [-1.5, 3.8, -6.0]);
-    // 12 from behind and above, along the pier: people walk out toward the ferry's gangway, the harbour beyond
-    track(12, [-9.0, 4.2, 4.4], [12.0, 1.0, -2.6], 54, 0.02, [-8.6, 4.1, 4.2], [12.0, 1.0, -2.6]);
-    // 13 Gander airfield: passengers walk toward us across the apron, the parked airliners behind
-    track(13, [-1.0, 1.3, 8.0], [0.5, 2.0, -8.0], 46, -0.02, [-0.8, 1.3, 7.4], [0.5, 2.1, -8.0]);
-    // 14 Gander: townspeople walk the passengers home (screen-left), from across the road, the houses behind
-    track(14, [3.2, 1.5, -7.0], [-1.39, 1.4, -0.45], 50, 0.02, [3.0, 1.5, -6.6], [-1.39, 1.4, -0.45]);
-    // 15 the yard: two workers push the pear tree out on a cart (screen-left), the rubble behind
-    track(15, [2.2, 1.5, -6.5], [0.3, 1.2, 1.0], 50, -0.02, [2.0, 1.5, -6.1], [0.3, 1.2, 1.0]);
-    // 16 the Memorial: visitors walk the parapet (screen-right), seen from above; the falls and the Survivor Tree across the pool
-    track(16, [-1.6, 3.4, 9.5], [-2.0, 0.2, -6.0], 52, 0.02, [-1.4, 3.3, 9.0], [-2.0, 0.2, -6.0]);
-    // 17 visitors walk toward us off the plaza; the camera pulls back and rises to One World Trade Center
-    { const O = A.ONE_AT, w0 = N.walkAt(17, N.shotSpan(17)[1] / F);
-      const ease = (u) => { const x = Math.min(1, Math.max(0, (u - 0.4) / 0.6)); return x * x * (3 - 2 * x); }; // walk with them first, then rise
-      track(17, [0.8, 1.3, -7.0], [-0.5, 3.0, 6.0], 54, 0.02, [2.0, 1.8, -30.0], [O[0] - w0[0], 250, O[2] - w0[2]], 0.0008, [], ease); }
+    // 1 1990: townspeople walk up Main Street toward us; the payphone and the newspaper boxes behind them (screen-left)
+    track(1, [-0.6, 1.2, 7.5], [0.4, 3.0, -6.0], 54, 0.02, [-0.5, 1.2, 7.0], [0.4, 3.1, -6.0]);
+    // 2 January 1993: students walk toward us across the snowy quad, the lab's hall behind them
+    track(2, [0.5, 1.25, 7.8], [0.1, 4.4, -6.0], 54, -0.02, [0.4, 1.25, 7.2], [0.1, 4.6, -6.0]);
+    // 3 the den, from the doorway side: the teenager walks to the computer (screen-left) and stops at the desk
+    track(3, [-0.4, 1.35, -3.6], [0.6, 1.05, 1.0], 62, 0.02, [-0.2, 1.3, -3.3], [0.6, 1.05, 1.0]);
+    // 4 the kitchen: Mum walks to the wall phone (screen-right) and picks up
+    track(4, [0.4, 1.35, -3.6], [-0.6, 1.1, 1.0], 62, -0.02, [0.2, 1.3, -3.3], [-0.6, 1.1, 1.0]);
+    // 5 from the street: the mail carrier walks along the pavement past the mailboxes (screen-left)
+    track(5, [-1.5, 1.6, -6.5], [0.6, 1.5, 2.0], 54, 0.02, [-1.3, 1.6, -6.1], [0.6, 1.5, 2.0]);
+    // 6 low, looking up the street: traders hurry toward us; the columns at screen-right; the big board at the head
+    track(6, [-0.5, 1.0, 7.0], [0.3, 5.4, -8.0], 54, -0.02, [-0.4, 1.0, 6.5], [0.3, 5.6, -8.0]);
+    // 7 looking into the garage: he carries the parcels out toward us, the car at screen-right
+    track(7, [0.8, 1.3, -6.5], [-0.2, 1.6, 6.0], 52, 0.02, [0.7, 1.3, -6.0], [-0.2, 1.6, 6.0]);
+    // 8 from his porch: he walks up the path toward us with the parcel, the street behind him
+    track(8, [0.6, 1.3, 6.8], [-0.2, 2.2, -6.0], 52, -0.02, [0.5, 1.3, 6.3], [-0.2, 2.2, -6.0]);
+    // 9 the collector's room: he walks along the wall case (screen-left) and adds the new one
+    track(9, [-0.6, 1.5, -3.9], [0.7, 1.45, 1.4], 60, 0.02, [-0.4, 1.5, -3.6], [0.7, 1.45, 1.4]);
+    // 10 from the street: two students carry their computers along the pavement to the garage (screen-left)
+    track(10, [-1.2, 1.35, -7.0], [0.2, 1.6, 2.0], 54, -0.02, [-1.0, 1.35, -6.5], [0.2, 1.6, 2.0]);
+    // 11 young workers stroll toward us under falling banknotes, warehouses and billboards behind
+    track(11, [-0.8, 1.2, 7.2], [0.2, 4.0, -6.0], 54, 0.02, [-0.7, 1.2, 6.7], [0.2, 4.2, -6.0]);
+    // 12 low: they walk toward us, the bubble floating over the street behind them; it pops, they stop and look up
+    track(12, [-0.9, 0.9, 6.8], [-0.3, 4.2, -6.0], 54, -0.02, [-0.8, 0.9, 6.3], [-0.3, 4.4, -6.0], 0.0012, [[N.T_POP, 1.0]]);
+    // 13 a 3/4 view: office workers walk out with their boxes past the glass building's empty lobby (screen-right)
+    track(13, [-2.4, 1.5, 6.5], [0.8, 2.0, -6.0], 50, 0.02, [-2.2, 1.5, 6.0], [0.8, 2.1, -6.0]);
+    // 14 dusk, from the street: a couple walks home past the glowing windows (screen-right)
+    track(14, [1.5, 1.4, -6.5], [-0.6, 1.8, 2.0], 52, -0.02, [1.3, 1.4, -6.1], [-0.6, 1.8, 2.0]);
+    // 15 today: the same street, the same angle as the first shot; then the camera rises over Main Street
+    { const ease = (u) => { const x = Math.min(1, Math.max(0, (u - 0.42) / 0.58)); return x * x * (3 - 2 * x); };
+      track(15, [-0.6, 1.2, 7.5], [0.4, 3.0, -6.0], 54, 0.02, [-2.0, 11.0, 15.0], [-0.5, 0.5, -10.0], 0.0008, [], ease); }
 
     // the white flash after the hook
     for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);

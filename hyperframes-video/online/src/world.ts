@@ -1,5 +1,4 @@
-// The whole short as one three.js scene: sky + clouds + painted ocean, every set, the British fleet, the relief map,
-// the cast and the effects. update(id, f, cam) poses everything for shot `id` at frame f
+// The whole short as one three.js scene: sky + clouds, every set, the cast and the effects. update(id, f, cam) poses everything for shot `id` at frame f
 // with the camera state the HyperFrames composition's GSAP timeline gives for that shot (pure function of id, f, cam).
 import * as THREE from "three";
 import { V } from "./geo";
@@ -130,7 +129,7 @@ export class World {
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     this.sun.castShadow = s.light !== "night" && s.light !== "interior";
-    const Rr = THREE.MathUtils.clamp(dist * 1.2 + 8, 14, s.set === "stair" || s.set === "tvshop" || s.set === "fireh" ? 60 : 200);
+    const Rr = THREE.MathUtils.clamp(dist * 1.2 + 8, 14, s.set === "house" ? 60 : 200);
     this.sun.position.copy(focus).addScaledVector(sunDir, 600); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 1400; sc.updateProjectionMatrix();
@@ -173,7 +172,7 @@ export class World {
       this.earth.position.set(cam.position.x + hx * Math.cos(el) * 4000, cam.position.y + Math.sin(el) * 4000, cam.position.z + hz * Math.cos(el) * 4000);
       this.earth.scale.setScalar(4000 * Math.tan(THREE.MathUtils.degToRad(s.earthSize ?? 2.6)));
     }
-    const sea = s.set === "harbor" || s.set === "bridge" || s.set === "pier";
+    const sea = false;
     this.ocean.mesh.visible = sea;
     this.ocean.mesh.position.set(Math.round(cam.position.x / 100) * 100, 0, Math.round(cam.position.z / 100) * 100);
     const U = this.ocean.U, wc = K.water;

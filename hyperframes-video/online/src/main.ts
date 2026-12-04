@@ -12,7 +12,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { LIGHTS } from "./lights";
-import { TOTAL, FPS, SHOTS, XFADE, FLASHES, layersAt, shotSpan, dofAt, A, sw, ST, wt, walkAt, walkKeys, WALKS } from "./story";
+import { TOTAL, FPS, SHOTS, XFADE, FLASHES, layersAt, shotSpan, dofAt, A, sw, ST, wt, walkAt, walkKeys, WALKS, T_POP } from "./story";
 import { loadAssets } from "./assets";
 
 const makeBloom = (H: number) => {
@@ -85,5 +85,5 @@ const render = (t: number, camOf: (id: number, f: number) => CamState) => {
   }
 };
 
-(window as unknown as { NUS: object }).NUS = { A, SHOTS, XFADE, FLASHES, TOTAL, FPS, shotSpan, init, render, sw, ST, wt, walkAt, walkKeys, dbg: () => C,
+(window as unknown as { NUS: object }).NUS = { A, SHOTS, XFADE, FLASHES, TOTAL, FPS, shotSpan, init, render, sw, ST, wt, walkAt, walkKeys, T_POP, dbg: () => C,
   card: (o: object, opts: object) => { const cv = document.createElement("canvas"); cv.width = 600; cv.height = 1000; try { bodyFront(new Pen(cv.getContext("2d")!), o as never, opts as never); } catch (e) { return "ERR " + (e as Error).message + " " + (e as Error).stack?.slice(0, 300); } const d = cv.getContext("2d")!.getImageData(0, 0, 600, 1000).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return "px " + n; } };
