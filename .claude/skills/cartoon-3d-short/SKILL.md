@@ -420,3 +420,32 @@ hijackers and no detail of the collapse (only the dust cloud far behind).
   cart needs a handle at hand height about 0.35 m ahead of the walker.
 - Followers lined up straight behind a walker coming toward the camera give 4-legged figures. Offset each follower's
   side by at least 0.4 m from the walker in front of them.
+
+## Seventh HyperFrames short ("The Decade America Logged On", 2026-12-04): 1990-2000s internet
+
+Project `hyperframes-video/online/`, sound `shorts/online/audio/online_audio.py`, VO `shorts/online/voice/` (F5-TTS
+clone, `assemble.py` with `GAP_AFTER` = longer pauses after chosen sentences). 15 shots, 67.1 s.
+- A featured sound effect gets its own scripted pause: "...and waited for this." is followed by a 3.6 s VO gap
+  (`GAP_AFTER = {2: 3.6}`), the music is gated to silence there and the synthesized dial-up handshake (dial tone, DTMF,
+  2100 Hz answer tone with a phase reversal, FSK warble, line-probe "bongs", training hiss through a small speaker)
+  plays alone. Story beats (`T_SCREECH`, `T_POP`, ...) are exported in `timeline.json` `beats` for the sound script.
+- "The bubble burst": the band before the pop is composed into a separate `Score` and tape-stopped at `T_POP`
+  (playback rate falls to 0 over 0.7 s, reverb tails naturally), with the pop SFX on top.
+- A receiver or phone at the ear of a profile card covers the face (it read as a bandage). Turn the caller to the
+  camera (`stand`, front view) with the receiver beside the head on the phone's side, and draw the coiled cord to the
+  phone base on one camera-facing card (`cord()` in online/cast.ts). Keep the phone base in frame.
+- A payphone seen side-on reads as a parking meter: face its front (hood with a lit blue band, keypad) to the camera.
+- Props spaced like real lots (one mailbox per 20 m house) never show in a tracking shot: the frame is only ~±1.4 m
+  wide at 5 m. Put the camera ahead of the walker looking back down the row diagonally, so the row recedes in
+  perspective, and space the props closer than life (a mailbox every 5 m).
+- A board or screen far behind walkers coming toward the camera is hidden by their heads below ~12° elevation: raise
+  it (y 32 m at 100 m) and start its animation partly drawn so it reads from the first frame.
+- Interior shading: the sun azimuth is relative to the camera's view, and a big wall facing away from it goes lavender
+  in shade. Set `sunAz` per shot so the wall that fills the frame is lit (the kitchen needed -150).
+- Readability: 3.5-inch floppies must be dark squares with a silver shutter (stripes read as candy bars); trial discs
+  must be round and fanned (sleeves read as cards); a palm crown over a round tree with its trunk hidden reads as a
+  helicopter rotor; brown clothes + a cap + a parcel read as a delivery driver; tiny grey sticks in a case read as
+  pens (fewer, bigger, red tips). `Outfit.vest` (online toon.ts) draws a zipped fleece vest over a shirt.
+- Walk lines seen from the front bunch up into one blob: back offsets 1.2-1.3 m and sides alternating about +-1.1 m.
+- Short beats: a walker who must do something at the end of a 2 s shot gets a computed `stop` (`STOP4`, `STOP9` in
+  story.ts) so the action lands before the cut whatever the VO timing.
