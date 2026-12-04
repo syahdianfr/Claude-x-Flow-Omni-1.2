@@ -1,0 +1,141 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #world-gl, #world-over { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #world-over { opacity: 0; }
+    #world-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+    #world-dim { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 34% 22% at 58% 56%, rgba(8, 14, 36, 0) 0%, rgba(8, 14, 36, 0.5) 55%, rgba(8, 14, 36, 0.86) 100%); }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
+    <div id="world-stage" class="clip" data-start="0" data-duration="73.2333" data-track-index="0">
+      <canvas id="world-gl" width="1440" height="2560"></canvas>
+      <canvas id="world-over" width="1440" height="2560"></canvas>
+      <div id="world-dim"></div>
+      <div id="world-flash"></div>
+    </div>
+  </div>
+  <script>
+    // ===== The camera of "The Day New York Walked Home", directed in HyperFrames =====
+    // One GSAP timeline per shot (nested in this scene's timeline at the shot's first frame, crossfades included).
+    // Each shot animates its own camera proxy: pos / look / fov / roll keys (glides are smootherstep-like eases,
+    // cuts are sets), a linear push-in k1 so no hold is ever static, punch-ins k2 on key words and impact kicks.
+    // Times are VO seconds (shorts/wtc/voice/words.json at 1.3x). The three.js world draws whatever the
+    // timeline says in the hf-seek listener (assets/js/world.js, built from src/). Key times come from NUS.sw (VO word onsets).
+    const N = window.NUS, A = N.A, F = N.FPS;
+    const R = (o, x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
+    const GLIDE = "power2.inOut";
+    const tl = gsap.timeline({ paused: true });
+    const P = {}, CT = {};
+    const st = (k) => ({ px: k.pos[0], py: k.pos[1], pz: k.pos[2], lx: k.look[0], ly: k.look[1], lz: k.look[2], fov: k.fov, roll: k.roll });
+    /** keys: [{t, pos, look, fov?, roll?, dur?, cut?, ease?}] (missing fields carry over); push: per-frame dolly rate;
+     *  punches: [[t, extraRate, frames]]; kicks: [[t, gain]] */
+    function shot(id, keys, push = 0.0022, punches = [], kicks = []) {
+      const [fa, fb] = N.shotSpan(id), t0 = fa / F, dur = (fb - fa) / F;
+      const p = (P[id] = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0, fov: 40, roll: 0, k1: 1, k2: 1, kick: 0 });
+      const ct = (CT[id] = gsap.timeline());
+      let prev = { fov: 40, roll: 0, ...keys[0] };
+      ct.set(p, st(prev), 0);
+      for (const k0 of keys.slice(1)) {
+        const k = { ...prev, ...k0 }, at = Math.max(0, k.t - t0);
+        if (k.cut) ct.set(p, st(k), at);
+        else ct.fromTo(p, st(prev), { ...st(k), duration: k.dur ?? 0.8, ease: k.ease ?? GLIDE, immediateRender: false }, at);
+        prev = k;
+      }
+      ct.fromTo(p, { k1: 1 }, { k1: Math.exp(-push * (fb - fa)), duration: dur, ease: "none" }, 0);
+      let prod = 1;
+      for (const [tp, extra, n] of punches) {
+        const from = prod; prod *= Math.exp(-extra * n);
+        ct.fromTo(p, { k2: from }, { k2: prod, duration: n / F, ease: "sine.inOut", immediateRender: false }, Math.max(0, tp - t0));
+      }
+      for (const [tk, g] of kicks) {
+        for (let n = 0; n <= 7; n++) ct.set(p, { kick: n < 7 ? g * (n % 2 ? -1 : 1) * (1 - n / 7) ** 1.5 : 0 }, Math.max(0, tk - t0) + n / F);
+      }
+      ct.set(p, {}, dur); // the shot timeline spans the whole shot
+      tl.add(ct, t0);
+    }
+    /** camera state of shot id at frame f (seeks only that shot's timeline) */
+    function camOf(id, f) {
+      const [fa] = N.shotSpan(id), p = P[id];
+      // never seek exactly 0: on a shot's first frame the playhead is already at 0, GSAP skips the render and the
+      // opening set() never lands (the camera keeps its zeroed proxy: a broken frame at every hard cut and at frame 0)
+      CT[id].seek(Math.max(1e-4, (f - fa) / F), false);
+      const k = p.k1 * p.k2, look = [p.lx, p.ly, p.lz], pos = [p.px, p.py, p.pz];
+      const fov = (360 / Math.PI) * Math.atan(Math.tan((p.fov * Math.PI) / 360) * k); // push-in = slow zoom
+      if (!p.kick) return { pos, look, fov, roll: p.roll };
+      const d = [look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]], L = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;
+      const m = (3 / 640) * Math.tan((p.fov * Math.PI) / 360) * L * p.kick;
+      return { pos, look: [look[0] - (d[2] / h) * m, look[1] + 0.6 * m, look[2] + (d[0] / h) * m], fov, roll: p.roll + p.kick * 0.004 };
+    }
+
+    const T0 = (id) => N.SHOTS[id - 1].a / F, D = (id) => (N.SHOTS[id - 1].b - N.SHOTS[id - 1].a) / F, sw = N.sw;
+    // Axis note: looking toward +z, world +x is screen-left; looking toward -z, +x is screen-right.
+    /** tracking shot: the camera rides with the shot's walker (NUS.walkAt) at offset o (world axes), looking at the walker
+     *  + l; linear glides between the walker's key times (start, start after a delay, stop), offsets eased from o0/l0 to
+     *  o1/l1 over the shot, so the walker holds its place in frame and the camera never stops moving */
+    function track(id, o0, l0, fov, roll = 0.02, o1 = o0, l1 = l0, push = 0.0012, kicks = [], uf = null) {
+      let ks = N.walkKeys(id); const t0 = ks[0], t1 = ks[ks.length - 1];
+      if (uf) { const k2 = []; for (let i = 0; i < ks.length - 1; i++) for (let tq = ks[i]; tq < ks[i + 1] - 1e-6; tq += 0.2) k2.push(tq); k2.push(t1); ks = k2; } // eased offsets need dense keys
+      const at = (tk) => { const u0 = (tk - t0) / Math.max(1e-6, t1 - t0), u = uf ? uf(u0) : u0, w = N.walkAt(id, tk), L = (a, b) => a.map((v, i) => v + (b[i] - v) * u);
+        const o = L(o0, o1), l = L(l0, l1); return { pos: [w[0] + o[0], w[1] + o[1], w[2] + o[2]], look: [w[0] + l[0], w[1] + l[1], w[2] + l[2]] }; };
+      const keys = [{ t: t0, ...at(t0), fov, roll }];
+      for (let i = 1; i < ks.length; i++) keys.push({ t: ks[i - 1], dur: ks[i] - ks[i - 1], ease: "none", ...at(ks[i]) });
+      shot(id, keys, push, [], kicks);
+    }
+    /** a slow glide for the inserts (no walker): from a to b over the whole shot */
+    function glide(id, a, b, fov, roll = 0, push = 0.0015, ease = "sine.inOut") {
+      const [fa, fb] = N.shotSpan(id), t0 = fa / F, dur = (fb - fa) / F;
+      shot(id, [{ t: t0, pos: a[0], look: a[1], fov, roll }, { t: t0, dur, ease, pos: b[0], look: b[1] }], push);
+    }
+    // 1 1973: office workers walk up the street toward us, the new towers rising over the low blocks behind them
+    track(1, [0.5, 1.15, 7.5], [0.3, 4.6, -6.0], 54, 0.02, [0.4, 1.15, 7.0], [0.3, 4.8, -6.0]);
+    // 2 1974: from a street east of the site, looking west: the towers side by side; passers-by cross (screen-right), stop and look up at the wire
+    track(2, [-7.5, 0.7, -1.2], [6.0, 4.4, -1.2], 56, -0.02, [-7.0, 0.7, -1.4], [6.0, 4.6, -1.4]);
+    // 3 a clear morning: the commuter walks toward us; the jet passes over from behind the camera toward the towers
+    track(3, [-1.2, 1.1, 7.5], [-0.4, 5.5, -6.0], 58, 0.01, [-1.0, 1.0, 7.0], [-0.3, 5.5, -6.0]);
+    // 4 8:46: across the crosswalk (screen-right), the towers far down the avenue; the walkers stop at the impact
+    track(4, [-0.5, 1.0, 11.0], [1.0, 2.6, -10.0], 40, -0.02, [-0.3, 1.0, 10.2], [1.0, 2.6, -10.0]);
+    // 5 9:03, Brooklyn: the walkers stop at the railing, the North Tower burning across the river; the jet from screen-left
+    track(5, [-4.5, 1.3, 2.6], [4.56, 2.35, -1.63], 50, 0.02, [-4.3, 1.3, 2.4], [4.56, 2.35, -1.63]);
+    // 6 the store window of televisions from a 3/4 angle: passers-by walk toward us along it, stop and turn to the screens
+    track(6, [3.4, 1.45, -3.4], [-1.6, 1.5, 1.2], 50, -0.02, [3.1, 1.45, -3.1], [-1.6, 1.5, 1.2]);
+    // 7 down the stairs: from a few steps below, looking up the flight at the line coming down
+    track(7, [-0.75, 0.1, 3.0], [0.2, 1.6, -4.0], 56, 0.02, [-0.6, 0.15, 2.7], [0.2, 1.6, -4.0]);
+    // 8 the firefighters climb toward us, the office workers going down beside them
+    track(8, [-0.15, 3.0, -3.6], [0.3, 0.2, 2.0], 56, 0.02, [-0.1, 2.9, -3.3], [0.3, 0.2, 2.0]);
+    // 9 10:28: grey with dust, people walk toward us, the cloud filling the avenue behind them
+    track(9, [0.6, 1.2, 8.0], [0.4, 3.5, -6.0], 52, -0.02, [0.5, 1.2, 7.4], [0.4, 3.7, -6.0]);
+    // 10 the firehouse: a firefighter walks slowly toward us past the rack of helmets (screen-right)
+    track(10, [1.6, 1.3, -4.0], [-1.6, 1.4, 2.5], 50, 0.02, [1.5, 1.3, -3.6], [-1.6, 1.4, 2.5]);
+    // 11 across the bridge toward us, the bridge tower behind, the plume over Lower Manhattan (screen-left)
+    track(11, [-0.6, 1.5, 7.5], [-1.5, 3.6, -6.0], 50, -0.02, [-0.5, 1.5, 7.0], [-1.5, 3.8, -6.0]);
+    // 12 from behind and above, along the pier: people walk out toward the ferry's gangway, the harbour beyond
+    track(12, [-9.0, 4.2, 4.4], [12.0, 1.0, -2.6], 54, 0.02, [-8.6, 4.1, 4.2], [12.0, 1.0, -2.6]);
+    // 13 Gander airfield: passengers walk toward us across the apron, the parked airliners behind
+    track(13, [-1.0, 1.3, 8.0], [0.5, 2.0, -8.0], 46, -0.02, [-0.8, 1.3, 7.4], [0.5, 2.1, -8.0]);
+    // 14 Gander: townspeople walk the passengers home (screen-left), from across the road, the houses behind
+    track(14, [3.2, 1.5, -7.0], [-1.39, 1.4, -0.45], 50, 0.02, [3.0, 1.5, -6.6], [-1.39, 1.4, -0.45]);
+    // 15 the yard: two workers push the pear tree out on a cart (screen-left), the rubble behind
+    track(15, [2.2, 1.5, -6.5], [0.3, 1.2, 1.0], 50, -0.02, [2.0, 1.5, -6.1], [0.3, 1.2, 1.0]);
+    // 16 the Memorial: visitors walk the parapet (screen-right), seen from above; the falls and the Survivor Tree across the pool
+    track(16, [-1.6, 3.4, 9.5], [-2.0, 0.2, -6.0], 52, 0.02, [-1.4, 3.3, 9.0], [-2.0, 0.2, -6.0]);
+    // 17 visitors walk toward us off the plaza; the camera pulls back and rises to One World Trade Center
+    { const O = A.ONE_AT, w0 = N.walkAt(17, N.shotSpan(17)[1] / F);
+      const ease = (u) => { const x = Math.min(1, Math.max(0, (u - 0.4) / 0.6)); return x * x * (3 - 2 * x); }; // walk with them first, then rise
+      track(17, [0.8, 1.3, -7.0], [-0.5, 3.0, 6.0], 54, 0.02, [2.0, 1.8, -30.0], [O[0] - w0[0], 250, O[2] - w0[2]], 0.0008, [], ease); }
+
+    // the white flash after the hook
+    for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);
+    tl.set("#world-flash", { opacity: 0 }, 0);
+    tl.set("#world-dim", { opacity: 0 }, 0);
+
+    function renderAt(t) { N.render(t, camOf); }
+    window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.world = N.init(document.getElementById("world-gl"), document.getElementById("world-over"), camOf).then(() => {
+      window.__timelines = window.__timelines || {};
+      window.__timelines["world"] = tl;
+      renderAt(0);
+    });
+  </script>
+</template>
