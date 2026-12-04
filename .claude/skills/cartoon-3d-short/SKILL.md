@@ -390,3 +390,33 @@ Same pipeline as the moon short. 17 shots, 53.9 s, about 92% walking full shots 
 - `glitch_scan.py` on a concat of chunks decoded 809 frames for 808 (frame 0 doubled), so hard cuts were flagged AT the
   shot start instead of one frame before. Tile the frames around a flagged cut with ffmpeg `select` before calling it
   broken.
+
+## Sixth HyperFrames short ("The Day New York Walked Home", 2026-12-04): 1973-2014 World Trade Center
+
+Project `hyperframes-video/wtc/`, sound `shorts/wtc/audio/wtc_audio.py`. Same pipeline as the Empire short. 17 shots,
+73.2 s, almost all walking full shots. The two impacts are seen from the ground at a distance as a cartoon fireball
+and black smoke, with walkers in the foreground. It shows no people in the windows, no one falling or hurt, no
+hijackers and no detail of the collapse (only the dust cloud far behind).
+- Tone: on a sombre subject, the toon faces `nervous` (sweat drop, wavy mouth), `dazed` (spiral eyes) and the
+  half-lidded `lid` eyes read as comic or bored. The verifier flagged them as blockers. In `wtc/src/toon.ts` the
+  `nervous`, `dazed`, `sad` and `stern` faces were redrawn: open dot or small eyes, inner brows raised, a small
+  frown, no sweat drop.
+- The profile card (`bodySide`) never draws a coat-dress. A woman seen both in profile and from the front in one shot
+  changes costume when she turns. Strip the dress (`slacks()`) for anyone who switches views.
+- `viewOf` draws a walker facing AWAY from the camera as a profile, which is how people "watch" something in the set
+  (a TV window, a wire overhead). Stop them, then call `walker(..., dir toward the target, v 0, moving false)` and put
+  the camera at a 3/4 angle so the profile faces the target on screen.
+- Twin towers placed diagonally look like one block from along their diagonal, and a wire between them reads as a
+  short steep stub. Put the camera perpendicular to the line between the roofs (here a new street east of the site,
+  looking west, ~560 m away). Draw the walker on the wire about 5x life size, or he is a 3 px speck.
+- Smoke and dust puffs must write depth (`FxPlace.depth`). A soft card with no depth is blurred by the lens blur as if
+  it were the sky. Start a plume outside the tower faces, not inside the footprint. Plumes with high `rise` and big
+  `smax` grow mushroom caps. Use more wind speed, less rise and `smax` about 150 for a leaning column.
+- Stairs: a continuous ramp height sinks the feet into each tread. `stepY()` keeps walkers on the tread underfoot and
+  drops them onto the next one early in its depth: they never sink, and float at most one riser for a moment.
+- A gap between the road slab and the kerb shows the bright base ground. Under a low golden sun it glows as a white
+  strip across the frame. Run the asphalt right up to the kerb.
+- Pushing a cart while walking: `SideOpts.reach` draws the push arms over the march legs, with a forward lean, and the
+  cart needs a handle at hand height about 0.35 m ahead of the walker.
+- Followers lined up straight behind a walker coming toward the camera give 4-legged figures. Offset each follower's
+  side by at least 0.4 m from the walker in front of them.
