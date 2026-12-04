@@ -449,3 +449,16 @@ clone, `assemble.py` with `GAP_AFTER` = longer pauses after chosen sentences). 1
 - Walk lines seen from the front bunch up into one blob: back offsets 1.2-1.3 m and sides alternating about +-1.1 m.
 - Short beats: a walker who must do something at the end of a 2 s shot gets a computed `stop` (`STOP4`, `STOP9` in
   story.ts) so the action lands before the cut whatever the VO timing.
+- Verifier rounds 2-3 (scores 6 -> 7.5): give a caller the `"phone"` arm prop (online toon.ts: hand raised to the ear)
+  and put the receiver card at ear height (1.4 m above the feet, not 1.55) tilted ~0.38 rad toward the chin, or it
+  reads as an antenna. Mirror the front card (`place.mirror = true`) when the phone is on the caller's left. Keep the
+  receiver clear of the payphone's side wings (they hid it).
+- Dark backings swallow dark props and arms: a felt-beige case backing with dark pens and an empty pen-shaped recess
+  reads at once; navy did not. Put an empty slot where the actor's head cannot cover it from the camera.
+- Light leaks: a set with no ground behind its houses shows the low sun's sky through every gap (an orange L around a
+  garage). Add back gardens, fences and hedges. A cornice that overhangs shows its down-facing underside sky-blue in a
+  low upward shot: build it flush. Two boxes with coplanar faces z-fight into a jagged edge (glass office lobby).
+- Shop display windows as flat navy boxes read as boarded up: use lit interior textures (`store0-2` in assets.ts).
+- Interiors in a vertical frame always show floor and ceiling: camera ~1.35 m, look ~0.72 m, fov ~60 keeps the
+  ceiling under ~18 % without a sea of floor. Turn a desk computer ~45 deg to the lens so its screen reads.
+- At dusk (golden, backlit), darken the cards with `charTint` ~[0.56, 0.46, 0.5]; the warm inner rim then shows.
