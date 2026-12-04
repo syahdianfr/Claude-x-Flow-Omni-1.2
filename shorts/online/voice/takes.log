@@ -114,4 +114,59 @@ gen_text 0 In nineteen ninety-eight, two Stanford students rented a garage in Me
 
 
 Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [04:32<00:00, 272.41s/it]100%|██████████| 1/1 [04:32<00:00, 272.41s/it]
+9 8.92 s In nineteen ninety-eight, two Stanford students rented a gar
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Money poured in, and companies that had never made a profit were suddenly worth billions.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:53<00:00, 173.74s/it]100%|██████████| 1/1 [02:53<00:00, 173.74s/it]
+10 5.08 s Money poured in, and companies that had never made a profit 
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Then, in March two thousand, the bubble burst.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:22<00:00, 142.82s/it]100%|██████████| 1/1 [02:22<00:00, 142.82s/it]
+11 2.61 s Then, in March two thousand, the bubble burst.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Within two and a half years, the Naz-dak lost nearly four fifths of its value, and hundreds of internet companies were gone.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [04:22<00:00, 262.38s/it]100%|██████████| 1/1 [04:22<00:00, 262.38s/it]
+12 7.08 s Within two and a half years, the Nasdaq lost nearly four fif
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 But the people stayed online.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:10<00:00, 130.85s/it]100%|██████████| 1/1 [02:10<00:00, 130.85s/it]
+13 1.64 s But the people stayed online.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Today, almost every American is online, and the phone line fits in a pocket.
+
+
+Generating audio in 1 batches...
   0%|          | 0/1 [00:00<?, ?it/s]

@@ -40,7 +40,7 @@ const MODEL_SRC = { hydrant, bench, desk, clipboard, crate, barrel, ladder, lamp
 /** procedural facade / frame textures drawn at init (no fetch): generic office windows, the Empire State facade (limestone
  *  piers, chrome-nickel steel mullion strips, aluminium spandrels), night versions with lit windows, the steel frame grid
  *  (alpha cut-out), a 1930 hoarding poster of the tower (a picture, no lettering) */
-const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin"] as const;
+const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin", "duskwin"] as const;
 export type TexName = keyof typeof TEX_SRC | (typeof PROC)[number];
 export type ModelName = keyof typeof MODEL_SRC;
 export const PH = { tex: {} as Record<TexName, THREE.Texture>, model: {} as Record<ModelName, THREE.Object3D>, env: null as THREE.DataTexture | null };
@@ -217,10 +217,22 @@ const billTile = (k: number) => (g: CanvasRenderingContext2D) => {
 };
 /** the big board: a dark screen with a faint grid (the rising line is an effect card drawn over it) */
 const boardTile = (g: CanvasRenderingContext2D) => {
-  g.fillStyle = "#0e1a22"; g.fillRect(0, 0, 512, 256);
-  g.strokeStyle = "rgba(80,140,120,0.35)"; g.lineWidth = 2;
+  g.fillStyle = "#16303a"; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = "rgba(110,190,160,0.5)"; g.lineWidth = 3;
   for (let x = 0; x <= 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
   for (let y = 0; y <= 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+};
+/** a window at dusk: a dim warm room, a computer screen glowing blue-white on a desk, a seated silhouette before it */
+const duskwinTile = (g: CanvasRenderingContext2D) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#5a3a2a"); gr.addColorStop(1, "#2a1c18"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const gl = g.createRadialGradient(150, 120, 6, 150, 120, 120); gl.addColorStop(0, "rgba(170,210,255,0.85)"); gl.addColorStop(0.35, "rgba(110,150,220,0.35)"); gl.addColorStop(1, "rgba(60,80,140,0)");
+  g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#3a2a22"; g.fillRect(70, 170, 170, 14);                                             // the desk
+  g.fillStyle = "#c8c0a8"; g.fillRect(118, 92, 72, 64); g.fillStyle = "#d8ecff"; g.fillRect(126, 100, 56, 46); // the monitor
+  g.fillStyle = "#c8c0a8"; g.fillRect(140, 156, 28, 14);
+  g.fillStyle = "#140e10"; g.beginPath(); g.ellipse(84, 118, 22, 26, 0, 0, Math.PI * 2); g.fill();      // the silhouette: head, shoulders, chair
+  g.beginPath(); g.moveTo(44, 256); g.quadraticCurveTo(46, 150, 84, 146); g.quadraticCurveTo(124, 150, 124, 256); g.fill();
+  g.fillStyle = "rgba(255,190,120,0.18)"; g.fillRect(0, 0, 40, 256);                                   // a lamp's warmth at one side
 };
 /** a shop display window: shelves of video-tape boxes in bright colours (no titles), a dark interior */
 const shopTile = (g: CanvasRenderingContext2D) => {
@@ -242,7 +254,7 @@ const makeProc = () => {
   PH.tex.falls = canvasTex(256, 256, fallsTile); PH.tex.modern = canvasTex(512, 512, modernTile); PH.tex.names = canvasTex(512, 128, namesTile);
   PH.tex.web = canvasTex(256, 192, webTile); PH.tex.dial = canvasTex(256, 192, dialTile); PH.tex.panel = canvasTex(256, 256, panelTile);
   PH.tex.bill0 = canvasTex(512, 256, billTile(0)); PH.tex.bill1 = canvasTex(512, 256, billTile(1)); PH.tex.bill2 = canvasTex(512, 256, billTile(2));
-  PH.tex.board = canvasTex(512, 256, boardTile); PH.tex.shop = canvasTex(256, 256, shopTile); PH.tex.brickwin = canvasTex(256, 256, brickwinTile);
+  PH.tex.board = canvasTex(512, 256, boardTile); PH.tex.shop = canvasTex(256, 256, shopTile); PH.tex.brickwin = canvasTex(256, 256, brickwinTile); PH.tex.duskwin = canvasTex(256, 256, duskwinTile);
 };
 export const loadAssets = async () => {
   makeProc();

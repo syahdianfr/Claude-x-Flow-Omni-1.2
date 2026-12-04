@@ -45,13 +45,13 @@ export const A = { MAIN, CAMPUS, HOUSE, KITCHEN, COLLECT, SUBURB, WALLST, GARNW,
 // ---------------- shots ----------------
 export type Light = "day" | "golden" | "dawn" | "night" | "map" | "interior" | "grey" | "snow" | "moon";
 export type SetName = "main" | "campus" | "house" | "suburb" | "wallst" | "garnw" | "garca" | "sf";
-export type ShotDef = { id: number; a: number; b: number; light: Light; set: SetName; sunAz?: number; sunEl?: number; fogNear?: number; fogFar?: number; era?: string; earth?: [number, number]; earthSize?: number };
+export type ShotDef = { id: number; a: number; b: number; light: Light; set: SetName; sunAz?: number; sunEl?: number; fogNear?: number; fogFar?: number; era?: string; earth?: [number, number]; earthSize?: number; charTint?: [number, number, number] };
 type At = number | string; // seconds after the sentence's first word, or a word of that sentence ("word" or "word#n")
 const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [0, -0.1, "day", "main", { sunAz: 140, sunEl: 40, fogNear: 200, fogFar: 1600 }],      // 1 1990: Main Street, a payphone; nobody online
   [1, -0.1, "snow", "campus", { sunAz: 150, sunEl: 26, fogNear: 120, fogFar: 1200 }],   // 2 1993: students carry Mosaic out on floppies
   [2, -0.1, "interior", "house", { sunAz: 150 }],                                        // 3 the den: plug into the phone line; the screech
-  [3, -0.1, "interior", "house", { sunAz: 150 }],                                        // 4 the kitchen: Mum picks up the phone
+  [3, -0.1, "interior", "house", { sunAz: -150 }],                                       // 4 the kitchen: Mum picks up the phone
   [4, -0.1, "day", "suburb", { sunAz: 135, sunEl: 38, fogNear: 200, fogFar: 1600 }],     // 5 AOL discs in every mailbox
   [5, -0.1, "day", "wallst", { sunAz: 160, sunEl: 50, fogNear: 200, fogFar: 1500 }],     // 6 1995: Netscape's first day on the board
   [6, -0.1, "grey", "garnw", { sunAz: 140, fogNear: 60, fogFar: 700 }],                  // 7 a garage near Seattle: books by mail
@@ -61,7 +61,7 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [10, -0.1, "day", "sf", { sunAz: 145, sunEl: 42, fogNear: 200, fogFar: 1600 }],        // 11 1999: money pours in
   [11, -0.1, "day", "sf", { sunAz: 145, sunEl: 42, fogNear: 200, fogFar: 1600 }],        // 12 March 2000: the bubble bursts
   [12, -0.1, "grey", "sf", { sunAz: 140, fogNear: 80, fogFar: 900 }],                    // 13 boxes out of the offices
-  [13, -0.1, "golden", "suburb", { sunAz: 20, sunEl: 7, fogNear: 120, fogFar: 1200 }],   // 14 dusk: screens glowing in every window
+  [13, -0.1, "golden", "suburb", { sunAz: 20, sunEl: 7, fogNear: 120, fogFar: 1200, charTint: [0.8, 0.66, 0.66] }],   // 14 dusk: screens glowing in every window
   [14, -0.1, "day", "main", { sunAz: 140, sunEl: 40, fogNear: 200, fogFar: 1600 }],      // 15 today: Main Street, a phone in every hand
 ];
 const startOf = (sent: number, at: At) => {
@@ -108,11 +108,13 @@ export const T_POP = wtOr(11, "burst", 2.2) + 0.05;
 /** lead walker of a shot: position at the shot's first frame (span start), heading (radians, 0 = +z, PI/2 = +x), speed m/s */
 export type Walk = { p0: V3; yaw: number; v: number; stop?: number; pace?: number; delay?: number; lope?: boolean };
 const D = Math.PI / 180;
+/** Mum reaches the wall phone just as she lifts the receiver */
+const STOP4 = Math.max(0.6, 0.95 * (T_PICKUP - 0.15 - shotSpan(4)[0] / FPS));
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(MAIN, 11.4, 0, -4), yaw: 0, v: 1.2 },                   // townspeople walk up the pavement past the payphone, toward us
   2: { p0: rel(CAMPUS, 0.3, 0, -34), yaw: 0, v: 1.1 },                 // students walk away from the lab across the snowy quad, toward us
-  3: { p0: rel(HOUSE, -3.3, 0, 0.6), yaw: 90 * D, v: 1.0, stop: 5.7 },  // a teenager walks across the den to the computer (screen-left)
-  4: { p0: rel(KITCHEN, 3.1, 0, 0.6), yaw: -90 * D, v: 0.95, stop: 5.5 },// Mum walks across the kitchen to the wall phone (screen-right)
+  3: { p0: rel(HOUSE, -1.2, 0, 0.6), yaw: 90 * D, v: 1.0, stop: 3.6 },  // a teenager walks across the den to the computer (screen-left)
+  4: { p0: rel(KITCHEN, -3.4 + STOP4, 0, 0.6), yaw: -90 * D, v: 0.95, stop: STOP4 }, // Mum walks to the wall phone (screen-right) and lifts it
   5: { p0: rel(SUBURB, -66, 0, 4.1), yaw: 90 * D, v: 1.0 },             // the mail carrier walks along the pavement past the mailboxes (screen-left)
   6: { p0: rel(WALLST, 1.4, 0, -10), yaw: 0, v: 1.3 },                  // traders hurry up the street toward us, the board behind them
   7: { p0: rel(GARNW, -1.2, 0, 2.5), yaw: 180 * D, v: 0.9 },             // he carries parcels out of the garage toward us, to the car

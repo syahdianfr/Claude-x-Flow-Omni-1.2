@@ -5,12 +5,12 @@
 // Seattle; a garage in Menlo Park; a San Francisco street of warehouses, billboards and a glass office. Poly Haven CC0
 // textures and models (assets.ts), our own low-poly props (props_online.ts).
 import * as THREE from "three";
-import { Batch, box, col, unlit, V } from "./geo";
+import { Batch, box, cyl, col, unlit, V } from "./geo";
 import { m4, palm } from "./props";
 import { hash, streets } from "./props_ny";
 import { car01, modCity, spruce, leafTree } from "./props_wtc";
-import { shopRow, payphone, newsBox, mailbox, house90, garageHouse, computer, wallPhone, room, windowLit, pointerCase, exchange, bigBoard, billboard,
-  warehouse, glassOffice, campusHall, bareTree, T } from "./props_online";
+import { snowSpruce, shopRow, payphone, newsBox, mailbox, house90, garageHouse, computer, wallPhone, room, windowLit, pointerCase, exchange, bigBoard, billboard,
+  warehouse, glassOffice, campusHall, bareTree, T, shadeHex } from "./props_online";
 import { place, phMat, PH } from "./assets";
 import { MAIN, CAMPUS, HOUSE, KITCHEN, COLLECT, SUBURB, WALLST, GARNW, GARCA, SF, shotSpan, FPS, T_CONNECT, T_PICKUP } from "./story";
 
@@ -46,7 +46,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   place("hydrant", main, MX + 9.7, 0.2, MZ - 22, 1.0, -Math.PI / 2);
   for (let k = 0; k < 3; k++) place("bench", main, MX + 14.2, 0.2, MZ - 40 - k * 30, 1.0, -Math.PI / 2);
   const old1990 = new THREE.Group(); { const b = new Batch(); // 1990 only: the payphone, the newspaper boxes
-    payphone(b, T(MX + 9.75, 0.2, MZ - 12, -Math.PI / 2)); payphone(b, T(MX - 9.75, 0.2, MZ - 30, Math.PI / 2));
+    payphone(b, T(MX + 9.75, 0.2, MZ - 12, Math.PI), false); payphone(b, T(MX - 9.75, 0.2, MZ - 30, Math.PI / 2));
     newsBox(b, T(MX + 9.7, 0.2, MZ - 15.6, -Math.PI / 2), "#2a4a8a"); newsBox(b, T(MX + 9.7, 0.2, MZ - 16.3, -Math.PI / 2), "#e8c23a"); newsBox(b, T(MX + 9.7, 0.2, MZ - 17.0, -Math.PI / 2), "#c8302a");
     b.build(old1990); main.add(old1990); }
   for (let k = 0; k < 10; k++) addCar(main, MX + (k % 2 ? 4.5 : -4.5), MZ - 140 + k * 36, k % 2 ? -5 : 6, CARS[k % 8]);
@@ -60,10 +60,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   bc.add(box(CX, 0.03, CZ - 55, 70, 0.06, 3.4, 3), phMat("pave", 1, 1, "#a8b0bc"));
   campusHall(bc, T(CX, 0, CZ - 66, Math.PI));
   campusHall(bc, T(CX + 55, 0, CZ - 10, Math.PI / 2), 50); campusHall(bc, T(CX - 55, 0, CZ - 10, -Math.PI / 2), 50);
-  for (let k = 0; k < 9; k++) for (const s of [-1, 1]) bareTree(bc, CX + s * (7 + hash(k, s + 3) * 1.5), CZ - 48 + k * 11, 9 + 3 * hash(k, s), k * 2 + (s > 0 ? 1 : 0));
+  for (let k = 0; k < 9; k++) for (const s of [-1, 1]) { const x = CX + s * (7 + hash(k, s + 3) * 1.5), z = CZ - 48 + k * 11; if ((k + (s > 0 ? 1 : 0)) % 2) snowSpruce(bc, x, z, 7 + 3 * hash(k, s)); else bareTree(bc, x, z, 9 + 3 * hash(k, s), k * 2 + (s > 0 ? 1 : 0)); }
   for (let k = 0; k < 40; k++) spruce(bc, CX - 200 + k * 10 + hash(k, 1) * 5, CZ - 140 - hash(k, 2) * 30, 12 + 6 * hash(k, 3));
   bc.build(campus);
-  for (let k = 0; k < 5; k++) for (const s of [-1, 1]) place("lamp1", campus, CX + s * 2.6, 0, CZ - 44 + k * 14, 1.25, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+  for (let k = 0; k < 5; k++) for (const s of [-1, 1]) if (k !== 1) place("lamp1", campus, CX + s * 2.6, 0, CZ - 44 + k * 14, 1.25, s > 0 ? -Math.PI / 2 : Math.PI / 2);
   for (let k = 0; k < 4; k++) place("bench", campus, CX + 3.4, 0, CZ - 30 + k * 14, 1.0, -Math.PI / 2);
 
   // ======== THE HOUSE: DEN, KITCHEN, COLLECTOR'S ROOM ========
@@ -79,8 +79,19 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bh.add(box(HX + 4.2, 0.02, HZ - 0.6, 0.3, 0.012, 0.012), col("#e8e2d2"));                   // the phone cord, floor to desk
     bh.add(box(HX + 4.05, 0.39, HZ - 0.6, 0.012, 0.75, 0.012), col("#e8e2d2"));
     bh.add(box(HX + 4.05, 0.77, HZ + 0.1, 0.012, 0.012, 1.4), col("#e8e2d2"));
-    bh.add(box(HX - 1, 0.3, HZ + 2.7, 2.6, 0.6, 0.9), col("#7a6a4a")); bh.add(box(HX - 1, 0.8, HZ + 3.05, 2.6, 0.7, 0.25), col("#6a5a3e")); // the couch
-    for (const s of [-1, 1]) bh.add(box(HX - 1 + s * 1.25, 0.55, HZ + 2.7, 0.25, 0.5, 0.9), col("#6a5a3e"));
+    { // the couch: a base, three seat and three back cushions, rounded arms, short legs, two throw pillows
+      const fab = col("#5a7a6a"), fd = col("#4a6a5a"), cx0 = HX - 1, cz0 = HZ + 2.62;
+      bh.add(box(cx0, 0.25, cz0, 2.5, 0.3, 0.9), fd);
+      for (let k = 0; k < 3; k++) { bh.add(box(cx0 - 0.76 + k * 0.76, 0.48, cz0 - 0.05, 0.72, 0.16, 0.8), fab); bh.add(box(cx0 - 0.76 + k * 0.76, 0.82, cz0 + 0.33, 0.72, 0.56, 0.2), fab); }
+      for (const s of [-1, 1]) { bh.add(box(cx0 + s * 1.33, 0.42, cz0, 0.2, 0.44, 0.9), fd); bh.add(cyl(0.13, 0.13, 0.9, 10).rotateX(Math.PI / 2).translate(cx0 + s * 1.33, 0.66, cz0), fd); }
+      for (const [dx, dz] of [[-1.15, -0.35], [1.15, -0.35], [-1.15, 0.35], [1.15, 0.35]]) bh.add(box(cx0 + dx, 0.05, cz0 + dz, 0.06, 0.1, 0.06), col("#3a2a1e"));
+      bh.add(box(cx0 - 0.95, 0.72, cz0 + 0.16, 0.36, 0.34, 0.12).rotateZ(0.2), col("#c8603a")); bh.add(box(cx0 + 0.95, 0.72, cz0 + 0.16, 0.36, 0.34, 0.12).rotateZ(-0.2), col("#e8c86a"));
+    }
+    for (const [x, c, w2, h2] of [[HX - 2.9, "#4a7aa8", 0.7, 0.5], [HX - 1.0, "#c8a04a", 0.9, 0.6], [HX + 2.3, "#7aa05a", 0.6, 0.8]] as [number, string, number, number][]) { // framed pictures (plain colour fields)
+      bh.add(box(x, 1.85, HZ + 3.17, w2 + 0.1, h2 + 0.1, 0.04), col("#3a2a1e")); bh.add(box(x, 1.85, HZ + 3.145, w2, h2, 0.02), col(c));
+      bh.add(box(x - w2 * 0.15, 1.85 - h2 * 0.15, HZ + 3.13, w2 * 0.4, h2 * 0.35, 0.01), col(shadeHex(c, 0.7)));
+    }
+    bh.add(cyl(0.28, 0.2, 0.12, 14).translate(HX - 0.3, 2.44, HZ), unlit("#fff2d0", 1.2)); bh.add(cyl(0.3, 0.3, 0.03, 14).translate(HX - 0.3, 2.49, HZ), col("#c8b48a")); // the ceiling light
     windowLit(bh, T(HX + 0.8, 1.55, HZ + 3.12), 1.4, 1.1);
     bh.add(box(HX - 3.4, 0.5, HZ + 2.6, 0.6, 1.0, 0.6), col("#5a3a22")); bh.add(box(HX - 3.4, 1.15, HZ + 2.6, 0.5, 0.4, 0.45), col("#3a3a40")); // a TV on a stand
     bh.add(box(HX - 3.4, 1.15, HZ + 2.37, 0.38, 0.28, 0.01), col("#4a5a6a"));
@@ -99,12 +110,13 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     wallPhone(bh, hs, T(KX - 4.15, 1.5, KZ + 0.9, -Math.PI / 2));
     hs.build(handset); house.add(handset);
     bh.add(box(KX - 4.17, 1.1, KZ - 1.2, 0.03, 0.5, 0.4), col("#f2eee4")); // a calendar, blank
+    bh.add(cyl(0.28, 0.2, 0.12, 14).translate(KX - 1.5, 2.44, KZ + 0.5), unlit("#fff2d0", 1.2)); bh.add(cyl(0.3, 0.3, 0.03, 14).translate(KX - 1.5, 2.49, KZ + 0.5), col("#c8b48a"));
   }
   { // the collector's room: the wall case of broken laser pointers along the north wall, a desk lamp, a chair
     const [QX, , QZ] = COLLECT, paint = phMat("plaster", 1, 1, "#c8d4cc"), floor = phMat("wood", 1, 1, "#b08a62");
     room(bh, QX - 4.4, QX + 4.4, QZ - 3.4, QZ + 3.0, 2.5, paint, floor);
-    pointerCase(bh, T(QX - 0.2, 0.9, QZ + 2.75), 5.4, 1.3);
-    bh.add(box(QX - 0.2, 0.45, QZ + 2.72, 5.6, 0.9, 0.5), col("#6a4a30"));
+    pointerCase(bh, T(QX - 0.2, 0.62, QZ + 2.75), 5.4, 1.75, 4);
+    bh.add(box(QX - 0.2, 0.31, QZ + 2.72, 5.6, 0.62, 0.5), col("#6a4a30"));
     windowLit(bh, T(QX + 4.38, 1.5, QZ + 0.4, Math.PI / 2), 1.2, 1.0, "#8aa0b8");
     bh.add(box(QX - 4.0, 0.74, QZ + 0.6, 0.7, 0.05, 1.2), col("#7a5434"));
   }
@@ -123,7 +135,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     house90(bs, T(x, 0, UZ + 18), HC[k % 7], k, glass);
     bs.add(box(x + 8.2, 0.06, UZ + 9.6, 3.2, 0.12, 9, 3), phMat("concrete", 1, 1, "#b8b4ac"));   // the driveway
     bs.add(box(x, 0.07, UZ + 8.6, 1.2, 0.14, 8.4, 3), phMat("pave", 1, 1, "#c8c4bc"));            // the front path
-    mailbox(bs, T(x - 1.6, 0, UZ + 2.6), ["#3a3c42", "#2a4a2a", "#5a2a2a", "#e8e4dc"][k % 4], k % 3 !== 1);
+    for (let j = 0; j < 4; j++) mailbox(bs, T(x - 1.6 + j * 5, 0, UZ + 2.6), ["#3a3c42", "#2a4a2a", "#5a2a2a", "#e8e4dc", "#2a3a5a"][(k * 4 + j) % 5], (k + j) % 3 !== 1);
     leafTree(bs, x - 6.5, UZ + 11 + hash(k, 2) * 2, 7 + 3 * hash(k, 3), "#5a8a3e", k);
     house90(bs, T(x + 10, 0, UZ - 24, Math.PI), HC[(k + 3) % 7], k + 5, glass);
     mailbox(bs, T(x + 11.6, 0, UZ - 4.6, Math.PI), ["#3a3c42", "#e8e4dc", "#2a3a5a"][k % 3], false);
@@ -142,7 +154,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (const [z0, z1] of [[-170, -48], [-12, 80]] as [number, number][]) for (let z = z0; z < z1; z += 24) { const h = 40 + 50 * hash(z, 3); bw.add(box(WX + 18, h / 2, WZ + z + 12, 20, h, 23.8, 16), phMat(z % 48 ? "win" : "modern", 1, 1, ["#d8cfc0", "#c8c0b0", "#b8b4ac"][Math.abs(z) % 3])); }
   for (let z = -170; z < 80; z += 22) { const h = 36 + 60 * hash(z, 5); bw.add(box(WX - 18, h / 2, WZ + z + 11, 20, h, 21.8, 16), phMat(z % 44 ? "win" : "modern", 1, 1, ["#c8c0b0", "#d8d0c4", "#b0aca4"][Math.abs(z) % 3])); }
   bw.add(box(WX, 30, WZ - 105, 50, 60, 20, 16), phMat("win", 1, 1, "#cfc6b4"));                  // the building at the head of the street
-  bigBoard(bw, T(WX, 13, WZ - 94.8, Math.PI), 16, 7);
+  bigBoard(bw, T(WX, 32, WZ - 94.8, Math.PI), 30, 14);
   bw.build(wallst);
   for (let k = 0; k < 6; k++) place("lamp1", wallst, WX + (k % 2 ? 5.2 : -5.2), 0.2, WZ - 70 + k * 18, 1.3, k % 2 ? -Math.PI / 2 : Math.PI / 2);
 
@@ -167,9 +179,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   bp.add(box(PX, 0.06, PZ - 5.2, 40, 0.12, 2, 3), phMat("pave", 1, 1, "#d8d2c4"));                // the pavement
   bp.add(box(PX, 0.03, PZ - 12, 300, 0.06, 10, 6), phMat("asphalt", 1, 1, "#62646a"));
   garageHouse(bp, T(PX, 0, PZ), { wall: "#e8d8b8", roof: "#a85a3a", tex: "stucco", books: false, towers: true });
-  palm(bp, PX - 7, 0, PZ + 3, 12, 0.08, 0.3); palm(bp, PX + 16, 0, PZ + 6, 14, -0.06, 1.2); palm(bp, PX - 18, 0, PZ + 12, 13, 0.1, 2.0);
+  palm(bp, PX - 11, 0, PZ - 1, 11, 0.08, 0.3); palm(bp, PX + 16, 0, PZ + 6, 14, -0.06, 1.2); palm(bp, PX - 18, 0, PZ + 12, 13, 0.1, 2.0);
   for (let k = 0; k < 8; k++) palm(bp, PX - 60 + k * 16, 0, PZ + 30 + hash(k, 3) * 10, 12 + 4 * hash(k, 4), (hash(k, 5) - 0.5) * 0.2, k);
-  for (let k = 0; k < 12; k++) leafTree(bp, PX - 70 + k * 12, PZ + 22 + hash(k, 6) * 6, 8 + 4 * hash(k, 7), "#5a8a3e", k);
+  for (let k = 0; k < 12; k++) { const x = PX - 70 + k * 12; if (Math.abs(x - PX) < 34) continue; leafTree(bp, x, PZ + 22 + hash(k, 6) * 6, 8 + 4 * hash(k, 7), "#5a8a3e", k); }
   for (let k = 0; k < 6; k++) { const x = PX - 34 + k * 14; if (Math.abs(x - PX) < 10) continue; bp.add(box(x, 1.5, PZ + 8, 9, 3, 8, 4), phMat("stucco", 1, 1, ["#f2e6c8", "#e8c8a0", "#d8e0e0"][k % 3])); bp.add(box(x, 3.2, PZ + 8, 9.6, 0.3, 8.6), col("#a85a3a")); }
   bp.build(garca);
   addCar(garca, PX - 17, PZ - 8.4, 0, "#c8c4b8", "x", 0, Math.PI / 2);
@@ -200,7 +212,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     old1990.visible = id === 1;
     screen.map = t >= T_CONNECT ? PH.tex.web : PH.tex.dial;
     handset.visible = !(id === 4 && t >= T_PICKUP);
-    glass.color.set(id === 14 ? "#a8c8ff" : "#2e3a4c"); if (id === 14) glass.color.multiplyScalar(1.5);
+    const gm = id === 14 ? PH.tex.duskwin ?? null : null;
+    if (glass.map !== gm) { glass.map = gm; glass.needsUpdate = true; }
+    glass.color.set(id === 14 ? "#ffffff" : "#2e3a4c"); if (id === 14) glass.color.multiplyScalar(1.25);
   };
   void unlit; void V;
   return all;

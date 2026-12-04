@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow } from "./toon";
 import { fxNewspaper } from "./fx_ny";
 import { fxCoffee } from "./fx_wtc";
-import { fxFloppies, fxCRT, fxTower, fxDisc, fxDiscStack, fxParcel, fxBooks, fxPointer, fxBill, fxBubble, fxPop, fxPhone, fxBrick, fxBox, fxReceiver, fxSatchel, fxChart } from "./fx_online";
+import { fxFloppies, fxCRT, fxTower, fxDisc, fxDiscStack, fxParcel, fxBooks, fxPointer, fxBill, fxBubble, fxPop, fxPhone, fxBrick, fxBox, fxReceiver, fxSatchel, fxChart, fxCord, fxFlake } from "./fx_online";
 import { FPS, SHOTS, V3, clamp01, Light, rel, smooth, MAIN, CAMPUS, HOUSE, KITCHEN, COLLECT, SUBURB, WALLST, GARNW, GARCA, SF,
   WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, T_SCREECH, T_SCREECH_END, T_CONNECT, T_PICKUP, T_BOARD0, T_BOARD1, T_POP } from "./story";
 import { NOINK } from "./ink";
@@ -170,7 +170,7 @@ const student93 = (v: number): Outfit => ({ jacket: ["#3a5aa8", "#c8602a", "#2a7
 /** the mail carrier: a blue-grey shirt, navy trousers, a navy cap */
 const CARRIER: Outfit = { jacket: "#8aa0bc", pants: "#2e3a5a", boots: "#1e1a1c", hat: "cap", cap: "#2e3a5a", skin: SKB[1] };
 /** 1999 San Francisco: fleece vests over shirts, khakis */
-const fleece = (v: number): Outfit => ({ jacket: ["#3a4a6a", "#5a6a4a", "#2a2a30", "#7a3a2a", "#4a6a8a"][v % 5], shirt: ["#cfdcec", "#f2f0ea", "#e8d8b8"][v % 3], pants: ["#c8b48a", "#b8a47a", "#3a4a6a"][v % 3], boots: "#3a2a20",
+const fleece = (v: number): Outfit => ({ jacket: ["#3a4a6a", "#5a6a4a", "#2a2a30", "#7a3a2a", "#4a6a8a"][v % 5], vest: ["#cfdcec", "#f2f0ea", "#e8d8b8", "#c8d8c0"][v % 4], pants: ["#c8b48a", "#b8a47a", "#3a4a6a"][v % 3], boots: "#3a2a20",
   hat: "hair", hair: HAIR[(v + 4) % 7], skin: skinOf(v + 4), ...(v % 4 === 1 ? { glasses: true } : {}) });
 /** today: hoodies, puffer jackets, sneakers */
 const today = (v: number): Outfit => ({ jacket: ["#2a2a30", "#6a7a8a", "#c8602a", "#3a5a4a", "#e8e4dc", "#5a4a7a"][v % 6], pants: ["#2a2a34", "#3a4a6a", "#6a6a70"][v % 3], boots: ["#f2f0ea", "#2a2420"][v % 2],
@@ -240,6 +240,17 @@ const ARMFUL = {
 const lug = (out: Stage, cam: CamInfo, it: Item, P: V3) => carry(out, cam, it.key, it.cw, it.ch, it.draw, P, it.up, it.w, it.h, it.near ?? 0.26, it.lat ?? 0);
 /** something held up at the ear (a phone receiver, a mobile): beside the head on the camera side */
 const atEar = (out: Stage, cam: CamInfo, key: string, cw: number, ch: number, draw: (p: Pen) => void, P: V3, w: number, h: number, lat = 0.2) => carry(out, cam, key, cw, ch, draw, P, 1.55, w, h, 0.14, lat);
+/** where atEar puts its card (world) */
+const earPos = (cam: CamInfo, P: V3, lat: number, up = 1.55, near = 0.14): V3 => { const [cx, cz] = toCam(cam, P); return [P[0] + cx * near + cam.right.x * lat, P[1] + DY(P[0], P[2]) + up, P[2] + cz * near + cam.right.z * lat]; };
+/** a coiled phone cord sagging from a (the receiver) to b (the phone), drawn on one camera-facing card */
+const cord = (out: Stage, cam: CamInfo, a: V3, b: V3, sag: number) => {
+  const dx = (b[0] - a[0]) * cam.right.x + (b[2] - a[2]) * cam.right.z;
+  const W = Math.abs(dx) + 0.12, top = Math.max(a[1], b[1]) + 0.04, bot = Math.min(a[1], b[1]) - sag, H = top - bot;
+  const cw = 256, ch = Math.min(512, Math.max(32, Math.round((256 * H) / W))), k = cw / W, kh = ch / H;
+  const ax = dx >= 0 ? 0.06 * k : (W - 0.06) * k, bx = dx >= 0 ? (W - 0.06) * k : 0.06 * k, ay = (top - a[1]) * kh, by = (top - b[1]) * kh;
+  out.fx.push({ key: `cord|${q(W)}|${q(H)}|${q(ay)}|${q(by)}|${dx >= 0 ? 1 : 0}`, cw, ch, draw: (p) => { p.g.setTransform(1, 0, 0, kh / k, 0, 0); fxCord(p, cw, ch * k / kh, ax, ay * k / kh, bx, by * k / kh); },
+    x: (a[0] + b[0]) / 2, y: (top + bot) / 2, z: (a[2] + b[2]) / 2, w: W, h: H });
+};
 
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
@@ -260,9 +271,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     line([[0, 0, casual90(0), "smile_closed"], [0.9, 0.85, woman90(1), "smile"], [2.1, -0.4, suit90(2), "neutral"]], 10, 1.2, 2);
     { const Q = follow(P, d, 2.1, -0.4); carry(out, cam, "brief", 200, 170, (p) => fxBriefcaseLite(p), Q, 0.62, 0.42, 0.36, 0.12, 0.25); }
-    const pp: V3 = rel(MAIN, 10.35, 0, -12), o = casual90(4);
-    walker(out, cam, t, W2(o, 14, "pay"), pp, [-1, 0], 0, false, { expr: "smile", blink: B(14) });
-    atEar(out, cam, "recv" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), pp, 0.17, 0.3, 0.0);
+    const pp: V3 = rel(MAIN, 10.45, 0, -12.1), o = casual90(4);
+    stand(out, cam, W2(o, 14, "pay"), pp, { mode: "stand", expr: "smile", blink: B(14) });
+    atEar(out, cam, "recvL" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), pp, -0.17, 0.3, -0.25);
+    { const e = earPos(cam, pp, -0.25); cord(out, cam, [e[0], e[1] - 0.11, e[2]], [MAIN[0] + 9.95, 1.52, MAIN[2] - 11.85], 0.3); }
     for (let k = 0; k < 4; k++) walker(out, cam, t, W2(k % 2 ? woman90(k + 2) : casual90(k + 5), 15 + k, "m90" + k), [MAIN[0] + (k % 2 ? -11.0 : -12.6), 0, P[2] - 8 - k * 7 + 1.1 * (t - T0) * (k % 2 ? -1 : 1)], [0, k % 2 ? -1 : 1], 1.1, true, { expr: "smile", blink: B(15 + k) }, 1, hh(k, 5));
   }
   // ---- 2: January 1993: students carry the new browser out of the lab on floppy disks, across the snowy quad ----
@@ -272,8 +284,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const Q = follow(P, d, b, sd), crt = i === 1;
       const vw = walker(out, cam, t, W2(o, 20 + i, "st" + i), Q, d, 1.1, true, { expr: e, blink: B(20 + i) }, 1, hh(i, 3), true);
       if (crt) lug(out, cam, ARMFUL.crt(o.skin!), Q);
-      else held(out, cam, vw, "flop" + o.skin, 160, 180, (p) => fxFloppies(p, o.skin!), Q, d, 0.24, 0.27);
+      else held(out, cam, vw, "flop" + o.skin, 200, 220, (p) => fxFloppies(p, o.skin!), Q, d, 0.27, 0.3);
     });
+    for (let k = 0; k < 90; k++) { // snow falling
+      const fall = (t * (0.55 + 0.3 * hh(k, 2)) + hh(k, 3) * 7) % 7, x = P[0] + (hh(k, 4) - 0.5) * 7 + 0.3 * Math.sin(t * 1.3 + k), z = P[2] + 7 - hh(k, 5) * 16;
+      out.fx.push({ key: "flake", cw: 32, ch: 32, draw: fxFlake, x, y: 6.6 - fall, z, w: 0.045 + 0.03 * hh(k, 6), h: 0.045 + 0.03 * hh(k, 6), soft: true, opacity: 0.95, glow: 1.15 });
+    }
     for (let k = 0; k < 3; k++) walker(out, cam, t, W2(student93(k + 5), 26 + k, "sq" + k), rel(CAMPUS, -14 + k * 3 + 1.0 * (t - T0), 0, P[2] - CAMPUS[2] - 14 - k * 5), [1, 0], 1.0, true, { expr: "neutral", blink: B(26 + k) }, 1, hh(k, 4));
   }
   // ---- 3: the den: a teenager walks to the family computer, the phone cord plugged in; the modem screeches ----
@@ -284,25 +300,29 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 4: the kitchen: Mum walks to the wall phone and picks it up; all she hears is the modem ----
   if (id === 4) {
-    const o: Outfit = { ...woman90(2), jacket: "#d8a050", hat: "sanggul", hair: HAIR[1], band: "#c8302a" };
+    const o: Outfit = { ...woman90(2), jacket: "#d8a050", hat: "hair", hair: HAIR[0] };
     const up = t >= T_PICKUP, e: Expr = up ? (t >= T_PICKUP + 0.25 ? "shock" : "neutral") : "smile_closed";
-    walker(out, cam, t, W2(o, 40, "mum"), P, d, 0.95, mv, { expr: e, blink: B(40) }, 1, hh(40, 3), up);
-    if (up) atEar(out, cam, "recvm" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), P, 0.2, 0.34, 0.12);
+    if (!up) walker(out, cam, t, W2(o, 40, "mum"), P, d, 0.95, mv, { expr: e, blink: B(40) }, 1, hh(40, 3));
+    else { // she turns to us with the receiver at her ear; its cord runs back to the wall phone
+      stand(out, cam, W2(o, 40, "mum"), P, { mode: "stand", expr: e, blink: B(40) });
+      atEar(out, cam, "recvR" + o.skin, 140, 240, (p) => fxReceiver(p, o.skin!), P, 0.17, 0.3, 0.25);
+      const ea = earPos(cam, P, 0.25); cord(out, cam, [ea[0], ea[1] - 0.11, ea[2]], [KITCHEN[0] - 4.11, 1.4, KITCHEN[2] + 0.98], 0.4);
+    }
   }
   // ---- 5: the mail carrier walks the street: a trial disc in every mailbox; a neighbour already has an armful ----
   if (id === 5) {
     const vw = walker(out, cam, t, W2(CARRIER, 50, "mail"), P, d, 1.0, true, { expr: "smile_closed", blink: B(50) }, 1, hh(50, 3), true);
     held(out, cam, vw, "disc1", 200, 200, fxDisc, P, d, 0.2, 0.2);
     carry(out, cam, "satchel", 220, 200, fxSatchel, P, 0.78, 0.5, 0.46, -0.1, 0);
-    for (let k = 0; k < 14; k++) { const x = SUBURB[0] - 118 + k * 20 - 1.6; out.fx.push({ key: "disc", cw: 200, ch: 200, draw: fxDisc, x, y: 1.17, z: SUBURB[2] + 2.33, w: 0.13, h: 0.13, face: Math.PI }); }
-    const nz = Math.max(7.6, 12 - 0.6 * (t - T0)), nb = rel(SUBURB, -58, 0, nz), on = casual90(8);
+    for (let k = 0; k < 56; k++) { const x = SUBURB[0] - 118 - 1.6 + k * 5; if (Math.abs(x - P[0]) < 30) out.fx.push({ key: "disc", cw: 200, ch: 200, draw: fxDisc, x, y: 1.2, z: SUBURB[2] + 2.3, w: 0.2, h: 0.2, face: Math.PI }); } // one sticking out of every mailbox
+    const nz = Math.max(7.6, 12 - 0.6 * (t - T0)), nb = rel(SUBURB, -76, 0, nz), on = casual90(8);
     walker(out, cam, t, W2(on, 51, "nb"), nb, [0, -1], 0.6, nz > 7.6, { expr: "dazed", blink: B(51) }, 1, hh(51, 3), true);
     lug(out, cam, ARMFUL.discs(on.skin!), nb);
     for (let k = 0; k < 9; k++) out.fx.push({ key: "disc", cw: 200, ch: 200, draw: fxDisc, x: SUBURB[0] - 80 + k * 4.3 + hh(k, 1) * 2, y: 0.17, z: SUBURB[2] + 6 + hh(k, 2) * 5, w: 0.12, h: 0.12, flat: true, rot: hh(k, 3) * 6 }); // dropped on the lawns
   }
   // ---- 6: 1995: traders hurry up the street; on the big board a line shoots up through the first day ----
   if (id === 6) {
-    const G: [number, number, Outfit, Expr][] = [[0, 0, suit90(1), "grin"], [1.0, 0.9, suit90(3), "shock"], [1.7, -0.7, woman90(3), "grin"], [2.8, 0.3, suit90(5), "laugh"]];
+    const G: [number, number, Outfit, Expr][] = [[0, 0, suit90(1), "grin"], [0.9, 1.1, suit90(3), "shock"], [1.7, -1.1, woman90(3), "grin"], [2.4, -2.2, suit90(5), "laugh"]];
     G.forEach(([b, sd, o, e], i) => {
       const Q = follow(P, d, b, sd);
       walker(out, cam, t, W2(o, 60 + i, "tr" + i), Q, d, 1.3, true, { expr: e, blink: B(60 + i) }, 1, hh(i, 8), i === 1 || i === 2);
@@ -310,8 +330,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (i === 2) carry(out, cam, "news" + o.skin, 240, 200, (p) => fxNewspaper(p, o.skin!), Q, 1.1, 0.42, 0.35, 0.3, 0);
     });
     for (let k = 0; k < 4; k++) walker(out, cam, t, W2(suit90(k + 7), 66 + k, "tw" + k), [WALLST[0] + (k % 2 ? -6.4 : -7.0), 0, P[2] - 9 - k * 6 + 1.2 * (t - T0) * (k % 2 ? -1 : 1)], [0, k % 2 ? -1 : 1], 1.2, true, { expr: "neutral", blink: B(66 + k) }, 1, hh(k, 9));
-    const u = clamp01((t - T_BOARD0) / Math.max(0.5, T_BOARD1 - T_BOARD0)), k = Math.round(smooth(u) * 40);
-    out.fx.push({ key: "chart" + k, cw: 512, ch: 256, draw: (p) => fxChart(p, Math.max(0.05, k / 40)), x: WALLST[0], y: 13, z: WALLST[2] - 94.76, w: 15.4, h: 6.7, face: 0, glow: 1.25, nofog: true });
+    const u = clamp01((t - T_BOARD0) / Math.max(0.5, T_BOARD1 - T_BOARD0)), k = Math.round((0.22 + 0.78 * smooth(u)) * 40);
+    out.fx.push({ key: "chart" + k, cw: 512, ch: 256, draw: (p) => fxChart(p, k / 40), x: WALLST[0], y: 32, z: WALLST[2] - 94.76, w: 29, h: 13.4, face: 0, glow: 1.35, nofog: true });
   }
   // ---- 7: summer 1995, near Seattle: a man carries book parcels out of his garage to the car ----
   if (id === 7) {
@@ -323,19 +343,19 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 8: September 1995: a man walks back from his mailbox with a small parcel: the broken laser pointer ----
   if (id === 8) {
-    const o: Outfit = { ...casual90(9), jacket: "#7a5a3a", glasses: true };
+    const o: Outfit = { ...casual90(9), jacket: "#8a3a3a", hat: "hair", hair: HAIR[5], glasses: true };
     const vw = walker(out, cam, t, W2(o, 80, "buyer"), P, d, 0.95, true, { expr: "grin", blink: B(80) }, 1, hh(80, 3), true);
     held(out, cam, vw, "parcel" + o.skin, 180, 160, (p) => fxParcel(p, o.skin!), P, d, 0.26, 0.23);
     walker(out, cam, t, W2(woman90(6), 81, "jog"), rel(SUBURB, 14 + 1.4 * (t - T0), 0, -6.1), [1, 0], 1.4, true, { expr: "smile", blink: B(81) }, 1, hh(81, 3));
   }
   // ---- 9: he collects broken laser pointers: he walks along his wall case and adds the new one ----
   if (id === 9) {
-    const o: Outfit = { ...casual90(9), jacket: "#7a5a3a", glasses: true };
+    const o: Outfit = { ...casual90(9), jacket: "#8a3a3a", hat: "hair", hair: HAIR[5], glasses: true };
     const te = T0 + (WALKS[9].stop ?? 0) / WALKS[9].v, u = clamp01((t - te - 0.2) / 0.8);
     walker(out, cam, t, W2(o, 90, "coll"), P, d, 0.8, mv, { expr: mv ? "smile_closed" : "grin", blink: B(90) }, 1, hh(80, 3), false, false, mv ? {} : { reach: u < 1 });
-    const slot: V3 = rel(COLLECT, 0.4, 1.61, 2.62), hand: V3 = [P[0] + 0.45, 1.2, P[2] + 0.15], k = smooth(u);
+    const slot: V3 = rel(COLLECT, 0.3, 1.6, 2.6), hand: V3 = [P[0] + 0.45, 1.2, P[2] + 0.15], k = smooth(u);
     if (t > te - 0.6) { const q: V3 = [hand[0] + (slot[0] - hand[0]) * k, hand[1] + (slot[1] - hand[1]) * k, hand[2] + (slot[2] - hand[2]) * k];
-      out.fx.push({ key: "pointer" + o.skin + (u >= 1 ? "x" : ""), cw: 160, ch: 100, draw: u >= 1 ? (p) => { p.ol = 4; p.poly([[20, 42], [140, 42], [140, 58], [20, 58]], "#9aa0a8", 4); p.poly([[122, 40], [142, 40], [142, 60], [122, 60]], "#3a3a42", 3); } : (p) => fxPointer(p, o.skin!), x: q[0], y: q[1], z: q[2], w: 0.16, h: 0.1 }); }
+      out.fx.push({ key: "pointer" + o.skin + (u >= 1 ? "x" : ""), cw: 160, ch: 100, draw: u >= 1 ? (p) => { p.ol = 4; p.poly([[14, 40], [146, 40], [146, 60], [14, 60]], "#2a2a30", 4); p.poly([[130, 37], [150, 37], [150, 63], [130, 63]], "#9aa0a8", 3); p.ell(150, 50, 7, 7, "#e0302a", 2.5); } : (p) => fxPointer(p, o.skin!), x: q[0], y: q[1], z: q[2], w: 0.3, h: 0.19 }); }
   }
   // ---- 10: 1998, Menlo Park: two students carry their computers up the drive to a rented garage ----
   if (id === 10) {
@@ -345,7 +365,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 11: 1999: money pours in: young workers in fleece vests stroll under a rain of banknotes ----
   if (id === 11 || id === 12) {
     const stopped = id === 12 && !mv, popped = id === 12 && t >= T_POP;
-    const G: [number, number, Outfit, Expr][] = [[0, 0, fleece(0), "grin"], [0.9, 0.85, fleece(1), "laugh"], [1.8, -0.5, woman90(4), "grin"], [2.7, 0.5, fleece(3), "smile"], [3.6, -0.2, fleece(4), "grin"]];
+    const G: [number, number, Outfit, Expr][] = [[0, 0, fleece(0), "grin"], [1.3, 1.2, fleece(1), "laugh"], [2.5, -1.1, { ...fleece(2), jacket: "#8a4a6a" }, "grin"], [3.8, 0.6, fleece(3), "smile"], [5.0, -0.6, fleece(4), "grin"]];
     G.forEach(([b, sd, o, e], i) => {
       const Q = follow(P, d, b, sd), ee: Expr = popped ? (i % 2 ? "shock" : "dazed") : e;
       if (stopped) stand(out, cam, W2(o, 110 + i, "sf" + i), Q, { mode: "stand", expr: ee, blink: B(110 + i), facing: facing(i), headTilt: popped ? -0.25 : 0 });
@@ -378,7 +398,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 15: today: the same Main Street, everyone walking with a phone ----
   if (id === 15) {
-    const G: [number, number, Outfit][] = [[0, 0, today(0)], [0.9, 0.85, today(1)], [2.0, -0.5, today(2)], [3.2, 0.4, today(3)], [4.1, -0.3, today(4)]];
+    const G: [number, number, Outfit][] = [[0, 0, today(0)], [1.2, 1.15, today(1)], [2.5, -1.0, today(2)], [3.8, 0.7, today(3)], [5.1, -0.5, today(4)]];
     G.forEach(([b, sd, o], i) => {
       const Q = follow(P, d, b, sd);
       const vw = walker(out, cam, t, W2(o, 150 + i, "td" + i), Q, d, 1.15, true, { expr: (["smile_closed", "smile", "neutral", "smile_closed", "smile"] as Expr[])[i], blink: B(150 + i), headTilt: 0.12 }, 1, hh(i, 19), true);

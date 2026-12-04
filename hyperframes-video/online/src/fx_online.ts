@@ -15,9 +15,16 @@ const grip = (p: Pen, x: number, y: number, r: number, skin: string) => {
 /** a stack of 3.5-inch floppy disks held in one hand, 160 x 180 */
 export const fxFloppies = (p: Pen, skin: string) => {
   p.ol = 5;
-  const C = ["#2a2a30", "#3a5aa8", "#2a2a30", "#c8302a", "#2a2a30"];
-  for (let k = 0; k < 5; k++) { const y = 140 - k * 16, x = 30 + (k % 2) * 6; p.poly(rect(x, y - 14, x + 100, y), C[k], 4); p.poly(rect(x + 30, y - 14, x + 70, y - 8), "#c8ccd2", 2.5); }
-  grip(p, 40, 128, 22, skin);
+  const C = ["#26262c", "#2e4a8a", "#26262c", "#8a2a2a"];
+  for (let k = 0; k < 4; k++) { // square 3.5-inch disks, fanned: a dark body, a silver shutter at the top, a blank label
+    const x = 18 + k * 18, y = 30 + k * 22;
+    p.rot = [(k - 1.5) * 0.12, x + 52, y + 52];
+    p.poly([[x, y], [x + 96, y], [x + 104, y + 8], [x + 104, y + 104], [x, y + 104]], C[k], 4.5);
+    p.poly(rect(x + 26, y, x + 74, y + 34), "#c8ccd4", 3.5); p.poly(rect(x + 56, y + 6, x + 66, y + 28), "#4a4e56", 2);
+    p.poly(rect(x + 14, y + 52, x + 90, y + 100), "#eceae2", 3);
+    p.rot = null;
+  }
+  grip(p, 52, 150, 22, skin);
 };
 /** a beige CRT monitor carried in both arms, 300 x 280 */
 export const fxCRT = (p: Pen, skin: string) => {
@@ -50,14 +57,16 @@ export const fxDisc = (p: Pen) => {
 /** an armful of trial discs in their sleeves, fanned, 300 x 220 */
 export const fxDiscStack = (p: Pen, skin: string) => {
   p.ol = 5;
-  for (let k = 0; k < 7; k++) {
-    const x = 60 + k * 24, y = 120 - (k % 3) * 10, rot = (k - 3) * 0.12;
-    p.rot = [rot, x + 50, y + 50];
-    p.poly(rect(x, y, x + 100, y + 100), k % 2 ? "#e8eef6" : "#d8e4f2", 4);
-    p.ell(x + 50, y + 50, 38, 38, "#c8d2de", 3); p.ell(x + 50, y + 50, 10, 10, "#9aa6b4", 2.5);
-    p.rot = null;
+  const g = p.g;
+  for (let k = 0; k < 6; k++) { // round silver discs fanned out, each with its rainbow sheen and the centre hole
+    const x = 70 + k * 30, y = 104 - (k % 2) * 16;
+    const gr = g.createLinearGradient(x - 50, y - 50, x + 50, y + 50);
+    gr.addColorStop(0, "#e8ecf2"); gr.addColorStop(0.35, "#c8d8f0"); gr.addColorStop(0.5, "#f2e0f0"); gr.addColorStop(0.7, "#d0f0e0"); gr.addColorStop(1, "#b8c0cc");
+    p.ell(x, y, 58, 58, null, 0); g.fillStyle = gr; g.fill(); p.ell(x, y, 58, 58, null, 4.5);
+    p.ell(x, y, 17, 17, "#dfe4ea", 3); p.ell(x, y, 7, 7, "#6a7684", 2.5);
+    p.arc(x, y, 42, 42, 200, 250, 5, "rgba(255,255,255,0.85)");
   }
-  grip(p, 52, 186, 26, skin); grip(p, 250, 180, 26, skin);
+  grip(p, 46, 150, 22, skin); grip(p, 262, 150, 22, skin);
 };
 /** a small brown parcel held in one hand, 180 x 160 */
 export const fxParcel = (p: Pen, skin: string) => {
@@ -76,8 +85,9 @@ export const fxBooks = (p: Pen, skin: string) => {
 /** a laser pointer (a little silver tube) held between finger and thumb, 160 x 100 */
 export const fxPointer = (p: Pen, skin: string) => {
   p.ol = 4;
-  p.poly(rect(20, 42, 140, 58), "#9aa0a8", 4); p.poly(rect(122, 40, 142, 60), "#3a3a42", 3); p.ell(64, 50, 4, 4, "#2a2a30", 2);
-  grip(p, 52, 62, 18, skin);
+  p.poly(rect(14, 40, 146, 60), "#2a2a30", 4); p.poly(rect(130, 37, 150, 63), "#9aa0a8", 3); p.ell(150, 50, 7, 7, "#e0302a", 2.5);
+  p.poly(rect(56, 44, 70, 56), "#c8302a", 2);
+  grip(p, 48, 62, 18, skin);
 };
 /** a banknote, green and pale, a plain oval in the middle (no numbers, no portrait), 200 x 100 */
 export const fxBill = (p: Pen, seed: number) => {
@@ -136,9 +146,22 @@ export const fxBox = (p: Pen, skin: string) => {
 export const fxReceiver = (p: Pen, skin: string) => {
   p.ol = 5;
   p.poly([[50, 30], [80, 24], [92, 70], [84, 150], [96, 196], [66, 204], [54, 156], [62, 72]], "#e2d8c2", 5);
-  for (let k = 0; k < 4; k++) p.ell(70 + (k % 2) * 6, 210 + k * 8, 10, 4, null, 3);
   grip(p, 76, 120, 22, skin);
 };
+/** a coiled phone cord hanging between two points (card coordinates 0..W x 0..H, ends at (ax, 8) and (bx, by)) */
+export const fxCord = (p: Pen, W: number, H: number, ax: number, ay: number, bx: number, by: number) => {
+  const g = p.g, low = H - 10, sag = Math.max(0, low - Math.max(ay, by)), n = Math.max(10, Math.round(Math.hypot(bx - ax, sag * 2) / 12));
+  const pt = (u: number): P2 => [ax + (bx - ax) * u, ay + (by - ay) * u + sag * 4 * u * (1 - u)];
+  g.lineJoin = "round"; g.lineCap = "round";
+  for (const [w, c] of [[9, "#241726"], [5, "#e2d8c2"]] as [number, string][]) {
+    g.beginPath();
+    for (let i = 0; i <= n * 8; i++) { const u = i / (n * 8), [x, y] = pt(u), a = u * n * Math.PI * 2, r = 5 * Math.min(1, u * 8, (1 - u) * 8); const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.8; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+    g.strokeStyle = c; g.lineWidth = w; g.stroke();
+  }
+  void W;
+};
+/** a snowflake (a soft white dot) */
+export const fxFlake = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(16, 16, 0, 16, 16, 15); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,0.9)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); };
 /** a mail carrier's leather satchel on its strap (worn at the hip), 220 x 200 */
 export const fxSatchel = (p: Pen) => {
   p.ol = 5;
@@ -153,9 +176,8 @@ export const fxChart = (p: Pen, u: number) => {
   const y = (i: number) => { const x = i / N; return 226 - 190 * (0.08 + 0.9 * x ** 2.2) + 10 * Math.sin(i * 1.7) * (1 - x); };
   g.lineJoin = "round"; g.lineCap = "round";
   g.beginPath(); for (let i = 0; i < n; i++) { const x = 20 + (i / N) * 472; if (i) g.lineTo(x, y(i)); else g.moveTo(x, y(i)); }
-  g.strokeStyle = "rgba(90,255,140,0.35)"; g.lineWidth = 22; g.stroke();
-  g.strokeStyle = "#7aff9a"; g.lineWidth = 8; g.stroke();
+  g.strokeStyle = "rgba(90,255,140,0.4)"; g.lineWidth = 44; g.stroke();
+  g.strokeStyle = "#8aff9a"; g.lineWidth = 18; g.stroke();
   const hx = 20 + ((n - 1) / N) * 472, hy = y(n - 1);
-  g.fillStyle = "#e8fff0"; g.beginPath(); g.arc(hx, hy, 11, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#7aff9a"; g.beginPath(); g.moveTo(hx + 22, hy - 16); g.lineTo(hx + 2, hy - 22); g.lineTo(hx + 12, hy - 2); g.fill();
+  g.fillStyle = "#f2fff4"; g.beginPath(); g.arc(hx, hy, 20, 0, Math.PI * 2); g.fill();
 };

@@ -26,6 +26,8 @@ export type Outfit = {
   braces?: string; bib?: string;
   /** 2001: two reflective bands round a turnout coat */
   stripes?: string;
+  /** 1999: a zipped fleece vest (jacket colour) over a shirt of this colour: shirt shoulders and sleeves, a zip */
+  vest?: string;
 };
 type P2 = [number, number];
 
@@ -712,7 +714,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "perch" ? sole - 0.62 * Bd.legs * HH : mode === "cross" ? sole - 0.3 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
-  const darkCoat = lum(o.jacket) < 0.2, legCol = mix(o.pants, INK, 0.55), armCol = darkCoat ? mix(o.jacket, "#ffffff", 0.3) : mix(o.jacket, INK, 0.5), footCol = o.boots;
+  const darkCoat = lum(o.jacket) < 0.2, legCol = mix(o.pants, INK, 0.55), armCol = o.vest ? mix(o.vest, INK, 0.25) : darkCoat ? mix(o.jacket, "#ffffff", 0.3) : mix(o.jacket, INK, 0.5), footCol = o.boots;
   const legW = 5.8 * u, footW = 7.5 * u;
   // ---- legs + feet (not rotated) ----
   p.rot = null;
@@ -881,6 +883,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.stripes) for (const yy of [chin + 0.5 * HH, torsoBot - 0.12 * HH]) p.band([[tcx - 1.4 * T.a, yy], [tcx + 1.4 * T.a, yy]], o.stripes, 0.06 * HH, 1.2 * u);
+      if (o.vest) { // the shirt at the armholes, a stand-up collar and a zip down the front
+        for (const s2 of [-1, 1]) p.ell(tcx + s2 * 1.02 * T.a, chin + 0.16 * HH, 0.34 * T.a, 0.3 * HH, o.vest, 1.6 * u);
+        p.stroke([[tcx, chin + 0.04 * HH], [tcx, torsoBot + 0.04 * HH]], 3.2 * u, shade(o.jacket, 0.55)); p.stroke([[tcx, chin + 0.04 * HH], [tcx, torsoBot + 0.04 * HH]], 1.2 * u, "#d8dce0");
+        p.band([[tcx - 0.55 * T.a, chin + 0.03 * HH], [tcx + 0.55 * T.a, chin + 0.03 * HH]], shade(o.jacket, 0.82), 0.09 * HH, 1.4 * u);
+      }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
       if (o.bib) { p.poly([[tcx - 0.5 * T.a, chin + 0.3 * HH], [tcx + 0.5 * T.a, chin + 0.3 * HH], [tcx + 0.62 * T.a, torsoBot + 0.04 * HH], [tcx - 0.62 * T.a, torsoBot + 0.04 * HH]], o.bib, 1.6 * u);
         p.poly([[tcx - 0.24 * T.a, chin + 0.4 * HH], [tcx + 0.24 * T.a, chin + 0.4 * HH], [tcx + 0.24 * T.a, chin + 0.56 * HH], [tcx - 0.24 * T.a, chin + 0.56 * HH]], shade(o.bib, 0.85), 1.2 * u); }
@@ -888,7 +895,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       if (o.lapel) for (const s2 of [-1, 1]) p.poly([[tcx + s2 * 6 * u, chin - 0.02 * HH], [tcx + s2 * 0.42 * T.a, chin - 0.02 * HH], [tcx + s2 * 0.3 * T.a, torsoBot + 0.02 * HH], [tcx + s2 * 6 * u, torsoBot + 0.02 * HH]], o.lapel, 1.6 * u); // coat facings
       if (o.suit) suitFront(p, tcx, chin, T.a, HH, u);
       else if (o.wrap || o.dress) p.stroke([[tcx - 0.62 * T.a, chin + 0.02 * HH], [tcx + 0.3 * T.a, chin + 0.52 * HH]], 2.6 * u, shade(o.jacket, 0.62)); // wrap front, no buttons
-      else for (let i = 0; i < 4; i++) {
+      else if (!o.vest) for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
@@ -1109,7 +1116,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const T: Blob = { a: (o.build === "stout" ? 0.36 : 0.31) * W, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.5, egg: 0.1, asym: 0.06,
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
-  const darkCoat = lum(o.jacket) < 0.2, armCol = darkCoat ? mix(o.jacket, "#ffffff", 0.3) : mix(o.jacket, INK, 0.5), farArm = mix(o.jacket, INK, 0.68);
+  const darkCoat = lum(o.jacket) < 0.2, armCol = o.vest ? mix(o.vest, INK, 0.25) : darkCoat ? mix(o.jacket, "#ffffff", 0.3) : mix(o.jacket, INK, 0.5), farArm = o.vest ? mix(o.vest, INK, 0.5) : mix(o.jacket, INK, 0.68);
   const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH], aLen = 0.95 * HH;
   const swingArm = (ang: number): [P2, P2, P2] => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
@@ -1144,6 +1151,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     if (o.braces || o.bib) p.band([[tcx + 0.1 * T.a, chin - 0.05 * HH], [tcx + 0.3 * T.a, o.bib ? chin + 0.32 * HH : torsoBot + 0.04 * HH]], o.braces ?? o.bib!, 4.5 * u, 1.4 * u);
     if (o.lapel) p.poly([[tcx + 0.55 * T.a, chin], [tcx + 1.2 * T.a, chin], [tcx + 1.2 * T.a, torsoBot + 0.04 * HH], [tcx + 0.62 * T.a, torsoBot + 0.04 * HH]], o.lapel, 1.6 * u);
     if (o.suit) { p.poly(rrect(tcx + 0.55 * T.a, chin + 0.18 * HH, tcx + 1.1 * T.a, chin + 0.36 * HH, 3 * u), "#d9dce0", 1.6 * u); p.dot(tcx + 0.5 * T.a, chin + 0.52 * HH, 3.5 * u, "#3a5aa8"); }
+    else if (o.vest) { p.ell(tcx, chin + 0.16 * HH, 0.42 * T.a, 0.3 * HH, o.vest, 1.6 * u); p.stroke([[tcx + 1.05 * T.a, chin + 0.04 * HH], [tcx + 1.05 * T.a, torsoBot]], 2.4 * u, "#d8dce0"); }
     else if (!o.dress && !o.wrap) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
   p.inkRing(tp, ow, thick);

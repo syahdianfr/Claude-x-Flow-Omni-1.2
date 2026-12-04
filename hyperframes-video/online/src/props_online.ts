@@ -37,14 +37,20 @@ export const shopRow = (b: Batch, xf: number, z0: number, z1: number, side: 1 | 
   }
 };
 /** a payphone on a post: a steel box with a hood, the handset on its hook (front -z) */
-export const payphone = (b: Batch, M: THREE.Matrix4) => {
-  const st = metal("#8a9098", "#bbbbbb", 40), dk = col("#2a2c30");
-  b.add(box(0, 0.9, 0.05, 0.12, 1.8, 0.12), st, M);
-  b.add(box(0, 1.45, 0, 0.5, 0.75, 0.25), st, M);
-  b.add(box(0, 1.9, -0.08, 0.66, 0.08, 0.5), st, M);
-  b.add(box(0, 1.5, -0.13, 0.3, 0.36, 0.02), dk, M);                       // the keypad panel
-  b.add(box(-0.18, 1.45, -0.16, 0.08, 0.42, 0.08), dk, M);                 // the handset
-  b.add(box(0.16, 1.22, -0.14, 0.12, 0.1, 0.05), col("#c8ccd2"), M);       // coin return
+export const payphone = (b: Batch, M: THREE.Matrix4, handset = true) => {
+  const st = metal("#9aa0a8", "#cccccc", 40), dk = col("#2a2c30"), blue = col("#2a5aa8");
+  b.add(box(0, 0.9, 0.12, 0.1, 1.8, 0.1), st, M);                           // the post
+  for (const s of [-1, 1]) b.add(box(s * 0.42, 1.45, -0.05, 0.04, 1.0, 0.5), metal("#b8bec6", "#dddddd", 30), M); // the side wings
+  b.add(box(0, 2.08, -0.05, 0.9, 0.36, 0.56), st, M);                       // the hood ...
+  b.add(box(0, 2.08, -0.335, 0.86, 0.26, 0.02), unlit("#3a6ad8", 1.05), M);  // ... with its lit blue band (no words)
+  b.add(box(0, 1.92, -0.05, 0.84, 0.03, 0.5), blue, M);
+  b.add(box(0, 1.42, 0, 0.42, 0.72, 0.24), st, M);                          // the phone
+  b.add(box(0, 1.5, -0.125, 0.26, 0.3, 0.02), dk, M);                       // the keypad panel
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) b.add(box(-0.07 + c * 0.07, 1.6 - r * 0.065, -0.14, 0.045, 0.04, 0.012), col("#d8dce0"), M);
+  b.add(box(0.13, 1.18, -0.13, 0.1, 0.08, 0.04), col("#c8ccd2"), M);       // coin return
+  b.add(box(0.13, 1.68, -0.13, 0.08, 0.02, 0.03), dk, M);                   // coin slot
+  if (handset) { b.add(box(-0.2, 1.45, -0.15, 0.08, 0.42, 0.08), dk, M); for (let k = 0; k < 6; k++) b.add(box(-0.2, 1.2 - k * 0.04, -0.15, 0.04, 0.025, 0.04), dk, M); }
+  else b.add(box(-0.2, 1.45, -0.13, 0.06, 0.3, 0.04), col("#4a4e56"), M);   // the empty cradle
 };
 /** a newspaper vending box on short legs (front -z) */
 export const newsBox = (b: Batch, M: THREE.Matrix4, c: string) => {
@@ -159,17 +165,19 @@ export const windowLit = (b: Batch, M: THREE.Matrix4, w = 1.4, h = 1.2, curtain 
   for (const s of [-1, 1]) b.add(box(s * (w / 2 + 0.12), -0.1, -0.08, 0.36, h + 0.5, 0.06), col(curtain), M);
 };
 /** a wall case of small glass-fronted shelves, filled with laser pointers in rows (front -z, width w, height h) */
-export const pointerCase = (b: Batch, M: THREE.Matrix4, w: number, h: number, rows = 6) => {
-  const wood = col("#6a4a30"), back = col("#2e3a4a"), P = ["#2a2a30", "#9aa0a8", "#3a3a42", "#c8ccd2", "#5a5a64", "#1e1e24"];
+export const pointerCase = (b: Batch, M: THREE.Matrix4, w: number, h: number, rows = 4) => {
+  const wood = col("#6a4a30"), back = col("#2e3a4a"), red = unlit("#ff3a2a", 1.1), P = ["#2a2a30", "#9aa0a8", "#3a3a42", "#c8ccd2", "#5a5a64", "#1e1e24"];
   b.add(box(0, h / 2, 0.12, w + 0.12, h + 0.12, 0.06), back, M);
-  for (let r = 0; r <= rows; r++) b.add(box(0, (r * h) / rows, 0, w + 0.12, 0.04, 0.3), wood, M);
+  for (let r = 0; r <= rows; r++) b.add(box(0, (r * h) / rows, 0, w + 0.12, 0.05, 0.3), wood, M);
   for (const s of [-1, 1]) b.add(box((s * (w + 0.12)) / 2, h / 2, 0, 0.06, h + 0.04, 0.3), wood, M);
-  for (let k = 1; k < 4; k++) b.add(box(-w / 2 + (k * w) / 4, h / 2, -0.14, 0.03, h, 0.03), wood, M);
-  const n = Math.floor(w / 0.16);
+  for (let k = 1; k < 3; k++) b.add(box(-w / 2 + (k * w) / 3, h / 2, -0.14, 0.04, h, 0.04), wood, M);
+  const n = Math.floor(w / 0.42);
   for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
-    if (r === 3 && k === Math.floor(n * 0.62)) continue; // one empty slot: where the new one goes
-    const x = -w / 2 + 0.1 + k * 0.16, y = (r * h) / rows + 0.06, g = cyl(0.016, 0.016, 0.14, 6).rotateZ(Math.PI / 2 - 0.2 + 0.4 * hash(k, r)).translate(x, y, 0);
+    if (r === 2 && k === Math.floor(n * 0.62)) continue; // one empty slot: where the new one goes
+    const x = -w / 2 + 0.26 + k * 0.42, y = (r * h) / rows + 0.1, a = -0.25 + 0.5 * hash(k, r);
+    const g = cyl(0.03, 0.03, 0.3, 8).rotateZ(Math.PI / 2 + a).translate(x, y, -0.02);
     b.add(g, col(P[(k + r * 2) % 6]), M);
+    b.add(new THREE.SphereGeometry(0.03, 8, 6).toNonIndexed().translate(x + 0.16 * Math.cos(a), y + 0.16 * Math.sin(a), -0.02), red, M); // the red tip
   }
 };
 
@@ -226,7 +234,8 @@ export const campusHall = (b: Batch, M: THREE.Matrix4, w = 60) => {
   const br = phMat("brickwin" as TexName, 1, 1, "#a8604a"), lt = col("#f0ece2");
   b.add(box(0, 6.5, 8, w, 13, 16, 8), br, M);
   b.add(box(0, 13.3, 8, w + 0.8, 0.6, 16.8), lt, M);
-  for (const s of [-1, 1]) { const g = box(0, 0, 0, w + 1, 0.2, 9); g.rotateX(s * 0.42); g.translate(0, 15.0, 8 + s * 4); b.add(g, col("#4a4a52"), M); }
+  for (const s of [-1, 1]) { const g = box(0, 0, 0, w + 1, 0.2, 9); g.rotateX(s * 0.42); g.translate(0, 15.0, 8 + s * 4); b.add(g, col("#eef2f8"), M); } // snow on the roof
+  b.add(box(0, 13.65, 8, w + 0.9, 0.12, 16.9), col("#f4f6fa"), M);
   for (let k = 0; k < 3; k++) b.add(box(0, 0.15 + k * 0.3, -3.6 + k * 0.4, 18 - k * 0.4, 0.3, 3 - k * 0.8), col("#d8d4cc"), M);
   for (let k = 0; k < 6; k++) b.add(cyl(0.5, 0.45, 9.5, 14).translate(-7.5 + k * 3, 0.9 + 4.75, -2.6), lt, M);
   b.add(box(0, 11.0, -2.4, 18.4, 1.4, 1.6), lt, M);
@@ -244,6 +253,15 @@ export const bareTree = (b: Batch, x: number, z: number, h: number, seed: number
     const ex = x + Math.sin(tilt) * L * Math.cos(a), ey = y0 + Math.cos(tilt) * L, ez = z - Math.sin(tilt) * L * Math.sin(a);
     for (let j = 0; j < 3; j++) { const l2 = L * 0.45, t2 = cyl(0.025, 0.055, l2, 5); t2.translate(0, l2 / 2, 0); t2.rotateZ(-(tilt * 0.6 + j * 0.3 - 0.2)); t2.rotateY(a + (j - 1) * 0.7); t2.translate(ex - (Math.sin(tilt) * L * Math.cos(a)) * 0.3, ey - Math.cos(tilt) * L * 0.3, ez + Math.sin(tilt) * L * Math.sin(a) * 0.3); b.add(t2, bark); }
     if (snow) b.add(box(x + Math.sin(tilt) * L * 0.25 * Math.cos(a), y0 + Math.cos(tilt) * L * 0.25 + 0.06, z - Math.sin(tilt) * L * 0.25 * Math.sin(a), 0.22, 0.06, 0.22), sn);
+  }
+};
+/** a spruce under snow: three dark cones, each capped with a white one */
+export const snowSpruce = (b: Batch, x: number, z: number, h: number) => {
+  b.add(cyl(0.16, 0.11, h * 0.3, 6).translate(x, h * 0.15, z), col("#4a3a2e"));
+  for (let k = 0; k < 3; k++) {
+    const r = h * (0.26 - k * 0.065), y = h * (0.36 + k * 0.2);
+    b.add(new THREE.ConeGeometry(r, h * 0.42, 9).toNonIndexed().translate(x, y, z), col(["#2a4a36", "#2e523a", "#34583e"][k]));
+    b.add(new THREE.ConeGeometry(r * 0.78, h * 0.26, 9).toNonIndexed().translate(x, y + h * 0.1, z), col("#f2f5fa"));
   }
 };
 export { M0, T, shadeHex };
