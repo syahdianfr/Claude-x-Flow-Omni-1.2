@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")/.."
 HF="node $(cd ../.. && pwd)/.claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.9.104"
 OUT=renders/chunks; mkdir -p "$OUT"
-EDGES=(0 9 17.9667 26.9333 35.9333 44.9333 53.9)
+EDGES=(0 12.2 24.4 36.6 48.8333 61.0333 73.2333)
 LAST=$((${#EDGES[@]}-1)); END=${2:-$LAST}
 for ((i=${1:-0}; i<END; i++)); do
   f=$OUT/c$(printf %02d $i).mp4
@@ -19,6 +19,6 @@ done
 for ((i=0; i<LAST; i++)); do [ -s "$OUT/c$(printf %02d $i).mp4" ] || { echo "chunks missing: not muxing yet"; exit 0; }; done
 ls $OUT/c[0-9]*.mp4 | sed 's/^/file /;s/file renders\/chunks\//file /' > $OUT/list.txt
 ( cd $OUT && ffmpeg -v error -y -f concat -safe 0 -i list.txt -map 0:v:0 -c copy video.mp4 )
-ffmpeg -v error -y -i $OUT/video.mp4 -i assets/audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest renders/tower_410_days_2k.mp4
-ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames:format=duration -of compact renders/tower_410_days_2k.mp4
+ffmpeg -v error -y -i $OUT/video.mp4 -i assets/audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest renders/new_york_walked_home_2k.mp4
+ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames:format=duration -of compact renders/new_york_walked_home_2k.mp4
 echo "Render complete $(date +%T)"

@@ -10,7 +10,7 @@ script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
 SPELL = {}
-DICT = {"tugboats": "T AH G B OW T S", "dunkirk": "D AH N K ER K"}
+DICT = {}  # tugboats, dunkirk, gander are already in the dictionary
 def words_of(l):
     for k, v in SPELL.items(): l = l.replace(k, v)
     return [w.lower() for w in re.findall(r"[A-Za-z']+", l)]

@@ -135,11 +135,11 @@ export const WALKS: Record<number, Walk> = {
   10: { p0: rel(FIREH, -4.4, 0, 15), yaw: 180 * D, v: 0.6 },              // a firefighter walks slowly along the rack of helmets
   11: { p0: rel(BRIDGE, 0.3, 0, 40), yaw: 0, v: 1.15 },                // the crowd walks across the bridge toward Brooklyn
   12: { p0: rel(PIER, 16, 0, 0), yaw: 90 * D, v: 1.15 },                // people walk out along the pier to the ferry
-  13: { p0: rel(AIRF, 2, 0, -2), yaw: 0, v: 1.1 },                     // passengers walk across the apron from their plane
+  13: { p0: rel(AIRF, 2, 0, 14), yaw: 0, v: 1.1 },                     // passengers walk across the apron from their plane
   14: { p0: rel(GANDER, -6, 0, 0.6), yaw: 90 * D, v: 1.0 },            // townspeople walk passengers home
   15: { p0: rel(YARD, -5, 0, 0), yaw: 90 * D, v: 0.75 },               // two workers push the tree on a cart
   16: { p0: rel(MEM, -10, 0, -6.8), yaw: 90 * D, v: 0.9 },       // visitors walk the parapet of the pool
-  17: { p0: rel(MEM, -6, 0, -2), yaw: 180 * D, v: 0.95 },              // visitors walk off the plaza; the camera rises to the tower
+  17: { p0: rel(MEM, -6, 0, 8), yaw: 180 * D, v: 0.95 },              // visitors walk off the plaza; the camera rises to the tower
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */

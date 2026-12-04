@@ -220,7 +220,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   oneWTC(bm, ONE_AT[0], ONE_AT[2]);
   modCity(bm, MX, MZ, 1600, 12, (x, z) => near(x, z, MX, MZ, 200, 200) || near(x, z, ONE_AT[0], ONE_AT[2], 80, 80), 30, 180);
   bm.build(mem);
-  for (let k = 0; k < 6; k++) place("bench", mem, MX - 25 + k * 10, 0, MZ + 3, 1.0, Math.PI);
+  for (let k = 0; k < 6; k++) place("bench", mem, MX - 25 + k * 10, 0, MZ + 16, 1.0, Math.PI);
 
   // ---- the plane, the damage, the dust ----
   const plane = new THREE.Group(); { const pb = new Batch(); airliner(pb, m4(0, 0, 0)); pb.build(plane, false); root.add(plane); plane.visible = false; }

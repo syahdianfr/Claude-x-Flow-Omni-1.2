@@ -4,7 +4,7 @@
 import json, math, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 st = json.load(open(os.path.join(ROOT, "assets/data/sentences.json")))
-total = math.ceil((st[-1]["e"] + 0.9) * 30)
+total = math.ceil((st[-1]["e"] + 1.2) * 30)
 dur = f"{total / 30:.4f}".rstrip("0").rstrip(".")
 def edit(rel, fn):
     p = os.path.join(ROOT, rel); s = open(p).read(); n = fn(s); open(p, "w").write(n)
@@ -12,5 +12,5 @@ edit("index.html", lambda s: re.sub(r'data-duration="[0-9.]+"', f'data-duration=
 edit("compositions/world.html", lambda s: re.sub(r'(id="world-stage"[^>]*data-duration=")[0-9.]+', rf'\g<1>{dur}', s))
 edges = [round(total * k / 6) / 30 for k in range(7)]
 es = " ".join(f"{e:.4f}".rstrip("0").rstrip(".") if e else "0" for e in edges)
-edit("scripts/render_chunks.sh", lambda s: re.sub(r"EDGES=\([^)]*\)", f"EDGES=({es})", s).replace("walked_to_the_moon_2k", "tower_410_days_2k"))
+edit("scripts/render_chunks.sh", lambda s: re.sub(r"EDGES=\([^)]*\)", f"EDGES=({es})", s).replace("tower_410_days_2k", "new_york_walked_home_2k"))
 print("TOTAL", total, "frames =", dur, "s; edges", es)

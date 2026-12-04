@@ -180,4 +180,16 @@ gen_text 0 Today two pools fill the towers' footprints, nearly three thousand na
 
 
 Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:21<00:00, 201.23s/it]100%|██████████| 1/1 [03:21<00:00, 201.23s/it]
+15 7.25 s Today two pools fill the towers' footprints, nearly three th
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Next to them stands One World Trade Center: seventeen hundred and seventy-six feet, for the year America was born.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:34<00:00, 154.80s/it]100%|██████████| 1/1 [02:34<00:00, 154.80s/it]
+16 6.51 s Next to them stands One World Trade Center: seventeen hundre
