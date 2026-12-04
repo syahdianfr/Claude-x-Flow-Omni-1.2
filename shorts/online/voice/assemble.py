@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); TEMPO, GAP, SR = 1.3, 0.34, 4
 SENT_OUT = os.path.join(HERE, "..", "..", "..", "hyperframes-video", "online", "assets", "data", "sentences.json")
 TOK_OUT = SENT_OUT.replace("sentences.json", "words_script.json")
 # after "...and waited for this." the modem handshake plays: a longer pause (raw seconds; 3.0 -> 2.3 s at 1.3x)
-GAP_AFTER = {2: 3.0}
+GAP_AFTER = {2: 3.6, 12: 0.6, 13: 1.2}
 script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO)")[1].split("\n## ")[0].strip()
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]

@@ -110,6 +110,8 @@ export type Walk = { p0: V3; yaw: number; v: number; stop?: number; pace?: numbe
 const D = Math.PI / 180;
 /** Mum reaches the wall phone just as she lifts the receiver */
 const STOP4 = Math.max(0.6, 0.95 * (T_PICKUP - 0.15 - shotSpan(4)[0] / FPS));
+/** the collector stops with time left to slot the new pointer in (1 s) before the cut */
+const STOP9 = Math.max(0.6, Math.min(2.8, 0.8 * (SHOTS[8].b / FPS - 1.35 - shotSpan(9)[0] / FPS)));
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(MAIN, 11.4, 0, -4), yaw: 0, v: 1.2 },                   // townspeople walk up the pavement past the payphone, toward us
   2: { p0: rel(CAMPUS, 0.3, 0, -34), yaw: 0, v: 1.1 },                 // students walk away from the lab across the snowy quad, toward us
@@ -119,7 +121,7 @@ export const WALKS: Record<number, Walk> = {
   6: { p0: rel(WALLST, 1.4, 0, -10), yaw: 0, v: 1.3 },                  // traders hurry up the street toward us, the board behind them
   7: { p0: rel(GARNW, -1.2, 0, 2.5), yaw: 180 * D, v: 0.9 },             // he carries parcels out of the garage toward us, to the car
   8: { p0: rel(SUBURB, 22, 0, 1.6), yaw: 0, v: 0.95 },                  // a man walks back up his path from the mailbox with a parcel
-  9: { p0: rel(COLLECT, -3.0, 0, 1.3), yaw: 90 * D, v: 0.8, stop: 2.8 }, // the buyer walks along his wall case and adds one (screen-left)
+  9: { p0: rel(COLLECT, -0.2 - STOP9, 0, 1.3), yaw: 90 * D, v: 0.8, stop: STOP9 }, // the buyer walks along his wall case and adds one (screen-left)
   10: { p0: rel(GARCA, -9, 0, -5.2), yaw: 90 * D, v: 1.0 },              // two students carry computers up the drive to the garage (screen-left)
   11: { p0: rel(SF, 10.4, 0, -12), yaw: 0, v: 1.1 },                    // young workers stroll toward us as banknotes rain down
   12: { p0: rel(SF, 10.4, 0, 70), yaw: 0, v: 1.0, stop: 1.0 * (T_POP + 0.25 - shotSpan(12)[0] / FPS) }, // they stop when the bubble pops
