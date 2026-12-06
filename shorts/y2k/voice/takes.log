@@ -1,0 +1,117 @@
+/tmp/claude-0/f5env/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Download Vocos from huggingface charactr/vocos-mel-24khz
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+vocab :  /tmp/claude-0/f5env/lib/python3.13/site-packages/f5_tts/infer/examples/vocab.txt
+token :  custom
+model :  /tmp/claude-0/hf/hub/models--SWivid--F5-TTS/snapshots/84e5a410d9cead4de2f847e7c9369a6440bdfaca/F5TTS_v1_Base/model_1250000.safetensors 
+
+Converting audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In nineteen ninety-nine, America spent about a hundred billion dollars fixing two missing digits.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:35<00:00, 155.85s/it]100%|██████████| 1/1 [02:35<00:00, 155.85s/it]
+0 5.54 s In nineteen ninety-nine, America spent about a hundred billi
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Back in the sixties, computer memory cost around a dollar a byte, so programmers saved space wherever they could.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:32<00:00, 152.45s/it]100%|██████████| 1/1 [02:32<00:00, 152.46s/it]
+1 6.45 s Back in the sixties, computer memory cost around a dollar a 
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 They wrote the year with just two digits, and nobody expected that code to survive until the year two thousand.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:24<00:00, 144.60s/it]100%|██████████| 1/1 [02:24<00:00, 144.60s/it]
+2 6.34 s They wrote the year with just two digits, and nobody expecte
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Think of an old car's odometer: drive past nine nine nine nine nine, and it rolls back to zero, as if the car were brand new.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:52<00:00, 172.11s/it]100%|██████████| 1/1 [02:52<00:00, 172.11s/it]
+3 7.14 s Think of an old car's odometer: drive past nine nine nine ni
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 To those computers, the year after ninety-nine was double zero, which meant nineteen hundred.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:28<00:00, 148.47s/it]100%|██████████| 1/1 [02:28<00:00, 148.47s/it]
+4 5.3 s To those computers, the year after ninety-nine was double ze
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Interest, paychecks, power grids, even elevators could suddenly count a whole century backwards.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:33<00:00, 153.96s/it]100%|██████████| 1/1 [02:33<00:00, 153.96s/it]
+5 5.48 s Interest, paychecks, power grids, even elevators could sudde
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 So companies called retired programmers back to work, to read old code line by line.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:27<00:00, 147.37s/it]100%|██████████| 1/1 [02:27<00:00, 147.37s/it]
+6 4.79 s So companies called retired programmers back to work, to rea
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Four in ten Americans planned to stockpile food and water.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:28<00:00, 148.36s/it]100%|██████████| 1/1 [02:28<00:00, 148.36s/it]
+7 3.31 s Four in ten Americans planned to stockpile food and water.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 On New Year's Eve, the government's Y-two-K chief even boarded a plane, just to prove that flying was safe.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:47<00:00, 227.80s/it]100%|██████████| 1/1 [03:47<00:00, 227.80s/it]
+8 6.11 s On New Year's Eve, the government's Y2K chief even boarded a
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Then midnight came, and the lights stayed on.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]
