@@ -147,4 +147,26 @@ gen_text 0 In Delaware, a hundred and fifty slot machines briefly stopped.
 
 
 Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:48<00:00, 168.81s/it]100%|██████████| 1/1 [02:48<00:00, 168.81s/it]
+12 3.59 s In Delaware, a hundred and fifty slot machines briefly stopp
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 So was it all hype? Not really: nothing happened because thousands of people spent years making sure nothing happened.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:08<00:00, 188.52s/it]100%|██████████| 1/1 [03:08<00:00, 188.52s/it]
+13 6.74 s So was it all hype? Not really: nothing happened because tho
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 And programmers have already circled the next date: January nineteenth, twenty thirty-eight, when older computers run out of seconds.
+
+
+Generating audio in 1 batches...
   0%|          | 0/1 [00:00<?, ?it/s]
