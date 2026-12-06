@@ -95,16 +95,18 @@ export const wagon = (b: Batch, M: THREE.Matrix4) => {
   b.add(box(-0.42, 1.04, -0.56, 0.5, 0.16, 0.02), col("#16141a"), M);         // instrument cluster
   const wh = new THREE.TorusGeometry(0.19, 0.025, 6, 18).toNonIndexed(); wh.rotateX(-0.5); wh.translate(-0.42, 1.0, -0.42); b.add(wh, col("#2a2420"), M);
   b.add(box(-0.42, 0.98, -0.5, 0.04, 0.04, 0.2).rotateX(-0.5), col("#2a2420"), M);
-  return at(M, -0.42, 1.04, -0.575);
+  return at(M, -0.42, 1.04, -0.538);
 };
 
 // ---------------- the 1999 office ----------------
 /** a two-desk cubicle facing -z: fabric partitions 1.4 m tall on three sides, a desk, a beige computer (screen material
  *  per desk), a chair, a stack of paper. Returns the world centre of the screen. */
-export const cubicle = (b: Batch, M: THREE.Matrix4, screen: THREE.Material, seed: number) => {
+export const cubicle = (b: Batch, M: THREE.Matrix4, screen: THREE.Material, seed: number, walls = true) => {
   const fab = col(["#8a96a8", "#9aa0a0", "#8a8ea8"][seed % 3]), rim = col("#5a5e66"), lam = col("#d8d0bc"), beige = col("#d8d0bc");
-  b.add(box(0, 0.7, 1.0, 2.0, 1.4, 0.06), fab, M); for (const s of [-1, 1]) b.add(box(s * 1.0, 0.7, 0.3, 0.06, 1.4, 1.4), fab, M);
-  b.add(box(0, 1.41, 1.0, 2.02, 0.03, 0.08), rim, M); for (const s of [-1, 1]) b.add(box(s * 1.0, 1.41, 0.3, 0.08, 0.03, 1.42), rim, M);
+  if (walls) {
+    b.add(box(0, 0.7, 1.0, 2.0, 1.4, 0.06), fab, M); for (const s of [-1, 1]) b.add(box(s * 1.0, 0.7, 0.3, 0.06, 1.4, 1.4), fab, M);
+    b.add(box(0, 1.41, 1.0, 2.02, 0.03, 0.08), rim, M); for (const s of [-1, 1]) b.add(box(s * 1.0, 1.41, 0.3, 0.08, 0.03, 1.42), rim, M);
+  }
   b.add(box(0, 0.74, 0.62, 1.9, 0.04, 0.7), lam, M); b.add(box(0.85, 0.37, 0.62, 0.04, 0.74, 0.68), lam, M);
   b.add(box(0.3, 0.82, 0.7, 0.42, 0.12, 0.4), beige, M);                      // desktop case
   b.add(box(0.3, 1.08, 0.72, 0.42, 0.38, 0.4), beige, M); b.add(box(0.3, 1.06, 0.95, 0.3, 0.26, 0.2), beige, M);
@@ -186,7 +188,7 @@ export const airstairs = (b: Batch, M: THREE.Matrix4, n: number, rise = 0.18, ru
     for (let k = 0; k <= 4; k++) b.add(box(s * (w / 2 + 0.03), (k / 4) * H + 0.48, (k / 4) * L, 0.04, 0.95, 0.04), yel, M);
   }
   b.add(box(0, H, L + 0.6, w + 0.2, 0.08, 1.2), st, M);
-  b.add(box(0, H * 0.45, L * 0.55, w * 0.8, H * 0.9, L * 0.5), dk, M);        // the undercarriage frame
+  for (const f of [0.3, 0.6, 0.92]) { const top = f * H - 0.12; b.add(box(0, (0.8 + top) / 2, f * L, w * 0.6, top - 0.8, 0.18), dk, M); } // the support posts under the treads
   b.add(box(0, 0.5, L * 0.5, 1.8, 0.6, L + 1.2), yel, M);                      // the truck base
   for (const [sx, sz] of [[-1, 0.4], [1, 0.4], [-1, L], [1, L]]) b.add(cyl(0.32, 0.32, 0.24, 12).rotateZ(Math.PI / 2).translate(sx * 0.9, 0.32, sz), col("#1e1d22"), M);
 };

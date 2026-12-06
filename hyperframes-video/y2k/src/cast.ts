@@ -285,8 +285,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (!up || mv) { const vw = walker(out, cam, t, W2(o, 30, "kp"), P, d, 0.95, mv, { expr: "smile_closed", blink: B(30) }, 1, hh(30, 3), true);
       held(out, cam, vw, "card" + o.skin, 420, 230, (p) => fxPunchCard(p, o.skin!), P, d, 0.2, 0.11); }
     else { stand(out, cam, W2(o, 30, "kp"), P, { mode: "stand", expr: "smile", blink: B(30), prop: "hold", facing: 1 });
-      carry(out, cam, "cardUp" + o.skin, 420, 230, (p) => fxPunchCard(p, o.skin!), P, 1.0 + 0.32 * k, 0.24 + 0.2 * k, 0.13 + 0.11 * k, 0.2 + 0.25 * k, 0.28); }
-    walker(out, cam, t, W2(prog60(2), 31, "kp2"), rel(MFRAME, 3.0, 0, -2.4), [1, 0], 0, false, { expr: "neutral", blink: B(31) }, 1, 0, false, false, { reach: true });
+      carry(out, cam, "cardUp" + o.skin, 420, 230, (p) => fxPunchCard(p, o.skin!), P, 1.0 + 0.2 * k, 0.24 + 0.12 * k, 0.13 + 0.066 * k, 0.2 + 0.15 * k, 0.28 - 0.1 * k); }
+    walker(out, cam, t, W2(prog60(2), 31, "kp2"), rel(MFRAME, 3.0, 0, 1.6), [1, 0], 0, false, { expr: "neutral", blink: B(31) }, 1, 0, false, false, { reach: true });
     walker(out, cam, t, W2(prog60(3), 32, "td"), rel(MFRAME, 0.4, 0, 3.9), [0, 1], 0, false, { expr: "neutral", blink: B(32) }, 1, 0, false, false, { reach: true });
   }
   // ---- 4: from the driver's seat: the odometer reads 99999; he walks up the drive; it rolls over to 00000 ----
@@ -295,7 +295,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (mv) walker(out, cam, t, W2(o, 40, "drv"), P, d, 1.0, true, { expr: "smile_closed", blink: B(40) }, 1, hh(40, 3));
     else stand(out, cam, W2(o, 40, "drv"), P, { mode: "stand", expr: rolled ? "laugh" : "smile", blink: B(40), ...(rolled ? { wave: Math.sin(t * 9) } : {}) });
     const u = smooth((t - T_ROLL) / 0.9), q = Math.round(u * 24) / 24, od = SPOTS.odometer;
-    if (od) out.fx.push({ key: "odo" + q, cw: 420, ch: 150, draw: (p) => fxOdometer(p, q), x: od.x, y: od.y, z: od.z - 0.005, w: 0.2, h: 0.0714, nofog: true });
+    if (od) out.fx.push({ key: "odo" + q, cw: 420, ch: 150, draw: (p) => fxOdometer(p, q), x: od.x, y: od.y, z: od.z, w: 0.17, h: 0.0607, nofog: true });
     walker(out, cam, t, W2(woman90(6), 41, "jog"), rel(SUBURB, 18 + 1.5 * (t - T0), 0, -1.6), [1, 0], 1.5, true, { expr: "smile", blink: B(41) }, 1, hh(41, 3));
   }
   // ---- 5: 1999 office: a worker walks the aisle; every screen turns to a sepia picture of 1900 ----
@@ -375,8 +375,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const pr = SPOTS.printer;
     if (pr && t >= T_RECEIPT) { // over the counter edge, down to the floor, then along it toward the room (tiles of 0.5 m)
       const L = Math.min(9, 1.3 * (t - T_RECEIPT)), drop = Math.min(L, 1.1);
-      out.fx.push({ key: "rcptV" + Math.round(drop * 20), cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.42, y: pr.y + 0.02 - drop / 2, z: pr.z, w: 0.08, h: drop, face: Math.PI / 2 });
-      for (let k = 0; k * 0.5 < L - 1.1; k++) { const l = Math.min(0.5, L - 1.1 - k * 0.5); out.fx.push({ key: "rcpt", cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.46 + k * 0.5 + l / 2, y: 0.012, z: pr.z - 0.04 * Math.sin(k * 0.9), w: 0.08, h: l, flat: true, rot: Math.PI / 2 }); }
+      out.fx.push({ key: "rcptV" + Math.round(drop * 20), cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.42, y: pr.y + 0.02 - drop / 2, z: pr.z, w: 0.12, h: drop, face: Math.PI / 2 });
+      for (let k = 0; k * 0.5 < L - 1.1; k++) { const l = Math.min(0.5, L - 1.1 - k * 0.5); out.fx.push({ key: "rcpt", cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.46 + k * 0.5 + l / 2, y: 0.012, z: pr.z - 0.06 * Math.sin(k * 0.9), w: 0.12, h: l, flat: true, rot: Math.PI / 2 }); }
     }
     passers(1, VIDEO[0] + 3.4, VIDEO[0] + 3.4, VIDEO[2] + 0.4, 0, 0.5, 115, (k) => woman90(k + 2), "smile_closed");
   }

@@ -22,19 +22,20 @@ export const fxPrintout = (p: Pen, skin: string) => {
   grip(p, 42, 112, 24, skin); grip(p, 258, 108, 24, skin);
 };
 /** a seven-segment digit at (x, y), w x h, in colour c (dim segments drawn faintly) */
-const seg7 = (p: Pen, d: number, x: number, y: number, w: number, h: number, c: string, dim: string) => {
+const seg7 = (p: Pen, d: number, x: number, y: number, w: number, h: number, c: string | null, dim: string | null) => {
   const S = [[1, 1, 1, 1, 1, 1, 0], [0, 1, 1, 0, 0, 0, 0], [1, 1, 0, 1, 1, 0, 1], [1, 1, 1, 1, 0, 0, 1], [0, 1, 1, 0, 0, 1, 1], [1, 0, 1, 1, 0, 1, 1], [1, 0, 1, 1, 1, 1, 1], [1, 1, 1, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 0, 1, 1]][d];
   const t = w * 0.2, g = p.g, hw = h / 2;
   const R: [number, number, number, number][] = [[x + t, y, w - 2 * t, t], [x + w - t, y + t, t, hw - 1.5 * t], [x + w - t, y + hw + 0.5 * t, t, hw - 1.5 * t], [x + t, y + h - t, w - 2 * t, t], [x, y + hw + 0.5 * t, t, hw - 1.5 * t], [x, y + t, t, hw - 1.5 * t], [x + t, y + hw - t / 2, w - 2 * t, t]];
-  R.forEach(([a, b, c2, d2], i) => { g.fillStyle = S[i] ? c : dim; g.fillRect(a, b, c2, d2); });
+  R.forEach(([a, b, c2, d2], i) => { const f = S[i] ? c : dim; if (!f) return; g.fillStyle = f; g.fillRect(a, b, c2, d2); });
 };
 /** the big board: the year 99 in huge red lamps, blinking (on = lit), 512 x 256 */
 export const fxBoard99 = (p: Pen, on: boolean) => {
   const g = p.g;
   g.fillStyle = "#12161c"; g.fillRect(0, 0, 512, 256);
-  const c = on ? "#ff3a2a" : "#4a1a18", dim = "#2a1a1a";
+  const c = on ? "#ff3a2a" : "#5a1c18", dim = "#1f1719";
+  seg7(p, 8, 120, 34, 120, 188, dim, null); seg7(p, 8, 272, 34, 120, 188, dim, null);   // unlit segments first, no glow
   if (on) { g.shadowColor = "rgba(255,80,50,0.9)"; g.shadowBlur = 24; }
-  seg7(p, 9, 120, 34, 120, 188, c, dim); seg7(p, 9, 272, 34, 120, 188, c, dim);
+  seg7(p, 9, 120, 34, 120, 188, c, null); seg7(p, 9, 272, 34, 120, 188, c, null);
   g.shadowBlur = 0;
   g.fillStyle = "rgba(255,255,255,0.05)"; for (let y = 0; y < 256; y += 8) g.fillRect(0, y, 512, 2);
 };
@@ -104,7 +105,7 @@ export const fxLunchbox = (p: Pen, skin: string, c = "#3a6a8a") => {
 /** three ring binders and a printout under the arm, 220 x 200 */
 export const fxBinders = (p: Pen, skin: string) => {
   p.ol = 5;
-  const C = ["#2a4a8a", "#e8e4dc", "#8a2a2a"];
+  const C = ["#3a6a4a", "#2a3a6a", "#3a6a4a"];  // two greens and a navy (no three-colour stripe that reads as a flag)
   for (let k = 0; k < 3; k++) { const y = 50 + k * 40; p.poly([[30, y], [190, y - 6], [192, y + 36], [32, y + 40]], C[k], 4.5); p.poly([[30, y], [48, y - 1], [50, y + 39], [32, y + 40]], "#2a2a30", 3); }
   grip(p, 176, 120, 22, skin);
 };

@@ -125,14 +125,14 @@ export const WALKS: Record<number, Walk> = {
   4: { p0: rel(SUBURB, 29.18, 0, 1.6), yaw: 0, v: 1.0, stop: 4.6 },         // seen from the driver's seat: he walks up the drive to the wagon's nose
   5: { p0: rel(OFFICE, 5.0, 0, 0), yaw: -90 * D, v: 0.95 },                  // a worker walks the aisle as the screens turn sepia
   6: { p0: rel(SUBURB, 70, 0, 4.1), yaw: -90 * D, v: 0.9 },                  // a couple walks home at dusk under the power lines (screen-right)
-  7: { p0: rel(SF, 10.4, 0, 162), yaw: 0, v: 0.85 },                         // retired programmers walk to the glass office (profile)
+  7: { p0: rel(SF, 10.4, 0, 166.5), yaw: 0, v: 0.85 },                         // retired programmers walk to the glass office (profile)
   8: { p0: rel(MARKET, 0.5, 0, 24), yaw: 180 * D, v: 0.95 },                 // a family pushes its trolley of water across the car park, toward us
   9: { p0: rel(AIRPORT, -9.0, 0, 0), yaw: 90 * D, v: 1.15 },                // the official walks across the apron to the airstairs and climbs
   10: { p0: rel(MAIN, 2.0, 0, -8), yaw: 0, v: 0.9, stop: stopAt(10, 0.9, 0.3) }, // a couple weaves through the New Year's crowd, then stops to look up
   11: { p0: rel(VIDEO, -0.4, 0, -0.9), yaw: -90 * D, v: 0.95, stop: 2.2 },     // a customer walks to the counter with his tape
   12: { p0: rel(SLOTS, 5.5, 0, 0), yaw: -90 * D, v: 0.9 },                   // a gambler walks the aisle of slot machines
   13: { p0: rel(SF, 10.2, 0, 188), yaw: 0, v: 0.85 },                        // dawn: the programmers walk out with their coffee, toward us
-  14: { p0: rel(SERVER, 0, 0, 3.3), yaw: 0, v: 0.9, stop: 2.6 },            // a young programmer walks the aisle to the wall calendar
+  14: { p0: rel(SERVER, -0.45, 0, 3.3), yaw: 0, v: 0.9, stop: 2.6 },            // a young programmer walks the aisle to the wall calendar
 };
 /** the airstairs (shot 9): the foot of the stairs on the walker's line, 0.6 m deep per two steps, rising 0.36 m */
 export const STAIR_X = AIRPORT[0] - 4.5, STAIR_RISE = 0.18 / 0.28;
@@ -173,5 +173,5 @@ export const walkAt = (id: number, t: number): V3 => {
 };
 
 // ---------------- lens ----------------
-const DOF_BY_SHOT: Record<number, number> = { 1: 4, 2: 5, 3: 6, 4: 5, 5: 5, 6: 4, 7: 4, 8: 4, 9: 3, 10: 4, 11: 6, 12: 5, 13: 4, 14: 6 };
+const DOF_BY_SHOT: Record<number, number> = { 1: 4, 2: 5, 3: 6, 4: 0, 5: 5, 6: 4, 7: 4, 8: 4, 9: 3, 10: 4, 11: 6, 12: 5, 13: 4, 14: 6 };
 export const dofAt = (id: number, _f: number) => DOF_BY_SHOT[id] ?? 0;

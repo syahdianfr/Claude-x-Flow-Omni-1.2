@@ -108,7 +108,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     linePrinter(bi, T(X - 5.4, 0, Z + 3.6));
     console60(bi, T(X - 5.6, 0, Z + 0.2, -Math.PI / 2), lampA, lampB);
     keypunch(bi, T(X + 3.7, 0, Z - 0.6, Math.PI / 2));
-    keypunch(bi, T(X + 3.7, 0, Z - 2.4, Math.PI / 2));
+    keypunch(bi, T(X + 3.7, 0, Z + 1.6, Math.PI / 2));
     bi.add(box(X + 5.6, 0.5, Z + 3.4, 1.4, 1.0, 0.7), col("#c9ccd0")); bi.add(box(X + 5.6, 1.04, Z + 3.4, 1.2, 0.08, 0.5), col("#6a7e98")); // a card reader
     for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) ceilLight(X - 4.5 + k * 3, 2.97, Z - 2.5 + j * 4, 1.8, 0.5);
     bi.add(box(X + 6.97, 1.7, Z - 3.6, 0.04, 1.0, 1.4), col("#f2f0e6")); bi.add(box(X + 6.95, 1.7, Z - 3.6, 0.02, 0.8, 1.2), col("#c8d8e0")); // a flow chart pinned up (lines only)
@@ -121,7 +121,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     room(bi, X - 9, X + 9, Z - 5, Z + 5, 2.8, phMat("plaster", 1, 1, "#e6e2d8"), phMat("grass", 1, 1, "#7a8090"), unlit("#e2e0d8", 1));
     for (let k = 0; k < 8; k++) for (const s of [1, -1]) {
       const x = X - 7 + k * 2, m = new THREE.MeshBasicMaterial({ map: PH.tex.code ?? null, color: new THREE.Color(1.1, 1.1, 1.1) });
-      cubicle(bi, T(x, 0, Z + s * 1.0, s > 0 ? 0 : Math.PI), m, k + (s > 0 ? 0 : 3));
+      cubicle(bi, T(x, 0, Z + s * 1.0, s > 0 ? 0 : Math.PI), m, k + (s > 0 ? 0 : 3), s > 0); // the near row is open desks (the camera looks across it)
       screens.push({ m, x, sep: (k + (s > 0 ? 0 : 1)) % 2 ? PH.tex.sepia1 : PH.tex.sepia0 });
     }
     for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) ceilLight(X - 7 + k * 3.5, 2.77, Z - 3 + j * 3, 1.2, 0.6);

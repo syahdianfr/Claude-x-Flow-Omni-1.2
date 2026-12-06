@@ -68,7 +68,7 @@ const toonify = (root: THREE.Object3D, sat = 1.0) => {
 
 /** ground textures become neutral detail (luminance around 0.82, contrast eased): the tint alone sets the colour, so
  *  Poly Haven's brown leaf litter and warm concrete can be painted cartoon green, cool grey or lunar grey */
-const GREY = new Set(["grass", "asphalt", "concrete", "lino", "pave", "debris", "terrazzo", "rust", "granite"]);
+const GREY = new Set(["grass", "asphalt", "concrete", "plaster", "lino", "pave", "debris", "terrazzo", "rust", "granite"]);
 const greyOf = (img: HTMLImageElement) => {
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   const g = c.getContext("2d")!; g.drawImage(img, 0, 0);

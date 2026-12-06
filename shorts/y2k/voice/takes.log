@@ -114,4 +114,37 @@ gen_text 0 Then midnight came, and the lights stayed on.
 
 
 Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:11<00:00, 131.14s/it]100%|██████████| 1/1 [02:11<00:00, 131.14s/it]
+9 2.56 s Then midnight came, and the lights stayed on.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Luckily, almost nothing broke.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [02:09<00:00, 129.65s/it]100%|██████████| 1/1 [02:09<00:00, 129.65s/it]
+10 1.7 s Luckily, almost nothing broke.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Unluckily, a video store in New York billed one customer ninety-one thousand dollars, for a tape it thought was a hundred years late.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:48<00:00, 228.42s/it]100%|██████████| 1/1 [03:48<00:00, 228.42s/it]
+11 7.59 s Unluckily, a video store in New York billed one customer nin
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In Delaware, a hundred and fifty slot machines briefly stopped.
+
+
+Generating audio in 1 batches...
   0%|          | 0/1 [00:00<?, ?it/s]
