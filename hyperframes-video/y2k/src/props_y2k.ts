@@ -75,7 +75,7 @@ export const linePrinter = (b: Batch, M: THREE.Matrix4) => {
  *  (local -x: the car's left when it faces -z). Returns the world point of the odometer (the instrument cluster). */
 export const wagon = (b: Batch, M: THREE.Matrix4) => {
   const body = metal("#e8dcc0", "#8a8a8a", 40), wood = phMat("wood", 1, 1, "#9a6438"), trim = col("#e2cc94"), chrome = metal("#d8dce0", "#ffffff", 60);
-  const k = col("#1e1d22"), vinyl = col("#b8865a"), dash = col("#4a3a30");
+  const k = col("#1e1d22"), vinyl = col("#6a4632"), dash = col("#4a3a30");
   b.add(box(0, 0.62, 0, 1.95, 0.56, 5.4), body, M);
   for (const s of [-1, 1]) { b.add(box(s * 0.985, 0.62, 0.3, 0.02, 0.4, 3.9), wood, M); b.add(box(s * 0.99, 0.84, 0.3, 0.025, 0.04, 3.9), trim, M); b.add(box(s * 0.99, 0.42, 0.3, 0.025, 0.04, 3.9), trim, M); }
   b.add(box(0, 0.92, -2.15, 1.9, 0.04, 1.1), body, M);                        // the hood

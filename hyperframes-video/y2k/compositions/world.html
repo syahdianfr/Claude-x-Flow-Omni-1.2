@@ -105,19 +105,19 @@
     // 7 profile: retired programmers walk (screen-right) to the glass office ahead of them
     track(7, [-5.0, 1.4, -1.6], [0.5, 1.9, -0.6], 50, 0.02, [-4.8, 1.4, -1.0], [0.5, 2.0, -0.4]);
     // 8 the car park: the family pushes its trolley toward us, the supermarket behind
-    track(8, [0.6, 1.35, -7.2], [-0.2, 2.6, 6.0], 52, -0.02, [0.5, 1.35, -6.6], [-0.2, 2.6, 6.0]);
+    track(8, [0.8, 1.3, -5.6], [-0.2, 1.6, 6.0], 52, -0.02, [0.4, 1.25, -4.6], [-0.2, 1.5, 6.0]);
     // 9 the apron at dusk: the official walks to the airstairs (screen-left) and climbs; the camera rises with him
     track(9, [-2.0, 1.5, -8.0], [0.8, 2.2, 3.0], 50, 0.02, [-1.6, 2.0, -7.4], [0.8, 2.8, 3.0]);
     // 10 Main Street at midnight: they stop in the crowd; on midnight the camera tilts up to the fireworks
-    track(10, [-0.6, 1.4, 6.0], [0.2, 2.2, -6.0], 52, -0.02, [-0.8, 1.05, 6.6], [0.4, 6.2, -6.0], 0.0008, [], after(10, N.T_MIDNIGHT - 0.2, 1.4));
+    track(10, [-0.6, 1.4, 6.0], [0.2, 2.2, -6.0], 52, -0.02, [-0.8, 1.2, 6.6], [0.4, 4.4, -6.0], 0.0008, [], after(10, N.T_MIDNIGHT - 0.2, 1.4));
     // 11 the video store: he reaches the counter; the camera follows the receipt across the floor
     track(11, [0.4, 1.5, -3.6], [-0.6, 1.0, 1.5], 52, 0.02, [2.2, 1.6, -3.6], [-0.1, 0.7, 0.2], 0.0008, [], after(11, N.T_RECEIPT + 0.4, 3.0));
     // 12 from above the machines: a gambler walks the aisle; the slot machines go dark
     track(12, [-3.4, 1.65, -0.5], [0.3, 1.15, 0.3], 52, -0.02, [-3.0, 1.6, -0.4], [0.3, 1.1, 0.3]);
     // 13 dawn, 1 January 2000: tired programmers walk out with coffee past the glass office (screen-right)
-    track(13, [-2.4, 1.3, 7.0], [0.4, 3.4, -6.0], 50, 0.02, [-2.3, 1.3, 7.2], [0.4, 3.5, -6.0]);
-    // 14 the server aisle: she walks to the wall calendar and circles the date; the camera comes in over her shoulder
-    track(14, [0.8, 1.6, -3.4], [-0.1, 1.35, 3.0], 52, -0.02, [1.05, 1.55, -3.3], [-0.15, 1.4, 1.3], 0.0012, [], after(14, N.T_CIRCLE - 0.3, 2.0));
+    track(13, [-1.5, 1.3, 5.4], [0.3, 1.7, -6.0], 50, 0.02, [-1.2, 1.3, 4.2], [0.3, 1.7, -6.0]);
+    // 14 the server aisle: the programmer walks to the wall calendar; the camera comes in close as the date is circled
+    track(14, [0.8, 1.6, -3.4], [-0.1, 1.35, 3.0], 52, -0.02, [0.5, 1.35, -0.3], [0.53, 1.3, 1.26], 0.0012, [], after(14, N.T_CIRCLE - 1.1, 1.2));
 
     // the white flash after the hook
     for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);

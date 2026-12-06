@@ -299,7 +299,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 5: 1999 office: a worker walks the aisle; every screen turns to a sepia picture of 1900 ----
   if (id === 5) {
-    const o = suit90(2), e: Expr = t >= T_SEPIA0 + 0.3 ? "dazed" : "smile_closed";
+    const o: Outfit = { ...suit90(2), hair: HAIR[6], skin: skinOf(0) }, e: Expr = t >= T_SEPIA0 + 0.3 ? "shock" : "smile_closed";
     const vw = walker(out, cam, t, W2(o, 50, "off"), P, d, 0.95, true, { expr: e, blink: B(50) }, 1, hh(50, 3), true);
     held(out, cam, vw, "coffee" + o.skin, 140, 180, (p) => fxCoffee(p, o.skin!), P, d, 0.2, 0.26);
     stand(out, cam, W2(woman90(1), 51, "o2"), rel(OFFICE, -3.0, 0, 0.25), { mode: "stand", expr: t >= T_SEPIA0 + 0.6 ? "shock" : "neutral", blink: B(51), facing: 1 });
@@ -401,7 +401,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (cal) {
       const cx = cal.x + 0.076, cy = cal.y - 0.239, cz = cal.z - 0.012;
       if (u > 0) out.fx.push({ key: "circ" + Math.round(u * 30), cw: 200, ch: 150, draw: (p) => fxCircle(p, Math.round(u * 30) / 30), x: cx, y: cy, z: cz, w: 0.12, h: 0.09, face: Math.PI });
-      if (!mv && !turned) { const a = u * Math.PI * 2; out.fx.push({ key: "marker" + o.skin, cw: 120, ch: 170, draw: (p) => fxMarker(p, o.skin!), x: cx + 0.04 * Math.cos(a), y: cy - 0.1 + 0.03 * Math.sin(a), z: cz - 0.05, w: 0.1, h: 0.14 }); }
+      if (!mv && u > 0 && u < 1.05) { const a = u * Math.PI * 2; out.fx.push({ key: "marker" + o.skin, cw: 120, ch: 170, draw: (p) => fxMarker(p, o.skin!), x: cx - 0.02 + 0.05 * Math.cos(a), y: cy - 0.07 + 0.035 * Math.sin(a), z: cz - 0.04, w: 0.11, h: 0.155 }); }
     }
   }
   void lopeAt; void walkPhase; void slacks; void THREE; void T_FLICK1; void SERVER;

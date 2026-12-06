@@ -79,10 +79,14 @@ export const fxOdometer = (p: Pen, u: number) => {
 /** a portable generator in a black tube frame, carried in both hands, 300 x 240 */
 export const fxGenerator = (p: Pen, skin: string) => {
   p.ol = 6;
-  p.poly(rect(56, 70, 244, 200), "#d8402a", 6);
-  p.poly(rect(70, 84, 150, 150), "#e8b83a", 4); p.ell(196, 130, 30, 30, "#3a3a40", 4); p.ell(196, 130, 14, 14, "#8a8e94", 3);
-  p.poly(rect(70, 160, 230, 188), "#2a2a30", 3);
-  p.stroke([[44, 210], [44, 60], [256, 60], [256, 210]], 12, "#1e1d22"); p.stroke([[40, 210], [260, 210]], 12, "#1e1d22");
+  p.poly(rect(62, 58, 238, 96), "#e8b83a", 5);                                   // the yellow fuel tank on top, with its cap
+  p.ell(206, 54, 12, 8, "#2a2a30", 3);
+  p.poly(rect(70, 104, 170, 196), "#4a4c52", 5);                                 // the engine block with cooling fins
+  for (let k = 0; k < 5; k++) p.stroke([[78, 116 + k * 16], [162, 116 + k * 16]], 4, "#2a2a30");
+  p.poly(rect(176, 112, 232, 196), "#d8402a", 4);                                // the red control panel: two sockets and a pull-start
+  p.ell(192, 134, 9, 9, "#1e1d22", 3); p.ell(216, 134, 9, 9, "#1e1d22", 3); p.ell(204, 170, 12, 12, "#2a2a30", 3);
+  p.stroke([[44, 210], [44, 46], [256, 46], [256, 210]], 12, "#1e1d22"); p.stroke([[40, 210], [260, 210]], 12, "#1e1d22"); // the tube frame
+  p.stroke([[150, 46], [150, 210]], 8, "#1e1d22");
   grip(p, 44, 120, 24, skin); grip(p, 256, 120, 24, skin);
 };
 /** a brown paper grocery bag full (a loaf, tins, a bunch of bananas), held against the chest, 220 x 260 */
@@ -153,6 +157,7 @@ export const fxConfetti = (p: Pen, c: string) => { p.g.fillStyle = c; p.g.fillRe
 export const fxMarker = (p: Pen, skin: string) => {
   p.ol = 4.5;
   p.poly([[54, 20], [72, 20], [72, 120], [54, 120]], "#c8302a", 4.5); p.poly([[56, 8], [70, 8], [68, 20], [58, 20]], "#2a2a30", 3);
+  p.stroke([[62, 126], [86, 168]], 26, skin); p.stroke([[66, 140], [92, 170]], 30, "#e8e8ee");   // the wrist and white sleeve running out of frame
   grip(p, 62, 118, 22, skin);
 };
 /** the hand-drawn red circle, drawn up to progress u (0..1), 200 x 150 */

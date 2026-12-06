@@ -201,8 +201,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0; k < 50; k++) leafTree(bs, UX - 300 + k * 12 + hash(k, 5) * 6, UZ + 40 + hash(k, 6) * 20, 10 + 5 * hash(k, 7), k % 3 ? "#4a7a3a" : "#5a8a3e", k);
   { // the power lines along the far pavement and the street lamps along the near one
     let prev: THREE.Vector3[] | null = null;
-    for (let k = 0; k < 10; k++) { const p = pole(bs, UX - 104 + k * 30, UZ + 5.7, 9.5, 0.04 * (hash(k, 2) - 0.5)); if (prev) for (let i = 0; i < 3; i++) wire(bs, prev[i], p[i], 0.75); prev = p; }
-    for (let k = 0; k < 14; k++) streetLamp(bs, UX - 103 + k * 20, UZ + 5.4, 0, subLamp, 5.6);
+    for (let k = 0; k < 10; k++) { const px = UX - 104 + k * 30, p = pole(bs, px, UZ + 5.7, 9.5, 0.04 * (hash(k, 2) - 0.5)); if (prev && !(px - 30 < UX + 29.6 && px > UX + 29.6)) for (let i = 0; i < 3; i++) wire(bs, prev[i], p[i], 0.75); prev = p; } // no span across the wagon's windscreen (shot 4)
+    for (let k = 0; k < 14; k++) streetLamp(bs, UX - 95.5 + k * 20, UZ + 5.4, 0, subLamp, 5.6); // one just ahead of the couple in shot 6
   }
   SPOTS.odometer = wagon(bs, T(UX + 29.6, 0.12, UZ + 9.4));
   bs.build(suburb);
@@ -224,7 +224,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ======== THE AIRPORT APRON AT DUSK ========
   const airport = mk(), ba = new Batch(), [AX, , AZ] = AIRPORT;
   ba.add(box(AX, -0.5, AZ, 3000, 1, 3000, 6), phMat("grass", 1, 1, "#7a8a5a"));
-  ba.add(box(AX + 20, 0.02, AZ + 40, 260, 0.04, 220, 8), phMat("concrete", 1, 1, "#b8b4ac"));
+  ba.add(box(AX + 20, 0.02, AZ + 40, 260, 0.04, 220, 8), phMat("concrete", 1, 1, "#98a0aa")); // cool grey concrete (not orange dirt at dusk)
   for (let k = 0; k < 30; k++) ba.add(box(AX - 60 + k * 6, 0.045, AZ - 8, 3, 0.01, 0.18), col("#e8c23a"));             // taxi line
   ba.add(box(AX + 5.9 - 2.6, 0.045, AZ, 0.18, 0.01, 60), col("#e8c23a"));
   airliner(ba, T(AX + 5.9, 4.6, AZ + 14, Math.PI));
@@ -240,7 +240,12 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0; k < 40; k++) ba.add(cyl(0.12, 0.12, 0.3, 6).translate(AX - 120 + k * 8, 0.15, AZ - 40), unlit(k % 2 ? "#5aa8ff" : "#ffd04a", 1.6)); // runway-edge lights
   ba.add(box(AX - 16, 0.6, AZ + 6, 2.4, 1.2, 4), col("#e8b82a")); ba.add(box(AX - 16, 1.5, AZ + 7.2, 2.2, 0.8, 1.4), col("#3a4a5a")); // a baggage tug
   for (let k = 0; k < 3; k++) ba.add(box(AX - 16, 0.7, AZ + 10 + k * 3.4, 1.8, 1.0, 2.8), col("#9aa0a8"));
-  for (let k = 0; k < 6; k++) ba.add(cyl(0.2, 0.12, 0.6, 8).translate(AX - 9 + k * 1.2, 0.3, AZ - 3.6), col(k % 2 ? "#f08a2a" : "#f4f2ec")); // cones
+  for (let k = 0; k < 6; k++) { // traffic cones: orange, a white reflective band, a dark square foot
+    const cx = AX - 9 + k * 1.2, cz = AZ - 3.6;
+    ba.add(cyl(0.19, 0.04, 0.62, 12).translate(cx, 0.35, cz), col("#f07a22"));
+    ba.add(cyl(0.135, 0.105, 0.11, 12).translate(cx, 0.4, cz), col("#f4f2ec"));
+    ba.add(box(cx, 0.025, cz, 0.46, 0.05, 0.46), col("#2a2a2e"));
+  }
   ba.build(airport);
 
   // ======== THE CITY STREET WITH THE GLASS OFFICE ========
