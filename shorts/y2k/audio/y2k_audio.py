@@ -223,6 +223,7 @@ def compose():
     groove(S, tI, s_(11) - 0.05, 3, hook='glock', r=r)
     # J the video store: one deadpan held chord, two glock notes after the line
     for j, n in enumerate(CH_MAJ[1][1]): S.add(epiano(m2f(n), 0.4, 3.5), s_(11) - 0.05 + 0.012 * j, -0.2 + 0.13 * j, 0.28, 0.35)
+    S.add(I.pad([m2f(n) for n in CH_MAJ[1][1]], e_(11) + 0.3 - s_(11), 0.3, r, 0.6, 0.6, 900, 6), s_(11), 0, 0.1, 0.4)   # a soft bed under the deadpan line
     S.add(I.glock(m2f(84), 0.5, r, 1.2), e_(11) + 0.1, 0.2, 0.28, 0.4); S.add(I.glock(m2f(89), 0.5, r, 1.6), e_(11) + 0.1 + STEP * 2, 0.2, 0.28, 0.4)
     # K the slot hall: the groove, then a tape-stop as the machines go dark
     SB = Score()
