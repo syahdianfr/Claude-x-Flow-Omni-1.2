@@ -462,3 +462,27 @@ clone, `assemble.py` with `GAP_AFTER` = longer pauses after chosen sentences). 1
 - Interiors in a vertical frame always show floor and ceiling: camera ~1.35 m, look ~0.72 m, fov ~60 keeps the
   ceiling under ~18 % without a sea of floor. Turn a desk computer ~45 deg to the lens so its screen reads.
 - At dusk (golden, backlit), darken the cards with `charTint` ~[0.56, 0.46, 0.5]; the warm inner rim then shows.
+
+## Eighth HyperFrames short ("The Two Missing Digits", 2026-12-06): Y2K, 1960s card-saving to 1 Jan 2000
+
+Project `hyperframes-video/y2k/`, sound `shorts/y2k/audio/y2k_audio.py`, VO `shorts/y2k/voice/` (F5-TTS clone,
+`assemble.py`; add any word pocketsphinx does not know to `DICT`, e.g. "unluckily"). 14 shots, 64.3 s.
+- Numbers on screen only as story symbols (a "99" lamp board, an odometer 99999 -> 00000, punch-card holes); the
+  calendar the date is circled on has blank cells. Seven-segment digits: draw every unlit segment dim FIRST, then the
+  lit ones with their glow, or the glow brightens the dim segments and "99" reads as "88".
+- Cached shared materials (`phMat`, `unlit`) leak edits: cloning brickwin to add an emissive night-window map lit the
+  warehouses of another set too. Clone the material (copy `onBeforeCompile` + `customProgramCacheKey`) and assign the
+  clone by traversing only the set you build.
+- An in-car shot past a steering wheel: lens ~1.38 m, look ~0.7 m (1.48 put the roof/windscreen band across the
+  driver's brow, 1.24 hid him behind the wheel). Put the odometer drum forward of the cluster box or it z-fights.
+- A side-view walker ignores `dress`: an outfit that changes between front and side cards switches mid-shot.
+- Two coplanar faces z-fight: slot-machine screens behind their gold frame vanished; move them 2 mm forward.
+- Stripes on binders and shop signs read as flags: plain panels and two-tone spines.
+- Overhead wires crossing a car-interior frame read as a render glitch: skip that span.
+- A plain white truncated cone near the lens reads as a cup: traffic cones need the orange body, the white band and
+  the dark square foot.
+- A tiny hand-drawn action (a marker circling a date) needs its own close-up: end the last shot with a slow glide onto
+  the calendar (`after(14, T_CIRCLE - 1.1, 1.2)`) so the circle fills the frame as the word lands.
+- Fireworks are timed launch + bang in the sound script from the same `T_MIDNIGHT + 0.15 + k * 0.42` the picture uses.
+- Verifier round 1 -> 2: readability 7, composition 6, characters 7, world 7; the round-2 list was all
+  framing (static or tiny actions, props blocking the walker) and is fixed in the shots above.
