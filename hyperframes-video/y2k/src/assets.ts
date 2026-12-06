@@ -40,7 +40,7 @@ const MODEL_SRC = { hydrant, bench, desk, clipboard, crate, barrel, ladder, lamp
 /** procedural facade / frame textures drawn at init (no fetch): generic office windows, the Empire State facade (limestone
  *  piers, chrome-nickel steel mullion strips, aluminium spandrels), night versions with lit windows, the steel frame grid
  *  (alpha cut-out), a 1930 hoarding poster of the tower (a picture, no lettering) */
-const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin", "duskwin", "store0", "store1", "store2", "code", "sepia0", "sepia1", "tapes", "slot", "carpet", "aisle", "floortile", "rack", "calendar"] as const;
+const PROC = ["win", "winlit", "esb", "esblit", "girder", "poster", "deco", "wtc", "glass", "tv", "clap", "falls", "modern", "names", "web", "dial", "panel", "bill0", "bill1", "bill2", "board", "shop", "brickwin", "brickwinglow", "duskwin", "store0", "store1", "store2", "code", "sepia0", "sepia1", "tapes", "slot", "carpet", "aisle", "floortile", "rack", "calendar"] as const;
 export type TexName = keyof typeof TEX_SRC | (typeof PROC)[number];
 export type ModelName = keyof typeof MODEL_SRC;
 export const PH = { tex: {} as Record<TexName, THREE.Texture>, model: {} as Record<ModelName, THREE.Object3D>, env: null as THREE.DataTexture | null };
@@ -373,6 +373,14 @@ const brickwinTile = (g: CanvasRenderingContext2D) => {
   for (let y = 0; y < 256; y += 8) { g.fillStyle = "rgba(60,60,60,0.25)"; g.fillRect(0, y, 256, 1); for (let x = (y / 8) % 2 ? 0 : 8; x < 256; x += 16) g.fillRect(x, y, 1, 8); }
   for (let k = 0; k < 2; k++) { const x = 40 + k * 128; g.fillStyle = "#f2f0e8"; g.fillRect(x - 4, 60, 56, 104); g.fillStyle = "#2e3a4c"; g.fillRect(x, 64, 48, 46); g.fillRect(x, 114, 48, 46); g.fillStyle = "#e8e2d2"; g.fillRect(x - 8, 164, 64, 8); }
 };
+/** the glow of brickwin's windows at night (black wall, warm lit panes, a few left dark), used as an emissive map */
+const brickwinGlowTile = (g: CanvasRenderingContext2D) => {
+  g.fillStyle = "#000000"; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 2; k++) { const x = 40 + k * 128;
+    for (const [y, on] of [[64, k === 0], [114, true]] as [number, boolean][]) { if (!on) continue;
+      const gr = g.createLinearGradient(0, y, 0, y + 46); gr.addColorStop(0, "#ffd88a"); gr.addColorStop(1, "#f0a050"); g.fillStyle = gr; g.fillRect(x, y, 48, 46);
+      g.fillStyle = "#6a4020"; g.fillRect(x + 22, y, 4, 46); } }
+};
 const makeProc = () => {
   PH.tex.win = canvasTex(512, 512, winTile(false)); PH.tex.winlit = canvasTex(512, 512, winTile(true));
   PH.tex.esb = canvasTex(512, 512, esbTile(false)); PH.tex.esblit = canvasTex(512, 512, esbTile(true));
@@ -381,7 +389,7 @@ const makeProc = () => {
   PH.tex.falls = canvasTex(256, 256, fallsTile); PH.tex.modern = canvasTex(512, 512, modernTile); PH.tex.names = canvasTex(512, 128, namesTile);
   PH.tex.web = canvasTex(256, 192, webTile); PH.tex.dial = canvasTex(256, 192, dialTile); PH.tex.panel = canvasTex(256, 256, panelTile);
   PH.tex.bill0 = canvasTex(512, 256, billTile(0)); PH.tex.bill1 = canvasTex(512, 256, billTile(1)); PH.tex.bill2 = canvasTex(512, 256, billTile(2));
-  PH.tex.board = canvasTex(512, 256, boardTile); PH.tex.shop = canvasTex(256, 256, shopTile); PH.tex.brickwin = canvasTex(256, 256, brickwinTile); PH.tex.duskwin = canvasTex(256, 256, duskwinTile);
+  PH.tex.board = canvasTex(512, 256, boardTile); PH.tex.shop = canvasTex(256, 256, shopTile); PH.tex.brickwin = canvasTex(256, 256, brickwinTile); PH.tex.brickwinglow = canvasTex(256, 256, brickwinGlowTile); PH.tex.duskwin = canvasTex(256, 256, duskwinTile);
   for (let k = 0; k < 3; k++) PH.tex[("store" + k) as "store0"] = canvasTex(512, 256, storeTile(k));
   PH.tex.code = canvasTex(256, 192, codeTile); PH.tex.sepia0 = canvasTex(256, 192, sepiaTile(0)); PH.tex.sepia1 = canvasTex(256, 192, sepiaTile(1));
   PH.tex.tapes = canvasTex(512, 256, tapesTile); PH.tex.slot = canvasTex(128, 128, slotTile); PH.tex.carpet = canvasTex(256, 256, carpetTile);

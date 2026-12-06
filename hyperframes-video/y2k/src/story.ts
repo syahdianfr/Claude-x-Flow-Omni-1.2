@@ -94,8 +94,8 @@ export const shotSpan = (id: number): [number, number] => {
 const wtOr = (i: number, word: string, fb: number) => { try { return wt(i, word); } catch { return ST[i].s + fb; } };
 
 // ---------------- story beats ----------------
-/** the punch card comes up to the lens on "two digits" */
-export const T_CARD = wtOr(2, "two", 1.5) - 0.2;
+/** the punch card comes up to the lens on "code" (after the keypunch clacks) */
+export const T_CARD = wtOr(2, "code", 2.6) - 0.2;
 /** the odometer: 99999 on "nine" ... rolls over to 00000 on "zero" */
 export const T_ROLL = wtOr(3, "zero", 3.6) - 0.15;
 /** the screens of the 1999 office turn to sepia 1900 from "double" to "hundred" */
@@ -121,18 +121,18 @@ const stopAt = (id: number, v: number, frac: number) => Math.max(0.6, v * frac *
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(WALLST, 1.4, 0, -10), yaw: 0, v: 1.3 },                       // office workers hurry up the street with armfuls of printouts
   2: { p0: rel(MFRAME, 4.2, 0, 2.5), yaw: -90 * D, v: 1.0 },                 // two programmers walk past the tape drives (screen-right)
-  3: { p0: rel(MFRAME, 0.6, 0, -0.6), yaw: 90 * D, v: 0.95, stop: stopAt(3, 0.95, 0.35) }, // she walks to the keypunch (screen-left), holds up the card
-  4: { p0: rel(SUBURB, 29.18, 0, 1.6), yaw: 0, v: 1.0, stop: 4.6 },         // seen from the driver's seat: he walks up the drive to the wagon's nose
+  3: { p0: rel(MFRAME, 1.43, 0, -0.6), yaw: 90 * D, v: 0.95, stop: 1.33 }, // she walks to the keypunch (screen-left), holds up the card
+  4: { p0: rel(SUBURB, 29.18, 0, 3.56), yaw: 0, v: 1.0, stop: 2.64 },         // seen from the driver's seat: he walks up the drive to the wagon's nose
   5: { p0: rel(OFFICE, 5.0, 0, 0), yaw: -90 * D, v: 0.95 },                  // a worker walks the aisle as the screens turn sepia
   6: { p0: rel(SUBURB, 70, 0, 4.1), yaw: -90 * D, v: 0.9 },                  // a couple walks home at dusk under the power lines (screen-right)
   7: { p0: rel(SF, 10.4, 0, 166.5), yaw: 0, v: 0.85 },                         // retired programmers walk to the glass office (profile)
-  8: { p0: rel(MARKET, 0.5, 0, 24), yaw: 180 * D, v: 0.95 },                 // a family pushes its trolley of water across the car park, toward us
+  8: { p0: rel(MARKET, 2.7, 0, 24), yaw: 180 * D, v: 0.95 },                 // a family pushes its trolley of water across the car park, toward us
   9: { p0: rel(AIRPORT, -9.0, 0, 0), yaw: 90 * D, v: 1.15 },                // the official walks across the apron to the airstairs and climbs
   10: { p0: rel(MAIN, 2.0, 0, -8), yaw: 0, v: 0.9, stop: stopAt(10, 0.9, 0.3) }, // a couple weaves through the New Year's crowd, then stops to look up
-  11: { p0: rel(VIDEO, -0.4, 0, -0.9), yaw: -90 * D, v: 0.95, stop: 2.2 },     // a customer walks to the counter with his tape
+  11: { p0: rel(VIDEO, -0.9, 0, -0.9), yaw: -90 * D, v: 0.95, stop: 1.7 },     // a customer walks to the counter with his tape
   12: { p0: rel(SLOTS, 5.5, 0, 0), yaw: -90 * D, v: 0.9 },                   // a gambler walks the aisle of slot machines
-  13: { p0: rel(SF, 10.2, 0, 188), yaw: 0, v: 0.85 },                        // dawn: the programmers walk out with their coffee, toward us
-  14: { p0: rel(SERVER, -0.45, 0, 3.3), yaw: 0, v: 0.9, stop: 2.6 },            // a young programmer walks the aisle to the wall calendar
+  13: { p0: rel(SF, 10.2, 0, 188), yaw: 0, v: 0.7 },                        // dawn: the programmers walk out with their coffee, toward us
+  14: { p0: rel(SERVER, -0.45, 0, 4.34), yaw: 0, v: 0.9, stop: 1.56 },            // a young programmer walks the aisle to the wall calendar
 };
 /** the airstairs (shot 9): the foot of the stairs on the walker's line, 0.6 m deep per two steps, rising 0.36 m */
 export const STAIR_X = AIRPORT[0] - 4.5, STAIR_RISE = 0.18 / 0.28;

@@ -170,7 +170,7 @@ const suit90 = (v: number): Outfit => ({ jacket: S90[v % 6], pants: S90[v % 6], 
 const prog60 = (v: number): Outfit => ({ jacket: "#f4f4ee", shirt: "#f4f4ee", tie: ["#1e2230", "#3a2a2a", "#2a3a4a"][v % 3], pants: ["#3a3c44", "#4a4a50", "#2e3240"][v % 3], boots: "#171518",
   hat: "hair", hair: HAIR[(v * 2) % 7], skin: skinOf(v + 1), ...(v % 2 === 0 ? { glasses: true } : {}) });
 /** a 1960s woman programmer: a shirtwaist dress, a cardigan */
-const woman60 = (v: number): Outfit => ({ jacket: ["#e8d8a8", "#c8d8e8", "#e8c8c0"][v % 3], dress: ["#4a6a8a", "#8a4a4a", "#5a7a5a"][v % 3], pants: "#e8d8c8", boots: "#2a2024", hat: "hair", hair: HAIR[(v + 4) % 7], skin: skinOf(v + 3) });
+const woman60 = (v: number): Outfit => ({ jacket: ["#e8d8a8", "#c8d8e8", "#e8c8c0"][v % 3], pants: ["#4a6a8a", "#8a4a4a", "#5a7a5a"][v % 3], boots: "#2a2024", hat: "hair", hair: HAIR[(v + 4) % 7], skin: skinOf(v + 3) });
 /** retired programmers called back: grey hair, cardigans over shirts, slacks, glasses */
 const retiree = (v: number): Outfit => ({ jacket: ["#7a5a3a", "#5a6a4a", "#8a3a3a", "#6a6a74"][v % 4], vest: ["#f2f0ea", "#cfdcec", "#e8e2d2"][v % 3], pants: ["#5a5650", "#3a3c44", "#8a7a62"][v % 3], boots: "#2a2024",
   hat: "hair", hair: GREY[v % 4], skin: skinOf(v + 2), glasses: v % 3 !== 1, ...(v % 3 === 2 ? { build: "stout" as const } : {}) });
@@ -213,7 +213,7 @@ const walker = (out: Stage, cam: CamInfo, t: number, who: Who, p: V3, dir: [numb
   if (view.side) stand(out, cam, who, P, fo, sc, { mode: moving ? "march" : "stand", phase: ph, stride: Math.max(0.2, (v * fsh) / 1.6 / sc), expr: fo.expr, blink: fo.blink, prop: hold ? "tuck" : undefined, ...so2 }, view, false);
   else {
     const lat = dir[0] * cam.right.x + dir[1] * cam.right.z;
-    stand(out, cam, who, P, { mode: moving ? "march" : "stand", lift: lope ? 30 : 38, phase: ph, facing: lat > 0.4 ? 1 : lat < -0.4 ? -1 : 0, ...fo, ...(hold ? { prop: "hands" as const } : {}) }, sc, {}, view, false);
+    stand(out, cam, who, P, { mode: moving ? "march" : "stand", lift: lope ? 40 : 64, phase: ph, facing: lat > 0.4 ? 1 : lat < -0.4 ? -1 : 0, ...fo, ...(hold ? { prop: "hands" as const } : {}) }, sc, {}, view, false);
   }
   blob(out, p[0], p[1] + DY(p[0], p[2]), p[2], sc * (1 - 1.5 * hop));
   return view;
@@ -285,9 +285,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (!up || mv) { const vw = walker(out, cam, t, W2(o, 30, "kp"), P, d, 0.95, mv, { expr: "smile_closed", blink: B(30) }, 1, hh(30, 3), true);
       held(out, cam, vw, "card" + o.skin, 420, 230, (p) => fxPunchCard(p, o.skin!), P, d, 0.2, 0.11); }
     else { stand(out, cam, W2(o, 30, "kp"), P, { mode: "stand", expr: "smile", blink: B(30), prop: "hold", facing: 1 });
-      carry(out, cam, "cardUp" + o.skin, 420, 230, (p) => fxPunchCard(p, o.skin!), P, 1.0 + 0.2 * k, 0.24 + 0.12 * k, 0.13 + 0.066 * k, 0.2 + 0.15 * k, 0.28 - 0.1 * k); }
-    walker(out, cam, t, W2(prog60(2), 31, "kp2"), rel(MFRAME, 3.0, 0, 1.6), [1, 0], 0, false, { expr: "neutral", blink: B(31) }, 1, 0, false, false, { reach: true });
-    walker(out, cam, t, W2(prog60(3), 32, "td"), rel(MFRAME, 0.4, 0, 3.9), [0, 1], 0, false, { expr: "neutral", blink: B(32) }, 1, 0, false, false, { reach: true });
+      carry(out, cam, "cardUp" + o.skin, 420, 230, (p) => fxPunchCard(p, o.skin!), P, 1.0 + 0.24 * k, 0.24 + 0.18 * k, 0.13 + 0.1 * k, 0.2 + 0.15 * k, 0.28 - 0.16 * k); }
+    walker(out, cam, t, W2(prog60(3), 32, "td"), rel(MFRAME, -2.0, 0, 3.9), [0, 1], 0, false, { expr: "neutral", blink: B(32) }, 1, 0, false, false, { reach: true });
   }
   // ---- 4: from the driver's seat: the odometer reads 99999; he walks up the drive; it rolls over to 00000 ----
   if (id === 4) {
@@ -296,7 +295,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     else stand(out, cam, W2(o, 40, "drv"), P, { mode: "stand", expr: rolled ? "laugh" : "smile", blink: B(40), ...(rolled ? { wave: Math.sin(t * 9) } : {}) });
     const u = smooth((t - T_ROLL) / 0.9), q = Math.round(u * 24) / 24, od = SPOTS.odometer;
     if (od) out.fx.push({ key: "odo" + q, cw: 420, ch: 150, draw: (p) => fxOdometer(p, q), x: od.x, y: od.y, z: od.z, w: 0.17, h: 0.0607, nofog: true });
-    walker(out, cam, t, W2(woman90(6), 41, "jog"), rel(SUBURB, 18 + 1.5 * (t - T0), 0, -1.6), [1, 0], 1.5, true, { expr: "smile", blink: B(41) }, 1, hh(41, 3));
+    walker(out, cam, t, W2(woman90(6), 41, "jog"), rel(SUBURB, 12 + 1.5 * (t - T0), 0, -1.6), [1, 0], 1.5, true, { expr: "smile", blink: B(41) }, 1, hh(41, 3));
   }
   // ---- 5: 1999 office: a worker walks the aisle; every screen turns to a sepia picture of 1900 ----
   if (id === 5) {
@@ -336,7 +335,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     carry(out, cam, "brief", 200, 170, (p) => fxBriefcaseLite(p), P, 0.62, 0.42, 0.36, 0.12, 0.25);
     stand(out, cam, W2(woman90(3), 91, "fa"), [STAIR_X + 7.1, 4.32, AIRPORT[2] - 0.3], { mode: "stand", expr: "smile", blink: B(91), facing: -1 });
     walker(out, cam, t, W2(crew(1), 92, "cr1"), rel(AIRPORT, -14.5, 0, 5.2), [1, 0], 0, false, { expr: "smile_closed", blink: B(92) }, 1, 0, false, false, { reach: true });
-    stand(out, cam, W2(crew(2), 93, "cr2"), rel(AIRPORT, -6.5, 0, -4.4), { mode: "stand", expr: "smile", blink: B(93), facing: 1 });
+    stand(out, cam, W2(crew(2), 93, "cr2"), rel(AIRPORT, -13, 0, 3.5), { mode: "stand", expr: "smile", blink: B(93), facing: 1 });
   }
   // ---- 10: midnight on Main Street: the crowd counts down, the fireworks go up, the lights stay on ----
   if (id === 10) {
@@ -375,8 +374,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const pr = SPOTS.printer;
     if (pr && t >= T_RECEIPT) { // over the counter edge, down to the floor, then along it toward the room (tiles of 0.5 m)
       const L = Math.min(9, 1.3 * (t - T_RECEIPT)), drop = Math.min(L, 1.1);
-      out.fx.push({ key: "rcptV" + Math.round(drop * 20), cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.42, y: pr.y + 0.02 - drop / 2, z: pr.z, w: 0.12, h: drop, face: Math.PI / 2 });
-      for (let k = 0; k * 0.5 < L - 1.1; k++) { const l = Math.min(0.5, L - 1.1 - k * 0.5); out.fx.push({ key: "rcpt", cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.46 + k * 0.5 + l / 2, y: 0.012, z: pr.z - 0.06 * Math.sin(k * 0.9), w: 0.12, h: l, flat: true, rot: Math.PI / 2 }); }
+      out.fx.push({ key: "rcptV" + Math.round(drop * 20), cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.42, y: pr.y + 0.02 - drop / 2, z: pr.z, w: 0.2, h: drop, face: Math.PI / 2 });
+      for (let k = 0; k * 0.5 < L - 1.1; k++) { const l = Math.min(0.5, L - 1.1 - k * 0.5); out.fx.push({ key: "rcpt", cw: 64, ch: 256, draw: fxReceipt, x: pr.x + 0.46 + k * 0.5 + l / 2, y: 0.012, z: pr.z - 0.1 * Math.sin(k * 0.9), w: 0.2, h: l, flat: true, rot: Math.PI / 2 }); }
     }
     passers(1, VIDEO[0] + 3.4, VIDEO[0] + 3.4, VIDEO[2] + 0.4, 0, 0.5, 115, (k) => woman90(k + 2), "smile_closed");
   }
@@ -390,12 +389,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 13: dawn, 1 January 2000: the programmers walk out of the office with coffee, tired, relieved ----
   if (id === 13) {
-    const G: [number, number, Outfit, Expr][] = [[0, 0, { ...casual90(2), jacket: "#4a5a6a" }, "relief"], [1.2, 1.15, woman90(4), "dazed"], [2.3, -1.0, retiree(3), "relief"], [3.4, 0.5, suit90(4), "dazed"]];
-    line(G, 130, 0.85, 15, [], [true, true, true, true]).forEach(({ vw, Q, o }) => held(out, cam, vw, "coffee" + o.skin, 140, 180, (p) => fxCoffee(p, o.skin!), Q, d, 0.2, 0.26));
+    const G: [number, number, Outfit, Expr][] = [[0, 0, { ...casual90(2), jacket: "#4a5a6a" }, "dazed"], [1.2, 1.15, woman90(4), "dazed"], [2.3, -1.0, retiree(3), "relief"], [3.4, 0.5, suit90(4), "dazed"]];
+    line(G, 130, 0.7, 15, [], [true, true, true, true], { headTilt: 0.14 }).forEach(({ vw, Q, o }) => held(out, cam, vw, "coffee" + o.skin, 140, 180, (p) => fxCoffee(p, o.skin!), Q, d, 0.2, 0.26));
   }
   // ---- 14: today: a young programmer walks the server aisle and circles January 19, 2038 on the wall calendar ----
   if (id === 14) {
-    const o = today(4), u = clamp01((t - T_CIRCLE) / 0.7), turned = t >= T_CIRCLE + 1.1, cal = SPOTS.calendar;
+    const o = today(4), u = clamp01((t - T_CIRCLE) / 1.0), turned = t >= T_CIRCLE + 1.8, cal = SPOTS.calendar;
     if (mv) walker(out, cam, t, W2(o, 140, "dev"), P, d, 0.9, true, { expr: "smile_closed", blink: B(140) }, 1, hh(140, 3));
     else if (!turned) walker(out, cam, t, W2(o, 140, "dev"), P, d, 0, false, { expr: "smile_closed", blink: B(140) }, 1, 0, false, false, { reach: true });
     else stand(out, cam, W2(o, 140, "dev"), P, { mode: "stand", expr: "smile_closed", blink: B(140), facing: -1 });

@@ -70,6 +70,12 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     SPOTS.clock = V(cx, 4.65, cz + 0.2);
   }
   bm.build(main);
+  // New Year's Eve: every upstairs window on Main Street stays lit (an emissive map on the brick facades)
+  // (a clone per material: phMat caches materials and the San Francisco warehouses share this one by day)
+  main.traverse((o) => { const mesh = o as THREE.Mesh, m = mesh.material as THREE.MeshLambertMaterial | undefined;
+    if (m && !Array.isArray(m) && m.map && PH.tex.brickwin && m.map.image === PH.tex.brickwin.image && PH.tex.brickwinglow) {
+      const n = m.clone(), e = PH.tex.brickwinglow.clone(); e.repeat.copy(m.map.repeat); e.offset.copy(m.map.offset); e.needsUpdate = true;
+      n.emissiveMap = e; n.emissive = new THREE.Color(1, 1, 1); n.emissiveIntensity = 1.3; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; mesh.material = n; } });
   place("hydrant", main, MX + 9.7, 0.2, MZ - 22, 1.0, -Math.PI / 2);
   for (let k = 0; k < 3; k++) place("bench", main, MX + 14.2, 0.2, MZ - 40 - k * 30, 1.0, -Math.PI / 2);
   { const b = new Batch(); payphone(b, T(MX - 9.75, 0.2, MZ - 30, Math.PI / 2));
@@ -108,7 +114,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     linePrinter(bi, T(X - 5.4, 0, Z + 3.6));
     console60(bi, T(X - 5.6, 0, Z + 0.2, -Math.PI / 2), lampA, lampB);
     keypunch(bi, T(X + 3.7, 0, Z - 0.6, Math.PI / 2));
-    keypunch(bi, T(X + 3.7, 0, Z + 1.6, Math.PI / 2));
+    keypunch(bi, T(X + 3.7, 0, Z - 4.2, Math.PI / 2));
     bi.add(box(X + 5.6, 0.5, Z + 3.4, 1.4, 1.0, 0.7), col("#c9ccd0")); bi.add(box(X + 5.6, 1.04, Z + 3.4, 1.2, 0.08, 0.5), col("#6a7e98")); // a card reader
     for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) ceilLight(X - 4.5 + k * 3, 2.97, Z - 2.5 + j * 4, 1.8, 0.5);
     bi.add(box(X + 6.97, 1.7, Z - 3.6, 0.04, 1.0, 1.4), col("#f2f0e6")); bi.add(box(X + 6.95, 1.7, Z - 3.6, 0.02, 0.8, 1.2), col("#c8d8e0")); // a flow chart pinned up (lines only)
@@ -119,10 +125,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   {
     const [X, , Z] = OFFICE;
     room(bi, X - 9, X + 9, Z - 5, Z + 5, 2.8, phMat("plaster", 1, 1, "#e6e2d8"), phMat("grass", 1, 1, "#7a8090"), unlit("#e2e0d8", 1));
-    for (let k = 0; k < 8; k++) for (const s of [1, -1]) {
+    for (let k = 0; k < 8; k++) for (const s of [1]) { // one row of cubicles facing the aisle (the camera looks across it)
       const x = X - 7 + k * 2, m = new THREE.MeshBasicMaterial({ map: PH.tex.code ?? null, color: new THREE.Color(1.1, 1.1, 1.1) });
       cubicle(bi, T(x, 0, Z + s * 1.0, s > 0 ? 0 : Math.PI), m, k + (s > 0 ? 0 : 3), s > 0); // the near row is open desks (the camera looks across it)
-      screens.push({ m, x, sep: (k + (s > 0 ? 0 : 1)) % 2 ? PH.tex.sepia1 : PH.tex.sepia0 });
+      screens.push({ m, x, sep: (k + (s > 0 ? 0 : 1)) % 3 === 2 ? PH.tex.sepia1 : PH.tex.sepia0 }); // mostly the horse and buggy
     }
     for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) ceilLight(X - 7 + k * 3.5, 2.77, Z - 3 + j * 3, 1.2, 0.6);
     for (let k = 0; k < 6; k++) { bi.add(box(X - 7.5 + k * 3, 1.6, Z + 4.97, 1.6, 1.2, 0.04), col("#f2eee4")); bi.add(box(X - 7.5 + k * 3, 1.6, Z + 4.95, 1.4, 1.0, 0.02), unlit("#c8dcef", 1.05)); } // windows
@@ -161,9 +167,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   {
     const [X, , Z] = SERVER;
     room(bi, X - 3.2, X + 3.2, Z - 8, Z + 7.2, 3.0, phMat("plaster", 1, 1, "#c8ccd4"), phMat("floortile", 1, 1, "#e8ecf2"), unlit("#cfd4dc", 1));
-    for (let k = 0; k < 18; k++) for (const s of [1, -1]) serverRack(bi, T(X + s * 1.45, 0, Z - 6.6 + k * 0.62, s > 0 ? Math.PI / 2 : -Math.PI / 2), leds, k * 2 + (s > 0 ? 0 : 1));
+    for (let k = 0; k < 18; k++) for (const s of [1, -1]) serverRack(bi, T(X + s * 1.45, 0, Z - 4.8 + k * 0.62, s > 0 ? Math.PI / 2 : -Math.PI / 2), leds, k * 2 + (s > 0 ? 0 : 1));
     for (let k = 0; k < 5; k++) bi.add(box(X, 2.97, Z - 6 + k * 3, 0.5, 0.04, 1.8), unlit("#eef4ff", 1.25));
-    for (const s of [1, -1]) bi.add(box(X + s * 1.45, 2.4, Z - 1.0, 0.4, 0.06, 11.6), col("#8a8e94")); // cable trays
+    for (const s of [1, -1]) bi.add(box(X + s * 1.45, 2.4, Z + 0.6, 0.4, 0.06, 11.6), col("#8a8e94")); // cable trays
     bi.add(box(X, 1.5, Z + 7.16, 0.6, 0.75, 0.01), litMat("calendar", 1.0)); // the wall calendar
     SPOTS.calendar = V(X, 1.5, Z + 7.14);
   }
@@ -183,7 +189,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     house90(bs, T(x, 0, UZ + 18), HC[k % 7], k, glass);
     bs.add(box(x + 8.2, 0.06, UZ + 9.6, 3.2, 0.12, 9, 3), phMat("concrete", 1, 1, "#b8b4ac"));
     bs.add(box(x, 0.07, UZ + 8.6, 1.2, 0.14, 8.4, 3), phMat("pave", 1, 1, "#c8c4bc"));
-    for (let j = 0; j < 4; j++) mailbox(bs, T(x - 1.6 + j * 5, 0, UZ + 2.6), ["#3a3c42", "#2a4a2a", "#5a2a2a", "#e8e4dc", "#2a3a5a"][(k * 4 + j) % 5], (k + j) % 3 !== 1);
+    for (let j = 0; j < 4; j++) if (Math.abs(x - 1.6 + j * 5 - (UX + 68)) > 8) mailbox(bs, T(x - 1.6 + j * 5, 0, UZ + 2.6), ["#3a3c42", "#2a4a2a", "#5a2a2a", "#e8e4dc", "#2a3a5a"][(k * 4 + j) % 5], (k + j) % 3 !== 1);
     leafTree(bs, x - 6.5, UZ + 11 + hash(k, 2) * 2, 7 + 3 * hash(k, 3), "#5a8a3e", k);
     house90(bs, T(x + 10, 0, UZ - 24, Math.PI), HC[(k + 3) % 7], k + 5, glass);
     mailbox(bs, T(x + 11.6, 0, UZ - 4.6, Math.PI), ["#3a3c42", "#e8e4dc", "#2a3a5a"][k % 3], false);
@@ -195,8 +201,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0; k < 50; k++) leafTree(bs, UX - 300 + k * 12 + hash(k, 5) * 6, UZ + 40 + hash(k, 6) * 20, 10 + 5 * hash(k, 7), k % 3 ? "#4a7a3a" : "#5a8a3e", k);
   { // the power lines along the far pavement and the street lamps along the near one
     let prev: THREE.Vector3[] | null = null;
-    for (let k = 0; k < 10; k++) { const p = pole(bs, UX - 114 + k * 30, UZ + 5.7, 9.5, 0.04 * (hash(k, 2) - 0.5)); if (prev) for (let i = 0; i < 3; i++) wire(bs, prev[i], p[i], 0.75); prev = p; }
-    for (let k = 0; k < 14; k++) streetLamp(bs, UX - 115 + k * 20, UZ + 5.4, 0, subLamp, 5.6);
+    for (let k = 0; k < 10; k++) { const p = pole(bs, UX - 104 + k * 30, UZ + 5.7, 9.5, 0.04 * (hash(k, 2) - 0.5)); if (prev) for (let i = 0; i < 3; i++) wire(bs, prev[i], p[i], 0.75); prev = p; }
+    for (let k = 0; k < 14; k++) streetLamp(bs, UX - 103 + k * 20, UZ + 5.4, 0, subLamp, 5.6);
   }
   SPOTS.odometer = wagon(bs, T(UX + 29.6, 0.12, UZ + 9.4));
   bs.build(suburb);

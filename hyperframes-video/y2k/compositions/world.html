@@ -7,7 +7,7 @@
     #world-dim { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 34% 22% at 58% 56%, rgba(8, 14, 36, 0) 0%, rgba(8, 14, 36, 0.5) 55%, rgba(8, 14, 36, 0.86) 100%); }
   </style>
   <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
-    <div id="world-stage" class="clip" data-start="0" data-duration="67.1" data-track-index="0">
+    <div id="world-stage" class="clip" data-start="0" data-duration="64.2667" data-track-index="0">
       <canvas id="world-gl" width="1440" height="2560"></canvas>
       <canvas id="world-over" width="1440" height="2560"></canvas>
       <div id="world-dim"></div>
@@ -94,12 +94,12 @@
     // 2 the 1960s computer room: two programmers walk past the tape drives (screen-right), the reels turning behind them
     track(2, [1.6, 1.45, -4.4], [-0.8, 1.25, 1.8], 52, 0.02, [1.3, 1.45, -4.1], [-0.8, 1.25, 1.8]);
     // 3 she walks to the keypunch (screen-left), turns and holds the card up; the camera comes in to read its holes
-    track(3, [-0.6, 1.4, -3.4], [0.4, 1.05, 2.0], 52, -0.02, [0.15, 1.35, -2.1], [0.25, 1.25, 0.5], 0.0012, [], after(3, N.T_CARD, 1.1));
+    track(3, [-0.6, 1.4, -3.4], [0.4, 1.05, 2.0], 52, -0.02, [0.1, 1.35, -2.2], [0.05, 1.25, 0.5], 0.0012, [], after(3, N.T_CARD, 1.1));
     // 4 from the driver's seat of the station wagon: the odometer below the windscreen, he walks up the drive toward us
     { const [UX, , UZ] = A.SUBURB, x = UX + 29.18, [fa, fb] = N.shotSpan(4), t0 = fa / F;
-      shot(4, [{ t: t0, pos: [x, 1.48, UZ + 9.7], look: [x, 0.62, UZ + 4.7], fov: 50, roll: 0.01 }, { t: t0, dur: (fb - fa) / F, ease: "sine.inOut", pos: [x + 0.03, 1.47, UZ + 9.66], look: [x - 0.05, 0.6, UZ + 4.7], roll: -0.005 }], 0.0016); }
+      shot(4, [{ t: t0, pos: [x, 1.38, UZ + 9.7], look: [x, 0.7, UZ + 4.7], fov: 52, roll: 0.01 }, { t: t0, dur: (fb - fa) / F, ease: "sine.inOut", pos: [x + 0.03, 1.37, UZ + 9.66], look: [x - 0.05, 0.68, UZ + 4.7], roll: -0.005 }], 0.0016); }
     // 5 over the cubicle walls: a worker walks the aisle as the screens behind him turn to sepia 1900
-    track(5, [-0.4, 1.9, -3.6], [-0.4, 1.0, 1.4], 50, 0.02, [-0.3, 1.85, -3.3], [-0.4, 1.0, 1.4]);
+    track(5, [-2.4, 1.6, -3.6], [0.4, 1.1, 1.0], 52, 0.02, [-2.2, 1.6, -3.4], [0.3, 1.1, 1.0]);
     // 6 dusk, from the street: a couple walks home (screen-right) under the power lines; the lamps flicker
     track(6, [1.5, 1.4, -6.5], [-0.6, 2.2, 2.0], 52, -0.02, [1.3, 1.4, -6.1], [-0.6, 2.2, 2.0]);
     // 7 profile: retired programmers walk (screen-right) to the glass office ahead of them
@@ -115,9 +115,9 @@
     // 12 from above the machines: a gambler walks the aisle; the slot machines go dark
     track(12, [-3.4, 1.65, -0.5], [0.3, 1.15, 0.3], 52, -0.02, [-3.0, 1.6, -0.4], [0.3, 1.1, 0.3]);
     // 13 dawn, 1 January 2000: tired programmers walk out with coffee past the glass office (screen-right)
-    track(13, [-2.4, 1.3, 6.5], [0.8, 3.6, -6.0], 50, 0.02, [-2.2, 1.3, 6.0], [0.8, 3.75, -6.0]);
+    track(13, [-2.4, 1.3, 7.0], [0.4, 3.4, -6.0], 50, 0.02, [-2.3, 1.3, 7.2], [0.4, 3.5, -6.0]);
     // 14 the server aisle: she walks to the wall calendar and circles the date; the camera comes in over her shoulder
-    track(14, [0.8, 1.6, -3.0], [-0.1, 1.35, 3.0], 52, -0.02, [1.3, 1.5, -2.2], [-0.2, 1.4, 1.3], 0.0012, [], after(14, N.T_CIRCLE - 0.3, 2.0));
+    track(14, [0.8, 1.6, -3.4], [-0.1, 1.35, 3.0], 52, -0.02, [1.05, 1.55, -3.3], [-0.15, 1.4, 1.3], 0.0012, [], after(14, N.T_CIRCLE - 0.3, 2.0));
 
     // the white flash after the hook
     for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);

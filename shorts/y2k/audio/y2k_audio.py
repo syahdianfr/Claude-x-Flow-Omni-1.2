@@ -560,8 +560,8 @@ def build_sfx():
     steps2(2, "tile", -5, extra=1)
     # 3 the keypunch: her steps, the card fed and punched in a burst of clacks, the card pulled out and held up
     steps2(3, "tile", -5)
-    tp = min(tstop(3) + 0.15, T_CARD - 1.4)
-    ev(tp, "keypunch", keypunch(r, max(0.6, T_CARD - 0.3 - tp)), -10, 0.3, 0.25)
+    tp = tstop(3) + 0.1
+    ev(tp, "keypunch", keypunch(r, max(0.5, T_CARD - 0.25 - tp)), -10, 0.3, 0.25)
     ev(T_CARD - 0.15, "card out", card_slide(r), -13, 0.2, 0.2)
     # 4 inside the wagon: birds and a far mower through the open windows; the jogger passing; the odometer rolls over
     ev(T0(4), "birds", G.bird_chirps(L(4), r, 0.6), -19, 0.2)
@@ -601,7 +601,7 @@ def build_sfx():
     steps2(9, "asphalt", -6, kind2="metal", t_switch=t_stair)
     # 10 New Year's Eve: the crowd builds, the clock ticks in the hush, then the cheer, horns, launches and bangs
     ev(T0(10), "crowd", murmur(L(10), r, 9, 1.1, (4.0, 5.5)), -15, 0)
-    for k in range(1, 6): ev(T_MIDNIGHT - k * 0.17, "clock tick", tick(r), -14, 0.1)
+    for k in range(1, 4): ev(T_MIDNIGHT - k * 0.12, "clock tick", tick(r), -14, 0.1)
     ev(T_MIDNIGHT + 0.05, "cheer", G.applause(min(4.0, T1(10) - T_MIDNIGHT), r, 40), -13, 0)
     for k in range(5): ev(T_MIDNIGHT + 0.1 + 0.07 * k, "whoop", G.hurrah(r, r.uniform(150, 230), 1.0), -16, -0.5 + 0.25 * k)
     for k in range(4): ev(T_MIDNIGHT + 0.3 + 0.5 * k, "party horn", party_horn(r, r.uniform(280, 360)), -20, r.uniform(-0.6, 0.6))
