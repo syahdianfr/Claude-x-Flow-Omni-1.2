@@ -443,9 +443,19 @@ const disTile = (kind: number) => (g: CanvasRenderingContext2D) => {
     g.fillStyle = "rgba(34,30,30,0.75)"; for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(40 + k * 12, 50 - k * 6, 14 + k * 3, 0, 7); g.fill(); }   // smoke
   } else { sky.addColorStop(0, "#06070e"); sky.addColorStop(1, "#141a34"); g.fillStyle = sky; g.fillRect(0, 0, 256, 200);
     for (let k = 0; k < 12; k++) { const x = hh2(k, 21) * 256, y = hh2(k, 22) * 200, gr = g.createRadialGradient(x, y, 0, x, y, 16); gr.addColorStop(0, "rgba(255,250,235,0.9)"); gr.addColorStop(0.5, "rgba(200,210,255,0.3)"); gr.addColorStop(1, "rgba(200,210,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); }
-    g.save(); g.translate(128, 104); g.rotate(-0.25);
-    g.fillStyle = "#3a5a9a"; g.fillRect(-26, -64, 18, 128); g.fillRect(8, -64, 18, 128);
-    g.fillStyle = "#d8dce2"; g.fillRect(-60, -16, 120, 32); g.fillStyle = "#b8bcc4"; g.fillRect(-60, -16, 34, 32); g.fillStyle = "#1e1d22"; g.fillRect(58, -14, 6, 28);
+    g.save(); g.translate(124, 108); g.rotate(-0.22);
+    // one pair of wide solar wings on a mast through the middle of the tube, cells drawn in
+    g.fillStyle = "#8a9098"; g.fillRect(-14, -84, 4, 168);
+    for (const y0 of [-86, 26]) { g.fillStyle = "#24387a"; g.fillRect(-36, y0, 48, 60); g.strokeStyle = "#a8b0c0"; g.lineWidth = 1.5;
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(-36 + k * 12, y0); g.lineTo(-36 + k * 12, y0 + 60); g.stroke(); }
+      for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(-36, y0 + k * 12); g.lineTo(12, y0 + k * 12); g.stroke(); } g.strokeStyle = "#e8ecf2"; g.lineWidth = 2; g.strokeRect(-36, y0, 48, 60); }
+    // the silver tube, shaded round, with the darker aft section and two rings
+    const tg = g.createLinearGradient(0, -20, 0, 20); tg.addColorStop(0, "#f2f4f8"); tg.addColorStop(0.55, "#c8ccd4"); tg.addColorStop(1, "#8a909a");
+    g.fillStyle = tg; g.fillRect(-84, -20, 150, 40); g.fillStyle = "#9aa0aa"; g.fillRect(-84, -20, 30, 40);
+    g.fillStyle = "#6a707a"; g.fillRect(-56, -20, 3, 40); g.fillRect(20, -20, 3, 40);
+    // the open aperture door, hinged at the top of the front end
+    g.fillStyle = "#e8ecf2"; g.save(); g.translate(66, -20); g.rotate(-0.9); g.beginPath(); g.ellipse(0, 22, 7, 22, 0, 0, 7); g.fill(); g.strokeStyle = "#6a707a"; g.lineWidth = 2; g.stroke(); g.restore();
+    g.fillStyle = "#14161e"; g.beginPath(); g.ellipse(66, 0, 5, 19, 0, 0, 7); g.fill();
     g.restore();
   }
   g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 6; g.strokeRect(3, 3, 250, 194);

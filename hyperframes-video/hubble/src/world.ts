@@ -91,7 +91,7 @@ export class World {
     // the Earth below the orbit shots: a sphere of radius 3 km whose top sits 90 m under the shuttle's bay (the horizon
     // dips ~14 degrees, about what it does from Hubble's height); sunlit, a blue limb glow, its surface drifting past
     this.globeMat = new THREE.ShaderMaterial({
-      uniforms: { map: { value: PH.tex.earthnear ?? null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, camPos: { value: new THREE.Vector3() }, rep: { value: new THREE.Vector2(8, 4) } },
+      uniforms: { map: { value: PH.tex.earthnear ?? null }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, camPos: { value: new THREE.Vector3() }, rep: { value: new THREE.Vector2(48, 24) } },
       vertexShader: "varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
       fragmentShader: `uniform sampler2D map; uniform vec3 sunDir; uniform vec3 camPos; uniform vec2 rep; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
         void main(){ vec3 n = normalize(vN), v = normalize(camPos - vW); vec3 c = texture2D(map, vUv * rep).rgb;

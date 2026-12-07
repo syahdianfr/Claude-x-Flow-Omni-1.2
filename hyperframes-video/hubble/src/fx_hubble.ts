@@ -59,7 +59,8 @@ export const fxMagnifier = (p: Pen, u: number, skin: string) => {
   const g = p.g;
   p.ol = 7;
   p.poly([[138, 250], [162, 250], [168, 346], [132, 346]], "#3a2a22", 6);  // handle
-  grip(p, 150, 318, 24, skin);
+  p.poly([[118, 334], [182, 334], [190, 360], [110, 360]], "#f4f6f8", 6);  // the bunny suit's white cuff
+  void skin; grip(p, 150, 318, 24, "#f2f4f6");                            // a white cleanroom glove
   p.ell(150, 140, 122, 122, "#2a2e36", 8);
   g.save(); g.beginPath(); g.arc(150, 140, 108, 0, Math.PI * 2); g.clip();
   g.fillStyle = "#e8eef4"; g.fillRect(0, 0, 300, 300);
@@ -67,23 +68,26 @@ export const fxMagnifier = (p: Pen, u: number, skin: string) => {
   g.fillStyle = "#9cc0dc"; g.beginPath(); g.moveTo(20, 200); g.quadraticCurveTo(150, 150, 280, 120); g.lineTo(280, 300); g.lineTo(20, 300); g.closePath(); g.fill();
   g.strokeStyle = "#f8fcff"; g.lineWidth = 5; g.beginPath(); g.moveTo(20, 198); g.quadraticCurveTo(150, 148, 280, 118); g.stroke();
   // where the curve should have gone at the edge (dashed) and the missing sliver in red
-  if (u > 0.3) {
-    const k = Math.min(1, (u - 0.3) / 0.4);
-    g.fillStyle = `rgba(220,40,30,${(0.9 * k).toFixed(3)})`; g.beginPath(); g.moveTo(190, 152); g.quadraticCurveTo(240, 131, 280, 112); g.lineTo(280, 120); g.quadraticCurveTo(240, 136, 190, 152); g.closePath(); g.fill();
+  if (u > 0.3) {                                                           // the tiny error, right in the middle of the lens
+    const k = Math.min(1, (u - 0.3) / 0.4), pulse = 0.75 + 0.25 * Math.sin(u * 40);
+    g.strokeStyle = `rgba(255,255,255,${(0.9 * k).toFixed(3)})`; g.lineWidth = 16; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
+    g.strokeStyle = `rgba(225,30,25,${(k * pulse).toFixed(3)})`; g.lineWidth = 9; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
+    g.strokeStyle = `rgba(225,30,25,${(0.8 * k).toFixed(3)})`; g.lineWidth = 4; g.beginPath(); g.arc(152, 166, 58, 0, Math.PI * 2); g.stroke();
   }
-  // the hair: a broad band laid across the lens
+  // the hair: a dark, slightly wavy strand laid across the top of the lens
   if (u > 0) {
-    const k = Math.min(1, u / 0.3), y0 = 40 - 120 * (1 - k);
-    g.fillStyle = "#5a3a24"; g.beginPath(); g.moveTo(-10, y0 + 30); g.lineTo(310, y0 - 10); g.lineTo(310, y0 + 36); g.lineTo(-10, y0 + 76); g.closePath(); g.fill();
-    g.fillStyle = "#7a5234"; g.beginPath(); g.moveTo(-10, y0 + 40); g.lineTo(310, y0); g.lineTo(310, y0 + 8); g.lineTo(-10, y0 + 48); g.closePath(); g.fill();
-    g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(-10, y0 + 30); g.lineTo(310, y0 - 10); g.moveTo(-10, y0 + 76); g.lineTo(310, y0 + 36); g.stroke();
+    const k = Math.min(1, u / 0.3), y0 = 70 - 140 * (1 - k), pts: [number, number][] = [];
+    for (let i = 0; i <= 16; i++) { const x = -10 + i * 20; pts.push([x, y0 - x * 0.12 + 5 * Math.sin(i * 0.9)]); }
+    g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 22; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    g.strokeStyle = "#2a1c14"; g.lineWidth = 15; g.stroke();
+    g.strokeStyle = "#6a4a34"; g.lineWidth = 3; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y - 3) : g.moveTo(x, y - 3))); g.stroke();
   }
   g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(104, 82, 38, 18, -0.7, 0, Math.PI * 2); g.fill();  // glint
   g.restore();
   p.ell(150, 140, 108, 108, null, 6);
 };
 /** a fleck of paint: a small dark chip, 64 x 64 */
-export const fxFleck = (p: Pen) => { p.ol = 3; p.poly([[14, 22], [36, 12], [52, 26], [44, 48], [22, 50], [10, 36]], "#1e2a44", 3); p.poly([[20, 26], [34, 20], [40, 28]], "#3a4a6a", 0); };
+export const fxFleck = (p: Pen) => { p.ol = 3; p.poly([[14, 22], [36, 12], [52, 26], [44, 48], [22, 50], [10, 36]], "#141416", 3); p.poly([[20, 26], [34, 20], [40, 28]], "#4a4a52", 0); };
 /** a thin laser beam (soft, additive look), 16 x 256 */
 export const fxLaser = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 16, 0); gr.addColorStop(0, "rgba(255,40,30,0)"); gr.addColorStop(0.5, "rgba(255,90,70,1)"); gr.addColorStop(1, "rgba(255,40,30,0)"); g.fillStyle = gr; g.fillRect(0, 0, 16, 256); };
 /** a small glint star (the laser bouncing off bare metal, a camera flash at distance), 128 x 128 */
@@ -156,3 +160,6 @@ export const fxMic = (p: Pen, skin: string) => {
   p.poly(rect(42, 78, 78, 104), "#c83a2a", 4);
   grip(p, 60, 150, 20, skin);
 };
+/** the moving star's faint trail (fades out behind it, to the right), 256 x 16 */
+export const fxTrail = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(255,255,240,0.9)"); gr.addColorStop(1, "rgba(255,255,240,0)");
+  const gv = g.createLinearGradient(0, 0, 0, 16); void gv; g.fillStyle = gr; g.beginPath(); g.moveTo(0, 6); g.lineTo(256, 7.5); g.lineTo(256, 8.5); g.lineTo(0, 10); g.closePath(); g.fill(); };

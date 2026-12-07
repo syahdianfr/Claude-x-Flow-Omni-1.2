@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { Pen, bodyFront, bodySide, bodyBack, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow } from "./toon";
 import { fxCoffee } from "./fx_wtc";
 import { fxPrintout } from "./fx_y2k";
-import { fxFlame, fxSmoke, fxTurkey, fxMagnifier, fxFleck, fxLaser, fxGlint, fxSatellite, fxChair, fxSpecs, fxHelmet, fxPictures, fxFlash, fxCamera, fxMic } from "./fx_hubble";
+import { fxFlame, fxSmoke, fxTurkey, fxMagnifier, fxFleck, fxLaser, fxGlint, fxSatellite, fxTrail, fxChair, fxSpecs, fxHelmet, fxPictures, fxFlash, fxCamera, fxMic } from "./fx_hubble";
 import { FPS, SHOTS, V3, clamp01, Light, rel, smooth, BEACH, LAB, CONTROL, CORRIDOR, BAR, OPTICIAN, PRESS, MUSEUM, POLISH, CAPITOL, YARD, PAD,
   WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, stackAt, T_HALO, T_HAIR, T_TURKEY, T_FLECK, T_SHINE, T_ORBIT, T_GLASSES, T_HOLD, T_OFF } from "./story";
 import { SPOTS, boxAt } from "./sets";
@@ -334,18 +334,20 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     walker(out, cam, t, W2(o, 80, "t8"), P, d, 0.85, true, { expr: t >= T_FLECK + 0.3 ? "shock" : "neutral", blink: B(80), headTilt: -0.2 }, 1, hh(80, 3), true);
     const cap = SPOTS.cap;
     if (cap) {
-      out.fx.push({ key: "laser", cw: 16, ch: 256, draw: fxLaser, x: cap.x, y: cap.y + 1.6, z: cap.z, w: 0.035, h: 3.2, soft: true, opacity: 0.9, glow: 1.5, nofog: true });
-      if (t < T_FLECK) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x, y: cap.y + 0.04, z: cap.z - 0.05, w: 0.1, h: 0.1 });
-      else { const u = t - T_FLECK, y = cap.y + 0.04 - 0.7 * u - 0.15 * u * u; if (y > 0.05) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x + 0.12 * Math.sin(u * 5), y, z: cap.z - 0.05, w: 0.1, h: 0.1, rot: u * 6 });
-        const g = Math.max(0, 1 - Math.abs(u - 0.35) / 0.6) * 0.6 + 0.4; out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#ff8a7a"), x: cap.x, y: cap.y, z: cap.z - 0.08, w: 0.5 * g, h: 0.5 * g, soft: true, opacity: 1, glow: 1.6, nofog: true }); }
+      // the laser comes down at a slant from the corrector and hits the cap (offset from the rod so it reads as a beam)
+      const L = 1.7, th = 0.32, rx = cam.right.x, rz = cam.right.z;
+      out.fx.push({ key: "laser", cw: 16, ch: 256, draw: fxLaser, x: cap.x + rx * Math.sin(th) * L / 2, y: cap.y + Math.cos(th) * L / 2, z: cap.z - 0.06 + rz * Math.sin(th) * L / 2, w: 0.05, h: L, rot: -th, soft: true, opacity: 1, glow: 1.8, nofog: true });
+      if (t < T_FLECK) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x, y: cap.y + 0.02, z: cap.z - 0.09, w: 0.15, h: 0.15 });
+      else { const u = t - T_FLECK, y = cap.y + 0.02 - 0.32 * u - 0.12 * u * u; if (y > 0.05) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x + 0.1 * Math.sin(u * 4), y, z: cap.z - 0.09, w: 0.15, h: 0.15, rot: u * 4 });
+        const g = Math.max(0, 1 - Math.abs(u - 0.35) / 0.6) * 0.6 + 0.4; out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#ff8a7a"), x: cap.x, y: cap.y, z: cap.z - 0.1, w: 0.55 * g, h: 0.55 * g, soft: true, opacity: 1, glow: 1.6, nofog: true }); }
     }
     walker(out, cam, t, W2(engineer(2), 81, "t8b"), rel(POLISH, 6.2, 0, 3.4), [0, 1], 0, false, { expr: "neutral", blink: B(81) }, 1, 0, false, false, { reach: true });
   }
   // ---- 9: the polisher walks past the turning mirror; it flashes on "perfectly" ----
   if (id === 9) {
     walker(out, cam, t, W2(engineer(1), 90, "pol"), P, d, 0.8, true, { expr: t >= T_SHINE ? "grin" : "smile_closed", blink: B(90) }, 1, hh(90, 3));
-    const fl = Math.max(0, 1 - Math.abs(t - T_SHINE - 0.25) / 0.35);
-    if (fl > 0) out.fx.push({ key: "shine", cw: 128, ch: 128, draw: (p) => fxGlint(p), x: POLISH[0] + 0.3, y: 1.3, z: POLISH[2] + 0.4, w: 1.6 * fl, h: 1.6 * fl, soft: true, opacity: 1, glow: 1.8, nofog: true });
+    const fl = Math.max(0, 1 - Math.abs(t - T_SHINE - 0.5) / 0.8);
+    if (fl > 0) out.fx.push({ key: "shine", cw: 128, ch: 128, draw: (p) => fxGlint(p), x: POLISH[0] + 0.3, y: 1.75, z: POLISH[2] + 0.4, w: 2.6 * fl, h: 2.6 * fl, soft: true, opacity: 1, glow: 1.8, nofog: true });
     walker(out, cam, t, W2(engineer(4), 91, "p9b"), rel(POLISH, -6.2, 0, 4.6), [0, 1], 0, false, { expr: "smile", blink: B(91) }, 1, 0, false, false, { reach: true });
   }
   // ---- 10: night: a parent and a kid carry lawn chairs into the yard; a moving star crosses the sky ----
@@ -357,7 +359,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const vk = walker(out, cam, t, W2(kid, 101, "kid"), Qk, d, 0.8, mv, { expr: pointing ? "grin" : "smile", blink: B(101), ...(looking ? { headTilt: -0.26 } : {}), ...(pointing && !mv ? { prop: "point" as const } : {}) }, 0.72, hh(101, 3), !pointing || mv);
     if (!pointing || mv) { if (vk.side) held(out, cam, vk, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), [Qk[0], Qk[1] - 0.22, Qk[2]], d, 0.3, 0.45, 0.85); else carry(out, cam, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), Qk, 0.5, 0.3, 0.45, 0.2, -0.27); }
     const u = (t - T0) / 9;
-    out.fx.push({ key: "sat", cw: 64, ch: 64, draw: fxSatellite, x: YARD[0] + 170 - 340 * u, y: 230 + 30 * Math.sin(u * 3), z: YARD[2] + 320, w: 3.2, h: 3.2, soft: true, opacity: 1, glow: 1.8, nofog: true });
+    const sx = YARD[0] + 170 - 340 * u, sy = 230 + 30 * Math.sin(u * 3);
+    out.fx.push({ key: "trail", cw: 256, ch: 16, draw: fxTrail, x: sx + 14, y: sy + 1.2 * Math.cos(u * 3), z: YARD[2] + 320, w: 28, h: 1.6, soft: true, opacity: 0.8, glow: 1.4, nofog: true });
+    out.fx.push({ key: "sat", cw: 64, ch: 64, draw: fxSatellite, x: sx, y: sy, z: YARD[2] + 320, w: 7, h: 7, soft: true, opacity: 1, glow: 2.0, nofog: true });
   }
   // ---- 11: the optician: a squinting kid walks up to the counter; on "glasses" they go on and the world is sharp ----
   if (id === 11) {
@@ -374,8 +378,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 12: December 1993, dawn: seven astronauts in orange suits walk out toward the van, helmets in hand ----
   if (id === 12) {
-    const G: [number, number, Outfit, Expr][] = [[0, 0.55, launch(0), "smile"], [0, -0.55, launch(1), "grin"], [1.25, 0.55, launch(2), "smile_closed"], [1.25, -0.55, launch(3), "smile"],
-      [2.5, 0.55, launch(4), "grin"], [2.5, -0.55, launch(5), "smile_closed"], [3.75, 0, launch(6), "smile"]];
+    const G: [number, number, Outfit, Expr][] = [[0, 0.75, launch(0), "smile"], [0, -0.75, launch(1), "grin"], [1.6, 0.75, launch(2), "smile_closed"], [1.6, -0.75, launch(3), "smile"],
+      [3.2, 0.75, launch(4), "grin"], [3.2, -0.75, launch(5), "smile_closed"], [4.8, 0, launch(6), "smile"]];
     line(G, 120, 1.05, 12).forEach(({ vw, Q, o }, i) => { if (vw.side) held(out, cam, vw, "helm" + o.skin, 220, 220, (p) => fxHelmet(p, o.skin!), Q, d, 0.36, 0.36, 0.9);
       else carry(out, cam, "helm" + o.skin, 220, 220, (p) => fxHelmet(p, o.skin!), Q, 0.8, 0.36, 0.36, 0.2, i % 2 ? -0.34 : 0.34); });
     const tech: Outfit = { jacket: "#f2f4f6", pants: "#f2f4f6", boots: "#2a2420", hat: "cap", cap: "#f2f4f6", skin: skinOf(3) };
@@ -414,9 +418,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 16) {
     const kid: Outfit = { ...today(2), build: "kid", glasses: true, hair: HAIR[6] }, par = today(5);
     if (mv) { walker(out, cam, t, W2(kid, 160, "kid"), P, d, 0.75, true, { expr: "grin", blink: B(160) }, 0.72, hh(160, 3));
-      walker(out, cam, t, W2(par, 161, "par"), follow(P, d, -0.7, -0.5), d, 0.75, true, { expr: "smile", blink: B(161) }, 1, hh(161, 3)); }
-    else { backOf(out, cam, W2(kid, 160, "kid"), P, 0.72); stand(out, cam, W2(par, 161, "par"), follow(P, d, -0.7, -0.5), { mode: "stand", expr: "smile", blink: B(161), facing: -1, prop: "point" }); }
-    passersX(3, MUSEUM[2] + 6.5, MUSEUM[2] + 8.5, MUSEUM[0] + 8, 6, 0.8, 162, (k) => today(k + 1));
+      walker(out, cam, t, W2(par, 161, "par"), follow(P, d, 0.0, 0.8), d, 0.75, true, { expr: "smile", blink: B(161) }, 1, hh(161, 3)); }
+    else { backOf(out, cam, W2(kid, 160, "kid"), P, 0.72); stand(out, cam, W2(par, 161, "par"), follow(P, d, 0.0, 0.8), { mode: "stand", expr: "smile", blink: B(161), facing: -1, prop: "point" }); }
+    passersX(3, MUSEUM[2] + 6.5, MUSEUM[2] + 8.5, MUSEUM[0] + 8, 6, 0.8, 162, (k) => today(k + 6));
   }
   void lopeAt; void THREE; void T_OFF; void LAB;
   return out;

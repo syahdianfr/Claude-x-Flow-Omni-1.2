@@ -22,6 +22,13 @@ export type Sets = Record<string, THREE.Group>;
 export const SPOTS: Record<string, THREE.Vector3> = {};
 
 /** a fresh (uncached) self-lit material whose brightness the pose can scale: glow(m, k) */
+/** the polished mirror seen from above: blue-silver with the three ceiling light strips reflected in it as soft bright bands */
+const mirrorTopTex = () => {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d")!;
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, "#9ab4d0"); bg.addColorStop(0.5, "#cfdcea"); bg.addColorStop(1, "#7e98b6"); g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  for (const x of [52, 128, 204]) { const gr = g.createLinearGradient(x - 16, 0, x + 16, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - 16, 0, 32, 256); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
 const glowMat = (hex: string, map: THREE.Texture | null = null) => { const m = new THREE.MeshBasicMaterial({ color: hex, map }); m.userData.base = m.color.clone(); return m; };
 const glow = (m: THREE.MeshBasicMaterial, k: number) => m.color.copy(m.userData.base as THREE.Color).multiplyScalar(k);
 const lattice = (b: Batch, M: THREE.Matrix4, w: number, h: number, dy = 6, t = 0.5, c = "#c8352c") => {
@@ -71,7 +78,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const inside = mk(), bi = new Batch(), glassB = new Batch();
   const ceilLight = (x: number, y: number, z: number, w = 1.2, d = 0.4) => bi.add(box(x, y, z, w, 0.04, d), unlit("#fff8ea", 1.3));
   const caseGlass = new THREE.MeshBasicMaterial({ color: "#d8ecf6", transparent: true, opacity: 0.16, depthWrite: false });
-  const mirrorM = glowMat("#ffffff", PH.tex.mirror ?? null), mirrorM2 = glowMat("#a8b8cc", PH.tex.mirror ?? null);
+  const mirrorM = glowMat("#ffffff", PH.tex.mirror ?? null), mirrorM2 = glowMat("#ffffff", mirrorTopTex());
   const blank = col("#c8d8e2");
   // ---- the clean room: the mirror upright on its stand ----
   {
@@ -186,9 +193,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     for (let k = 0; k < 3; k++) bi.add(box(X - 5 + k * 5, 10.9, Z, 0.6, 0.1, 10), unlit("#f2f4f8", 1.25));
     bi.add(box(X + 6.2, 0.45, Z + 4.0, 2.4, 0.9, 1.0), col("#7a8490")); bi.add(box(X - 6.2, 1.0, Z + 5.4, 2.4, 2.0, 1.0), col("#5a6a7a")); // benches, a cabinet
     bi.add(box(X, 0.03, Z - 2.2, 14, 0.02, 0.12), col("#e8c23a"));                                  // a yellow floor line
-    const b2 = new Batch(); b2.add(mirrorBlank().rotateX(-Math.PI / 2), blank); b2.add(mirrorFace().rotateX(-Math.PI / 2), mirrorM2); b2.build(table);
+    const b2 = new Batch(); b2.add(mirrorBlank().rotateX(-Math.PI / 2), col("#9cb0c2")); b2.add(mirrorFace().rotateX(Math.PI / 2), mirrorM2); b2.build(table);   // silvered face UP
     table.position.set(X, 1.02 + 0.15, Z + 0.6); inside.add(table);
-    const b3 = new Batch(); b3.add(box(0, 0, 0.9, 0.12, 0.12, 1.8), col("#5a6a7a")); b3.add(cyl(0.32, 0.32, 0.12, 20).translate(0, -0.12, 1.5), col("#c8a03a")); b3.add(cyl(0.06, 0.06, 1.1, 8).translate(0, 0.5, 0), col("#5a6a7a")); b3.build(polishArm);
+    const b3 = new Batch(); b3.add(box(-0.85, 0, 0, 1.9, 0.14, 0.14), col("#5a6a7a")); b3.add(cyl(0.34, 0.34, 0.1, 20).translate(-1.6, -0.15, 0), col("#d8a83a")); b3.add(cyl(0.06, 0.06, 0.3, 8).translate(-1.6, -0.05, 0), col("#5a6a7a")); b3.add(cyl(0.1, 0.1, 1.6, 10).translate(0, -0.8, 0), col("#4a5260")); b3.build(polishArm);   // arm over the mirror, gold pad on its face
     polishArm.position.set(X + 2.2, 1.55, Z + 0.6); inside.add(polishArm);
   }
   place("toolbox", inside, POLISH[0] + 6.2, 0.9, POLISH[2] + 4.0, 1.0, 0.4);
