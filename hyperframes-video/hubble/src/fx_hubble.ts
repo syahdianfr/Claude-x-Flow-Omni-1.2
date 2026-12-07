@@ -72,8 +72,8 @@ export const fxMagnifier = (p: Pen, u: number, skin: string) => {
   // where the curve should have gone at the edge (dashed) and the missing sliver in red
   if (u > 0.3) {                                                           // the tiny error, right in the middle of the lens
     const k = Math.min(1, (u - 0.3) / 0.4), pulse = 0.75 + 0.25 * Math.sin(u * 40);
-    g.strokeStyle = `rgba(255,255,255,${(0.9 * k).toFixed(3)})`; g.lineWidth = 16; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
-    g.strokeStyle = `rgba(225,30,25,${(k * pulse).toFixed(3)})`; g.lineWidth = 9; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${(0.9 * k).toFixed(3)})`; g.lineWidth = 6; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
+    g.strokeStyle = `rgba(225,30,25,${(k * pulse).toFixed(3)})`; g.lineWidth = 2.5; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
     g.strokeStyle = `rgba(225,30,25,${(0.8 * k).toFixed(3)})`; g.lineWidth = 4; g.beginPath(); g.arc(152, 166, 58, 0, Math.PI * 2); g.stroke();
   }
   // the hair: a thin, slightly wavy strand right across the middle of the lens, the red sliver just below it

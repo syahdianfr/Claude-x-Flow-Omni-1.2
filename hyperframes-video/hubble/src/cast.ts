@@ -340,7 +340,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (t < T_FLECK) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x, y: cap.y - 0.03, z: cap.z - 0.09, w: 0.085, h: 0.085 });
       else { const u = t - T_FLECK, y = cap.y - 0.06 - 0.12 * u - 0.04 * u * u; if (y > 0.05) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x + 0.04 * Math.sin(u * 5), y, z: cap.z - 0.09, w: 0.085, h: 0.085, rot: u * 4 });
         out.fx.push({ key: "chip", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#f4f8ff"), x: cap.x, y: cap.y - 0.03, z: cap.z - 0.1, w: 0.09, h: 0.09, soft: true, opacity: 1, glow: 2.2, nofog: true });   // the bare metal where the paint was
-        const g = Math.max(0, 1 - Math.abs(u - 0.35) / 0.6) * 0.6 + 0.4; out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#ff8a7a"), x: cap.x, y: cap.y, z: cap.z - 0.1, w: 0.28 * g, h: 0.28 * g, soft: true, opacity: 0.8, glow: 1.5, nofog: true }); }
+        const g = Math.max(0, 1 - Math.abs(u - 0.35) / 0.6) * 0.6 + 0.4; out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#ff8a7a"), x: cap.x, y: cap.y + 0.055, z: cap.z - 0.1, w: 0.17 * g, h: 0.17 * g, soft: true, opacity: 0.8, glow: 1.5, nofog: true }); }
     }
     walker(out, cam, t, W2(engineer(2), 81, "t8b"), rel(POLISH, 6.2, 0, 3.4), [0, 1], 0, false, { expr: "neutral", blink: B(81) }, 1, 0, false, false, { reach: true });
   }
@@ -411,8 +411,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 15: 2009: an astronaut slides the box of glasses out of the bay; another rides the arm ----
   if (id === 15) {
-    const bx = v3(boxAt(15, t)), foot = v3(SPOTS.foot);
-    stand(out, cam, W2(emu(2), 150, "ev3"), [bx[0] + 0.6, bx[1] - 1.2, bx[2] - 0.5], { mode: "stand", expr: t >= T_OFF + 1 ? "grin" : "smile_closed", blink: B(150), prop: "hands", facing: -1 }, 1, {}, front, false);
+    const bx = v3(boxAt(15, t)), foot = v3(SPOTS.foot), bay15 = v3(SPOTS.bay);   // ev3 walks only part of the way, so the sill never hides him
+    stand(out, cam, W2(emu(2), 150, "ev3"), [bx[0] + 0.75, bx[1] - 1.2, bay15[2] - 0.45 - (bay15[2] + 0.15 - bx[2]) * 0.4], { mode: "stand", expr: t >= T_OFF + 1 ? "grin" : "smile_closed", blink: B(150), prop: "hands", facing: -1 }, 1, {}, front, false);
     stand(out, cam, W2(emu(3), 151, "ev4"), [foot[0], foot[1] + 0.1, foot[2]], { mode: "stand", expr: "smile", blink: B(151), facing: 1 }, 1, {}, front, false);
   }
   // ---- 16: today: a kid in glasses and a parent walk to the museum case with the glasses in it ----

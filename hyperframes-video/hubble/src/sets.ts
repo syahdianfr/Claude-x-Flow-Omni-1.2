@@ -46,9 +46,9 @@ const lattice = (b: Batch, M: THREE.Matrix4, w: number, h: number, dy = 6, t = 0
 export const boxAt = (id: number, t: number): THREE.Vector3 => {
   const bay = SPOTS.bay, foot = SPOTS.foot;
   if (id === 13) { const [fa, fb] = shotSpan(13), u = Math.max(0, Math.min(1, ((t - fa / FPS) / ((fb - fa) / FPS) - 0.15) / 0.8)), k = u * u * (3 - 2 * u);
-    return V(foot.x + 0.4 + (bay.x - foot.x - 0.4) * k * 0.92, foot.y + 0.9 + (bay.y - foot.y - 0.9) * k, foot.z - 0.6 + (bay.z - 0.05 - foot.z + 0.6) * k); }
+    return V(foot.x + 0.4 + (bay.x - foot.x - 0.4) * k, foot.y + 0.9 + (bay.y - foot.y - 0.9) * k, foot.z - 0.6 + (bay.z + 0.15 - foot.z + 0.6) * k); }
   const u = Math.max(0, Math.min(1, (t - T_OFF) / 1.6)), k = u * u * (3 - 2 * u);
-  return V(bay.x, bay.y, bay.z - 0.05 - 2.2 * k);
+  return V(bay.x, bay.y, bay.z + 0.15 - 2.4 * k);
 };
 export const buildSets = (root: THREE.Object3D): Sets => {
   const mk = () => { const g = new THREE.Group(); root.add(g); return g; };
@@ -174,8 +174,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     for (let k = 0; k < 6; k++) bi.add(box(X - 5 + k * 2, 8.9, Z + 1, 0.12, 0.1, 8), col("#5a6070"));
     // the box of glasses stands upright in a tall case, the same silhouette as in orbit (gold body, navy top)
     displayCase(bi, glassB, T(X, 0, Z + 1.6), 1.6, 1.4, 2.2, caseGlass);
-    costar(bi, new THREE.Matrix4().makeRotationY(0.35).setPosition(X, 0, Z + 1.6).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(0.45, 1.75, 0)), 2.0, true);
-    SPOTS.costar = V(X, 1.75, Z + 1.6);
+    costar(bi, new THREE.Matrix4().makeRotationY(0.35).setPosition(X, 0, Z + 1.6).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(0.45, 1.65, 0)), 1.8, true);
+    SPOTS.costar = V(X, 1.65, Z + 1.6);
     // other exhibits: a gold-foil satellite on a stand, a model rocket, benches
     bi.add(box(X - 8, 0.4, Z + 6, 2.0, 0.8, 2.0), col("#3a3a40")); bi.add(box(X - 8, 1.6, Z + 6, 1.4, 1.4, 1.4), col("#9aa2ae"));   // silver body (a gold cube read as a yellow wall panel)
     for (const s of [-1, 1]) bi.add(box(X - 8 + s * 2.2, 1.6, Z + 6, 3.0, 0.04, 1.0), litMat("solar", 1.0));
@@ -260,7 +260,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     scopeG.rotation.z = Math.PI / 2; scopeG.position.set(...SCOPE); space.add(scopeG);
     scopeG.updateMatrixWorld(true); SPOTS.bay = door.clone().applyMatrix4(scopeG.matrixWorld); }
   SPOTS.foot = V(SX - 1.4, 3.7, SZ - 3.9);
-  const box2 = new THREE.Group(); { const b = new Batch(); costar(b, T(0, -0.45, 0, 0), 2.0); b.build(box2); space.add(box2); }
+  const box2 = new THREE.Group(); { const b = new Batch(); costar(b, T(0, -0.45, 0, 0), 1.8); b.build(box2); space.add(box2); }   // 1.8 m: fits the 1.9 m bay opening
 
   // ---- per-frame posing ----
   const all: Sets = { beach, inside, capitol: cap, yard, pad, space };

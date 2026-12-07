@@ -68,7 +68,7 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [11, -0.1, "dawn", "pad", { sunAz: 40, sunEl: 8, fogNear: 300, fogFar: 3600, charTint: [0.86, 0.76, 0.74] }], // 12 December 1993: seven astronauts walk out
   [11, "in#1", "space", "space", { sunAz: 70, sunEl: 25 }],                                 // 13 five spacewalks: the box of glasses goes in
   [12, -0.1, "interior", "inside", { sunAz: 150 }],                                         // 14 the senator holds up the new pictures
-  [13, -0.1, "space", "space", { sunAz: -60, sunEl: 30 }],                                  // 15 2009: the glasses come off
+  [13, -0.1, "space", "space", { sunAz: 140, sunEl: 30 }],                                  // 15 2009: the glasses come off
   [14, -0.1, "interior", "inside", { sunAz: 150 }],                                         // 16 the glasses in a museum case
   [14, "and", "space", "space", { sunAz: 40, sunEl: 20 }],                                  // 17 Hubble still up there, looking
 ];
