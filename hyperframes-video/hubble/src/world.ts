@@ -95,7 +95,7 @@ export class World {
       vertexShader: "varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
       fragmentShader: `uniform sampler2D map; uniform vec3 sunDir; uniform vec3 camPos; uniform vec2 rep; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
         void main(){ vec3 n = normalize(vN), v = normalize(camPos - vW); vec3 c = texture2D(map, vUv * rep).rgb;
-          float l = 0.3 + 0.85 * max(0.0, dot(n, sunDir)); float fr = pow(1.0 - max(0.0, dot(n, v)), 9.0);
+          float l = 0.3 + 0.85 * max(0.0, dot(n, sunDir)); float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 9.0);
           vec3 col = mix(c * l, vec3(0.42, 0.66, 1.0) * (0.35 + 0.8 * max(0.0, dot(n, sunDir) + 0.3)), clamp(fr * 0.9, 0.0, 0.8));
           gl_FragColor = vec4(col, 1.0); }`,
       fog: false,
