@@ -11,7 +11,7 @@ import { palm } from "./props";
 import { hash } from "./props_ny";
 import { leafTree } from "./props_wtc";
 import { house90, room } from "./props_online";
-import { T, at, shuttleStack, padTower, mirrorBlank, mirrorFace, mirrorStand, turntable, testTower, consoleRow, barCounter, eyeChart, podium, tripod,
+import { T, at, shuttleStack, padTower, mirrorBlank, mirrorFace, mirrorStand, turntable, testTower, consoleRow, barCounter, eyeChart, podium, tripod, foldChair,
   costar, displayCase, capitol, steps, opsBuilding, crewVan, telescope, payloadBay, robotArm, strut } from "./props_hubble";
 import { place, phMat, litMat, PH } from "./assets";
 import { BEACH, LAB, CONTROL, CORRIDOR, BAR, OPTICIAN, PRESS, MUSEUM, POLISH, CAPITOL, YARD, PAD, SPACE, SCOPE, shotSpan, FPS,
@@ -158,7 +158,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) ceilLight(X - 5 + k * 3.4, 3.37, Z - 2 + j * 3, 1.2, 0.5);
     bi.add(box(X + 4.2, 1.1, Z + 4.4, 1.0, 2.2, 0.1), col("#4a3a2a"));                            // a door
   }
-  for (let k = 0; k < 6; k++) for (let j = 0; j < 2; j++) place("chair", inside, PRESS[0] - 4.2 + k * 1.6 + (k > 2 ? 0.8 : 0), 0, PRESS[2] + 1.6 - j * 1.2, 1.0, Math.PI);
+  for (let k = 0; k < 6; k++) for (let j = 0; j < 2; j++) foldChair(bi, T(PRESS[0] - 4.2 + k * 1.6 + (k > 2 ? 0.8 : 0), 0, PRESS[2] + 1.6 - j * 1.2));
   // ---- the museum hall ----
   {
     const [X, , Z] = MUSEUM;

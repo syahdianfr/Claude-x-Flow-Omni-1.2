@@ -139,6 +139,14 @@ export const podium = (b: Batch, M: THREE.Matrix4) => {
   b.add(box(0, 1.16, -0.02, 0.86, 0.06, 0.62).rotateX(-0.25).translate(0, 0, 0), col("#5a3420"), M);
   for (const s of [-1, 1]) { b.add(rod(V(s * 0.12, 1.2, -0.22), V(s * 0.06, 1.42, -0.36), 0.008, 5).applyMatrix4(M), col("#2a2a30")); b.add(new THREE.SphereGeometry(0.03, 8, 6).toNonIndexed().translate(s * 0.06, 1.43, -0.37).applyMatrix4(M), col("#1e1d22")); }
 };
+/** a plain folding chair facing +z: grey steel legs, a padded seat, a low back at -z */
+export const foldChair = (b: Batch, M: THREE.Matrix4) => {
+  const st = col("#4a4e58"), pad = col("#2e3e5a");
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(box(sx * 0.2, 0.22, sz * 0.18, 0.03, 0.44, 0.03), st, M);
+  b.add(box(0, 0.46, 0, 0.46, 0.05, 0.42), pad, M);
+  for (const sx of [-1, 1]) b.add(box(sx * 0.2, 0.66, -0.2, 0.03, 0.4, 0.03), st, M);
+  b.add(box(0, 0.76, -0.21, 0.44, 0.18, 0.03), pad, M);
+};
 /** a TV camera on a tripod: three legs, a head, the camera body (camera model placed by the set) */
 export const tripod = (b: Batch, M: THREE.Matrix4, h = 1.35) => {
   const k = col("#2a2a30");

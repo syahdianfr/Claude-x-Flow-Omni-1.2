@@ -313,7 +313,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 6) {
     walker(out, cam, t, W2(SENATOR, 60, "sen"), P, d, 0.9, true, { expr: t >= T_TURKEY ? "stern" : "smile_closed", blink: B(60) }, 1, hh(60, 3));
     line([[1.3, 1.0, suit90(2), "neutral"], [1.5, -1.1, woman90(1), "smile_closed"]], 61, 0.9, 6, [true, true]);
-    const R: [number, number][] = [[-0.5, 2.6], [1.1, 2.4]];
+    const R: [number, number][] = [[-0.7, 4.0], [0.75, 3.8]];
     R.forEach(([x, z], k) => { const Q = rel(CAPITOL, x, 0, z); backOf(out, cam, W2(k === 1 ? woman90(k + 5) : suit90(k + 3), 63 + k, "rep" + k), Q);
       carry(out, cam, "mic" + k, 120, 200, (p) => fxMic(p, skinOf(k + 3)), Q, 1.25, 0.12, 0.2, 0.25, (x > 0 ? 0.3 : -0.3) * (cam.right.x < 0 ? -1 : 1)); });
     if (t >= T_TURKEY) { const k = backOut((t - T_TURKEY) / 0.35), w = 1.15 * k;
@@ -323,7 +323,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 7) {
     const o = casual90(5);
     if (mv) walker(out, cam, t, W2(o, 70, "m7"), P, d, 0.8, true, { expr: "grin", blink: B(70) }, 1, hh(70, 3));
-    else backOf(out, cam, W2(o, 70, "m7"), P);
+    else backOf(out, cam, W2(o, 70, "m7"), P, 1, 0.62, false);
     walker(out, cam, t, W2({ ...casual90(2), jacket: "#f2f0ea" }, 71, "bt"), rel(BAR, -5.7, 0, -0.4), [1, 0], 0, false, { expr: "smile", blink: B(71) }, 1, 0, false, false, { reach: true });
     walker(out, cam, t, W2(woman90(4), 72, "pt1"), rel(BAR, -4.0, 0, -1.6), [-1, 0], 0, false, { expr: "laugh", blink: B(72) }, 1, 0, false, false, { reach: true });
     walker(out, cam, t, W2(casual90(7), 73, "pt2"), rel(BAR, -4.0, 0, 0.6), [-1, 0], 0, false, { expr: "grin", blink: B(73) }, 1, 0, false, false, { reach: true });
@@ -353,7 +353,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const kid: Outfit = { ...casual90(10), build: "kid", hat: "hair" }, looking = !mv, pointing = t >= T_ORBIT - 0.3;
     const vw = walker(out, cam, t, W2(casual90(1), 100, "dad"), P, d, 0.8, mv, { expr: looking ? "smile" : "smile_closed", blink: B(100), ...(looking ? { headTilt: -0.24 } : {}) }, 1, hh(100, 3), true);
     const sk = casual90(1).skin!; if (vw.side) held(out, cam, vw, "chair" + sk, 200, 300, (p) => fxChair(p, sk), P, d, 0.38, 0.57, 0.85); else carry(out, cam, "chair" + sk, 200, 300, (p) => fxChair(p, sk), P, 0.72, 0.38, 0.57, 0.2, 0.36);
-    const Qk = follow(P, d, 0.4, 1.0);
+    const Qk = follow(P, d, 0.4, 0.72);
     const vk = walker(out, cam, t, W2(kid, 101, "kid"), Qk, d, 0.8, mv, { expr: pointing ? "grin" : "smile", blink: B(101), ...(looking ? { headTilt: -0.26 } : {}), ...(pointing && !mv ? { prop: "point" as const } : {}) }, 0.72, hh(101, 3), !pointing || mv);
     if (!pointing || mv) { if (vk.side) held(out, cam, vk, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), [Qk[0], Qk[1] - 0.22, Qk[2]], d, 0.3, 0.45, 0.85); else carry(out, cam, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), Qk, 0.5, 0.3, 0.45, 0.2, -0.27); }
     const u = (t - T0) / 9;
@@ -395,8 +395,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     else stand(out, cam, W2(SENATOR, 140, "sen"), P, { mode: "stand", expr: hold ? "grin" : "smile", blink: B(140), ...(hold ? { prop: "hands" as const } : { facing: 1 }) });
     if (hold) carry(out, cam, "pics", 440, 280, (p) => fxPictures(p, SENATOR.skin!), P, 0.9 + 0.12 * k, 0.75, 0.48, 0.35);
     const seats: [number, number][] = [];
-    for (let kx = 0; kx < 6; kx++) for (let j = 0; j < 2; j++) if ((kx + j) % 3 !== 2) seats.push([-4.2 + kx * 1.6 + (kx > 2 ? 0.8 : 0), 1.6 - j * 1.2]);
-    seats.forEach(([x, z], i) => backOf(out, cam, W2(i % 3 === 1 ? woman90(i) : suit90(i + 1), 141 + i, "aud" + i), rel(PRESS, x, 0, z + 0.05), 1, -0.4, false));
+    for (let kx = 0; kx < 6; kx++) for (let j = 0; j < 2; j++) if (!((kx === 1 && j === 1) || (kx === 2 && j === 0))) seats.push([-4.2 + kx * 1.6 + (kx > 2 ? 0.8 : 0), 1.6 - j * 1.2]);
+    seats.forEach(([x, z], i) => backOf(out, cam, W2(i % 3 === 1 ? woman90(i) : suit90(i + 1), 141 + i, "aud" + i), rel(PRESS, x, 0, z + 0.05), 1, 0.42, false));
     const PH2: [number, number][] = [[-5.6, 1.6], [5.4, 1.2], [-5.2, -1.6]];
     PH2.forEach(([x, z], i) => { const Q = rel(PRESS, x, 0, z), o = casual90(i + 3);
       stand(out, cam, W2(o, 150 + i, "ph" + i), Q, { mode: "stand", expr: "neutral", blink: 0, facing: x > 0 ? -1 : 1, prop: "hold" });
@@ -414,8 +414,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 16) {
     const kid: Outfit = { ...today(2), build: "kid", glasses: true, hair: HAIR[6] }, par = today(5);
     if (mv) { walker(out, cam, t, W2(kid, 160, "kid"), P, d, 0.75, true, { expr: "grin", blink: B(160) }, 0.72, hh(160, 3));
-      walker(out, cam, t, W2(par, 161, "par"), follow(P, d, 0.8, -0.6), d, 0.75, true, { expr: "smile", blink: B(161) }, 1, hh(161, 3)); }
-    else { backOf(out, cam, W2(kid, 160, "kid"), P, 0.72); stand(out, cam, W2(par, 161, "par"), follow(P, d, 0.8, -0.6), { mode: "stand", expr: "smile", blink: B(161), facing: -1, prop: "point" }); }
+      walker(out, cam, t, W2(par, 161, "par"), follow(P, d, -0.7, -0.5), d, 0.75, true, { expr: "smile", blink: B(161) }, 1, hh(161, 3)); }
+    else { backOf(out, cam, W2(kid, 160, "kid"), P, 0.72); stand(out, cam, W2(par, 161, "par"), follow(P, d, -0.7, -0.5), { mode: "stand", expr: "smile", blink: B(161), facing: -1, prop: "point" }); }
     passersX(3, MUSEUM[2] + 6.5, MUSEUM[2] + 8.5, MUSEUM[0] + 8, 6, 0.8, 162, (k) => today(k + 1));
   }
   void lopeAt; void THREE; void T_OFF; void LAB;
