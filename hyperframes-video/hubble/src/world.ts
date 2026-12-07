@@ -95,8 +95,8 @@ export class World {
       vertexShader: "varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
       fragmentShader: `uniform sampler2D map; uniform vec3 sunDir; uniform vec3 camPos; uniform vec2 rep; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
         void main(){ vec3 n = normalize(vN), v = normalize(camPos - vW); vec3 c = texture2D(map, vUv * rep).rgb;
-          float l = 0.22 + 0.9 * max(0.0, dot(n, sunDir)); float fr = pow(1.0 - max(0.0, dot(n, v)), 2.2);
-          vec3 col = mix(c * l, vec3(0.42, 0.66, 1.0) * (0.35 + 0.8 * max(0.0, dot(n, sunDir) + 0.3)), clamp(fr * 1.15, 0.0, 0.85));
+          float l = 0.3 + 0.85 * max(0.0, dot(n, sunDir)); float fr = pow(1.0 - max(0.0, dot(n, v)), 9.0);
+          vec3 col = mix(c * l, vec3(0.42, 0.66, 1.0) * (0.35 + 0.8 * max(0.0, dot(n, sunDir) + 0.3)), clamp(fr * 0.9, 0.0, 0.8));
           gl_FragColor = vec4(col, 1.0); }`,
       fog: false,
     });
@@ -191,7 +191,7 @@ export class World {
     this.globe.visible = s.set === "space";
     if (this.globe.visible) { this.globeMat.uniforms.sunDir.value.copy(sunDir); this.globeMat.uniforms.camPos.value.copy(cam.position); this.globe.rotation.set(Math.PI / 2, 0.0035 * t, 0); }
     this.ocean.mesh.visible = sea;
-    this.ocean.mesh.position.set(Math.round(cam.position.x / 100) * 100, 0, Math.round(cam.position.z / 100) * 100);
+    this.ocean.mesh.position.set(Math.round(cam.position.x / 100) * 100, s.set === "beach" ? -0.4 : 0, Math.round(cam.position.z / 100) * 100);
     const U = this.ocean.U, wc = K.water;
     untone(wc.near, U.wNearC.value); untone(wc.mid, U.wMidC.value); untone(wc.far, U.wFarC.value);
     untone(wc.crest, U.wCrest.value); untone(wc.trough, U.wTrough.value); untone(wc.glint, U.wGlint.value); untone(L.fog, U.wFog.value);

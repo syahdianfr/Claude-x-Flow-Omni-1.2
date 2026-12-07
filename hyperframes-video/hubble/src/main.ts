@@ -1,4 +1,4 @@
-// Page-side runtime of the Moon short for HyperFrames: builds the three.js world once (window.__hf.buildReady),
+// Page-side runtime of the Hubble short for HyperFrames: builds the three.js world once (window.__hf.buildReady),
 // then draws any frame on demand from the composition's hf-seek listener. Post chain (cartoon-3d-short look):
 //   RenderPass -> InkPass -> lens blur pre + main -> [bloom + NEUTRAL tone map + grade], MSAA 4, HalfFloat.
 // Every pixel parameter is specified at 1080x1920 and scaled with the output height. Crossfades between places draw
@@ -12,7 +12,8 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { LIGHTS } from "./lights";
-import { TOTAL, FPS, SHOTS, XFADE, FLASHES, layersAt, shotSpan, dofAt, A, sw, ST, wt, walkAt, walkKeys, WALKS, T_CARD, T_ROLL, T_MIDNIGHT, T_RECEIPT, T_DARK, T_CIRCLE, STAIR_X } from "./story";
+import { TOTAL, FPS, SHOTS, XFADE, FLASHES, layersAt, shotSpan, dofAt, A, sw, ST, wt, walkAt, walkKeys, WALKS, stackAt, SCOPE, T_HALO, T_HAIR, T_TURKEY, T_FRAME, T_FLECK, T_SHINE, T_ORBIT, T_GLASSES, T_HOLD, T_OFF, T_LOOK } from "./story";
+import { SPOTS } from "./sets";
 import { loadAssets } from "./assets";
 
 const makeBloom = (H: number) => {
@@ -85,5 +86,5 @@ const render = (t: number, camOf: (id: number, f: number) => CamState) => {
   }
 };
 
-(window as unknown as { NUS: object }).NUS = { A, SHOTS, XFADE, FLASHES, TOTAL, FPS, shotSpan, init, render, sw, ST, wt, walkAt, walkKeys, T_CARD, T_ROLL, T_MIDNIGHT, T_RECEIPT, T_DARK, T_CIRCLE, STAIR_X, dbg: () => C,
+(window as unknown as { NUS: object }).NUS = { A, SHOTS, XFADE, FLASHES, TOTAL, FPS, shotSpan, init, render, sw, ST, wt, walkAt, walkKeys, WALKS, stackAt, SCOPE, SPOTS, T_HALO, T_HAIR, T_TURKEY, T_FRAME, T_FLECK, T_SHINE, T_ORBIT, T_GLASSES, T_HOLD, T_OFF, T_LOOK, dbg: () => C,
   card: (o: object, opts: object) => { const cv = document.createElement("canvas"); cv.width = 600; cv.height = 1000; try { bodyFront(new Pen(cv.getContext("2d")!), o as never, opts as never); } catch (e) { return "ERR " + (e as Error).message + " " + (e as Error).stack?.slice(0, 300); } const d = cv.getContext("2d")!.getImageData(0, 0, 600, 1000).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return "px " + n; } };

@@ -279,7 +279,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 2: the clean room: two technicians in bunny suits walk past the mirror, almost eight feet wide ----
   if (id === 2) {
-    line([[0, 0, bunny(0), "smile_closed"], [1.2, 0.55, bunny(1), "smile"]], 20, 0.85, 2);
+    line([[0, 0, bunny(0), "smile_closed"], [-1.25, 0.6, bunny(1), "smile"]], 20, 0.85, 2);
     walker(out, cam, t, W2(bunny(3), 22, "b3"), rel(LAB, 5.4, 0, 2.7), [0, 1], 0, false, { expr: "neutral", blink: B(22) }, 1, 0, false, false, { reach: true });
   }
   // ---- 3: the control room: an astronomer walks up to the wall screen with a coffee; every star has a halo ----
@@ -313,7 +313,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 6) {
     walker(out, cam, t, W2(SENATOR, 60, "sen"), P, d, 0.9, true, { expr: t >= T_TURKEY ? "stern" : "smile_closed", blink: B(60) }, 1, hh(60, 3));
     line([[1.3, 1.0, suit90(2), "neutral"], [1.5, -1.1, woman90(1), "smile_closed"]], 61, 0.9, 6, [true, true]);
-    const R: [number, number][] = [[-1.7, 1.9], [1.9, 1.6], [-2.8, 0.6]];
+    const R: [number, number][] = [[-0.5, 2.6], [1.1, 2.4]];
     R.forEach(([x, z], k) => { const Q = rel(CAPITOL, x, 0, z); backOf(out, cam, W2(k === 1 ? woman90(k + 5) : suit90(k + 3), 63 + k, "rep" + k), Q);
       carry(out, cam, "mic" + k, 120, 200, (p) => fxMic(p, skinOf(k + 3)), Q, 1.25, 0.12, 0.2, 0.25, (x > 0 ? 0.3 : -0.3) * (cam.right.x < 0 ? -1 : 1)); });
     if (t >= T_TURKEY) { const k = backOut((t - T_TURKEY) / 0.35), w = 1.15 * k;
@@ -352,10 +352,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 10) {
     const kid: Outfit = { ...casual90(10), build: "kid", hat: "hair" }, looking = !mv, pointing = t >= T_ORBIT - 0.3;
     const vw = walker(out, cam, t, W2(casual90(1), 100, "dad"), P, d, 0.8, mv, { expr: looking ? "smile" : "smile_closed", blink: B(100), ...(looking ? { headTilt: -0.24 } : {}) }, 1, hh(100, 3), true);
-    held(out, cam, vw, "chair" + casual90(1).skin, 200, 300, (p) => fxChair(p, casual90(1).skin!), P, d, 0.38, 0.57, 0.85);
+    const sk = casual90(1).skin!; if (vw.side) held(out, cam, vw, "chair" + sk, 200, 300, (p) => fxChair(p, sk), P, d, 0.38, 0.57, 0.85); else carry(out, cam, "chair" + sk, 200, 300, (p) => fxChair(p, sk), P, 0.72, 0.38, 0.57, 0.2, 0.36);
     const Qk = follow(P, d, 0.4, 1.0);
     const vk = walker(out, cam, t, W2(kid, 101, "kid"), Qk, d, 0.8, mv, { expr: pointing ? "grin" : "smile", blink: B(101), ...(looking ? { headTilt: -0.26 } : {}), ...(pointing && !mv ? { prop: "point" as const } : {}) }, 0.72, hh(101, 3), !pointing || mv);
-    if (!pointing || mv) held(out, cam, vk, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), [Qk[0], Qk[1] - 0.22, Qk[2]], d, 0.3, 0.45, 0.85);
+    if (!pointing || mv) { if (vk.side) held(out, cam, vk, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), [Qk[0], Qk[1] - 0.22, Qk[2]], d, 0.3, 0.45, 0.85); else carry(out, cam, "chairK" + kid.skin, 200, 300, (p) => fxChair(p, kid.skin!), Qk, 0.5, 0.3, 0.45, 0.2, -0.27); }
     const u = (t - T0) / 9;
     out.fx.push({ key: "sat", cw: 64, ch: 64, draw: fxSatellite, x: YARD[0] + 170 - 340 * u, y: 230 + 30 * Math.sin(u * 3), z: YARD[2] + 320, w: 3.2, h: 3.2, soft: true, opacity: 1, glow: 1.8, nofog: true });
   }
@@ -376,7 +376,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 12) {
     const G: [number, number, Outfit, Expr][] = [[0, 0.55, launch(0), "smile"], [0, -0.55, launch(1), "grin"], [1.25, 0.55, launch(2), "smile_closed"], [1.25, -0.55, launch(3), "smile"],
       [2.5, 0.55, launch(4), "grin"], [2.5, -0.55, launch(5), "smile_closed"], [3.75, 0, launch(6), "smile"]];
-    line(G, 120, 1.05, 12, G.map(() => true)).forEach(({ vw, Q, o }, i) => held(out, cam, vw, "helm" + i + o.skin, 220, 220, (p) => fxHelmet(p, o.skin!), Q, d, 0.36, 0.36, 0.9));
+    line(G, 120, 1.05, 12).forEach(({ vw, Q, o }, i) => { if (vw.side) held(out, cam, vw, "helm" + o.skin, 220, 220, (p) => fxHelmet(p, o.skin!), Q, d, 0.36, 0.36, 0.9);
+      else carry(out, cam, "helm" + o.skin, 220, 220, (p) => fxHelmet(p, o.skin!), Q, 0.8, 0.36, 0.36, 0.2, i % 2 ? -0.34 : 0.34); });
     const tech: Outfit = { jacket: "#f2f4f6", pants: "#f2f4f6", boots: "#2a2420", hat: "cap", cap: "#f2f4f6", skin: skinOf(3) };
     stand(out, cam, W2(tech, 128, "tc1"), rel(PAD, -4.6, 0, -2.6), { mode: "stand", expr: "smile", blink: B(128), facing: 1, wave: Math.sin(t * 6) });
     stand(out, cam, W2({ ...tech, skin: skinOf(5) }, 129, "tc2"), rel(PAD, 1.4, 0, -6.0), { mode: "stand", expr: "smile_closed", blink: B(129), facing: -1 });
@@ -384,7 +385,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 13: orbit: an astronaut carries the box of glasses into the telescope; another waits at the open bay ----
   if (id === 13) {
     const bx = v3(boxAt(13, t)), bay = v3(SPOTS.bay);
-    stand(out, cam, W2(emu(0), 130, "ev1"), [bx[0] - 0.1, bx[1] - 1.25, bx[2] - 0.55], { mode: "stand", expr: "smile_closed", blink: B(130), prop: "hands", facing: 1 }, 1, {}, front, false);
+    stand(out, cam, W2(emu(0), 130, "ev1"), [bx[0] - 0.3, bx[1] - 1.2, bx[2] - 0.7], { mode: "stand", expr: "smile_closed", blink: B(130), prop: "hands", facing: 1 }, 1, {}, front, false);
     stand(out, cam, W2(emu(1), 131, "ev2"), [bay[0] + 0.9, bay[1] - 1.0, bay[2] - 0.7], { mode: "stand", expr: "smile", blink: B(131), facing: -1, wave: t > T0 + 2 ? Math.sin(t * 3) * 0.5 : 0 }, 1, {}, front, false);
   }
   // ---- 14: January 1994: the senator walks to the podium and holds up the two pictures; the cameras flash ----
@@ -392,9 +393,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const hold = t >= T_HOLD, k = smooth((t - T_HOLD) / 0.4);
     if (mv) walker(out, cam, t, W2(SENATOR, 140, "sen"), P, d, 0.8, true, { expr: "smile_closed", blink: B(140) }, 1, hh(140, 3));
     else stand(out, cam, W2(SENATOR, 140, "sen"), P, { mode: "stand", expr: hold ? "grin" : "smile", blink: B(140), ...(hold ? { prop: "hands" as const } : { facing: 1 }) });
-    if (hold) carry(out, cam, "pics", 440, 280, (p) => fxPictures(p, SENATOR.skin!), P, 1.05 + 0.4 * k, 0.75, 0.48, 0.35);
+    if (hold) carry(out, cam, "pics", 440, 280, (p) => fxPictures(p, SENATOR.skin!), P, 0.9 + 0.12 * k, 0.75, 0.48, 0.35);
     const seats: [number, number][] = [];
-    for (let kx = 0; kx < 6; kx++) for (let j = 0; j < 2; j++) if ((kx + j) % 3 !== 2) seats.push([-4.2 + kx * 1.6 + (kx > 2 ? 0.8 : 0), -0.4 - j * 1.3]);
+    for (let kx = 0; kx < 6; kx++) for (let j = 0; j < 2; j++) if ((kx + j) % 3 !== 2) seats.push([-4.2 + kx * 1.6 + (kx > 2 ? 0.8 : 0), 1.6 - j * 1.2]);
     seats.forEach(([x, z], i) => backOf(out, cam, W2(i % 3 === 1 ? woman90(i) : suit90(i + 1), 141 + i, "aud" + i), rel(PRESS, x, 0, z + 0.05), 1, -0.4, false));
     const PH2: [number, number][] = [[-5.6, 1.6], [5.4, 1.2], [-5.2, -1.6]];
     PH2.forEach(([x, z], i) => { const Q = rel(PRESS, x, 0, z), o = casual90(i + 3);

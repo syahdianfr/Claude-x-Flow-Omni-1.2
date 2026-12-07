@@ -46,7 +46,7 @@ export const SPACE: V3 = [3000, 0, 3000];     // orbit: the telescope above the 
 export const rel = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
 export const A = { BEACH, INSIDE, LAB, CONTROL, CORRIDOR, BAR, OPTICIAN, PRESS, MUSEUM, POLISH, CAPITOL, YARD, PAD, SPACE };
 /** the telescope in orbit (world): its axis along x (aperture toward +x), centre 6 m above the bay floor */
-export const SCOPE: V3 = rel(SPACE, 0, 6.2, 0);
+export const SCOPE: V3 = rel(SPACE, 0, 9.25, 0);
 
 // ---------------- shots ----------------
 export type Light = "day" | "golden" | "dawn" | "night" | "map" | "interior" | "grey" | "snow" | "moon" | "space";
@@ -142,12 +142,12 @@ const stopAt = (id: number, v: number, frac: number) => Math.max(0.6, v * frac *
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(BEACH, 0, 0, 6), yaw: 180 * D, v: 0.9 },                      // a family walks down the beach toward us, the dad with binoculars
   2: { p0: rel(LAB, 2.9, 0, -0.9), yaw: -90 * D, v: 0.85 },                  // two technicians in bunny suits walk past the mirror (screen-right)
-  3: { p0: rel(CONTROL, 0.6, 0, -4.2), yaw: 0, v: 0.85, stop: stopAt(3, 0.85, 0.62) }, // an astronomer walks up to the wall screen with a coffee
+  3: { p0: rel(CONTROL, 0.6, 0, -2.6), yaw: 0, v: 0.85, stop: stopAt(3, 0.85, 0.62) }, // an astronomer walks up to the wall screen with a coffee
   4: { p0: rel(CORRIDOR, 1.3, 0, 0), yaw: -90 * D, v: 1.15, pace: 2.6 },      // an engineer paces with a printout: checks, checks again
   5: { p0: rel(LAB, -2.9, 0, -0.35), yaw: 90 * D, v: 0.85, stop: 1.55 },     // a technician walks to the mirror's edge with a magnifying glass
   6: { p0: rel(CAPITOL, 0, 0, 7.5), yaw: 180 * D, v: 0.9 },                  // a senator walks from the steps toward the reporters
-  7: { p0: rel(BAR, 3.6, 0, 2.5), yaw: -90 * D, v: 0.8, stop: 3.1 }, // a man walks along the wall of famous disasters
-  8: { p0: rel(POLISH, -2.6, 0, -1.9), yaw: 90 * D, v: 0.85 },               // a technician walks past the test tower (screen-left)
+  7: { p0: rel(BAR, 3.4, 0, 2.5), yaw: -90 * D, v: 1.0, stop: 2.9 }, // a man walks along the wall of famous disasters
+  8: { p0: rel(POLISH, -2.6, 0, -1.9), yaw: 90 * D, v: 0.85, stop: 0.85 * (T_FLECK + 0.2 - shotSpan(8)[0] / FPS) },               // a technician walks past the test tower (screen-left)
   9: { p0: rel(POLISH, 2.8, 0, -2.2), yaw: -90 * D, v: 0.8 },                // the polisher walks past the spinning mirror (screen-right)
   10: { p0: rel(YARD, 0.4, 0, 6.5), yaw: 180 * D, v: 0.8, stop: stopAt(10, 0.8, 0.5) }, // a family walks out onto the lawn with folding chairs
   11: { p0: rel(OPTICIAN, -2.6, 0, -0.1), yaw: 90 * D, v: 0.75, stop: 2.7 },  // a squinting kid walks up to the optician

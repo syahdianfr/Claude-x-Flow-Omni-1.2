@@ -144,6 +144,9 @@ export const tripod = (b: Batch, M: THREE.Matrix4, h = 1.35) => {
   const k = col("#2a2a30");
   for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; b.add(rod(V(0, h, 0), V(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42), 0.015, 5).applyMatrix4(M), k); }
   b.add(box(0, h + 0.04, 0, 0.16, 0.08, 0.16), k, M);
+  b.add(box(0, h + 0.26, 0.05, 0.3, 0.36, 0.62), col("#3a3a42"), M);                             // a TV camera on the head, lens toward +z
+  b.add(cyl(0.09, 0.11, 0.22, 12).rotateX(Math.PI / 2).translate(0, h + 0.26, 0.47), k, M);
+  b.add(box(0, h + 0.5, -0.05, 0.08, 0.12, 0.3), k, M);
 };
 /** the box of corrective mirrors (about the size of a phone booth, lying down): white body, dark blue end panels,
  *  a row of handholds, four little arms folded out carrying round mirrors. Local axis along x, base at y = 0. */

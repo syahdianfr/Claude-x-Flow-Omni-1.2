@@ -429,12 +429,18 @@ const disTile = (kind: number) => (g: CanvasRenderingContext2D) => {
     for (let k = 0; k < 4; k++) { g.fillStyle = "#d8a038"; g.fillRect(-60 + k * 34, -58, 16, 28); g.fillStyle = "#1a1a20"; g.fillRect(-60 + k * 34, -62, 16, 6); }
     g.fillStyle = "#ffe2a0"; for (let k = 0; k < 10; k++) g.fillRect(-78 + k * 15, -12, 5, 4); g.restore();
     g.fillStyle = "#e8eef8"; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(40 + k * 44, 150 + (k % 2) * 6, 18, 3, 0, 0, 7); g.fill(); }
-  } else if (kind === 1) { sky.addColorStop(0, "#3a4a6a"); sky.addColorStop(1, "#c8a080"); g.fillStyle = sky; g.fillRect(0, 0, 256, 200);
-    g.fillStyle = "#3a3a30"; g.fillRect(0, 168, 256, 32);
-    g.fillStyle = "#8a8a8a"; g.fillRect(200, 60, 6, 110);
-    g.fillStyle = "#c8c0b0"; g.beginPath(); g.ellipse(110, 92, 92, 26, 0.12, 0, 7); g.fill();
-    for (let k = 0; k < 14; k++) { const x = 40 + k * 9, y = 70 + (k % 3) * 8; const gr = g.createRadialGradient(x, y, 2, x, y, 30); gr.addColorStop(0, "rgba(255,240,160,1)"); gr.addColorStop(0.4, "rgba(255,140,40,0.9)"); gr.addColorStop(1, "rgba(200,60,20,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); }
-    g.fillStyle = "rgba(40,30,30,0.7)"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(50 + k * 18, 30 - k * 3, 20 + k * 2, 0, 7); g.fill(); }
+  } else if (kind === 1) { sky.addColorStop(0, "#2a3858"); sky.addColorStop(1, "#b88a6a"); g.fillStyle = sky; g.fillRect(0, 0, 256, 200);
+    g.fillStyle = "#2e2c28"; g.fillRect(0, 172, 256, 28);
+    g.fillStyle = "#5a5a5e"; g.fillRect(222, 70, 7, 104); g.fillRect(214, 66, 23, 6);                        // the mooring mast
+    g.save(); g.translate(118, 104); g.rotate(0.1);
+    g.fillStyle = "#9aa0a8"; g.beginPath(); g.ellipse(0, 0, 98, 22, 0, 0, 7); g.fill();                     // the long silver hull
+    g.strokeStyle = "rgba(60,64,72,0.6)"; g.lineWidth = 1.5; for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(k * 20, -21); g.lineTo(k * 20, 21); g.stroke(); }
+    g.fillStyle = "#7a8088"; for (const s2 of [-1, 1]) { g.beginPath(); g.moveTo(-74, s2 * 12); g.lineTo(-100, s2 * 34); g.lineTo(-88, s2 * 8); g.closePath(); g.fill(); }   // tail fins
+    g.fillStyle = "#6a6e76"; g.fillRect(-6, 20, 26, 7);                                                       // the gondola
+    for (let k = 0; k < 9; k++) { const x = -96 + k * 9, y = -10 - (k % 3) * 6, r = 22 + (k % 2) * 10;       // the fire bursting from the tail half
+      const gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, "rgba(255,246,190,1)"); gr.addColorStop(0.4, "rgba(255,150,40,0.95)"); gr.addColorStop(1, "rgba(200,60,20,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.restore();
+    g.fillStyle = "rgba(34,30,30,0.75)"; for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(40 + k * 12, 50 - k * 6, 14 + k * 3, 0, 7); g.fill(); }   // smoke
   } else { sky.addColorStop(0, "#06070e"); sky.addColorStop(1, "#141a34"); g.fillStyle = sky; g.fillRect(0, 0, 256, 200);
     for (let k = 0; k < 12; k++) { const x = hh2(k, 21) * 256, y = hh2(k, 22) * 200, gr = g.createRadialGradient(x, y, 0, x, y, 16); gr.addColorStop(0, "rgba(255,250,235,0.9)"); gr.addColorStop(0.5, "rgba(200,210,255,0.3)"); gr.addColorStop(1, "rgba(200,210,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); }
     g.save(); g.translate(128, 104); g.rotate(-0.25);

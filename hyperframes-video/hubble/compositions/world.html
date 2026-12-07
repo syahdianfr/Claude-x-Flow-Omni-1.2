@@ -15,12 +15,13 @@
     </div>
   </div>
   <script>
-    // ===== The camera of "The Two Missing Digits", directed in HyperFrames =====
+    // ===== The camera of "The Telescope That Needed Glasses", directed in HyperFrames =====
     // One GSAP timeline per shot (nested in this scene's timeline at the shot's first frame, crossfades included).
     // Each shot animates its own camera proxy: pos / look / fov / roll keys (glides are smootherstep-like eases,
     // cuts are sets), a linear push-in k1 so no hold is ever static, punch-ins k2 on key words and impact kicks.
-    // Times are VO seconds (shorts/y2k/voice/words.json at 1.3x). The three.js world draws whatever the
-    // timeline says in the hf-seek listener (assets/js/world.js, built from src/). Key times come from NUS.sw (VO word onsets).
+    // Times are VO seconds (shorts/hubble/voice/words.json at 1.3x). The three.js world draws whatever the
+    // timeline says in the hf-seek listener (assets/js/world.js, built from src/). Key times come from NUS (VO word onsets).
+    // The shots are built after the world (they read set points: the test tower's cap, the telescope's bay door).
     const N = window.NUS, A = N.A, F = N.FPS;
     const R = (o, x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
     const GLIDE = "power2.inOut";
@@ -89,35 +90,50 @@
     /** an ease that holds at 0 until the shot fraction of time tq, then glides to 1 over the rest (or over len) */
     const after = (id, tq, len = null) => { const ks = N.walkKeys(id), t0 = ks[0], t1 = ks[ks.length - 1], u0 = (tq - t0) / (t1 - t0), ul = len ? len / (t1 - t0) : 1 - u0;
       return (u) => { const x = Math.min(1, Math.max(0, (u - u0) / Math.max(0.05, ul))); return x * x * (3 - 2 * x); }; };
-    // 1 December 1999, low, looking up the street: workers hurry toward us with printouts; the big board blinks 99 at the head
-    track(1, [-0.5, 1.0, 7.0], [0.3, 4.8, -8.0], 54, -0.02, [-0.4, 1.0, 6.5], [0.3, 5.0, -8.0]);
-    // 2 the 1960s computer room: two programmers walk past the tape drives (screen-right), the reels turning behind them
-    track(2, [1.6, 1.45, -4.4], [-0.8, 1.25, 1.8], 52, 0.02, [1.3, 1.45, -4.1], [-0.8, 1.25, 1.8]);
-    // 3 she walks to the keypunch (screen-left), turns and holds the card up; the camera comes in to read its holes
-    track(3, [-0.6, 1.4, -3.4], [0.4, 1.05, 2.0], 52, -0.02, [0.1, 1.35, -2.2], [0.05, 1.25, 0.5], 0.0012, [], after(3, N.T_CARD, 1.1));
-    // 4 from the driver's seat of the station wagon: the odometer below the windscreen, he walks up the drive toward us
-    { const [UX, , UZ] = A.SUBURB, x = UX + 29.18, [fa, fb] = N.shotSpan(4), t0 = fa / F;
-      shot(4, [{ t: t0, pos: [x, 1.38, UZ + 9.7], look: [x, 0.7, UZ + 4.7], fov: 52, roll: 0.01 }, { t: t0, dur: (fb - fa) / F, ease: "sine.inOut", pos: [x + 0.03, 1.37, UZ + 9.66], look: [x - 0.05, 0.68, UZ + 4.7], roll: -0.005 }], 0.0016); }
-    // 5 over the cubicle walls: a worker walks the aisle as the screens behind him turn to sepia 1900
-    track(5, [-2.4, 1.6, -3.6], [0.4, 1.1, 1.0], 52, 0.02, [-2.2, 1.6, -3.4], [0.3, 1.1, 1.0]);
-    // 6 dusk, from the street: a couple walks home (screen-right) under the power lines; the lamps flicker
-    track(6, [1.5, 1.4, -6.5], [-0.6, 2.2, 2.0], 52, -0.02, [1.3, 1.4, -6.1], [-0.6, 2.2, 2.0]);
-    // 7 profile: retired programmers walk (screen-right) to the glass office ahead of them
-    track(7, [-5.0, 1.4, -1.6], [0.5, 1.9, -0.6], 50, 0.02, [-4.8, 1.4, -1.0], [0.5, 2.0, -0.4]);
-    // 8 the car park: the family pushes its trolley toward us, the supermarket behind
-    track(8, [0.8, 1.3, -5.6], [-0.2, 1.6, 6.0], 52, -0.02, [0.4, 1.25, -4.6], [-0.2, 1.5, 6.0]);
-    // 9 the apron at dusk: the official walks to the airstairs (screen-left) and climbs; the camera rises with him
-    track(9, [-2.0, 1.5, -8.0], [0.8, 2.2, 3.0], 50, 0.02, [-1.6, 2.0, -7.4], [0.8, 2.8, 3.0]);
-    // 10 Main Street at midnight: they stop in the crowd; on midnight the camera tilts up to the fireworks
-    track(10, [-0.6, 1.4, 6.0], [0.2, 2.2, -6.0], 52, -0.02, [-0.8, 1.2, 6.6], [0.4, 4.4, -6.0], 0.0008, [], after(10, N.T_MIDNIGHT - 0.2, 1.4));
-    // 11 the video store: he reaches the counter; the camera follows the receipt across the floor
-    track(11, [0.4, 1.5, -3.6], [-0.6, 1.0, 1.5], 52, 0.02, [2.2, 1.6, -3.6], [-0.1, 0.7, 0.2], 0.0008, [], after(11, N.T_RECEIPT + 0.4, 3.0));
-    // 12 from above the machines: a gambler walks the aisle; the slot machines go dark
-    track(12, [-3.4, 1.65, -0.5], [0.3, 1.15, 0.3], 52, -0.02, [-3.0, 1.6, -0.4], [0.3, 1.1, 0.3]);
-    // 13 dawn, 1 January 2000: tired programmers walk out with coffee past the glass office (screen-right)
-    track(13, [-1.5, 1.3, 5.4], [0.3, 1.7, -6.0], 50, 0.02, [-1.2, 1.3, 4.2], [0.3, 1.7, -6.0]);
-    // 14 the server aisle: the programmer walks to the wall calendar; the camera comes in close as the date is circled
-    track(14, [0.8, 1.6, -3.4], [-0.1, 1.35, 3.0], 52, -0.02, [0.5, 1.35, -0.3], [0.53, 1.3, 1.26], 0.0012, [], after(14, N.T_CIRCLE - 1.1, 1.2));
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], V3 = (v) => [v.x, v.y, v.z];
+    function buildShots() {
+      const SP = N.SPOTS, CAP = V3(SP.cap), BAY = V3(SP.bay), SC = N.SCOPE;
+      // 1 April 1990, low on the beach: a family walks toward us; behind them the shuttle climbs up the coast on its smoke
+      track(1, [-0.9, 1.1, -6.4], [-2.0, 7.4, 36], 52, -0.02, [-0.8, 1.05, -6.0], [-2.4, 8.2, 36]);
+      // 2 the clean room: two technicians walk past the giant mirror (screen-right); it is taller than they are
+      track(2, [0.4, 1.35, -4.6], [-1.0, 1.3, 2.0], 52, 0.02, [0.2, 1.4, -4.3], [-1.0, 1.4, 2.0]);
+      // 3 the control room from behind: the astronomer walks up to the wall screen; on "blurry" the camera closes in on it
+      track(3, [-0.4, 1.55, -3.0], [0.0, 1.7, 7.0], 52, -0.02, [-0.3, 1.65, -2.0], [-0.4, 1.95, 7.0], 0.0012, [], after(3, N.T_HALO - 0.1, 1.3));
+      // 4 the corridor, looking along it: the engineer paces back and forth with the printout
+      { const C = A.CORRIDOR; glide(4, [R(C, 4.6, 1.5, -2.1), R(C, -2.5, 1.15, 0.6)], [R(C, 3.7, 1.45, -1.95), R(C, -2.6, 1.15, 0.75)], 56, 0.02, 0.0016); }
+      // 5 a technician walks to the mirror's edge (screen-left); the camera comes round to the magnifying glass at the rim
+      track(5, [-0.4, 1.45, -3.6], [0.8, 1.35, 2.0], 52, 0.02, [1.15, 1.75, -0.25], [0.35, 1.72, 1.1], 0.0012, [], after(5, N.T_HAIR - 1.0, 1.0));
+      // 6 the capitol plaza: the senator walks toward the reporters; the dome behind; the turkey pops up on "techno"
+      track(6, [0.4, 1.4, -7.0], [-0.2, 3.6, 6.0], 50, -0.02, [0.3, 1.45, -6.4], [0.1, 3.4, 6.0]);
+      // 7 the comedy bar: a man walks along the wall of famous disasters (screen-right) and stops at the telescope's picture
+      track(7, [0.6, 1.5, -3.4], [-0.8, 1.5, 1.4], 52, 0.02, [-0.3, 1.65, -1.9], [-0.45, 1.7, 1.4], 0.0012, [], after(7, N.T_FRAME, 1.2));
+      // 8 the polishing shop: a technician walks past the test tower; the camera climbs to the cap as the fleck drops
+      { const w = N.walkAt(8, N.T_FLECK), c = sub(CAP, w);
+        track(8, [-0.6, 1.5, -4.2], [0.9, 2.0, 2.4], 52, 0.02, add(c, [0.35, -0.2, -1.5]), c, 0.0012, [], after(8, N.T_FLECK - 1.5, 1.3)); }
+      // 9 from above: the polisher walks past the turning mirror (screen-right); it flashes on "perfectly"
+      track(9, [0.5, 2.6, -4.2], [-1.2, 0.9, 2.4], 52, -0.02, [0.3, 2.5, -3.8], [-1.2, 0.95, 2.4]);
+      // 10 night: a parent and a kid carry lawn chairs out into the yard toward us; on "orbit" the camera tilts up to the moving star
+      track(10, [0.8, 1.2, -5.0], [-0.3, 1.6, 6.0], 54, -0.02, [0.8, 0.9, -5.2], [-0.3, 5.5, 8.0], 0.0008, [], after(10, N.T_ORBIT - 0.4, 1.4));
+      // 11 the optician, seen as the kid sees it (blurred until the glasses go on): the kid walks to the counter (screen-left)
+      track(11, [-0.6, 1.2, -3.4], [1.0, 1.0, 2.0], 52, 0.02, [-0.2, 1.15, -2.7], [0.8, 1.05, 2.0]);
+      // 12 dawn, December 1993: seven astronauts in orange walk toward us, the shuttle on its pad far behind
+      track(12, [1.2, 1.3, -7.5], [-0.4, 2.4, 8.0], 50, -0.02, [1.0, 1.25, -6.8], [-0.4, 2.3, 8.0]);
+      // 13 orbit: the telescope standing in the bay over the Earth; the box of glasses carried in on the arm
+      glide(13, [add(BAY, [9.0, 4.65, -18.7]), add(BAY, [0, 2.65, 2.3])], [add(BAY, [4.5, 1.95, -8.7]), add(BAY, [-0.6, 0.75, -0.3])], 50, 0.03, 0.0014);
+      // 14 the press room from behind the seats: the senator walks to the podium (screen-left) and holds up the pictures
+      track(14, [1.2, 1.55, -5.6], [0.6, 1.3, 1.0], 52, -0.02, [0.3, 1.85, -4.6], [0.25, 1.55, 1.0], 0.0012, [], after(14, N.T_HOLD - 0.3, 1.0));
+      // 15 2009: close on the bay: the box of glasses slides out
+      glide(15, [add(BAY, [5.5, 2.4, -11.0]), add(BAY, [0, 0, -1.0])], [add(BAY, [4.2, 2.0, -9.0]), add(BAY, [0, -0.1, -1.8])], 50, -0.03, 0.0016);
+      // 16 the museum: a kid in glasses and a parent walk to the case (screen-right); the glasses inside it
+      track(16, [0.8, 1.3, -3.6], [-1.0, 1.0, 1.6], 52, 0.02, [0.4, 1.3, -3.0], [-1.0, 1.05, 1.6]);
+      // 17 the telescope alone over the Earth, its door open: still up there, looking
+      glide(17, [R(SC, -14.0, 3.0, -26.0), R(SC, 0, 0.5, 0)], [R(SC, -10.0, 4.5, -25.0), R(SC, 0, 1.2, 0)], 50, 0.03, 0.0012);
+      // the optician shot through the kid's eyes: soft until the glasses go on, then sharp
+      const [ofa] = N.shotSpan(11), tb = ofa / F;
+      tl.set("#world-stage", { filter: "blur(0px)" }, 0);
+      tl.fromTo("#world-stage", { filter: "blur(0px)" }, { filter: "blur(9px)", duration: (N.SHOTS[10].a - ofa) / F + 0.2, ease: "sine.in", immediateRender: false }, tb);
+      tl.fromTo("#world-stage", { filter: "blur(9px)" }, { filter: "blur(0px)", duration: 0.16, ease: "power2.out", immediateRender: false }, N.T_GLASSES);
+    }
 
     // the white flash after the hook
     for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);
@@ -129,6 +145,7 @@
     window.__hf = window.__hf || {};
     window.__hf.buildReady = window.__hf.buildReady || {};
     window.__hf.buildReady.world = N.init(document.getElementById("world-gl"), document.getElementById("world-over"), camOf).then(() => {
+      buildShots();
       window.__timelines = window.__timelines || {};
       window.__timelines["world"] = tl;
       renderAt(0);

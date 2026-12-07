@@ -51,7 +51,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const sand = phMat("sand", 1, 1, "#ead7a8");
   bb.add(box(BX + 46, -0.5, BZ + 2400, 100, 1.1, 6000, 8), sand);                                  // dry sand, top at y = 0.05 (x > BX - 4)
   bb.add(box(BX + 1096, -0.5, BZ + 2400, 2000, 1.0, 6000, 8), phMat("grass", 1, 1, "#8a9a62"));     // scrub inland, out to the pad
-  { const g = box(0, 0, 0, 12, 0.3, 6000, 8); g.rotateZ(-0.075); g.translate(BX - 9.7, -0.33, BZ + 2400); bb.add(g, phMat("sand", 1, 1, "#d8c08e")); } // the wet slope into the sea
+  { const g = box(0, 0, 0, 12, 0.3, 6000, 8); g.rotateZ(0.075); g.translate(BX - 9.7, -0.33, BZ + 2400); bb.add(g, phMat("sand", 1, 1, "#d8c08e")); } // the wet slope into the sea
   bb.add(box(BX - 4.6, 0.02, BZ + 2400, 1.2, 0.04, 6000), col("#c8b07c"));                           // the tide line
   for (let k = 0; k < 140; k++) { const z = BZ - 60 + k * 9 + hash(k, 2) * 4, x = BX + 18 + hash(k, 3) * 6;                // dunes and sea oats
     bb.add(new THREE.SphereGeometry(3 + 2 * hash(k, 4), 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().scale(1.6, 0.5, 1).translate(x, 0, z), sand);
@@ -71,7 +71,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const inside = mk(), bi = new Batch(), glassB = new Batch();
   const ceilLight = (x: number, y: number, z: number, w = 1.2, d = 0.4) => bi.add(box(x, y, z, w, 0.04, d), unlit("#fff8ea", 1.3));
   const caseGlass = new THREE.MeshBasicMaterial({ color: "#d8ecf6", transparent: true, opacity: 0.16, depthWrite: false });
-  const mirrorM = glowMat("#ffffff", PH.tex.mirror ?? null), mirrorM2 = glowMat("#ffffff", PH.tex.mirror ?? null);
+  const mirrorM = glowMat("#ffffff", PH.tex.mirror ?? null), mirrorM2 = glowMat("#a8b8cc", PH.tex.mirror ?? null);
   const blank = col("#c8d8e2");
   // ---- the clean room: the mirror upright on its stand ----
   {
@@ -115,8 +115,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ---- the comedy bar: a wall of famous failures ----
   {
     const [X, , Z] = BAR;
-    room(bi, X - 6, X + 6, Z - 4, Z + 4, 3.0, phMat("wood", 1, 1, "#5a3a2a"), phMat("wood", 1, 1, "#3e2a1e"), unlit("#2a1e18", 1));
-    bi.add(box(X, 0.5, Z + 3.97, 12, 1.0, 0.04), phMat("wood", 1, 1, "#4a2a1c"));
+    room(bi, X - 6, X + 6, Z - 4, Z + 4, 3.0, phMat("wood", 1, 1, "#9a6a46"), phMat("wood", 1, 1, "#6a4a32"), unlit("#5a4232", 1));
+    bi.add(box(X, 0.5, Z + 3.97, 12, 1.0, 0.04), phMat("wood", 1, 1, "#6a3e28"));
+    for (let k = 0; k < 3; k++) ceilLight(X - 3 + k * 3, 2.97, Z + 1.5, 1.4, 0.5);
     barCounter(bi, T(X - 5.0, 0, Z - 0.6, Math.PI / 2), 6);
     for (let k = 0; k < 4; k++) bi.add(cyl(0.18, 0.12, 0.2, 12).translate(X - 4 + k * 2.6, 2.7, Z + 0.4), unlit("#ffd08a", 1.4));
     bi.add(box(X + 5.96, 1.6, Z - 1.6, 0.04, 1.4, 2.0), unlit("#1e2a44", 1));
@@ -153,12 +154,11 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bi.add(box(X, 1.7, Z + 4.92, 8.0, 3.4, 0.06), litMat("curtain", 1.0));                        // the blue curtain
     podium(bi, T(X + 0.4, 0, Z + 2.9));
     SPOTS.podium = V(X + 0.4, 0, Z + 2.9);
-    for (let k = 0; k < 3; k++) tripod(bi, T(X - 3.4 + k * 3.4, 0, Z - 2.6));
+    for (const s of [-1, 1]) tripod(bi, T(X + s * 5.2, 0, Z - 1.4, -s * 0.45));
     for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) ceilLight(X - 5 + k * 3.4, 3.37, Z - 2 + j * 3, 1.2, 0.5);
     bi.add(box(X + 4.2, 1.1, Z + 4.4, 1.0, 2.2, 0.1), col("#4a3a2a"));                            // a door
   }
-  for (let k = 0; k < 3; k++) place("vcam", inside, PRESS[0] - 3.4 + k * 3.4, 1.4, PRESS[2] - 2.6, 1.6, Math.PI);
-  for (let k = 0; k < 6; k++) for (let j = 0; j < 2; j++) place("chair", inside, PRESS[0] - 4.2 + k * 1.6 + (k > 2 ? 0.8 : 0), 0, PRESS[2] - 0.4 - j * 1.3, 1.0, Math.PI);
+  for (let k = 0; k < 6; k++) for (let j = 0; j < 2; j++) place("chair", inside, PRESS[0] - 4.2 + k * 1.6 + (k > 2 ? 0.8 : 0), 0, PRESS[2] + 1.6 - j * 1.2, 1.0, Math.PI);
   // ---- the museum hall ----
   {
     const [X, , Z] = MUSEUM;
@@ -228,9 +228,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   opsBuilding(bp, T(PX + 14, 0, PZ + 30, Math.PI / 2));
   crewVan(bp, T(PX - 2.2, 0, PZ - 4, Math.PI / 2));
   for (let k = 0; k < 20; k++) palm(bp, PX - 12 - hash(k, 2) * 10, 0, PZ - 20 + k * 9, 7 + 3 * hash(k, 3), 0.1, hash(k, 4) * 6);
-  { const M = T(PX + 120, 0, PZ + 1500); padTower(bp, M, lattice); }
+  { const M = T(PX - 76, 0, PZ + 800); padTower(bp, M, lattice); }
   bp.build(pad);
-  const stack2 = new THREE.Group(); { const b = new Batch(); shuttleStack(b, new THREE.Matrix4()); b.build(stack2); stack2.position.set(PX + 134, 8, PZ + 1500); stack2.rotation.y = -Math.PI / 2; stack2.scale.setScalar(1.6); pad.add(stack2); }
+  const stack2 = new THREE.Group(); { const b = new Batch(); shuttleStack(b, new THREE.Matrix4()); b.build(stack2); stack2.position.set(PX - 60, 8, PZ + 800); stack2.rotation.y = -Math.PI / 2; stack2.scale.setScalar(2.6); pad.add(stack2); }
 
   // ======== ORBIT: THE TELESCOPE IN THE SHUTTLE'S BAY ========
   const space = mk(), [SX, , SZ] = SPACE;
@@ -242,12 +242,14 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     b.add(box(SX - 7.4, 3.0, SZ, 2.4, 6.0, 4.8), W);
     b.add(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(3.6, 0), new THREE.Vector2(1.4, 8.4), new THREE.Vector2(-0.4, 8.4)]), { depth: 0.5, bevelEnabled: false }).toNonIndexed().translate(-0.2, 0, -0.25).translate(SX - 9.2, 5.8, SZ), W);
     for (const s of [-1, 1]) b.add(cyl(1.1, 1.1, 4.2, 14).rotateZ(Math.PI / 2).translate(SX - 7.6, 4.2, SZ + s * 2.0), W);
-    robotArm(b, V(SX + 9, 3.6, SZ - 2.6), V(SX + 1.5, 9.5, SZ - 6.5), V(SX - 1.2, 4.6, SZ - 3.6));
+    robotArm(b, V(SX + 9, 3.6, SZ - 2.6), V(SX + 2.5, 8.5, SZ - 6.0), V(SX - 1.4, 3.7, SZ - 3.9));
+    // the platform the telescope stands on in the bay (aft end down, 2 m above the floor)
+    b.add(cyl(2.4, 2.4, 0.3, 32).translate(SX, 1.85, SZ), col("#c8ccd2")); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; b.add(box(SX + Math.cos(a) * 1.7, 0.95, SZ + Math.sin(a) * 1.7, 0.25, 1.9, 0.25), col("#8a8e96")); }
     b.build(bayG); space.add(bayG); }
   const scopeG = new THREE.Group(); { const b = new Batch(); const door = telescope(b, foil, solar, true); b.build(scopeG);
     scopeG.rotation.z = Math.PI / 2; scopeG.position.set(...SCOPE); space.add(scopeG);
     scopeG.updateMatrixWorld(true); SPOTS.bay = door.clone().applyMatrix4(scopeG.matrixWorld); }
-  SPOTS.foot = V(SX - 1.2, 4.6, SZ - 3.6);
+  SPOTS.foot = V(SX - 1.4, 3.7, SZ - 3.9);
   const box2 = new THREE.Group(); { const b = new Batch(); costar(b, T(0, -0.45, 0, 0), 2.0); b.build(box2); space.add(box2); }
 
   // ---- per-frame posing ----
