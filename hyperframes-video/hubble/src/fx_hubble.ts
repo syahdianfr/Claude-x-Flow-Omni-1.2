@@ -48,7 +48,9 @@ export const fxTurkey = (p: Pen) => {
   p.poly([[238, 142], [246, 162], [234, 160]], "#d8302a", 3.5);            // wattle
   p.dot(226, 126, 4.5);
   p.stroke([[214, 110], [206, 74]], 5); p.dot(206, 70, 7, "#d8302a");      // the antenna with a red bulb
-  p.ell(190, 86, 12, 7, "#c8ccd2", 3.5, 0, 360, -30); p.stroke([[190, 86], [198, 104]], 3.5);  // a little dish
+  // a big satellite dish on the back of the head, clear of the tail fan (it was lost in the feathers)
+  p.stroke([[232, 112], [252, 86]], 5); p.ell(262, 76, 30, 17, "#e2e6ec", 5, 0, 360, -30);
+  p.ell(260, 75, 17, 9, "#aab2be", 0, 0, 360, -30); p.stroke([[262, 76], [276, 58]], 3.5); p.dot(278, 55, 5, "#2a2a30");
   for (const x of [162, 188]) p.stroke([[x, 222], [x - 4, 244], [x - 14, 246]], 5, "#e8a03a");   // legs
   p.stroke([[150, 196], [168, 182], [186, 196], [204, 182]], 3, "#c8a44a"); p.dot(176, 190, 4, "#7ad0ff");   // a circuit stripe and a lamp
 };
@@ -74,20 +76,22 @@ export const fxMagnifier = (p: Pen, u: number, skin: string) => {
     g.strokeStyle = `rgba(225,30,25,${(k * pulse).toFixed(3)})`; g.lineWidth = 9; g.beginPath(); g.moveTo(105, 178); g.quadraticCurveTo(150, 166, 200, 152); g.stroke();
     g.strokeStyle = `rgba(225,30,25,${(0.8 * k).toFixed(3)})`; g.lineWidth = 4; g.beginPath(); g.arc(152, 166, 58, 0, Math.PI * 2); g.stroke();
   }
-  // the hair: a dark, slightly wavy strand laid across the top of the lens
+  // the hair: a thin, slightly wavy strand right across the middle of the lens, the red sliver just below it
   if (u > 0) {
-    const k = Math.min(1, u / 0.3), y0 = 70 - 140 * (1 - k), pts: [number, number][] = [];
-    for (let i = 0; i <= 16; i++) { const x = -10 + i * 20; pts.push([x, y0 - x * 0.12 + 5 * Math.sin(i * 0.9)]); }
-    g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 22; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
-    g.strokeStyle = "#2a1c14"; g.lineWidth = 15; g.stroke();
-    g.strokeStyle = "#6a4a34"; g.lineWidth = 3; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y - 3) : g.moveTo(x, y - 3))); g.stroke();
+    const k = Math.min(1, u / 0.3), y0 = 128 - 170 * (1 - k), pts: [number, number][] = [];
+    for (let i = 0; i <= 32; i++) { const x = -10 + i * 10; pts.push([x, y0 - x * 0.12 + 4 * Math.sin(i * 0.55)]); }
+    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    g.strokeStyle = "#3a2618"; g.lineWidth = 5; g.stroke();
+    g.strokeStyle = "#8a6446"; g.lineWidth = 1.5; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y - 1.2) : g.moveTo(x, y - 1.2))); g.stroke();
   }
   g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(104, 82, 38, 18, -0.7, 0, Math.PI * 2); g.fill();  // glint
   g.restore();
   p.ell(150, 140, 108, 108, null, 6);
 };
 /** a fleck of paint: a small dark chip, 64 x 64 */
-export const fxFleck = (p: Pen) => { p.ol = 3; p.poly([[14, 22], [36, 12], [52, 26], [44, 48], [22, 50], [10, 36]], "#141416", 3); p.poly([[20, 26], [34, 20], [40, 28]], "#4a4a52", 0); };
+export const fxFleck = (p: Pen) => { p.ol = 2.5;                       // an irregular, slightly curled chip of black paint (not a neat hexagon)
+  p.poly([[8, 30], [20, 16], [30, 20], [44, 10], [56, 22], [48, 34], [52, 46], [34, 52], [26, 44], [12, 48]], "#141416", 2.5);
+  p.poly([[20, 24], [30, 26], [42, 18], [46, 24], [34, 32], [22, 32]], "#5a5a64", 0); };
 /** a thin laser beam (soft, additive look), 16 x 256 */
 export const fxLaser = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 16, 0); gr.addColorStop(0, "rgba(255,40,30,0)"); gr.addColorStop(0.5, "rgba(255,90,70,1)"); gr.addColorStop(1, "rgba(255,40,30,0)"); g.fillStyle = gr; g.fillRect(0, 0, 16, 256); };
 /** a small glint star (the laser bouncing off bare metal, a camera flash at distance), 128 x 128 */

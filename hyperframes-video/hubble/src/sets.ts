@@ -46,9 +46,9 @@ const lattice = (b: Batch, M: THREE.Matrix4, w: number, h: number, dy = 6, t = 0
 export const boxAt = (id: number, t: number): THREE.Vector3 => {
   const bay = SPOTS.bay, foot = SPOTS.foot;
   if (id === 13) { const [fa, fb] = shotSpan(13), u = Math.max(0, Math.min(1, ((t - fa / FPS) / ((fb - fa) / FPS) - 0.15) / 0.8)), k = u * u * (3 - 2 * u);
-    return V(foot.x + 0.4 + (bay.x - foot.x - 0.4) * k * 0.92, foot.y + 0.9 + (bay.y - foot.y - 0.9) * k, foot.z - 0.6 + (bay.z - 1.0 - foot.z + 0.6) * k); }
+    return V(foot.x + 0.4 + (bay.x - foot.x - 0.4) * k * 0.92, foot.y + 0.9 + (bay.y - foot.y - 0.9) * k, foot.z - 0.6 + (bay.z - 0.05 - foot.z + 0.6) * k); }
   const u = Math.max(0, Math.min(1, (t - T_OFF) / 1.6)), k = u * u * (3 - 2 * u);
-  return V(bay.x, bay.y, bay.z - 1.0 - 1.6 * k);
+  return V(bay.x, bay.y, bay.z - 0.05 - 2.2 * k);
 };
 export const buildSets = (root: THREE.Object3D): Sets => {
   const mk = () => { const g = new THREE.Group(); root.add(g); return g; };
@@ -77,7 +77,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ======== THE INTERIORS ========
   const inside = mk(), bi = new Batch(), glassB = new Batch();
   const ceilLight = (x: number, y: number, z: number, w = 1.2, d = 0.4) => bi.add(box(x, y, z, w, 0.04, d), unlit("#fff8ea", 1.3));
-  const caseGlass = new THREE.MeshBasicMaterial({ color: "#d8ecf6", transparent: true, opacity: 0.16, depthWrite: false });
+  const caseGlass = new THREE.MeshBasicMaterial({ color: "#d8ecf6", transparent: true, opacity: 0.08, depthWrite: false });
   const mirrorM = glowMat("#ffffff", PH.tex.mirror ?? null), mirrorM2 = glowMat("#ffffff", mirrorTopTex());
   const blank = col("#c8d8e2");
   // ---- the clean room: the mirror upright on its stand ----
@@ -172,16 +172,17 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     room(bi, X - 14, X + 14, Z - 10, Z + 12, 9.0, phMat("plaster", 1, 1, "#eceae4"), phMat("marble", 1, 1, "#e8e4dc"), unlit("#e6e4de", 1));
     bi.add(box(X, 8.96, Z + 1, 10, 0.06, 8), unlit("#bfe0ff", 1.3));                               // the skylight
     for (let k = 0; k < 6; k++) bi.add(box(X - 5 + k * 2, 8.9, Z + 1, 0.12, 0.1, 8), col("#5a6070"));
-    displayCase(bi, glassB, T(X, 0, Z + 1.6), 2.8, 1.4, 1.4, caseGlass);
-    costar(bi, T(X, 0.76, Z + 1.6, 0), 2.2);
-    SPOTS.costar = V(X, 1.3, Z + 1.6);
+    // the box of glasses stands upright in a tall case, the same silhouette as in orbit (gold body, navy top)
+    displayCase(bi, glassB, T(X, 0, Z + 1.6), 1.6, 1.4, 2.2, caseGlass);
+    costar(bi, new THREE.Matrix4().makeRotationY(0.35).setPosition(X, 0, Z + 1.6).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(0.45, 1.75, 0)), 2.0, true);
+    SPOTS.costar = V(X, 1.75, Z + 1.6);
     // other exhibits: a gold-foil satellite on a stand, a model rocket, benches
-    bi.add(box(X - 8, 0.4, Z + 6, 2.0, 0.8, 2.0), col("#3a3a40")); bi.add(box(X - 8, 1.6, Z + 6, 1.4, 1.4, 1.4), col("#c8a03a"));
+    bi.add(box(X - 8, 0.4, Z + 6, 2.0, 0.8, 2.0), col("#3a3a40")); bi.add(box(X - 8, 1.6, Z + 6, 1.4, 1.4, 1.4), col("#9aa2ae"));   // silver body (a gold cube read as a yellow wall panel)
     for (const s of [-1, 1]) bi.add(box(X - 8 + s * 2.2, 1.6, Z + 6, 3.0, 0.04, 1.0), litMat("solar", 1.0));
     bi.add(cyl(0.5, 0.5, 6, 16).translate(X + 9, 3.4, Z + 7), col("#f2f2ee")); bi.add(new THREE.ConeGeometry(0.5, 1.4, 16).toNonIndexed().translate(X + 9, 7.1, Z + 7), col("#c8352c"));
     for (let k = 0; k < 4; k++) bi.add(new THREE.ConeGeometry(0.3, 1.0, 4).toNonIndexed().translate(X + 9 + Math.cos(k * 1.57) * 0.55, 0.9, Z + 7 + Math.sin(k * 1.57) * 0.55), col("#c8352c"));
     for (let k = 0; k < 2; k++) bi.add(box(X - 4 + k * 8, 0.42, Z - 4, 2.4, 0.1, 0.6), phMat("wood", 1, 1, "#8a6a48"));
-    for (let k = 0; k < 4; k++) bi.add(box(X - 12 + k * 8, 3.6, Z + 11.94, 3.0, 2.0, 0.04), col(["#2a4a7a", "#c8a03a", "#3a3a40", "#8a3a3a"][k])); // banners (plain)
+    for (let k = 0; k < 4; k++) bi.add(box(X - 12 + k * 8, 3.6, Z + 11.94, 3.0, 2.0, 0.04), col(["#2a4a7a", "#4a7a70", "#5a6a80", "#8a3a3a"][k])); // banners (plain; no gold, it read as a yellow wall panel)
   }
   // ---- the polishing shop: the mirror face up on the turntable under the test tower ----
   const polishArm = new THREE.Group(), table = new THREE.Group();
@@ -229,15 +230,17 @@ export const buildSets = (root: THREE.Object3D): Sets => {
 
   // ======== THE CREW WALKWAY AT DAWN, DECEMBER 1993 ========
   const pad = mk(), bp = new Batch(), [PX, , PZ] = PAD;
-  bp.add(box(PX, -0.5, PZ, 4000, 1, 4000, 8), phMat("grass", 1, 1, "#7a8a5a"));
+  { const gr = phMat("grass", 1, 1, "#7a8a5a");                                                      // grass cut around the road (no z-fight)
+    for (const s of [-1, 1]) bp.add(box(PX + s * 1002, -0.5, PZ, 1996, 1, 4000, 8), gr);
+    bp.add(box(PX, -0.5, PZ - 1025, 8, 1, 1950, 8), gr); bp.add(box(PX, -0.5, PZ + 1225, 8, 1, 1550, 8), gr); }
   bp.add(box(PX, 0.02, PZ + 200, 8, 0.04, 500, 6), phMat("asphalt", 1, 1, "#5a5c62"));
   for (const s of [-1, 1]) bp.add(box(PX + s * 5.2, 0.1, PZ + 40, 2.4, 0.2, 120, 3), phMat("pave", 1, 1, "#d2cec4"));
   opsBuilding(bp, T(PX + 14, 0, PZ + 30, Math.PI / 2));
   crewVan(bp, T(PX - 2.2, 0, PZ - 4, Math.PI / 2));
   for (let k = 0; k < 20; k++) palm(bp, PX - 12 - hash(k, 2) * 10, 0, PZ - 20 + k * 9, 7 + 3 * hash(k, 3), 0.1, hash(k, 4) * 6);
-  { const M = T(PX - 76, 0, PZ + 800); padTower(bp, M, lattice); }
+  { const M = T(PX - 196, 0, PZ + 600); padTower(bp, M, lattice); }
   bp.build(pad);
-  const stack2 = new THREE.Group(); { const b = new Batch(); shuttleStack(b, new THREE.Matrix4()); b.build(stack2); stack2.position.set(PX - 60, 8, PZ + 800); stack2.rotation.y = -Math.PI / 2; stack2.scale.setScalar(2.6); pad.add(stack2); }
+  const stack2 = new THREE.Group(); { const b = new Batch(); shuttleStack(b, new THREE.Matrix4()); b.build(stack2); stack2.position.set(PX - 180, 8, PZ + 600); stack2.rotation.y = -Math.PI / 2; stack2.scale.setScalar(2.6); pad.add(stack2); }
 
   // ======== ORBIT: THE TELESCOPE IN THE SHUTTLE'S BAY ========
   const space = mk(), [SX, , SZ] = SPACE;

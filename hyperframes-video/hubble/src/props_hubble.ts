@@ -97,7 +97,7 @@ export const testTower = (b: Batch, M: THREE.Matrix4, h = 9) => {
   b.add(cyl(0.36, 0.36, 0.08, 20).translate(0, h - 1.36, 0), dk, M);
   for (const s of [-1]) {                                                                    // the metering rod with its black-painted end cap
     b.add(cyl(0.025, 0.025, 2.6, 8).translate(s * 0.22, h - 1.4 - 1.3, -0.2), col("#d8dce2"), M);
-    b.add(cyl(0.08, 0.08, 0.1, 14).translate(s * 0.22, h - 4.04, -0.2), col("#1e1d22"), M);
+    b.add(cyl(0.08, 0.08, 0.1, 14).translate(s * 0.22, h - 4.04, -0.2), unlit("#0b0b0d", 1), M);   // matte-black cap
   }
   return at(M, -0.22, h - 4.04, -0.2);
 };
@@ -158,11 +158,12 @@ export const tripod = (b: Batch, M: THREE.Matrix4, h = 1.35) => {
 };
 /** the box of corrective mirrors (about the size of a phone booth, lying down): gold foil body, navy end panels,
  *  a row of handholds, four little arms folded out carrying round mirrors. Local axis along x, base at y = 0. */
-export const costar = (b: Batch, M: THREE.Matrix4, L = 2.2) => {
-  const wh = col("#e2b24a"), bl = col("#24345a"), gd = col("#eef0f2");                          // gold foil body, navy ends
+export const costar = (b: Batch, M: THREE.Matrix4, L = 2.2, deep = false) => {
+  // gold foil body, navy ends; `deep` darkens the albedos for the bright museum hall so the box reads like the orbit one
+  const wh = col(deep ? "#c88a00" : "#e2b24a"), bl = col(deep ? "#121c40" : "#24345a"), gd = col("#eef0f2");
   b.add(box(0, 0.45, 0, L, 0.9, 0.9, 0, true), wh, M);
   for (const s of [-1, 1]) b.add(box(s * (L / 2 + 0.01), 0.45, 0, 0.06, 0.92, 0.92, 0, true), bl, M);
-  for (let k = 1; k < 4; k++) b.add(box(-L / 2 + k * (L / 4), 0.45, 0, 0.025, 0.92, 0.92, 0, true), col("#b88a2e"), M);   // foil seams
+  for (let k = 1; k < 4; k++) b.add(box(-L / 2 + k * (L / 4), 0.45, 0, 0.025, 0.92, 0.92, 0, true), col(deep ? "#8a621a" : "#b88a2e"), M);   // foil seams
   for (let k = 0; k < 5; k++) b.add(box(-L / 2 + 0.3 + k * ((L - 0.6) / 4), 0.93, -0.3, 0.2, 0.04, 0.04), gd, M);
   for (let k = 0; k < 4; k++) { const x = -L / 2 + 0.45 + k * 0.42;
     b.add(box(x, 0.98, 0.22, 0.04, 0.16, 0.04), col("#9aa0a8"), M);

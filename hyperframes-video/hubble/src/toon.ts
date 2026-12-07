@@ -428,7 +428,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     }
   } else if (o.hat === "cap" || o.hat === "hair" || o.hat === "wig" || o.hat === "newsboy") {
     const nb = o.hat === "newsboy";
-    const cut = crown + (o.hat === "cap" || nb ? 0.3 : o.hat === "wig" ? 0.34 : 0.42) * HH;
+    const cut = crown + (o.hat === "cap" || nb ? 0.3 : o.hat === "wig" ? 0.34 : o.glasses ? 0.32 : 0.42) * HH;   // a fringe stays clear of glasses
     const keep = (x: number, y: number) => y < cut || (side && o.hat !== "cap" && !nb && x < cx - 6 * u && y < hc + 0.42 * H.b);
     // start the arc at the first kept point after a dropped one, so the kept run is contiguous and the cut closes it
     const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));

@@ -270,7 +270,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // the launch: the flame under the stack, the smoke column along its path
     const { pos, tilt } = stackAt(t), up: V3 = [-Math.sin(tilt), Math.cos(tilt), 0], S = 2.4;
     const fk = 0.5 + 0.5 * Math.sin(t * 37), fl = Math.round(fk * 4) / 4;
-    out.fx.push({ key: "flame" + fl, cw: 128, ch: 320, draw: (p) => fxFlame(p, fl), x: pos[0] - up[0] * 34 * S, y: pos[1] - up[1] * 34 * S, z: pos[2], w: 24 * S, h: 66 * S, rot: tilt, soft: true, opacity: 1, glow: 1.7, nofog: true, depth: true });
+    out.fx.push({ key: "flame" + fl, cw: 128, ch: 320, draw: (p) => fxFlame(p, fl), x: pos[0] - up[0] * 32 * S, y: pos[1] - up[1] * 32 * S, z: pos[2], w: 24 * S, h: 66 * S, rot: Math.atan2(-(up[0] * cam.right.x + up[2] * cam.right.z), up[1]), soft: true, opacity: 1, glow: 1.7, nofog: true, depth: true });
     for (let k = 0; k < 30; k++) {
       const age = 0.25 + k * 0.32, sp = stackAt(t - age), sz = (14 + 9 * age) * S * (0.85 + 0.3 * hh(k, 2));
       if (sp.pos[1] < 10) continue;
@@ -337,9 +337,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the laser comes down at a slant from the corrector and hits the cap (offset from the rod so it reads as a beam)
       const L = 1.7, th = 0.32, rx = cam.right.x, rz = cam.right.z;
       out.fx.push({ key: "laser", cw: 16, ch: 256, draw: fxLaser, x: cap.x + rx * Math.sin(th) * L / 2, y: cap.y + Math.cos(th) * L / 2, z: cap.z - 0.06 + rz * Math.sin(th) * L / 2, w: 0.05, h: L, rot: -th, soft: true, opacity: 1, glow: 1.8, nofog: true });
-      if (t < T_FLECK) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x, y: cap.y + 0.02, z: cap.z - 0.09, w: 0.15, h: 0.15 });
-      else { const u = t - T_FLECK, y = cap.y + 0.02 - 0.32 * u - 0.12 * u * u; if (y > 0.05) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x + 0.1 * Math.sin(u * 4), y, z: cap.z - 0.09, w: 0.15, h: 0.15, rot: u * 4 });
-        const g = Math.max(0, 1 - Math.abs(u - 0.35) / 0.6) * 0.6 + 0.4; out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#ff8a7a"), x: cap.x, y: cap.y, z: cap.z - 0.1, w: 0.55 * g, h: 0.55 * g, soft: true, opacity: 1, glow: 1.6, nofog: true }); }
+      if (t < T_FLECK) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x, y: cap.y - 0.03, z: cap.z - 0.09, w: 0.085, h: 0.085 });
+      else { const u = t - T_FLECK, y = cap.y - 0.06 - 0.12 * u - 0.04 * u * u; if (y > 0.05) out.fx.push({ key: "fleck", cw: 64, ch: 64, draw: fxFleck, x: cap.x + 0.04 * Math.sin(u * 5), y, z: cap.z - 0.09, w: 0.085, h: 0.085, rot: u * 4 });
+        out.fx.push({ key: "chip", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#f4f8ff"), x: cap.x, y: cap.y - 0.03, z: cap.z - 0.1, w: 0.09, h: 0.09, soft: true, opacity: 1, glow: 2.2, nofog: true });   // the bare metal where the paint was
+        const g = Math.max(0, 1 - Math.abs(u - 0.35) / 0.6) * 0.6 + 0.4; out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#ff8a7a"), x: cap.x, y: cap.y, z: cap.z - 0.1, w: 0.28 * g, h: 0.28 * g, soft: true, opacity: 0.8, glow: 1.5, nofog: true }); }
     }
     walker(out, cam, t, W2(engineer(2), 81, "t8b"), rel(POLISH, 6.2, 0, 3.4), [0, 1], 0, false, { expr: "neutral", blink: B(81) }, 1, 0, false, false, { reach: true });
   }
