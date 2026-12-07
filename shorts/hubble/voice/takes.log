@@ -1,3 +1,172 @@
 /tmp/claude-0/f5env/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
   warnings.warn(
 Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /tmp/claude-0/f5env/lib/python3.13/site-packages/f5_tts/infer/examples/vocab.txt
+token :  custom
+model :  /tmp/claude-0/hf/hub/models--SWivid--F5-TTS/snapshots/84e5a410d9cead4de2f847e7c9369a6440bdfaca/F5TTS_v1_Base/model_1250000.safetensors 
+
+Converting audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In nineteen ninety, America launched the sharpest eye ever built into space, and it couldn't see straight.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [07:57<00:00, 477.66s/it]100%|██████████| 1/1 [07:57<00:00, 477.66s/it]
+0 6.05 s In nineteen ninety, America launched the sharpest eye ever b
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 It was the Hubble Space Telescope: one and a half billion dollars, with one of the most precise mirrors ever made, almost eight feet wide.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [09:00<00:00, 540.27s/it]100%|██████████| 1/1 [09:00<00:00, 540.27s/it]
+1 7.88 s It was the Hubble Space Telescope: one and a half billion do
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 A month later, it sent home its first pictures, and every star had a blurry halo.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [07:01<00:00, 421.96s/it]100%|██████████| 1/1 [07:01<00:00, 421.96s/it]
+2 4.62 s A month later, it sent home its first pictures, and every st
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Engineers checked the focus, then checked it again, then checked the mirror.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [07:34<00:00, 454.77s/it]100%|██████████| 1/1 [07:34<00:00, 454.77s/it]
+3 4.33 s Engineers checked the focus, then checked it again, then che
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 The mirror was the wrong shape: its edge was too flat by one fiftieth of the width of a human hair.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [08:43<00:00, 523.12s/it]100%|██████████| 1/1 [08:43<00:00, 523.12s/it]
+4 5.65 s The mirror was the wrong shape: its edge was too flat by one
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 A senator called it a techno turkey.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [06:13<00:00, 373.59s/it]100%|██████████| 1/1 [06:13<00:00, 373.59s/it]
+5 2.05 s A senator called it a techno-turkey.
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 A Hollywood comedy hung its picture on a wall of famous disasters.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [07:08<00:00, 428.23s/it]100%|██████████| 1/1 [07:08<00:00, 428.23s/it]
+6 3.77 s A Hollywood comedy hung its picture on a wall of famous disa
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 The cause? The tool that tested the mirror had one lens a millimeter out of place, because a fleck of paint had flaked off.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [08:43<00:00, 523.13s/it]100%|██████████| 1/1 [08:43<00:00, 523.13s/it]
+7 7.02 s The cause? The tool that tested the mirror had one lens a mi
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 So the mirror was polished perfectly, to exactly the wrong shape.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [07:13<00:00, 433.21s/it]100%|██████████| 1/1 [07:13<00:00, 433.21s/it]
+8 3.7 s So the mirror was polished perfectly, to exactly the wrong s
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Luckily, a mistake that precise could be measured exactly. Unluckily, it was in orbit, almost four hundred miles up.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [09:04<00:00, 544.10s/it]100%|██████████| 1/1 [09:04<00:00, 544.10s/it]
+9 6.62 s Luckily, a mistake that precise could be measured exactly. U
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 Think of your own eyes: if they're the wrong shape, nobody replaces your eyeballs. You get glasses.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [08:49<00:00, 529.17s/it]100%|██████████| 1/1 [08:49<00:00, 529.17s/it]
+10 5.65 s Think of your own eyes: if they're the wrong shape, nobody r
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 So in December nineteen ninety-three, seven astronauts flew up, and in five spacewalks, gave Hubble a pair of glasses.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [09:14<00:00, 554.63s/it]100%|██████████| 1/1 [09:14<00:00, 554.63s/it]
+11 6.74 s So in December nineteen ninety-three, seven astronauts flew 
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 The new pictures were so sharp that the same senator held them up and declared the trouble with Hubble was over.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [09:07<00:00, 547.81s/it]100%|██████████| 1/1 [09:07<00:00, 547.81s/it]
+12 6.39 s The new pictures were so sharp that the same senator held th
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 In two thousand nine, astronauts took the glasses off: every new camera had the prescription built in.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [04:53<00:00, 293.29s/it]100%|██████████| 1/1 [04:53<00:00, 293.29s/it]
+13 5.82 s In two thousand nine, astronauts took the glasses off: every
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
+gen_text 0 The glasses now belong to a museum in Washington, and Hubble is still up there, looking.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [04:27<00:00, 267.24s/it]100%|██████████| 1/1 [04:27<00:00, 267.24s/it]
+14 5.02 s The glasses now belong to a museum in Washington, and Hubble

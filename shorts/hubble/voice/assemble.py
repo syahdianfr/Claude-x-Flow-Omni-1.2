@@ -7,14 +7,14 @@ from pocketsphinx import Decoder
 HERE = os.path.dirname(os.path.abspath(__file__)); TEMPO, GAP, SR = 1.3, 0.34, 48000
 SENT_OUT = os.path.join(HERE, "..", "..", "..", "hyperframes-video", "hubble", "assets", "data", "sentences.json")
 TOK_OUT = SENT_OUT.replace("sentences.json", "words_script.json")
-# raw seconds before the 1.3x speed-up: a beat after the hook, the New Year's countdown before "Then midnight came",
-# a breath after the lights stay on, before the "hype" question and before the last line
-GAP_AFTER = {0: 0.6, 8: 2.2, 9: 0.7, 12: 0.6, 13: 1.0}
+# raw seconds before the 1.3x speed-up: a beat after the hook, a laugh after the turkey and the disasters,
+# a breath before the explanation, after "four hundred miles up", after the spacewalks and before the last line
+GAP_AFTER = {0: 0.7, 4: 0.4, 5: 0.6, 6: 0.5, 8: 0.9, 9: 0.6, 11: 0.5, 12: 0.4, 13: 0.6}
 script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO)")[1].split("\n## ")[0].strip()
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
 SPELL = {"techno-turkey": "techno turkey"}
-DICT = {"unluckily": "AH N L AH K AH L IY"}
+DICT = {"flaked": "F L EY K T", "unluckily": "AH N L AH K AH L IY"}
 def words_of(l):
     for k, v in SPELL.items(): l = l.replace(k, v)
     return [w.lower() for w in re.findall(r"[A-Za-z']+", l)]

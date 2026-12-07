@@ -1,0 +1,137 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #world-gl, #world-over { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #world-over { opacity: 0; }
+    #world-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+    #world-dim { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 34% 22% at 58% 56%, rgba(8, 14, 36, 0) 0%, rgba(8, 14, 36, 0.5) 55%, rgba(8, 14, 36, 0.86) 100%); }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
+    <div id="world-stage" class="clip" data-start="0" data-duration="64.0667" data-track-index="0">
+      <canvas id="world-gl" width="1440" height="2560"></canvas>
+      <canvas id="world-over" width="1440" height="2560"></canvas>
+      <div id="world-dim"></div>
+      <div id="world-flash"></div>
+    </div>
+  </div>
+  <script>
+    // ===== The camera of "The Two Missing Digits", directed in HyperFrames =====
+    // One GSAP timeline per shot (nested in this scene's timeline at the shot's first frame, crossfades included).
+    // Each shot animates its own camera proxy: pos / look / fov / roll keys (glides are smootherstep-like eases,
+    // cuts are sets), a linear push-in k1 so no hold is ever static, punch-ins k2 on key words and impact kicks.
+    // Times are VO seconds (shorts/y2k/voice/words.json at 1.3x). The three.js world draws whatever the
+    // timeline says in the hf-seek listener (assets/js/world.js, built from src/). Key times come from NUS.sw (VO word onsets).
+    const N = window.NUS, A = N.A, F = N.FPS;
+    const R = (o, x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
+    const GLIDE = "power2.inOut";
+    const tl = gsap.timeline({ paused: true });
+    const P = {}, CT = {};
+    const st = (k) => ({ px: k.pos[0], py: k.pos[1], pz: k.pos[2], lx: k.look[0], ly: k.look[1], lz: k.look[2], fov: k.fov, roll: k.roll });
+    /** keys: [{t, pos, look, fov?, roll?, dur?, cut?, ease?}] (missing fields carry over); push: per-frame dolly rate;
+     *  punches: [[t, extraRate, frames]]; kicks: [[t, gain]] */
+    function shot(id, keys, push = 0.0022, punches = [], kicks = []) {
+      const [fa, fb] = N.shotSpan(id), t0 = fa / F, dur = (fb - fa) / F;
+      const p = (P[id] = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0, fov: 40, roll: 0, k1: 1, k2: 1, kick: 0 });
+      const ct = (CT[id] = gsap.timeline());
+      let prev = { fov: 40, roll: 0, ...keys[0] };
+      ct.set(p, st(prev), 0);
+      for (const k0 of keys.slice(1)) {
+        const k = { ...prev, ...k0 }, at = Math.max(0, k.t - t0);
+        if (k.cut) ct.set(p, st(k), at);
+        else ct.fromTo(p, st(prev), { ...st(k), duration: k.dur ?? 0.8, ease: k.ease ?? GLIDE, immediateRender: false }, at);
+        prev = k;
+      }
+      ct.fromTo(p, { k1: 1 }, { k1: Math.exp(-push * (fb - fa)), duration: dur, ease: "none" }, 0);
+      let prod = 1;
+      for (const [tp, extra, n] of punches) {
+        const from = prod; prod *= Math.exp(-extra * n);
+        ct.fromTo(p, { k2: from }, { k2: prod, duration: n / F, ease: "sine.inOut", immediateRender: false }, Math.max(0, tp - t0));
+      }
+      for (const [tk, g] of kicks) {
+        for (let n = 0; n <= 7; n++) ct.set(p, { kick: n < 7 ? g * (n % 2 ? -1 : 1) * (1 - n / 7) ** 1.5 : 0 }, Math.max(0, tk - t0) + n / F);
+      }
+      ct.set(p, {}, dur); // the shot timeline spans the whole shot
+      tl.add(ct, t0);
+    }
+    /** camera state of shot id at frame f (seeks only that shot's timeline) */
+    function camOf(id, f) {
+      const [fa] = N.shotSpan(id), p = P[id];
+      // never seek exactly 0: on a shot's first frame the playhead is already at 0, GSAP skips the render and the
+      // opening set() never lands (the camera keeps its zeroed proxy: a broken frame at every hard cut and at frame 0)
+      CT[id].seek(Math.max(1e-4, (f - fa) / F), false);
+      const k = p.k1 * p.k2, look = [p.lx, p.ly, p.lz], pos = [p.px, p.py, p.pz];
+      const fov = (360 / Math.PI) * Math.atan(Math.tan((p.fov * Math.PI) / 360) * k); // push-in = slow zoom
+      if (!p.kick) return { pos, look, fov, roll: p.roll };
+      const d = [look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]], L = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;
+      const m = (3 / 640) * Math.tan((p.fov * Math.PI) / 360) * L * p.kick;
+      return { pos, look: [look[0] - (d[2] / h) * m, look[1] + 0.6 * m, look[2] + (d[0] / h) * m], fov, roll: p.roll + p.kick * 0.004 };
+    }
+
+    const T0 = (id) => N.SHOTS[id - 1].a / F, D = (id) => (N.SHOTS[id - 1].b - N.SHOTS[id - 1].a) / F, sw = N.sw;
+    // Axis note: looking toward +z, world +x is screen-left; looking toward -z, +x is screen-right.
+    /** tracking shot: the camera rides with the shot's walker (NUS.walkAt) at offset o (world axes), looking at the walker
+     *  + l; linear glides between the walker's key times (start, start after a delay, stop), offsets eased from o0/l0 to
+     *  o1/l1 over the shot, so the walker holds its place in frame and the camera never stops moving */
+    function track(id, o0, l0, fov, roll = 0.02, o1 = o0, l1 = l0, push = 0.0012, kicks = [], uf = null) {
+      let ks = N.walkKeys(id); const t0 = ks[0], t1 = ks[ks.length - 1];
+      if (uf) { const k2 = []; for (let i = 0; i < ks.length - 1; i++) for (let tq = ks[i]; tq < ks[i + 1] - 1e-6; tq += 0.2) k2.push(tq); k2.push(t1); ks = k2; } // eased offsets need dense keys
+      const at = (tk) => { const u0 = (tk - t0) / Math.max(1e-6, t1 - t0), u = uf ? uf(u0) : u0, w = N.walkAt(id, tk), L = (a, b) => a.map((v, i) => v + (b[i] - v) * u);
+        const o = L(o0, o1), l = L(l0, l1); return { pos: [w[0] + o[0], w[1] + o[1], w[2] + o[2]], look: [w[0] + l[0], w[1] + l[1], w[2] + l[2]] }; };
+      const keys = [{ t: t0, ...at(t0), fov, roll }];
+      for (let i = 1; i < ks.length; i++) keys.push({ t: ks[i - 1], dur: ks[i] - ks[i - 1], ease: "none", ...at(ks[i]) });
+      shot(id, keys, push, [], kicks);
+    }
+    /** a slow glide for the inserts (no walker): from a to b over the whole shot */
+    function glide(id, a, b, fov, roll = 0, push = 0.0015, ease = "sine.inOut") {
+      const [fa, fb] = N.shotSpan(id), t0 = fa / F, dur = (fb - fa) / F;
+      shot(id, [{ t: t0, pos: a[0], look: a[1], fov, roll }, { t: t0, dur, ease, pos: b[0], look: b[1] }], push);
+    }
+    /** an ease that holds at 0 until the shot fraction of time tq, then glides to 1 over the rest (or over len) */
+    const after = (id, tq, len = null) => { const ks = N.walkKeys(id), t0 = ks[0], t1 = ks[ks.length - 1], u0 = (tq - t0) / (t1 - t0), ul = len ? len / (t1 - t0) : 1 - u0;
+      return (u) => { const x = Math.min(1, Math.max(0, (u - u0) / Math.max(0.05, ul))); return x * x * (3 - 2 * x); }; };
+    // 1 December 1999, low, looking up the street: workers hurry toward us with printouts; the big board blinks 99 at the head
+    track(1, [-0.5, 1.0, 7.0], [0.3, 4.8, -8.0], 54, -0.02, [-0.4, 1.0, 6.5], [0.3, 5.0, -8.0]);
+    // 2 the 1960s computer room: two programmers walk past the tape drives (screen-right), the reels turning behind them
+    track(2, [1.6, 1.45, -4.4], [-0.8, 1.25, 1.8], 52, 0.02, [1.3, 1.45, -4.1], [-0.8, 1.25, 1.8]);
+    // 3 she walks to the keypunch (screen-left), turns and holds the card up; the camera comes in to read its holes
+    track(3, [-0.6, 1.4, -3.4], [0.4, 1.05, 2.0], 52, -0.02, [0.1, 1.35, -2.2], [0.05, 1.25, 0.5], 0.0012, [], after(3, N.T_CARD, 1.1));
+    // 4 from the driver's seat of the station wagon: the odometer below the windscreen, he walks up the drive toward us
+    { const [UX, , UZ] = A.SUBURB, x = UX + 29.18, [fa, fb] = N.shotSpan(4), t0 = fa / F;
+      shot(4, [{ t: t0, pos: [x, 1.38, UZ + 9.7], look: [x, 0.7, UZ + 4.7], fov: 52, roll: 0.01 }, { t: t0, dur: (fb - fa) / F, ease: "sine.inOut", pos: [x + 0.03, 1.37, UZ + 9.66], look: [x - 0.05, 0.68, UZ + 4.7], roll: -0.005 }], 0.0016); }
+    // 5 over the cubicle walls: a worker walks the aisle as the screens behind him turn to sepia 1900
+    track(5, [-2.4, 1.6, -3.6], [0.4, 1.1, 1.0], 52, 0.02, [-2.2, 1.6, -3.4], [0.3, 1.1, 1.0]);
+    // 6 dusk, from the street: a couple walks home (screen-right) under the power lines; the lamps flicker
+    track(6, [1.5, 1.4, -6.5], [-0.6, 2.2, 2.0], 52, -0.02, [1.3, 1.4, -6.1], [-0.6, 2.2, 2.0]);
+    // 7 profile: retired programmers walk (screen-right) to the glass office ahead of them
+    track(7, [-5.0, 1.4, -1.6], [0.5, 1.9, -0.6], 50, 0.02, [-4.8, 1.4, -1.0], [0.5, 2.0, -0.4]);
+    // 8 the car park: the family pushes its trolley toward us, the supermarket behind
+    track(8, [0.8, 1.3, -5.6], [-0.2, 1.6, 6.0], 52, -0.02, [0.4, 1.25, -4.6], [-0.2, 1.5, 6.0]);
+    // 9 the apron at dusk: the official walks to the airstairs (screen-left) and climbs; the camera rises with him
+    track(9, [-2.0, 1.5, -8.0], [0.8, 2.2, 3.0], 50, 0.02, [-1.6, 2.0, -7.4], [0.8, 2.8, 3.0]);
+    // 10 Main Street at midnight: they stop in the crowd; on midnight the camera tilts up to the fireworks
+    track(10, [-0.6, 1.4, 6.0], [0.2, 2.2, -6.0], 52, -0.02, [-0.8, 1.2, 6.6], [0.4, 4.4, -6.0], 0.0008, [], after(10, N.T_MIDNIGHT - 0.2, 1.4));
+    // 11 the video store: he reaches the counter; the camera follows the receipt across the floor
+    track(11, [0.4, 1.5, -3.6], [-0.6, 1.0, 1.5], 52, 0.02, [2.2, 1.6, -3.6], [-0.1, 0.7, 0.2], 0.0008, [], after(11, N.T_RECEIPT + 0.4, 3.0));
+    // 12 from above the machines: a gambler walks the aisle; the slot machines go dark
+    track(12, [-3.4, 1.65, -0.5], [0.3, 1.15, 0.3], 52, -0.02, [-3.0, 1.6, -0.4], [0.3, 1.1, 0.3]);
+    // 13 dawn, 1 January 2000: tired programmers walk out with coffee past the glass office (screen-right)
+    track(13, [-1.5, 1.3, 5.4], [0.3, 1.7, -6.0], 50, 0.02, [-1.2, 1.3, 4.2], [0.3, 1.7, -6.0]);
+    // 14 the server aisle: the programmer walks to the wall calendar; the camera comes in close as the date is circled
+    track(14, [0.8, 1.6, -3.4], [-0.1, 1.35, 3.0], 52, -0.02, [0.5, 1.35, -0.3], [0.53, 1.3, 1.26], 0.0012, [], after(14, N.T_CIRCLE - 1.1, 1.2));
+
+    // the white flash after the hook
+    for (const fl of N.FLASHES) tl.fromTo("#world-flash", { opacity: 1 }, { opacity: 0, duration: 4 / F, ease: "power1.out", immediateRender: false }, fl / F);
+    tl.set("#world-flash", { opacity: 0 }, 0);
+    tl.set("#world-dim", { opacity: 0 }, 0);
+
+    function renderAt(t) { N.render(t, camOf); }
+    window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.world = N.init(document.getElementById("world-gl"), document.getElementById("world-over"), camOf).then(() => {
+      window.__timelines = window.__timelines || {};
+      window.__timelines["world"] = tl;
+      renderAt(0);
+    });
+  </script>
+</template>
