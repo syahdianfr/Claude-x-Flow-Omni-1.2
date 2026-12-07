@@ -486,3 +486,35 @@ Project `hyperframes-video/y2k/`, sound `shorts/y2k/audio/y2k_audio.py`, VO `sho
 - Fireworks are timed launch + bang in the sound script from the same `T_MIDNIGHT + 0.15 + k * 0.42` the picture uses.
 - Verifier round 1 -> 2: readability 7, composition 6, characters 7, world 7; the round-2 list was all
   framing (static or tiny actions, props blocking the walker) and is fixed in the shots above.
+
+## Ninth HyperFrames short ("The Telescope That Needed Glasses", 2026-12-07): Hubble, 1990 launch to the 1993 fix
+
+Project `hyperframes-video/hubble/`, sound `shorts/hubble/audio/hubble_audio.py`, VO `shorts/hubble/voice/` (F5-TTS
+clone, `assemble.py`; `DICT` gained "flaked"). 17 shots, 64.07 s. Shots are built in `buildShots()` after `N.init`
+because their keys read runtime spots (`N.SPOTS.cap`, `N.SPOTS.bay`, `N.SCOPE`).
+- `box()` leaves out the bottom face by default. Rotate a box (the COSTAR box stood on end with `rotation.z = PI/2`) and
+  the missing face turns toward the camera: the box reads as a hollow shelf. Pass `bottom = true` for any box that is
+  rotated or seen from below.
+- A python `replace` that appended `// comment` in front of the next statement on the same line commented out
+  `b2.build(table)`: the polishing mirror silently vanished. Put comments after the last statement on a line.
+- The mirror's silvered `mirrorFace` sits at -t/2: with `rotateX(-PI/2)` it ends up on the underside and the top reads as
+  a matte white cake. Use `rotateX(+PI/2)` for a face-up mirror, and give it its own texture (blue-silver plus the
+  ceiling light strips as soft bands); the generic mirror tile went black seen from above.
+- `bodyBack` is a figure seated on the floor (lap at the soles). Seated in chairs: `dy` +0.42. Standing back view:
+  `dy` +0.62, and only where the frame cannot see below the waist (the card has no legs). Poly Haven "chair" is an
+  ornate gothic chair: a press room needs plain folding chairs (`foldChair`) or the chairs swallow the frame.
+- A laser drawn straight down the metering rod reads as the rod. Offset it along `cam.right`, tilt it with `rot`, and
+  let it end on the cap. A falling paint fleck needs ~0.15 m and a slow fall (0.32 u + 0.12 u^2) to be seen.
+- A magnified hair drawn as a broad band reads as a wooden plank. Draw a thin dark wavy strand, and put the error at the
+  centre of the lens in red with a white edge and a ring. Gloves and cuffs on a hand card must match the suit.
+- Orbit shots: astronauts ~9 m away are specks. Stay within ~5 m and frame from the side without solar arrays. The Earth
+  sphere (r 3 km, 90 m down) needs its texture repeated 48 x 24 to show clouds at that scale, or it reads as a blue floor.
+- The CSS blur tween on `#world-stage` (the optician) does not show in the stills harness unless the harness wraps the
+  canvases in a `#world-stage` div (now in `scripts/stills.mjs`). `hyperframes snapshot` returned black frames while
+  a render held the CPU; use the harness instead.
+- Sound: the Quindar tones (2525 Hz opening, 2475 Hz closing each mission-control transmission) with wordless
+  band-passed babble and helmet breathing sell a spacewalk; space itself stays silent. The music is low-passed in the
+  optician's until the glasses go on (the score is as blurry as the kid's eyes).
+- Verifier round 1: readability 5.6, composition 6, characters 7, world 6, continuity 6. Fixes are in the notes above
+  (orbit framing and gold box, laser/fleck, magnifier, mirror, star tilt with a trail, bar picture redrawn as a tube
+  with an open door and one pair of wings, museum framing).

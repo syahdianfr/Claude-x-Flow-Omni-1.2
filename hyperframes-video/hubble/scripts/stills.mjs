@@ -1,5 +1,6 @@
 // exact-frame stills harness (copy of the session tool): the real composition script (compositions/world.html) + the world bundle, at 720x1280,
 // without the HyperFrames runtime. Usage: node shots.mjs <project> <outdir> t1,t2,...
+// #world-stage wraps the canvases so the composition's CSS filter tweens (the optician blur) show in stills too.
 import pw from "/opt/node-tools/node_modules/playwright/index.js"; const { chromium } = pw;
 import http from "node:http"; import fs from "node:fs"; import path from "node:path";
 const root = process.argv[2], outDir = process.argv[3], arg = process.argv[4];
@@ -9,7 +10,7 @@ const comp = fs.readFileSync(path.join(root, "compositions/world.html"), "utf8")
 const script = comp.split("<script>")[1].split("</script>")[0];
 const style = comp.split("<style>")[1].split("</style>")[0];
 const html = `<html><head><style>body{margin:0;width:720px;height:1280px;overflow:hidden;position:relative}${style}</style></head><body>
-<div id="root"><canvas id="world-gl" width="720" height="1280"></canvas><canvas id="world-over" width="720" height="1280"></canvas><div id="world-dim"></div><div id="world-flash"></div></div>
+<div id="root"><div id="world-stage" style="position:absolute;inset:0"><canvas id="world-gl" width="720" height="1280"></canvas><canvas id="world-over" width="720" height="1280"></canvas><div id="world-dim"></div><div id="world-flash"></div></div></div>
 <script src="/assets/lib/gsap.min.js"></script><script src="/assets/js/world.js"></script><script>${script}</script></body></html>`;
 fs.writeFileSync(path.join(root, "dbg_tmp.html"), html);
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200); fs.createReadStream(p).pipe(r); }).listen(8779);
