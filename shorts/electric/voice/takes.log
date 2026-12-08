@@ -1,73 +1,0 @@
-/tmp/claude-0/f5env/lib/python3.13/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
-  warnings.warn(
-Download Vocos from huggingface charactr/vocos-mel-24khz
-Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
-
-vocab :  /tmp/claude-0/f5env/lib/python3.13/site-packages/f5_tts/infer/examples/vocab.txt
-token :  custom
-model :  /tmp/claude-0/hf/hub/models--SWivid--F5-TTS/snapshots/84e5a410d9cead4de2f847e7c9369a6440bdfaca/F5TTS_v1_Base/model_1250000.safetensors 
-
-Converting audio...
-Using custom reference text...
-
-ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
-gen_text 0 Electricity is named after a lump of fossilized tree resin.
-
-
-Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [05:33<00:00, 333.09s/it]100%|██████████| 1/1 [05:33<00:00, 333.10s/it]
-0 3.36 s Electricity is named after a lump of fossilized tree resin.
-Converting audio...
-Using cached preprocessed reference audio...
-Using custom reference text...
-
-ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
-gen_text 0 Ancient Greeks rubbed amber with fur, and it pulled bits of straw right off the ground. Their word for amber was ay-lek-tron.
-
-
-Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [10:24<00:00, 624.30s/it]100%|██████████| 1/1 [10:24<00:00, 624.30s/it]
-1 7.14 s Ancient Greeks rubbed amber with fur, and it pulled bits of 
-Converting audio...
-Using cached preprocessed reference audio...
-Using custom reference text...
-
-ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
-gen_text 0 For the next two thousand years, that was pretty much it: a party trick.
-
-
-Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [08:25<00:00, 505.88s/it]100%|██████████| 1/1 [08:25<00:00, 505.88s/it]
-2 4.11 s For the next two thousand years, that was pretty much it: a 
-Converting audio...
-Using cached preprocessed reference audio...
-Using custom reference text...
-
-ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
-gen_text 0 Then, in seventeen forty-six, a French clergyman lined up a hundred and eighty royal guards in front of the king, and gave them all one shock from a jar.
-
-
-Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [11:57<00:00, 717.42s/it]100%|██████████| 1/1 [11:57<00:00, 717.42s/it]
-3 8.74 s Then, in seventeen forty-six, a French clergyman lined up a 
-Converting audio...
-Using cached preprocessed reference audio...
-Using custom reference text...
-
-ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
-gen_text 0 They all jumped at the same moment.
-
-
-Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [07:34<00:00, 454.67s/it]100%|██████████| 1/1 [07:34<00:00, 454.67s/it]
-4 1.98 s They all jumped at the same moment.
-Converting audio...
-Using cached preprocessed reference audio...
-Using custom reference text...
-
-ref_text   The country with the most Muslims on Earth was never conquered by a single Muslim army. It's the thirteen hundreds, and the Hindu and Buddhist kingdoms of these islands sell the world its spices. 
-gen_text 0 So he tried it again, on two hundred monks, holding iron wires in a circle a mile around.
-
-
-Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]
