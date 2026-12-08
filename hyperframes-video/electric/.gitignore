@@ -1,0 +1,10 @@
+# VO / mix audio stays local (public repo); regenerate from shorts/electric
+assets/audio/*.wav
+.hyperframes/artifacts/
+renders/
+node_modules/
+.hyperframes/video-state.json
+.hyperframes/render-outputs.json
+assets/polyhaven/models/
+assets/js/world.js
+dbg_*.html
