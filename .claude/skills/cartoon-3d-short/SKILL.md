@@ -575,3 +575,11 @@ garden pool, New York 1882, turbines, a turbine hall, a party). Placeholder sent
   - Walking toward the camera reads as standing in a still (the verifier counted only 58 % walking). Lateral or 3/4
     walks read as walking.
   - A dissolve between two shots of characters on a bright ground leaves a ghost figure. Hard-cut there.
+- **Black render from a CSS filter (Hubble, 2026-12-08).** A GSAP `filter: blur()` on `#world-stage` makes the stage the
+  containing block of its `position: absolute; height: 100%` canvases. The stage had no size of its own (height 0), so
+  the canvases collapsed to 0 px and all six chunks (four hours) came out black. The stills harness looked fine.
+  - Always give the stage a box: `#world-stage { position: absolute; inset: 0; }`.
+  - Run `snapshot --at <t>` through the CLI after any composition-level CSS or filter change. The stills harness does
+    not use the HyperFrames runtime.
+  - Look at chunk 0 as soon as it finishes. `render_chunks.sh` now stops when a chunk is under 2 MB (a blank 10 s 2K
+    chunk is about 300 KB).
