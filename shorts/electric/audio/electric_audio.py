@@ -786,7 +786,7 @@ def build_sfx():
     ev(T0(2), "wind", wind(L(2), r, 0.7, 0.3, 800), -21, 0)
     ev(T0(2), "cicadas", cicadas(L(2), r), -25, -0.3)
     steps3(2, "sand", -7)
-    ev(T0(2) + 0.1, "rub", rub(max(0.5, tstop(2) - T0(2) - 0.1), r), -16, 0.1)
+    ev(T0(2) + 0.1, "rub", rub(max(0.5, min(tstop(2), T_PULL - 0.7) - T0(2) - 0.1), r), -16, 0.1)   # he rubs while walking until T_PULL - 0.7
     ev(T_PULL, "straw", straw_rustle(r), -12, 0.1, 0.2)
     ev(T_PULL + 0.35, "kid whoa", G.whoa(r, base=320), -16, -0.3)
     ev(T_PULL + 0.6, "laugh", G.hurrah(r, 210, 1.1), -20, -0.4)

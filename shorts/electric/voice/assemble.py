@@ -27,7 +27,8 @@ def load(i):
     a, b = max(0, on[0] - int(0.04 * SR)), min(len(x), on[-1] + int(0.08 * SR))
     return x[a:b]
 dec = Decoder(samprate=16000, bestpath=False)
-for w, p in DICT.items(): dec.add_word(w, p, w == list(DICT)[-1])
+NEW = [w for w in DICT if dec.lookup_word(w) is None]   # add_word fails on a word the dictionary already has
+for w in NEW: dec.add_word(w, DICT[w], w == NEW[-1])
 pieces, sents, words_all, cur = [], [], [], 0.0
 for i, line in enumerate(lines):
     x = load(i); ws = words_of(line)
