@@ -90,7 +90,7 @@ export const SHOTS: ShotDef[] = PLAN.map(([s, at, light, set, extra], i) => {
   return { id: i + 1, a, b, light, set, ...(extra ?? {}) };
 });
 /** crossfades (frames) at place / time changes (hard cuts inside one place or one beat) */
-export const XFADE: Record<number, number> = { 2: 10, 3: 14, 4: 14, 6: 14, 7: 14, 8: 8, 10: 14, 11: 12, 12: 12, 13: 12, 14: 14, 15: 14, 16: 10, 17: 14 };
+export const XFADE: Record<number, number> = { 2: 10, 3: 14, 4: 14, 6: 14, 7: 14, 8: 8, 10: 14, 11: 12, 12: 12, 14: 14, 15: 14, 16: 10, 17: 14 };
 export const FLASHES: number[] = [];
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
@@ -150,13 +150,13 @@ export const WALKS: Record<number, Walk> = {
   7: { p0: rel(STORM, 1.4, 0, 7.2), yaw: 180 * D, v: 0.55, stop: stopBy(7, 0.55, T_SPARK - 0.6) }, // a man and his grown son walk out from the shed with the kite
   8: { p0: rel(STORM, 0.6, 0, 2.6), yaw: 90 * D, v: 0.4 },                                // they walk on slowly in the rain (screen-left), the kite up in the storm
   9: { p0: rel(RUSSIA, -1.3, 0, 12), yaw: 180 * D, v: 0.85 },                             // a passer-by walks down the night street toward us
-  10: { p0: rel(STUDY, -3.1, 0, 1.3), yaw: 90 * D, v: 0.8, stop: 2.4 },                     // the scholar walks to his table with the discs (screen-left)
-  11: { p0: rel(LAB, -3.5, 0, 2.15), yaw: 90 * D, v: 0.8, stop: 1.4 },                   // the experimenter walks to the coil with a magnet (screen-left)
+  10: { p0: rel(STUDY, 2.85, 0, 1.55), yaw: -90 * D, v: 0.8, stop: 2.4 },                   // the scholar walks to his table with the discs (screen-left)
+  11: { p0: rel(LAB, -3.5, 0, 2.15), yaw: 90 * D, v: 0.85, stop: 1.45 },                   // the experimenter walks to the coil with a magnet (screen-left)
   12: { p0: rel(GARDEN, 2.6, 0, 1.15), yaw: -90 * D, v: 0.55 },                           // a kid walks round the paddling pool stirring it with a stick (screen-right)
   13: { p0: rel(LAB, 0.2, 0, 2.15), yaw: 90 * D, v: 0.8, stop: 1.0 },                     // he walks to the copper disc and turns the crank (screen-left)
   14: { p0: rel(NY, -4.0, 0, 6.1), yaw: 90 * D, v: 0.85 },                                // New Yorkers walk along the sidewalk (screen-left)
   15: { p0: rel(COUNTRY, 0.5, 0, 9), yaw: 180 * D, v: 0.85 },                             // a family walks down the country road toward us
-  16: { p0: rel(HALL, 1.0, 0, -0.6), yaw: 90 * D, v: 0.85 },                              // an engineer in a hard hat walks down the hall toward us past the open generator
+  16: { p0: rel(HALL, 4.5, 0, -0.6), yaw: -90 * D, v: 0.85 },                              // an engineer in a hard hat walks down the hall toward us past the open generator
   17: { p0: rel(PARTY, -2.2, 0, 1.45), yaw: 90 * D, v: 0.8, stop: 2.0 },                 // a kid walks in rubbing a balloon on their hair (screen-left)
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };

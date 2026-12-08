@@ -92,7 +92,7 @@ export const fxKite = (p: Pen) => {
 };
 /** a kite string: a thin dark line slightly bowed, top to bottom of the card, 32 x 512 */
 /** a straight piece of line the full height of a 32 x 512 card (long lines are chains of these: see rope in cast.ts) */
-export const fxRope = (p: Pen) => { const g = p.g; g.strokeStyle = "#2a2622"; g.lineWidth = 9; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 512); g.stroke(); };
+export const fxRope = (p: Pen) => { const g = p.g; g.fillStyle = "#2a2622"; g.fillRect(0, 0, 32, 512); };   // the whole card is the line: its width is the card's width
 /** the same for a thin stick: brown with an ink edge */
 export const fxRod = (p: Pen) => { const g = p.g; g.strokeStyle = "#2a1a12"; g.lineWidth = 24; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 512); g.stroke(); g.strokeStyle = "#8a5a32"; g.lineWidth = 13; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 512); g.stroke(); };
 export const fxString = (p: Pen) => { const g = p.g; g.strokeStyle = "#2a2622"; g.lineWidth = 9; g.beginPath(); g.moveTo(16, 0); g.quadraticCurveTo(22, 256, 16, 512); g.stroke(); };
