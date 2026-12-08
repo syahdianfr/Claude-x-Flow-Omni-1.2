@@ -550,3 +550,28 @@ garden pool, New York 1882, turbines, a turbine hall, a party). Placeholder sent
   round end with the rotor inside the copper bars shows, and move railings out of the camera's line.
 - Night shots on a shared cobble material: dim it per shot in the sets' `pose()` (`cob.color.setScalar(0.42)`), or the
   street glows like daylight.
+- Verifier rounds 1-2 (Opus max) on this short, and what fixed each catch:
+  - **A long camera-facing card takes its depth from its middle.** So the scenery between the hand and that middle
+    hides the near end of a kite string. Chain 12-14 short cards (`rope()` in cast.ts), shortest at the hand.
+    `span()` must also slide both ends along their view rays to the middle's depth, or the chained cards meet off
+    each other on screen and the line reads as dashes. Draw the line over the whole card width, with a minimum width
+    of `0.0011 * distance` (~1.5 px), or a sub-pixel line breaks up.
+  - **Evenly spaced dashes on window edges, curbs and path edges.** The cause is 1-3 cm boxes whose side faces are
+    sub-pixel slivers, plus depth steps sitting right at the ink threshold (camera roll makes them flicker along the
+    edge).
+    - Draw panes and frames on walls as flat planes (`flat()` in sets.ts), 2-6 mm off the wall.
+    - Make steps either clear (a curb 7 cm) or flush (a path or painted line 4-12 mm).
+    - Ink `depthLo` 0.018 / `depthHi` 0.045.
+  - **Props in the hand:**
+    - In the side view the "point" arm is drawn behind the head, so a string tied there ends at the hair. Hold
+      a short stick in the tucked hand (`hold = true`) and tie the string at its tip, clear of the face.
+    - Front-view "point" puts the hand at about (0.42 m screen-right, 1.47 m up) for an adult.
+    - A kid's held hand is at about (0.2 forward, 0.7 up).
+  - **Someone working at a bench or table** (stacking discs, pushing a magnet into a coil) reads only in profile. Use
+    `stand(..., { mode: "stand" }, 1, { mode: "push", pose }, faceTo(cam, P, target))`. A front pose beside the prop
+    looked bored, and a table leg between the legs read as a third leg.
+  - Amber held at mouth height reads as eating. Hold it at the chest (`prop: "hands"`, about 1.0 m).
+  - A beard the same colour as the hair closes the face into a balaclava. Go clean-shaven or use a contrasting beard.
+  - Walking toward the camera reads as standing in a still (the verifier counted only 58 % walking). Lateral or 3/4
+    walks read as walking.
+  - A dissolve between two shots of characters on a bright ground leaves a ghost figure. Hard-cut there.
