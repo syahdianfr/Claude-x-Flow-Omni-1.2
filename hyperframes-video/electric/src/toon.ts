@@ -1096,7 +1096,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push"; blink?: boolean | number; stomp?: number; pose?: number; reach?: boolean;
+  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push"; blink?: boolean | number; stomp?: number; pose?: number; reach?: boolean; easy?: boolean;
   /** step length as a multiple of 0.8 m (370 units): matches 1.6 m/s at 2 steps/s; scale by the view's foreshortening */
   stride?: number; light?: number; seed?: number;
   prop?: Prop;
@@ -1144,9 +1144,11 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     if (opts.reach) lean += 7; // leaning into a push
     nearFwd = nL.x / (S / 2);
   } else if (mode === "push") {
-    hipY = ankY - 0.87 * legLen;
-    legs.push({ ank: [300 - 0.5 * legLen, ankY], pitch: rad(-8), near: false }, { ank: [300 + 0.32 * legLen, ankY], pitch: 0, near: true });
-    lean = 14 * pose;
+    // easy: someone working at a bench (a narrow stance, a slight lean), not a lunge
+    const e = opts.easy ? 0.32 : 1;
+    hipY = ankY - (opts.easy ? 0.97 : 0.87) * legLen;
+    legs.push({ ank: [300 - 0.5 * e * legLen, ankY], pitch: rad(-8 * e), near: false }, { ank: [300 + 0.32 * e * legLen, ankY], pitch: 0, near: true });
+    lean = (opts.easy ? 6 : 14) * pose;
   } else if (mode === "swing") {
     hipY = SWING_HIP;
     const a = rad(60 * pose);

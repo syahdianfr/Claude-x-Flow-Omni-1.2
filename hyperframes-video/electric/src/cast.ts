@@ -269,6 +269,12 @@ const span = (out: Stage, cam: CamInfo, key: string, cw: number, ch: number, dra
   out.fx.push({ key, cw, ch, draw, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2, w, h: Math.hypot(dr, du), rot: Math.atan2(-dr, du), ...extra });
 };
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
+/** p slid along its view ray to the camera depth of ref: same spot on screen, drawn in front of what lies between */
+const atDepth = (cam: CamInfo, p: V3, ref: V3): V3 => {
+  const c = cam.pos, R = cam.right, U = cam.up, F: V3 = [U.y * R.z - U.z * R.y, U.z * R.x - U.x * R.z, U.x * R.y - U.y * R.x];
+  const dep = (q: V3) => (q[0] - c.x) * F[0] + (q[1] - c.y) * F[1] + (q[2] - c.z) * F[2], k = dep(ref) / Math.max(0.05, dep(p));
+  return [c.x + (p[0] - c.x) * k, c.y + (p[1] - c.y) * k, c.z + (p[2] - c.z) * k];
+};
 /** a point lat metres screen-right and up metres above p, near metres toward the camera */
 const off3 = (cam: CamInfo, p: V3, lat: number, up: number, near = 0): V3 => { const [cx, cz] = toCam(cam, p); return [p[0] + cam.right.x * lat + cx * near, p[1] + up, p[2] + cam.right.z * lat + cz * near]; };
 /** sheets of rain around the camera, falling */
@@ -342,13 +348,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     out.fx.push({ key: "feath" + qu, cw: 128, ch: 512, draw: (p) => fxLeap(p, qu, "straw", 5), x: am[0], y: 1.04, z: am[2], w: 0.5, h: 0.8 });
     const KIDS: [number, number, number][] = [[-0.7, 1.7, 0.72], [0.4, 1.6, 0.72], [1.2, 1.8, 0.75]];
     KIDS.forEach(([x, z, sc], k) => backOf(out, cam, W2({ ...c17(k + 3), build: "kid", hat: "hair" }, 32 + k, "k" + k), rel(TOWN, x + 0.3, 0, z), sc));
-    stand(out, cam, W2(c17w(1), 36, "w1"), rel(TOWN, -1.5, 0, 1.9), { mode: "stand", expr: "laugh", blink: B(36), facing: 1, wave: Math.sin(t * 9) * 0.5 });
+    stand(out, cam, W2(c17w(1), 36, "w1"), rel(TOWN, -4.4, 0, 2.4),   // left of his path: he never walks across her
+      { mode: "stand", expr: "laugh", blink: B(36), facing: 1, wave: Math.sin(t * 9) * 0.5 });
     passersX(3, TZ(7.6), TZ(8.6), TOWN[0] + 9, 7, 0.8, 37, (k) => (k % 2 ? c17w(k) : c17(k + 5)));
   }
   // ---- 4: the palace gallery: the clergyman walks the line of 180 guards with his jar, toward the king ----
   // ---- 5: they all jump at the same moment ----
   if (id === 4 || id === 5) {
-    const jump = id === 5 ? hop(t, T_JUMP, 0.55) : 0, after = id === 5 && t >= T_JUMP;
+    const jump = id === 5 ? hop(t, T_JUMP - 0.06, 0.8) + hop(t, T_JUMP + 0.46, 0.22) : 0, after = id === 5 && t >= T_JUMP;
     for (let r = 0; r < 3; r++) for (let i = 0; i < GUARD_N; i++) {
       const g: V3 = [PALACE[0] + GUARD_X0 + i * GUARD_DX + (r === 1 ? GUARD_DX / 2 : 0), 0, PALACE[2] + GUARD_ROWS[r]], dd = near(g), k = r * GUARD_N + i;
       const first = id === 4 && r === 0 && i < 4 && t >= T_SHOCK + 0.06 * i;
@@ -374,7 +381,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 6) {
     const j = hop(t, T_MONKS, 0.36);
     for (let k = 0; k < RING_N; k++) { const a = -Math.PI / 2 + (k / RING_N) * Math.PI * 2, m: V3 = [RING[0] + Math.cos(a) * RING_R, j, RING[2] + Math.sin(a) * RING_R], dd = near(m);
-      stand(out, cam, W2(monk(k % 4), 500 + (k % 4), "mk" + (k % 4)), m, { mode: "stand", expr: j > 0.02 ? "shock" : t >= T_MONKS ? "dazed" : "smile_closed", blink: dd < 12 ? B(500 + k) : 0 }, 1, {}, front, dd < 60); }
+      stand(out, cam, W2(monk(k % 4), 500 + (k % 4), "mk" + (k % 4)), m, { mode: "stand", expr: j > 0.02 ? "shock" : t >= T_MONKS ? "dazed" : "smile_closed", blink: dd < 12 ? B(500 + k) : 0, prop: "hands" }, 1, {}, front, dd < 60); }
     const vw = walker(out, cam, t, W2(ABBE, 60, "abbe"), P, d, 0.85, true, { expr: t >= T_MONKS ? "grin" : "smile_closed", blink: B(60) }, 1, hh(60, 3), true);
     held(out, cam, vw, "jar" + ABBE.skin, 140, 240, (p) => fxJar(p, ABBE.skin!), P, d, 0.24, 0.41, 1.02);
   }
@@ -387,7 +394,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const vw = mv ? walker(out, cam, t, W2(ELDER, 70, "eld"), P, d, WALKS[id].v, true, { expr: "smile_closed", blink: B(70), headTilt: -0.15, ...(v0.side ? {} : { prop: "point" as const }) }, 1, hh(70, 3), v0.side)
       : (stand(out, cam, W2(ELDER, 70, "eld"), P, { mode: "stand", expr: spark ? "shock" : after ? "grin" : "smile", blink: B(70), prop: "point", facing: 1, headTilt: -0.12 }), front);
     // in profile: a short winding stick in the tucked hand, the string tied at its tip, clear of the face
-    const hand = vw.side ? off3(cam, P, 0.44 * sf, 1.24, 0.22) : off3(cam, P, 0.42, 1.47, 0.12);
+    const hand = vw.side ? off3(cam, P, 0.44 * sf, 1.24, 0.22) : off3(cam, P, 0.465, 1.27, 0.12);
     if (vw.side) span(out, cam, "rod", 32, 512, fxRod, off3(cam, P, 0.2 * sf, 0.98, 0.22), hand, 0.04);
     const K = kiteAt(t, id);
     rope(out, cam, hand, [K[0], K[1] - 0.5, K[2]], 0.022, 14);
@@ -414,7 +421,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const o = scholar(0);
     if (mv) { const vw = walker(out, cam, t, W2(o, 100, "volta"), P, d, 0.8, true, { expr: "smile_closed", blink: B(100) }, 1, hh(100, 3), true); held(out, cam, vw, "discs" + o.skin, 180, 130, (p) => fxDiscs(p, o.skin!), P, d, 0.3, 0.22, 0.95); }
     else { const pl = v3(SPOTS.pile), stack = t < T_BATT - 0.3, pose = stack ? 0.55 + 0.45 * Math.sin(t * 8) : 0.2;
-      stand(out, cam, W2(o, 100, "volta"), P, { mode: "stand" }, 1, { mode: "push", pose: Math.round(pose * 8) / 8, expr: t >= T_BATT ? "grin" : "smile", blink: B(100) }, faceTo(cam, P, pl)); }
+      stand(out, cam, W2(o, 100, "volta"), P, { mode: "stand" }, 1, { mode: "push", easy: true, pose: Math.round(pose * 8) / 8, expr: t >= T_BATT ? "grin" : "smile", blink: B(100) }, faceTo(cam, P, pl)); }
     if (t >= T_BATT && t < T_BATT + 0.5) { const pl = v3(SPOTS.pile), sp = v3(SPOTS.spark); span(out, cam, "vspark" + (Math.floor(t * 20) % 3), 96, 256, (p) => fxSpark(p, Math.floor(t * 20) % 3), sp, [pl[0], pl[1] + 0.42, pl[2]], 0.11, { soft: true, opacity: 1, glow: 2.4, nofog: true });
       out.fx.push({ key: "glint", cw: 128, ch: 128, draw: (p) => fxGlint(p, "#cfe0ff"), x: sp[0], y: sp[1], z: sp[2] - 0.05, w: 0.3, h: 0.3, soft: true, opacity: 1, glow: 2.2, nofog: true }); }
   }
@@ -424,7 +431,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (mv) { const vw = walker(out, cam, t, W2(o, 110, "far"), P, d, 0.8, true, { expr: "smile_closed", blink: B(110) }, 1, hh(110, 3), true); held(out, cam, vw, "magnet" + o.skin, 230, 90, (p) => fxMagnet(p, o.skin!), P, d, 0.3, 0.12, 0.98); }
     else {
       const k = smooth((t - T_PUSH) / 0.45), y = cl[1] + 0.24 - 0.24 * k;
-      stand(out, cam, W2(o, 110, "far"), P, { mode: "stand" }, 1, { mode: "push", pose: Math.round((0.35 + 0.4 * k) * 8) / 8, expr: t >= T_NEEDLE + 0.1 ? "shock" : "smile", blink: B(110) }, faceTo(cam, P, cl));
+      stand(out, cam, W2(o, 110, "far"), P, { mode: "stand" }, 1, { mode: "push", easy: true, pose: Math.round((0.35 + 0.4 * k) * 8) / 8, expr: t >= T_NEEDLE + 0.1 ? "shock" : "smile", blink: B(110) }, faceTo(cam, P, cl));
       out.fx.push({ key: "magnetV" + o.skin, cw: 230, ch: 90, draw: (p) => fxMagnet(p, o.skin!), x: cl[0], y, z: cl[2] - 0.2, w: 0.42, h: 0.164, rot: Math.PI / 2 });
     }
   }
@@ -432,10 +439,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 12) {
     const kid = kidT(0), sf = screenFwd(cam, d);
     walker(out, cam, t, W2(kid, 120, "kid"), P, d, 0.55, true, { expr: "grin", blink: B(120) }, 0.72, hh(120, 3), true);
-    const hand = off3(cam, P, 0.2 * sf, 0.7, 0.2), pc = v3(SPOTS.pool); let tx = P[0] + d[0] * 0.6 - pc[0], tz = P[2] + 0.75 - pc[2]; const tl = Math.hypot(tx, tz), lim = Math.min(1, 0.8 / Math.max(1e-6, tl)); tx *= lim; tz *= lim;
-    const tip: V3 = [pc[0] + tx, 0.12, pc[2] + tz];
-    { const rr = (q: V3) => Math.hypot(q[0] - pc[0], q[2] - pc[2]), r0 = rr(hand), r1 = rr(tip), u = Math.max(0.05, Math.min(0.95, (r0 - 1.7) / Math.max(0.01, r0 - r1))), mid: V3 = [hand[0] + (tip[0] - hand[0]) * u, hand[1] + (tip[1] - hand[1]) * u, hand[2] + (tip[2] - hand[2]) * u];
-      span(out, cam, "rod", 32, 512, fxRod, hand, mid, 0.05); span(out, cam, "rod", 32, 512, fxRod, mid, tip, 0.05); }
+    // the stick goes from the tucked hand over the rim (top 0.70) to the middle of the water (0.44): its tip sits on the surface and the
+    // whole stick is drawn at the hand's depth, so the rim in front of the water cannot cut it to a stub; the drawn tucked hand is at the waist
+    const hand = off3(cam, P, 0.2 * sf, 0.5, 0.2), pc = v3(SPOTS.pool); let tx = P[0] + d[0] * 1.3 - pc[0], tz = P[2] + d[1] * 1.3 - pc[2]; const tl = Math.max(1e-6, Math.hypot(tx, tz)); tx *= 0.6 / tl; tz *= 0.6 / tl;   // ahead along the walk, so it leans forward on screen
+    // close to the rim the pool is straight behind the kid and the stick stood upright: swing the tip 40 deg round
+    // the pool toward the walk, so it still leans forward into the water
+    const ox = P[0] - pc[0], oz = P[2] - pc[2], ol = Math.max(1e-6, Math.hypot(ox, oz)), ux = ox / ol, uz = oz / ol, du = d[0] * ux + d[1] * uz;
+    let qx = d[0] - du * ux, qz = d[1] - du * uz; const ql = Math.max(1e-6, Math.hypot(qx, qz)); qx /= ql; qz /= ql;
+    const wB = clamp01((2.6 - ol) / 0.6), bx = (ux * 0.766 + qx * 0.643) * 1.0, bz = (uz * 0.766 + qz * 0.643) * 1.0;
+    const tip: V3 = [pc[0] + tx + (bx - tx) * wB, 0.47, pc[2] + tz + (bz - tz) * wB];
+    span(out, cam, "rod", 32, 512, fxRod, hand, atDepth(cam, tip, hand), 0.05);
     stand(out, cam, W2(today(1), 121, "par"), rel(GARDEN, -3.4, 0, 4.4), { mode: "stand", expr: "smile", blink: B(121), facing: 1 });
     stand(out, cam, W2({ ...kidT(3), build: "kid" }, 122, "k2"), rel(GARDEN, 1.2, 0, 5.2), { mode: "stand", expr: "laugh", blink: B(122), facing: -1, wave: Math.sin(t * 7) * 0.6 }, 0.72);
   }
@@ -451,7 +464,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     walker(out, cam, t, W2(ny82(0), 140, "ny0"), P, d, 0.85, true, { expr: lit ? "grin" : "smile_closed", blink: B(140), ...(lit ? { headTilt: -0.15 } : {}) }, 1, hh(140, 3));
     walker(out, cam, t, W2(ny82(1), 141, "ny1"), follow(P, d, 0.2, 0.75), d, 0.85, true, { expr: lit ? "laugh" : "smile", blink: B(141) }, 1, hh(141, 3));
     walker(out, cam, t, W2({ ...ny82(2), build: "kid", hat: "newsboy", cap: "#4a4a50" }, 142, "nyk"), follow(P, d, -0.9, 0.3), d, 0.85, true, { expr: "grin", blink: B(142), ...(lit ? { prop: "point" as const } : {}) }, 0.72, hh(142, 3));
-    passersX(4, NY[2] + 6.9, NY[2] + 6.4, NY[0] + 10, 6, 0.8, 143, (k) => ny82(k + 3));
+    passersX(4, NY[2] + 6.9, NY[2] + 6.4, NY[0] + 5, -3, 0.8, 143, (k) => ny82(k + 3));   // never cross the family on screen
     for (let k = 0; k < 8; k++) { const a = (t - T0) * 0.8 + k * 0.42, sp = v3(SPOTS.stack);
       out.fx.push({ key: "smoke" + (k % 6), cw: 256, ch: 256, draw: (p) => fxSmoke(p, k % 6, "#e8dccc", "#a89c90"), x: sp[0] - 2 - (a % 3.4) * 4, y: sp[1] + 2 + (a % 3.4) * 4, z: sp[2], w: 5 + (a % 3.4) * 3, h: 5 + (a % 3.4) * 3, soft: true, opacity: Math.max(0.2, 0.85 - (a % 3.4) * 0.2), glow: 1.0 }); }
   }
@@ -478,11 +491,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       stand(out, cam, W2(kid, 170, "kid"), Pk, { mode: "stand", expr: id === 18 && t >= T_LIKE + 0.2 ? "laugh" : "grin", blink: B(170), prop: "point", facing: -1 }, 0.72);
       const cf = v3(SPOTS.confetti), bt: V3 = [cf[0], cf[1] + 0.4, cf[2] - 0.1];
       carry(out, cam, "balloon", 160, 240, (p) => fxBalloon(p, "#e8483a"), bt, 0.06, 0.3, 0.45, 0);
-      rope(out, cam, off3(cam, Pk, -0.21, 0.36, 0.12), [bt[0], bt[1] + 0.06 - 0.2, bt[2]], 0.008, 5);
+      rope(out, cam, off3(cam, Pk, -0.13, 0.3, 0.12), [bt[0], bt[1] + 0.06 - 0.2, bt[2]], 0.008, 5);
       if (id === 18) { const u = clamp01((t - T_LIKE) / 0.8), qu = Math.round(u * 24) / 24; out.fx.push({ key: "conf" + qu, cw: 128, ch: 512, draw: (p) => fxLeap(p, qu, "confetti", 7), x: bt[0], y: cf[1] + 0.2, z: bt[2] - 0.02, w: 0.26, h: 0.42 }); }
     }
     stand(out, cam, W2({ ...kidT(2), party: "#3a8ad8" }, 171, "k2"), rel(PARTY, 2.4, 0, 3.0), { mode: "stand", expr: id === 18 && t >= T_LIKE ? "shock" : "laugh", blink: B(171), facing: -1 }, 0.72);
-    stand(out, cam, W2({ ...kidT(4), party: "#f2c43a" }, 172, "k3"), rel(PARTY, -0.6, 0, 3.4), { mode: "stand", expr: "smile", blink: B(172), facing: 1 }, 0.72);
+    stand(out, cam, W2({ ...kidT(4), party: "#f2c43a" }, 172, "k3"), id === 17 ? rel(PARTY, 1.5, 0, 3.6) : rel(PARTY, -0.6, 0, 3.4), { mode: "stand", expr: "smile", blink: B(172), facing: id === 17 ? -1 : 1 }, 0.72);
     stand(out, cam, W2(today(3), 173, "mom"), rel(PARTY, 3.4, 0, 2.2), { mode: "stand", expr: "laugh", blink: B(173), facing: -1 });
   }
   void lopeAt; void THREE; void smooth; void LAB; void STUDY; void MEADOW; void T_BOLT; void SKB;

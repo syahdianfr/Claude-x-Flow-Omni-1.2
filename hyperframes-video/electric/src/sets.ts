@@ -147,7 +147,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
       bi.add(box(x + 2, 4.0, Z + 6.9, 0.7, 7.6, 0.2), marble); bi.add(box(x + 2, 7.95, Z + 6.85, 0.9, 0.3, 0.3), gilt); }    // marble pilasters, gilt capitals
     for (let k = 0; k < 11; k++) { const x = X - 20 + k * 4; bi.add(box(x, 3.6, Z - 6.95, 2.4, 5.4, 0.06), unlit("#d8e8f6", 1.15)); bi.add(box(x, 3.6, Z - 6.9, 0.06, 5.4, 0.04), gilt); } // the windows opposite
     bi.add(box(X, 8.9, Z + 6.8, 46, 0.5, 0.4), gilt); bi.add(box(X, 8.9, Z - 6.8, 46, 0.5, 0.4), gilt);
-    bi.add(box(X - 1, 0.012, Z - 0.5, 40, 0.02, 2.0), col("#9a2a2e")); bi.add(box(X - 1, 0.013, Z - 0.5, 40, 0.02, 1.7), col("#b0343a")); // the carpet
+    bi.add(new THREE.PlaneGeometry(40, 2.0).rotateX(-Math.PI / 2).translate(X - 1, 0.005, Z - 0.5), col("#9a2a2e")); bi.add(new THREE.PlaneGeometry(40, 1.7).rotateX(-Math.PI / 2).translate(X - 1, 0.009, Z - 0.5), col("#b0343a")); // the carpet: flat (a 2 cm box edge inked as a dashed line)
     for (let k = 0; k < 7; k++) chandelier(bi, X - 18 + k * 6, 9.4, Z + 0.4, 1.1);
     throne(bi, T(KING[0], 0, KING[2], -Math.PI / 2));
     bi.add(box(KING[0] - 0.6, 2.8, KING[2], 0.1, 4.6, 2.6), col("#8a2a32")); bi.add(box(KING[0] - 0.55, 5.2, KING[2], 0.3, 0.3, 2.8), gilt); // a canopy back cloth
@@ -188,7 +188,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     for (let k = 0; k < 6; k++) bi.add(box(X - 4.8 + k * 1.92, 0.42, Z + 2.55, 0.08, 0.84, 0.08), wood);
     const top = 0.9;
     coil(bi, T(X - 1.6, top, Z + 2.9)); SPOTS.coil = V(X - 1.6, top + 0.3, Z + 2.9);
-    const piv = galvanometer(bi, T(X - 1.12, top, Z + 3.0)); needleA.position.copy(piv);
+    const piv = galvanometer(bi, T(X - 1.0, top, Z + 3.0).multiply(new THREE.Matrix4().makeScale(1.5, 1.5, 1.5))); needleA.position.copy(piv); needleA.scale.setScalar(1.5);
     const cu = col("#c8763a"); bi.add(strut(V(X - 1.5, top + 0.02, Z + 2.95), V(X - 1.27, top + 0.05, Z + 3.0), 0.005, 4), cu); bi.add(strut(V(X - 1.55, top + 0.02, Z + 2.85), V(X - 1.24, top + 0.05, Z + 3.06), 0.005, 4), cu);
     const dc = discRig(bi, T(X + 2.2, top, Z + 3.0)); discG.position.copy(dc); SPOTS.disc = dc.clone();
     const piv2 = galvanometer(bi, T(X + 2.95, top, Z + 3.05)); needleB.position.copy(piv2);
@@ -247,8 +247,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0; k < 90; k++) bm.add(new THREE.SphereGeometry(0.06, 5, 4).toNonIndexed().translate(MX - 50 + hash(k, 14) * 100, 0.1, MZ + 0.8 + hash(k, 15) * 1.8), unlit(["#f4efe2", "#f2c43a", "#e86a9a"][k % 3], 0.95)); // wildflowers by the path
   bm.build(meadow);
   const wireG = new THREE.Group(); { const b = new Batch(), m = col("#3a3a40");
-    for (let k = 0; k < RING_N; k++) { const a0 = -Math.PI / 2 + (k / RING_N) * Math.PI * 2, a1 = -Math.PI / 2 + ((k + 1) / RING_N) * Math.PI * 2;
-      b.add(strut(V(RING[0] + Math.cos(a0) * RING_R, 0.8, RING[2] + Math.sin(a0) * RING_R), V(RING[0] + Math.cos(a1) * RING_R, 0.8, RING[2] + Math.sin(a1) * RING_R), 0.016, 4), m); }
+    const wp = (k: number, u: number) => { const a = -Math.PI / 2 + ((k + u) / RING_N) * Math.PI * 2; return V(RING[0] + Math.cos(a) * RING_R, 1.0 - 0.16 * 4 * u * (1 - u), RING[2] + Math.sin(a) * RING_R); };
+    for (let k = 0; k < RING_N; k++) for (let s = 0; s < 4; s++) b.add(strut(wp(k, s / 4), wp(k, (s + 1) / 4), 0.016, 4), m);   // held at the hands (1.0 m), sagging between monks
     b.build(wireG); meadow.add(wireG); }
 
   // ======== THE STORM: A FIELD OUTSIDE A COLONIAL TOWN, 1752 ========
@@ -326,7 +326,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     // the study: the pile of discs grows as he stacks them, finished just before "battery"
     { const t0 = walkKeys(10)[1] + 0.2, u = Math.max(0, Math.min(1, (t - t0) / Math.max(0.5, T_BATT - 0.4 - t0))); const n = id === 10 ? 3 + Math.round(33 * u) : 36; pileDiscs.forEach((m, k) => (m.visible = k < n)); }
     // the needle: jumps on "jumped" and swings back; held over while the disc spins
-    { const u = t - T_NEEDLE; needleA.rotation.z = id === 11 && u > 0 ? -0.8 * Math.exp(-u * 1.1) * Math.cos(u * 6) : 0; }
+    { const u = t - T_NEEDLE; needleA.rotation.z = id === 11 && u > 0 ? -1.05 * (1 - Math.exp(-u * 14)) - 0.2 * Math.sin(u * 15) * Math.exp(-u * 4) : 0; }   // kicks over ~60 deg and stays while the magnet is in
     discG.rotation.z = id === 13 ? -t * 5.0 : 0; needleB.rotation.z = id === 13 ? -0.62 - 0.05 * Math.sin(t * 9) : 0;
     rotorG.rotation.x = t * 3.2;
     // the turbines turn; the paddling pool swirls; the toy boat circles
