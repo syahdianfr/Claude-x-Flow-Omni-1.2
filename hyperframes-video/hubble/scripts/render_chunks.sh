@@ -16,6 +16,8 @@ for ((i=${1:-0}; i<END; i++)); do
   echo "chunk $i: ${EDGES[$i]} - ${EDGES[$i+1]}  $(date +%T)"
   $HF render --quality delivery --crf 16 --workers 2 --start ${EDGES[$i]} --end ${EDGES[$i+1]} -o "$f.tmp.mp4" \
     --player-ready-timeout 300000 --protocol-timeout 600000 > "$OUT/c$i.log" 2>&1 && mv "$f.tmp.mp4" "$f" || { echo "chunk $i FAILED"; tail -5 "$OUT/c$i.log"; exit 1; }
+  # a blank render (world never drawn) encodes to ~300 KB per chunk; a real 2K chunk is many MB: stop early
+  [ $(stat -c %s "$f") -gt 2000000 ] || { echo "chunk $i is suspiciously small (blank frames?)"; mv "$f" "$f.blank"; exit 1; }
   grep -E "rendered in" "$OUT/c$i.log"
 done
 for ((i=0; i<LAST; i++)); do [ -s "$OUT/c$(printf %02d $i).mp4" ] || { echo "chunks missing: not muxing yet"; exit 0; }; done

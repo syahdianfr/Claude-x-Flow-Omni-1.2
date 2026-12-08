@@ -8,3 +8,5 @@ node_modules/
 assets/polyhaven/models/
 assets/js/world.js
 dbg_*.html
+.hyperframes/cache/
+.hyperframes/preview/
