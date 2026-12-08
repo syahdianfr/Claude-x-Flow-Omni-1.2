@@ -46,9 +46,9 @@ const lattice = (b: Batch, M: THREE.Matrix4, w: number, h: number, dy = 6, t = 0
 export const boxAt = (id: number, t: number): THREE.Vector3 => {
   const bay = SPOTS.bay, foot = SPOTS.foot;
   if (id === 13) { const [fa, fb] = shotSpan(13), u = Math.max(0, Math.min(1, ((t - fa / FPS) / ((fb - fa) / FPS) - 0.15) / 0.8)), k = u * u * (3 - 2 * u);
-    return V(foot.x + 0.4 + (bay.x - foot.x - 0.4) * k, foot.y + 0.9 + (bay.y - foot.y - 0.9) * k, foot.z - 0.6 + (bay.z + 0.15 - foot.z + 0.6) * k); }
+    return V(foot.x + 0.4 + (bay.x - foot.x - 0.4) * k, foot.y + 0.9 + (bay.y - foot.y - 0.9) * k, foot.z - 0.6 + (bay.z + 0.28 - foot.z + 0.6) * k); }
   const u = Math.max(0, Math.min(1, (t - T_OFF) / 1.6)), k = u * u * (3 - 2 * u);
-  return V(bay.x, bay.y, bay.z + 0.15 - 2.4 * k);
+  return V(bay.x, bay.y, bay.z + 0.28 - 2.6 * k);
 };
 export const buildSets = (root: THREE.Object3D): Sets => {
   const mk = () => { const g = new THREE.Group(); root.add(g); return g; };

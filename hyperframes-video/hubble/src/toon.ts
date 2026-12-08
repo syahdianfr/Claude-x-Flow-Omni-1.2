@@ -698,7 +698,7 @@ const tieFront = (p: Pen, o: Outfit, x: number, chin: number, Ta: number, HH: nu
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | "mic" | "binoculars" | "bomb" | ["shirt", string] | "point" | "crossed"
+export type Prop = null | "grab" | "icecream" | "shako" | ["hammer", number] | "mic" | "binoculars" | "bomb" | ["shirt", string] | "point" | "crossed"
   | "sack" | "heart" | "palm" | "puppet" | "bowl" | "hug" | "play" | ["play", number] | "hands" | "hold" | "tray" | "shake" | "kretek" | "rake" | "pot" | "torch" | "coin" | "bags" | "tuck" | "phone";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
@@ -811,6 +811,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (prop === "puppet") {
     arms.push({ pts: [sh(-1), [tcx - 1.2 * T.a - 12 * u, sh(-1)[1] + 0.12 * HH], [tcx - 1.25 * T.a - 30 * u, chin - 0.02 * HH]], front: true });
     arms.push({ pts: [sh(1), [tcx + 1.2 * T.a + 12 * u, sh(1)[1] + 0.12 * HH], [tcx + 1.25 * T.a + 30 * u, chin - 0.02 * HH]], front: true });
+  } else if (prop === "grab") { // both hands reach out to one side at chest height, gripping something big (the box in orbit)
+    arms.push({ pts: [sh(-1), [tcx - 0.1 * T.a, sh(-1)[1] + 0.34 * HH], [tcx + 1.3 * T.a + 40 * u, chin + 0.44 * HH]], front: true });
+    arms.push({ pts: [sh(1), [tcx + 1.2 * T.a + 16 * u, sh(1)[1] + 0.12 * HH], [tcx + 1.4 * T.a + 46 * u, chin + 0.3 * HH]], front: false });
   } else if (prop === "bomb" || Array.isArray(prop) && prop[0] === "shirt" || prop === "crossed") {
     const hy = prop === "crossed" ? chin + 0.42 * HH : Array.isArray(prop) ? chin + 0.2 * HH : chin + 0.62 * HH;
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.32 * HH], [tcx - side * (prop === "crossed" ? 0.5 : -0.55) * T.a, hy]], front: true });

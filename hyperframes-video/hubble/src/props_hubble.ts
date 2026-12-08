@@ -241,6 +241,7 @@ export const telescope = (b: Batch, foil: THREE.Material, solar: THREE.Material,
   door.translate(0, -2.2, 0).rotateZ(open ? -1.85 : 0).translate(6.7, 2.2, 0); b.add(door, foil);
   // the instrument bay door (aft shroud, facing -z), open on its hinge
   b.add(box(-5.4, 0, -2.27, 1.9, 1.9, 0.04), dk);
+  for (const s of [-1, 1]) { b.add(box(-5.4 + s * 0.99, 0, -2.3, 0.08, 2.06, 0.18), sv); b.add(box(-5.4, s * 0.99, -2.3, 1.9, 0.08, 0.18), sv); }   // the opening's frame lip (depth cue)
   b.add(box(-5.4, 0, -2.27, 1.8, 1.8, 0.06).translate(5.4, 0, 2.27).rotateY(-1.6).translate(-5.4 - 0.95, 0, -2.27 - 0.95 + 0.95), sv);
   // solar wings: masts along ±z from the forward end of the aft shroud, two blankets each side
   for (const s of [-1, 1]) {
