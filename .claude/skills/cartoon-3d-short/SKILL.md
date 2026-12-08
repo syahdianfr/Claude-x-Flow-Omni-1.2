@@ -518,3 +518,35 @@ because their keys read runtime spots (`N.SPOTS.cap`, `N.SPOTS.bay`, `N.SCOPE`).
 - Verifier round 1: readability 5.6, composition 6, characters 7, world 6, continuity 6. Fixes are in the notes above
   (orbit framing and gold box, laser/fleck, magnifier, mirror, star tilt with a trail, bar picture redrawn as a tube
   with an open door and one pair of wings, museum framing).
+- Sun direction is camera-relative: `sunAz` is measured from the shot's mean view direction, so the same light preset
+  rakes differently in shots that look different ways. Set `sunAz` per shot, not per set.
+- Render stalls: the HyperFrames CLI aborts a chunk when one frame takes over 60 s (slow when the CPU is shared with
+  TTS or stills). `scripts/render_chunks.sh` now exports `HF_DE_STALL_MS=900000` (15 min budget) before rendering.
+  With TTS + a render + stills on 4 cores, 2K frames took ~9.5 s each; do not run stills batches while a render is
+  the priority.
+
+## Tenth HyperFrames short ("Like Amber", 2026-12-08): the history of electricity, amber to power stations
+
+Project `hyperframes-video/electric/`, sound `shorts/electric/audio/electric_audio.py`, VO `shorts/electric/voice/`
+(`assemble.py` SPELL spells "elektron" as ay-lek-tron). 18 shots over 13 places (Greece, a market square, a palace
+gallery with 180 guards, a ring of 200 monks, Franklin's storm, St Petersburg at night, Volta's study, Faraday's lab, a
+garden pool, New York 1882, turbines, a turbine hall, a party). Placeholder sentence timings
+(`0.07 + 0.038 * letters` per word, 0.1 s per comma) let the picture be built while the TTS runs; re-run
+`export_timeline.sh` and the stills once the real `sentences.json` lands.
+- `after(id, 1e9)` as a "linear ease" is wrong: `after()` holds 0 until its start time, so the camera never moved and
+  the end framing never came. Pass no ease for linear, or `after(id, N.walkKeys(id)[1] - 0.8, 1.4)` to glide as the
+  walker stops.
+- Close tracking full shots: at fov 50 the vertical frame is only `0.26 * d` wide each side of centre. When the camera
+  glides from the walker to a prop (pile, coil, disc, confetti), place the walker ~7-9 degrees one side and the prop
+  ~5 degrees the other side, which needs ~2.8-2.9 m of distance; at 2.0-2.2 m the walker ended half out of frame.
+- Aim a shot between two world points (walker and a window that flashes) with `a = (atan2(walker) + atan2(window)) / 2`
+  from the camera position; offsets copied from another shot left the walker out of frame.
+- A headland drawn as a box reads as a wall on the horizon; use a scaled hemisphere. A low camera on a cliff top sees
+  the sea only as a strip `atan(camera height / distance to the edge)` tall: raise the camera to ~1.7 m.
+- Flat white paving slabs with ink outlines read as sheets of paper; leave them out.
+- Kite string cards: a 2.6 px line in a 32 px card 0.05 m wide is invisible at 10 m. Use a 9 px line and a 0.09 m card.
+  A kite at 46 m is a speck; ~20 m away and 13 m up, 1.3 x 1.95 m, reads.
+- A 12 m generator seen side-on from 9 m fills the frame as coloured stripes. Look down the hall along its axis so the
+  round end with the rotor inside the copper bars shows, and move railings out of the camera's line.
+- Night shots on a shared cobble material: dim it per shot in the sets' `pose()` (`cob.color.setScalar(0.42)`), or the
+  street glows like daylight.
