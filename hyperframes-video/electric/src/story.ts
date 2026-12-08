@@ -150,7 +150,7 @@ export const WALKS: Record<number, Walk> = {
   7: { p0: rel(STORM, 1.4, 0, 7.2), yaw: 180 * D, v: 0.55, stop: stopBy(7, 0.55, T_SPARK - 0.6) }, // a man and his grown son walk out from the shed with the kite
   8: { p0: rel(STORM, 0.6, 0, 2.6), yaw: 90 * D, v: 0.4 },                                // they walk on slowly in the rain (screen-left), the kite up in the storm
   9: { p0: rel(RUSSIA, -1.3, 0, 12), yaw: 180 * D, v: 0.85 },                             // a passer-by walks down the night street toward us
-  10: { p0: rel(STUDY, -4.6, 0, 1.3), yaw: 90 * D, v: 0.62, stop: 3.9 },                   // the scholar walks to his table with the discs (screen-left)
+  10: { p0: rel(STUDY, -3.1, 0, 1.3), yaw: 90 * D, v: 0.8, stop: 2.4 },                     // the scholar walks to his table with the discs (screen-left)
   11: { p0: rel(LAB, -3.5, 0, 2.15), yaw: 90 * D, v: 0.8, stop: 1.4 },                   // the experimenter walks to the coil with a magnet (screen-left)
   12: { p0: rel(GARDEN, 2.6, 0, 1.15), yaw: -90 * D, v: 0.55 },                           // a kid walks round the paddling pool stirring it with a stick (screen-right)
   13: { p0: rel(LAB, 0.2, 0, 2.15), yaw: 90 * D, v: 0.8, stop: 1.0 },                     // he walks to the copper disc and turns the crank (screen-left)

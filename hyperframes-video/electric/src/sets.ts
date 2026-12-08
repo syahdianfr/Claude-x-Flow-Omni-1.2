@@ -16,7 +16,7 @@ import { T, at, strut, temple, greekHouse, olive, cypress, stoneWall, townHouse,
   coil, galvanometer, discRig, generator, rotor, turbineTower, blades, coolingTower, pylon, sag, brickRow, balloon, bunting } from "./props_electric";
 import { place, phMat } from "./assets";
 import { GREECE, FLOOR, TOWN, RUSSIA, PALACE, STUDY, LAB, HALL, PARTY, MEADOW, STORM, GARDEN, COUNTRY, NY, RING, RING_N, RING_R, KING, shotSpan, FPS,
-  T_BATT, T_NEEDLE, T_LAMPS, T_WAS, T_MONKS, hop } from "./story";
+  T_BATT, T_NEEDLE, T_LAMPS, T_WAS, T_MONKS, hop, walkKeys } from "./story";
 
 export type Sets = Record<string, THREE.Group>;
 /** world points the cast and camera read (the amber's straw, the pile, the coil, the window that flashes, ...) */
@@ -79,7 +79,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0; k < 44; k++) { const a = (k / 44) * Math.PI * 2; bg.add(box(0, 0.22, 0, 0.5, 0.44, 0.24), col(["#b8ab92", "#a89c84", "#c4b89e"][k % 3]), T(FLOOR[0] + Math.cos(a) * 5.35, 0, FLOOR[2] + Math.sin(a) * 5.35, -a)); }
   const straw = col("#e8c860"), straw2 = col("#d4a840");
   void straw2; { const s = decal("strawDecal", 1024, 1024, strawDraw, 9.4, 9.4, true); s.position.set(FLOOR[0], 0.112, FLOOR[2]); greece.add(s); }
-  bg.add(new THREE.SphereGeometry(1.0, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().scale(1.4, 0.9, 1.1).translate(FLOOR[0] - 1.8, 0.1, FLOOR[2] + 1.6), straw);
+  bg.add(new THREE.SphereGeometry(1.0, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().scale(1.4, 0.9, 1.1).translate(FLOOR[0] - 6.5, 0.1, FLOOR[2] + 4.5), straw);
   SPOTS.straw = V(FLOOR[0] + 0.2, 0.12, FLOOR[2] - 0.9);
   // trees: olives off the path, cypresses by the houses (clear of both camera corridors)
   for (let k = 0; k < 70; k++) { const x = GX + (hash(k, 6) - 0.5) * 90, z = GZ - 50 + hash(k, 7) * 86;
@@ -196,7 +196,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   }
   const nm = col("#c8352c"); for (const g of [needleA, needleB]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.13, 0.006).translate(0, 0.06, 0), nm); g.add(m); inside.add(g); }
   { const b = new Batch(), cu = col("#d8843e"), red = col("#c8352c"); b.add(cyl(0.28, 0.28, 0.01, 32).rotateX(Math.PI / 2), cu); b.add(cyl(0.03, 0.03, 0.03, 10).rotateX(Math.PI / 2), col("#9aa0a8"));
-    b.add(box(0.06, 0, -0.05, 0.12, 0.02, 0.02), col("#6a4a32")); b.add(cyl(0.015, 0.015, 0.08, 6).rotateX(Math.PI / 2).translate(0.12, 0, -0.09), red); b.build(discG); inside.add(discG); }
+    void red; b.add(new THREE.TorusGeometry(0.2, 0.007, 4, 40).toNonIndexed().translate(0, 0, -0.006), col("#a85a24")); for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; b.add(cyl(0.018, 0.018, 0.004, 8).rotateX(Math.PI / 2).translate(Math.cos(a) * 0.245, Math.sin(a) * 0.245, -0.007), col("#7a3e18")); } b.build(discG); inside.add(discG); }
   // ---- the turbine hall, today: an open generator (the magnet spinning inside its coils), others closed ----
   const rotorG = new THREE.Group();
   {
@@ -242,7 +242,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   bm.add(box(MX, 0.01, MZ - 1.6, 160, 0.03, 1.5, 6), phMat("sand", 1, 1, "#c8b088"));                                // a dirt path along the wire
   for (let k = 0; k < 26; k++) { const x = MX - 60 + k * 4.6 + hash(k, 11) * 2, z = MZ + 3.0 + hash(k, 12) * 2.5, s = 0.7 + 0.5 * hash(k, 13);
     bm.add(new THREE.SphereGeometry(1, 9, 7).toNonIndexed().scale(s * 1.4, s * 0.8, s).translate(x, s * 0.45, z), col(k % 3 ? "#4e7a36" : "#5e8a3e")); }      // hedges behind the monks
-  for (let k = 0; k < 90; k++) bm.add(new THREE.SphereGeometry(0.07, 5, 4).toNonIndexed().translate(MX - 50 + hash(k, 14) * 100, 0.12, MZ - 4.5 + hash(k, 15) * 2.0), unlit(["#f4efe2", "#f2c43a", "#e86a9a"][k % 3], 0.95)); // wildflowers by the path
+  for (let k = 0; k < 90; k++) bm.add(new THREE.SphereGeometry(0.06, 5, 4).toNonIndexed().translate(MX - 50 + hash(k, 14) * 100, 0.1, MZ + 0.8 + hash(k, 15) * 1.8), unlit(["#f4efe2", "#f2c43a", "#e86a9a"][k % 3], 0.95)); // wildflowers by the path
   bm.build(meadow);
   const wireG = new THREE.Group(); { const b = new Batch(), m = col("#3a3a40");
     for (let k = 0; k < RING_N; k++) { const a0 = -Math.PI / 2 + (k / RING_N) * Math.PI * 2, a1 = -Math.PI / 2 + ((k + 1) / RING_N) * Math.PI * 2;
@@ -322,7 +322,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     // St Petersburg: the upstairs window flashes white when the lightning hits the rod
     const fw = id === 9 ? Math.max(0, 1 - Math.abs(t - T_WAS - 0.12) / 0.3) : 0; flashM.color.setRGB(1, 0.97, 0.88).multiplyScalar(fw * 2.2);
     // the study: the pile of discs grows as he stacks them, finished just before "battery"
-    { const [fa] = shotSpan(10), t0 = fa / FPS + 3.6, u = Math.max(0, Math.min(1, (t - t0) / Math.max(0.5, T_BATT - 0.4 - t0))); const n = id === 10 ? 3 + Math.round(33 * u) : 36; pileDiscs.forEach((m, k) => (m.visible = k < n)); }
+    { const t0 = walkKeys(10)[1] + 0.2, u = Math.max(0, Math.min(1, (t - t0) / Math.max(0.5, T_BATT - 0.4 - t0))); const n = id === 10 ? 3 + Math.round(33 * u) : 36; pileDiscs.forEach((m, k) => (m.visible = k < n)); }
     // the needle: jumps on "jumped" and swings back; held over while the disc spins
     { const u = t - T_NEEDLE; needleA.rotation.z = id === 11 && u > 0 ? -0.8 * Math.exp(-u * 1.1) * Math.cos(u * 6) : 0; }
     discG.rotation.z = id === 13 ? -t * 5.0 : 0; needleB.rotation.z = id === 13 ? -0.62 - 0.05 * Math.sin(t * 9) : 0;

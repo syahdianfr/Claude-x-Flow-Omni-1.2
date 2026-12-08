@@ -91,6 +91,10 @@ export const fxKite = (p: Pen) => {
   for (let k = 1; k < 8; k += 2) { const [x, y] = tail[k]; p.poly([[x - 9, y - 5], [x, y], [x - 9, y + 5]], "#c8463a", 2.5); p.poly([[x + 9, y - 5], [x, y], [x + 9, y + 5]], "#c8463a", 2.5); }
 };
 /** a kite string: a thin dark line slightly bowed, top to bottom of the card, 32 x 512 */
+/** a straight piece of line the full height of a 32 x 512 card (long lines are chains of these: see rope in cast.ts) */
+export const fxRope = (p: Pen) => { const g = p.g; g.strokeStyle = "#2a2622"; g.lineWidth = 9; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 512); g.stroke(); };
+/** the same for a thin stick: brown with an ink edge */
+export const fxRod = (p: Pen) => { const g = p.g; g.strokeStyle = "#2a1a12"; g.lineWidth = 24; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 512); g.stroke(); g.strokeStyle = "#8a5a32"; g.lineWidth = 13; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 512); g.stroke(); };
 export const fxString = (p: Pen) => { const g = p.g; g.strokeStyle = "#2a2622"; g.lineWidth = 9; g.beginPath(); g.moveTo(16, 0); g.quadraticCurveTo(22, 256, 16, 512); g.stroke(); };
 /** a brass key hanging on the string, 64 x 110 */
 export const fxKey = (p: Pen) => {

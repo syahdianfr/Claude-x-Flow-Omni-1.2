@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, bodyBack, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow } from "./toon";
 import { fxSmoke, fxGlint, fxFlash } from "./fx_hubble";
-import { fxAmber, fxLeap, fxJar, fxSpark, fxBolt, fxKite, fxString, fxKey, fxRain, fxDiscs, fxMagnet, fxStick, fxBalloon, fxGoat } from "./fx_electric";
+import { fxRope, fxRod, fxAmber, fxLeap, fxJar, fxSpark, fxBolt, fxKite, fxString, fxKey, fxRain, fxDiscs, fxMagnet, fxStick, fxBalloon, fxGoat } from "./fx_electric";
 import { FPS, SHOTS, V3, clamp01, Light, rel, smooth, GREECE, FLOOR, TOWN, RUSSIA, PALACE, STUDY, LAB, HALL, PARTY, MEADOW, STORM, GARDEN, COUNTRY, NY,
   RING, RING_N, RING_R, GUARD_N, GUARD_DX, GUARD_X0, GUARD_ROWS, KING, hop,
   WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, T_PULL, T_SHOCK, T_JUMP, T_MONKS, T_SPARK, T_BOLT, T_WAS, T_BATT, T_PUSH, T_NEEDLE, T_LAMPS, T_LIKE } from "./story";
@@ -159,8 +159,8 @@ const skinOf = (v: number) => (v % 5 === 2 ? SKB[v % 5] : SKW[v % 5]);
 /** ancient Greece: a knee-length wool chiton, a cloak over one shoulder (scarf), sandals; beards */
 const greek = (v: number): Outfit => ({ jacket: ["#efe6d2", "#e2d4b4", "#d8c8a8", "#c8b494"][v % 4], dress: ["#efe6d2", "#e2d4b4", "#d8c8a8", "#c8b494"][v % 4], pants: SKM[v % 4], boots: "#8a6a4a",
   hat: "hair", hair: HAIR[(v + 4) % 7], skin: SKM[v % 4], ...(v % 3 !== 2 ? { beard: HAIR[(v + 4) % 7] } : {}), scarf: ["#a8442e", "#3a5a8a", "#6a7a3a"][v % 3] });
-/** the amber man: grey hair and a grey beard (a dark beard on dark hair read as a balaclava) */
-const AMBERMAN = (): Outfit => ({ ...greek(0), hair: GREY[3], beard: GREY[3] });
+/** the amber man: grey hair, clean-shaven (a beard the colour of the hair closes the face into a balaclava) */
+const AMBERMAN = (): Outfit => ({ ...greek(0), hair: GREY[3], beard: undefined });
 const greekWoman = (v: number): Outfit => ({ jacket: ["#e8d8b8", "#c8a8a0", "#a8b8c8"][v % 3], dress: ["#e8d8b8", "#c8a8a0", "#a8b8c8"][v % 3], pants: SKM[v % 4], boots: "#8a6a4a", hat: "hijab", cap: ["#f2ead8", "#d8c8a8"][v % 2], skin: SKM[(v + 1) % 4] });
 /** the 1600s: doublets, breeches, wide-brimmed felt hats; a white ruff (scarf) */
 const c17 = (v: number): Outfit => ({ jacket: ["#6a2a2a", "#2a3a5a", "#3a4a2a", "#5a4a3a"][v % 4], pants: ["#2a2a30", "#4a3a2a", "#3a3a44"][v % 3], boots: "#2a2018", hat: v % 2 ? "widebrim" : "flatcap", cap: ["#2a2a2e", "#4a3a2a", "#2a2a3a"][v % 3], band: "#c8a24a",
@@ -247,6 +247,12 @@ const held = (out: Stage, cam: CamInfo, view: { side: boolean }, key: string, cw
   if (view.side) carry(out, cam, key, cw, ch, draw, P, up, ww, h, 0.22, 0.22 * sf); else carry(out, cam, key, cw, ch, draw, P, up - 0.05, w, h, 0.24, 0);
 };
 /** a card stretched from a to b (a string, a spark, a bolt): the card's top is at b; width w */
+/** a long line (a kite string) as n short cards, shortest at a: each card takes its depth from its own middle, so a
+ *  single long card's depth (its far middle) no longer lets the scenery in between hide its near end */
+const rope = (out: Stage, cam: CamInfo, a: V3, b: V3, w: number, n = 12, key = "rope", draw: (p: Pen) => void = fxRope) => {
+  const at = (u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  for (let k = 0; k < n; k++) span(out, cam, key, 32, 512, draw, at((k / n) ** 2), at(((k + 1) / n) ** 2 + 0.004), w);
+};
 const span = (out: Stage, cam: CamInfo, key: string, cw: number, ch: number, draw: (p: Pen) => void, a: V3, b: V3, w: number, extra: Partial<FxPlace> = {}) => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], dr = d[0] * cam.right.x + d[1] * cam.right.y + d[2] * cam.right.z, du = d[0] * cam.up.x + d[1] * cam.up.y + d[2] * cam.up.z;
   out.fx.push({ key, cw, ch, draw, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2, w, h: Math.hypot(dr, du), rot: Math.atan2(-dr, du), ...extra });
@@ -263,7 +269,7 @@ const rain = (out: Stage, cam: CamInfo, t: number, n = 7) => {
     out.fx.push({ key: "rain" + ((k + 2) % 4), cw: 256, ch: 512, draw: (p) => fxRain(p, (k + 2) % 4), x: f.x + cam.right.x * fx + cx * fz, y: f.y + 3 - fall - 6, z: f.z + cam.right.z * fx + cz * fz, w: 3 + d * 0.5, h: 6 + d, soft: true, opacity: 0.3, glow: 1.05, nofog: true }); }
 };
 /** where the kite flies (storm shots) */
-const kiteAt = (t: number): V3 => rel(STORM, -4 + 1.0 * Math.sin(t * 0.7), 13 + 1.0 * Math.sin(t * 1.2), 22 + 0.8 * Math.cos(t * 0.5));
+const kiteAt = (t: number, id = 7): V3 => rel(STORM, (id === 8 ? 3 : -4) + 1.0 * Math.sin(t * 0.7), 13 + 1.0 * Math.sin(t * 1.2), 22 + 0.8 * Math.cos(t * 0.5));
 
 // ---------------- the shots ----------------
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
@@ -368,10 +374,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const vw = mv ? walker(out, cam, t, W2(ELDER, 70, "eld"), P, d, WALKS[id].v, true, { expr: "smile_closed", blink: B(70), headTilt: -0.15 }, 1, hh(70, 3), true)
       : (stand(out, cam, W2(ELDER, 70, "eld"), P, { mode: "stand", expr: spark ? "shock" : after ? "grin" : "smile", blink: B(70), prop: "point", facing: 1, headTilt: -0.12 }), front);
     void vw;
-    const hand = mv ? off3(cam, P, 0.26 * sf, 1.12, 0.3) : off3(cam, P, 0.36, 1.55, 0.2);
-    const K = kiteAt(t);
-    { const kd0 = [K[0] - hand[0], K[1] - 0.5 - hand[1], K[2] - hand[2]], L0 = Math.hypot(...kd0), mid: V3 = [hand[0] + kd0[0] / L0 * 0.9, hand[1] + kd0[1] / L0 * 0.9, hand[2] + kd0[2] / L0 * 0.9];
-      span(out, cam, "string", 32, 512, fxString, mid, [K[0], K[1] - 0.5, K[2]], 0.09); span(out, cam, "string", 32, 512, fxString, off3(cam, hand, 0, 0, 0.3), off3(cam, mid, 0, 0, 0.3), 0.06); }
+    const hand = mv ? off3(cam, P, 0.3 * sf, 1.15, 0.2) : off3(cam, P, 0.36, 1.55, 0.2);
+    const K = kiteAt(t, id);
+    rope(out, cam, hand, [K[0], K[1] - 0.5, K[2]], 0.075, 14);
     out.fx.push({ key: "kite", cw: 200, ch: 300, draw: fxKite, x: K[0], y: K[1] - 0.6, z: K[2], w: 1.3, h: 1.95, rot: 0.15 * Math.sin(t * 1.7) });
     const kd = [K[0] - hand[0], K[1] - hand[1], K[2] - hand[2]], kl = Math.hypot(...kd), key: V3 = [hand[0] + kd[0] / kl * 0.55, hand[1] + kd[1] / kl * 0.55 - 0.08, hand[2] + kd[2] / kl * 0.55];
     out.fx.push({ key: "key", cw: 64, ch: 110, draw: fxKey, x: key[0], y: key[1], z: key[2], w: 0.07, h: 0.12, rot: 0.2 * Math.sin(t * 2.3) });
@@ -387,7 +392,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const hit = t >= T_WAS;
     walker(out, cam, t, W2(c18(0), 90, "pb"), P, d, 0.85, true, { expr: hit && t < T_WAS + 1.6 ? "shock" : "smile_closed", blink: B(90) }, 1, hh(90, 3));
     walker(out, cam, t, W2(c18(2), 91, "pb2"), [RUSSIA[0] + 2.6, 0, RUSSIA[2] + 4 + 0.7 * (t - T0)], [0, 1], 0.7, true, { expr: "neutral", blink: B(91) }, 1, hh(91, 3));
-    if (t >= T_WAS && t < T_WAS + 0.28) { const r = v3(SPOTS.rod); span(out, cam, "bolt2", 128, 512, (p) => fxBolt(p, 2), r, [r[0] - 6, r[1] + 70, r[2] + 12], 9, { soft: true, opacity: 1, glow: 2.6, nofog: true });
+    if (t >= T_WAS && t < T_WAS + 0.28) { const r = v3(SPOTS.rod); span(out, cam, "bolt2", 128, 512, (p) => fxBolt(p, 2), r, [r[0] - 6, r[1] + 70, r[2] + 12], 6, { soft: true, opacity: 1, glow: 2.6, nofog: true });
       const w = v3(SPOTS.window); out.fx.push({ key: "wflash", cw: 256, ch: 256, draw: fxFlash, x: w[0] - 0.3, y: w[1], z: w[2], w: 1.7, h: 1.7, soft: true, opacity: 0.85, glow: 1.4, nofog: true }); }
   }
   // ---- 10: the study, 1800: the scholar walks to his table with discs and stacks the pile; it sparks on "battery" ----
@@ -412,9 +417,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 12) {
     const kid = kidT(0), sf = screenFwd(cam, d);
     walker(out, cam, t, W2(kid, 120, "kid"), P, d, 0.55, true, { expr: "grin", blink: B(120), prop: "point" }, 0.72, hh(120, 3));
-    const hand = off3(cam, P, -0.22 * sf, 0.92, 0.1), pc = v3(SPOTS.pool); let tx = P[0] - d[0] * 0.5 - pc[0], tz = P[2] + 0.75 - pc[2]; const tl = Math.hypot(tx, tz), lim = Math.min(1, 1.15 / Math.max(1e-6, tl)); tx *= lim; tz *= lim;
-    const tip: V3 = [pc[0] + tx, 0.44, pc[2] + tz];
-    span(out, cam, "stick" + kid.skin, 64, 512, (p) => fxStick(p, kid.skin!), tip, hand, 0.07);
+    const hand = off3(cam, P, -0.22 * sf, 0.92, 0.1), pc = v3(SPOTS.pool); let tx = P[0] - d[0] * 0.5 - pc[0], tz = P[2] + 0.75 - pc[2]; const tl = Math.hypot(tx, tz), lim = Math.min(1, 0.8 / Math.max(1e-6, tl)); tx *= lim; tz *= lim;
+    const tip: V3 = [pc[0] + tx, 0.12, pc[2] + tz];
+    rope(out, cam, [hand[0], hand[1] + 0.06, hand[2]], tip, 0.05, 6, "rod", fxRod);
     stand(out, cam, W2(today(1), 121, "par"), rel(GARDEN, -3.4, 0, 4.4), { mode: "stand", expr: "smile", blink: B(121), facing: 1 });
     stand(out, cam, W2({ ...kidT(3), build: "kid" }, 122, "k2"), rel(GARDEN, 1.2, 0, 5.2), { mode: "stand", expr: "laugh", blink: B(122), facing: -1, wave: Math.sin(t * 7) * 0.6 }, 0.72);
   }
@@ -457,7 +462,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       stand(out, cam, W2(kid, 170, "kid"), Pk, { mode: "stand", expr: id === 18 && t >= T_LIKE + 0.2 ? "laugh" : "grin", blink: B(170), prop: "point", facing: -1 }, 0.72);
       const cf = v3(SPOTS.confetti), bt: V3 = [cf[0], cf[1] + 0.4, cf[2] - 0.1];
       carry(out, cam, "balloon", 160, 240, (p) => fxBalloon(p, "#e8483a"), bt, 0.06, 0.3, 0.45, 0);
-      span(out, cam, "bstring", 32, 512, fxString, off3(cam, Pk, -0.24, 0.78, 0.12), [bt[0], bt[1] + 0.06 - 0.2, bt[2]], 0.035);
+      rope(out, cam, off3(cam, Pk, -0.2, 0.47, 0.12), [bt[0], bt[1] + 0.06 - 0.2, bt[2]], 0.022, 5);
       if (id === 18) { const u = clamp01((t - T_LIKE) / 0.8), qu = Math.round(u * 24) / 24; out.fx.push({ key: "conf" + qu, cw: 128, ch: 512, draw: (p) => fxLeap(p, qu, "confetti", 7), x: bt[0], y: cf[1] + 0.2, z: bt[2] - 0.02, w: 0.26, h: 0.42 }); }
     }
     stand(out, cam, W2({ ...kidT(2), party: "#3a8ad8" }, 171, "k2"), rel(PARTY, 2.4, 0, 3.0), { mode: "stand", expr: id === 18 && t >= T_LIKE ? "shock" : "laugh", blink: B(171), facing: -1 }, 0.72);
