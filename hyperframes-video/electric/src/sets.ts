@@ -6,7 +6,7 @@
 // pool; a country road with wind turbines, cooling towers and pylons; a New York street of 1882 at dusk. Poly Haven
 // CC0 textures and models (assets.ts), our own low-poly props (props_electric.ts and the earlier shorts' props).
 import * as THREE from "three";
-import { Batch, box, cyl, col, unlit, V } from "./geo";
+import { Batch, box, cyl, col, lam, unlit, V } from "./geo";
 import { hash } from "./props_ny";
 import { leafTree } from "./props_wtc";
 import { house90, room } from "./props_online";
@@ -34,6 +34,25 @@ const swirlTex = () => {
     g.beginPath(); g.arc(256, 256, r, a0, a0 + 1.5 + (k % 3) * 0.5); g.stroke(); g.beginPath(); g.arc(256, 256, r, a0 + Math.PI, a0 + Math.PI + 1.2); g.stroke(); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
+/** a flat decal (no ink: flat cards make no silhouettes or creases): a canvas drawn once, alpha-cut, lit two-tone */
+const decal = (key: string, cw: number, ch: number, draw: (g: CanvasRenderingContext2D) => void, w: number, h: number, circle = false) => {
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; draw(cv.getContext("2d")!);
+  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const geo = circle ? new THREE.CircleGeometry(w / 2, 48) : new THREE.PlaneGeometry(w, h); geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, lam(key, () => ({ map, alphaTest: 0.5, transparent: false }))); m.receiveShadow = true; return m;
+};
+/** loose straw on the threshing floor: thin pale stalks, slightly bent, every direction */
+const strawDraw = (g: CanvasRenderingContext2D) => {
+  g.lineCap = "round"; const C = ["#f4e4a0", "#ead27e", "#f8ecc0", "#dcc070"];
+  for (let k = 0; k < 760; k++) { const a = hash(k, 3) * Math.PI * 2, r = 500 * Math.sqrt(hash(k, 4)), x = 512 + Math.cos(a) * r, y = 512 + Math.sin(a) * r, an = hash(k, 5) * Math.PI * 2, L = 16 + 22 * hash(k, 6);
+    g.strokeStyle = C[k % 4]; g.lineWidth = 2.2 + 1.6 * hash(k, 7); g.beginPath(); g.moveTo(x - Math.cos(an) * L, y - Math.sin(an) * L);
+    g.quadraticCurveTo(x + Math.sin(an) * 3, y - Math.cos(an) * 3, x + Math.cos(an) * L, y + Math.sin(an) * L); g.stroke(); }
+};
+/** party confetti: small bright paper squares and strips */
+const confettiDraw = (g: CanvasRenderingContext2D) => {
+  const C = ["#ff4a3a", "#ffd23a", "#3a9aff", "#4ade7a", "#ff6ab0", "#ffffff"];
+  for (let k = 0; k < 150; k++) { g.save(); g.translate(14 + hash(k, 3) * 484, 14 + hash(k, 4) * 260); g.rotate(hash(k, 5) * 6.3); g.fillStyle = C[k % 6]; const s = 7 + 5 * hash(k, 6); g.fillRect(-s / 2, -s * 0.35, s, k % 3 ? s * 0.7 : s * 0.3); g.restore(); }
+};
 /** glowing window panes over a painted facade (same layout as facadeHD: floors of 2.8 m, windows 0.85 x 1.25 m every
  *  w / floor(w / 2.2), sill 0.9 m above the floor, the door bay on the ground floor skipped); M places the facade plane
  *  (local x across, y up, front toward local -z) */
@@ -59,7 +78,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   bg.add(cyl(5.2, 5.2, 0.1, 40).translate(FLOOR[0], 0.05, FLOOR[2]), phMat("granite", 1, 1, "#d6c8a8"));
   for (let k = 0; k < 44; k++) { const a = (k / 44) * Math.PI * 2; bg.add(box(0, 0.22, 0, 0.5, 0.44, 0.24), col(["#b8ab92", "#a89c84", "#c4b89e"][k % 3]), T(FLOOR[0] + Math.cos(a) * 5.35, 0, FLOOR[2] + Math.sin(a) * 5.35, -a)); }
   const straw = col("#e8c860"), straw2 = col("#d4a840");
-  for (let k = 0; k < 420; k++) { const a = hash(k, 3) * Math.PI * 2, r = 4.6 * Math.sqrt(hash(k, 4)); const g = box(0, 0, 0, 0.3, 0.012, 0.018); g.rotateY(hash(k, 5) * 6.3); g.translate(FLOOR[0] + Math.cos(a) * r, 0.11, FLOOR[2] + Math.sin(a) * r); bg.add(g, k % 2 ? straw : straw2); }
+  void straw2; { const s = decal("strawDecal", 1024, 1024, strawDraw, 9.4, 9.4, true); s.position.set(FLOOR[0], 0.112, FLOOR[2]); greece.add(s); }
   bg.add(new THREE.SphereGeometry(1.0, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().scale(1.4, 0.9, 1.1).translate(FLOOR[0] - 1.8, 0.1, FLOOR[2] + 1.6), straw);
   SPOTS.straw = V(FLOOR[0] + 0.2, 0.12, FLOOR[2] - 0.9);
   // trees: olives off the path, cypresses by the houses (clear of both camera corridors)
@@ -175,9 +194,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     for (let k = 0; k < 5; k++) bi.add(cyl(0.05, 0.05, 0.2 + 0.05 * (k % 2), 10).translate(X + 0.6 + k * 0.18, top + 0.11, Z + 3.25), unlit(["#c8dce8", "#d8e8c8", "#e8d8c8"][k % 3], 1.0)); // jars
     bi.add(box(X - 6.6, 1.8, Z + 1, 0.6, 3.6, 2.8), wood); for (let k = 0; k < 4; k++) for (let j = 0; j < 6; j++) bi.add(cyl(0.06, 0.06, 0.24, 8).translate(X - 6.5, 0.5 + k * 0.85, Z - 0.1 + j * 0.42), unlit(["#c8dce8", "#a8c8a0", "#e8c8a0"][(j + k) % 3], 0.95)); // a shelf of jars
   }
-  const nm = col("#1e1a18"); for (const g of [needleA, needleB]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.11, 0.004).translate(0, 0.05, 0), nm); g.add(m); inside.add(g); }
+  const nm = col("#c8352c"); for (const g of [needleA, needleB]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.13, 0.006).translate(0, 0.06, 0), nm); g.add(m); inside.add(g); }
   { const b = new Batch(), cu = col("#d8843e"), red = col("#c8352c"); b.add(cyl(0.28, 0.28, 0.01, 32).rotateX(Math.PI / 2), cu); b.add(cyl(0.03, 0.03, 0.03, 10).rotateX(Math.PI / 2), col("#9aa0a8"));
-    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.add(box(Math.cos(a) * 0.15, Math.sin(a) * 0.15, -0.006, 0.12, 0.006, 0.002).rotateZ(a), col("#b86a30")); }
     b.add(box(0.06, 0, -0.05, 0.12, 0.02, 0.02), col("#6a4a32")); b.add(cyl(0.015, 0.015, 0.08, 6).rotateX(Math.PI / 2).translate(0.12, 0, -0.09), red); b.build(discG); inside.add(discG); }
   // ---- the turbine hall, today: an open generator (the magnet spinning inside its coils), others closed ----
   const rotorG = new THREE.Group();
@@ -190,7 +208,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     const ax = generator(bi, T(X - 4, 0, Z + 4.5), true); rotorG.position.copy(ax); SPOTS.rotor = ax.clone();
     generator(bi, T(X + 20, 0, Z + 4.5), false); generator(bi, T(X - 28, 0, Z + 4.5), false);
     for (let k = 0; k < 16; k++) bi.add(box(X - 30 + k * 4, 0.012, Z - 2.2, 2.2, 0.02, 0.12), col("#e8c23a"));        // the yellow walkway line
-    for (let k = 0; k < 13; k++) bi.add(box(X - 30 + k * 5, 0.55, Z - 3.2, 0.06, 1.1, 0.06), col("#e8c23a")); bi.add(box(X, 1.08, Z - 3.2, 60, 0.06, 0.06), col("#e8c23a")); // a railing behind the walkway
+    for (let k = 0; k < 13; k++) bi.add(box(X - 30 + k * 5, 0.55, Z + 1.0, 0.06, 1.1, 0.06), col("#e8c23a")); bi.add(box(X, 1.08, Z + 1.0, 60, 0.06, 0.06), col("#e8c23a")); // a railing between the walkway and the generators
     bi.add(box(X + 9, 1.0, Z - 10, 4, 2.0, 1.0), col("#5a6a7a")); bi.add(box(X + 9, 1.5, Z - 10.52, 3.6, 0.8, 0.02), unlit("#3a8a6a", 1.0)); // a control desk
   }
   { const b = new Batch(); rotor(b); b.build(rotorG); inside.add(rotorG); }
@@ -203,7 +221,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bi.add(cyl(0.22, 0.22, 0.2, 20).translate(X + 1.3, 0.87, Z + 2.5), col("#f4e8d8")); bi.add(cyl(0.23, 0.23, 0.03, 20).translate(X + 1.3, 0.98, Z + 2.5), col("#e86a9a"));
     for (let k = 0; k < 5; k++) { bi.add(cyl(0.008, 0.008, 0.08, 4).translate(X + 1.22 + k * 0.04, 1.03, Z + 2.5), col(["#3a8ad8", "#f2c43a", "#e8483a"][k % 3])); bi.add(new THREE.SphereGeometry(0.012, 5, 4).toNonIndexed().translate(X + 1.22 + k * 0.04, 1.08, Z + 2.5), unlit("#ffd890", 1.8)); }
     const cs = ["#e8483a", "#f2c43a", "#3a8ad8", "#4ac87a", "#e86a9a"];
-    for (let k = 0; k < 160; k++) { const g = box(0, 0, 0, 0.02, 0.003, 0.014); g.rotateY(hash(k, 2) * 6.3); g.translate(X + 0.15 + hash(k, 3) * 0.8, 0.775, Z + 1.85 + hash(k, 4) * 0.45); bi.add(g, col(cs[k % 5])); }
+    { const c = decal("confDecal", 512, 288, confettiDraw, 0.84, 0.47); c.position.set(X + 0.56, 0.773, Z + 2.07); inside.add(c); }
     SPOTS.confetti = V(X + 0.2, 0.78, Z + 1.95);
     for (let k = 0; k < 4; k++) bi.add(cyl(0.11, 0.09, 0.02, 14).translate(X + 0.5 + k * 0.3, 0.78, Z + 2.65), col("#f4f2ee"));
     for (let k = 0; k < 3; k++) { const x = X + 3.4 + k * 0.5, s = 0.3 + 0.1 * k; bi.add(box(x, s / 2, Z + 3.8, s, s, s), col(cs[k + 1])); bi.add(box(x, s / 2, Z + 3.8, s + 0.01, s + 0.01, 0.04), col("#f4f2ee")); } // presents
@@ -221,6 +239,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0; k < 40; k++) { const x = MX - 420 + k * 22, z = MZ + RING_R * 2 + 140 + hash(k, 3) * 20; bm.add(new THREE.SphereGeometry(1, 8, 8).toNonIndexed().scale(2.2, 9, 2.2).translate(x, 9, z), col("#4a7a3a")); } // poplars
   for (let k = 0; k < 24; k++) leafTree(bm, MX - 300 + hash(k, 4) * 600, MZ - 60 - hash(k, 5) * 200, 8 + 4 * hash(k, 6), "#5a8a3e", k);
   for (let k = 0; k < 8; k++) leafTree(bm, MX + (hash(k, 7) - 0.5) * 300, MZ + 120 + hash(k, 8) * 240, 7 + 3 * hash(k, 9), "#5a8a3e", k + 30);
+  bm.add(box(MX, 0.01, MZ - 1.6, 160, 0.03, 1.5, 6), phMat("sand", 1, 1, "#c8b088"));                                // a dirt path along the wire
+  for (let k = 0; k < 26; k++) { const x = MX - 60 + k * 4.6 + hash(k, 11) * 2, z = MZ + 3.0 + hash(k, 12) * 2.5, s = 0.7 + 0.5 * hash(k, 13);
+    bm.add(new THREE.SphereGeometry(1, 9, 7).toNonIndexed().scale(s * 1.4, s * 0.8, s).translate(x, s * 0.45, z), col(k % 3 ? "#4e7a36" : "#5e8a3e")); }      // hedges behind the monks
+  for (let k = 0; k < 90; k++) bm.add(new THREE.SphereGeometry(0.07, 5, 4).toNonIndexed().translate(MX - 50 + hash(k, 14) * 100, 0.12, MZ - 4.5 + hash(k, 15) * 2.0), unlit(["#f4efe2", "#f2c43a", "#e86a9a"][k % 3], 0.95)); // wildflowers by the path
   bm.build(meadow);
   const wireG = new THREE.Group(); { const b = new Batch(), m = col("#3a3a40");
     for (let k = 0; k < RING_N; k++) { const a0 = -Math.PI / 2 + (k / RING_N) * Math.PI * 2, a1 = -Math.PI / 2 + ((k + 1) / RING_N) * Math.PI * 2;
@@ -289,9 +311,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     panes(bn, T(NX + x + w / 2, 0, NZ + 8.0), w, h, (fl, i) => lampMs[Math.floor(hash(k * 7 + fl * 3 + i, 11) * 10)]);
     x += w; }
   for (let k = 0, x = -70; x < 70; k++) { const w = 6 + 2.5 * hash(k, 5), h = 14 + 4 * hash(k, 6); brickRow(bn, T(NX + x + w / 2, 0, NZ - 8.0, Math.PI), w, h, k + 20); x += w; }
-  for (let k = 0; k < 12; k++) { const x = NX - 60 + k * 11; bn.add(cyl(0.06, 0.08, 3.4, 6).translate(x, 1.85, NZ + 5.4), col("#2a2a2e")); bn.add(box(x, 3.7, NZ + 5.4, 0.34, 0.46, 0.34), unlit("#ffd890", 1.5)); } // gas lamps
+  for (let k = 0; k < 12; k++) { const x = NX - 60 + k * 11; bn.add(cyl(0.06, 0.08, 3.4, 6).translate(x, 1.85, NZ + 7.55), col("#2a2a2e")); bn.add(box(x, 3.7, NZ + 7.55, 0.34, 0.46, 0.34), unlit("#ffd890", 1.5)); } // gas lamps along the house fronts, behind the walkers
   { const x = NX + 18, z = NZ + 14; bn.add(cyl(1.0, 1.3, 16, 12).translate(x + 3, 26, z + 2), col("#6a3a2e")); SPOTS.stack = V(x + 3, 34, z + 2); } // the station's chimney behind the row
-  for (let k = 0; k < 14; k++) { const x = NX - 60 + k * 10; for (const y of [7.6, 7.9]) bn.add(strut(V(x, y, NZ + 4.8), V(x + 10, y, NZ + 4.8), 0.01, 3), col("#2a2a2e")); bn.add(cyl(0.1, 0.12, 8.2, 6).translate(x, 4.1, NZ + 4.8), col("#4a3a2e")); } // telegraph poles and wires
+  for (let k = 0; k < 14; k++) { const x = NX - 60 + k * 10; for (const y of [7.6, 7.9]) bn.add(strut(V(x + 5, y, NZ + 7.85), V(x + 15, y, NZ + 7.85), 0.01, 3), col("#2a2a2e")); bn.add(cyl(0.1, 0.12, 8.2, 6).translate(x + 5, 4.1, NZ + 7.85), col("#4a3a2e")); } // telegraph poles and wires along the house fronts
   bn.build(ny);
 
   // ---- per-frame posing ----
@@ -300,7 +322,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     // St Petersburg: the upstairs window flashes white when the lightning hits the rod
     const fw = id === 9 ? Math.max(0, 1 - Math.abs(t - T_WAS - 0.12) / 0.3) : 0; flashM.color.setRGB(1, 0.97, 0.88).multiplyScalar(fw * 2.2);
     // the study: the pile of discs grows as he stacks them, finished just before "battery"
-    { const [fa] = shotSpan(10), u = Math.max(0, Math.min(1, (t - fa / FPS - 3.0) / Math.max(0.5, T_BATT - 0.4 - fa / FPS - 3.0))); const n = id === 10 ? 3 + Math.round(33 * u) : 36; pileDiscs.forEach((m, k) => (m.visible = k < n)); }
+    { const [fa] = shotSpan(10), t0 = fa / FPS + 3.6, u = Math.max(0, Math.min(1, (t - t0) / Math.max(0.5, T_BATT - 0.4 - t0))); const n = id === 10 ? 3 + Math.round(33 * u) : 36; pileDiscs.forEach((m, k) => (m.visible = k < n)); }
     // the needle: jumps on "jumped" and swings back; held over while the disc spins
     { const u = t - T_NEEDLE; needleA.rotation.z = id === 11 && u > 0 ? -0.8 * Math.exp(-u * 1.1) * Math.cos(u * 6) : 0; }
     discG.rotation.z = id === 13 ? -t * 5.0 : 0; needleB.rotation.z = id === 13 ? -0.62 - 0.05 * Math.sin(t * 9) : 0;

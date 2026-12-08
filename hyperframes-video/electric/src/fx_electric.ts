@@ -63,8 +63,8 @@ export const fxJar = (p: Pen, skin: string) => {
 /** an electric spark: a bright blue-white zigzag along the card with a soft glow, 256 x 96 */
 export const fxSpark = (p: Pen, seed: number) => {
   const g = p.g;
-  radial(p, 128, 48, 120, [[0, "rgba(200,225,255,0.55)"], [0.5, "rgba(160,200,255,0.18)"], [1, "rgba(160,200,255,0)"]]);
-  const pts: P2[] = [[8, 48]]; for (let k = 1; k < 9; k++) pts.push([8 + k * 30, 48 + (hh(k, seed) - 0.5) * 50]); pts.push([248, 48]);
+  radial(p, 48, 128, 120, [[0, "rgba(200,225,255,0.55)"], [0.5, "rgba(160,200,255,0.18)"], [1, "rgba(160,200,255,0)"]]);
+  const pts: P2[] = [[48, 8]]; for (let k = 1; k < 9; k++) pts.push([48 + (hh(k, seed) - 0.5) * 56, 8 + k * 30]); pts.push([48, 248]);
   for (const [w, c] of [[12, "rgba(150,190,255,0.6)"], [5, "#e8f2ff"], [2.2, "#ffffff"]] as [number, string][]) {
     g.strokeStyle = c; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
 };

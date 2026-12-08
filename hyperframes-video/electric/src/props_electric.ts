@@ -160,8 +160,8 @@ export const coil = (b: Batch, M: THREE.Matrix4, r = 0.11, h = 0.3) => {
 /** a galvanometer: a wooden box with a white round dial facing local -z; returns the needle's pivot (world) */
 export const galvanometer = (b: Batch, M: THREE.Matrix4) => {
   b.add(box(0, 0.16, 0, 0.36, 0.32, 0.2), col("#6a4228"), M);
-  b.add(cyl(0.14, 0.14, 0.02, 24).rotateX(Math.PI / 2).translate(0, 0.19, -0.105), col("#f4efe2"), M);
-  b.add(new THREE.TorusGeometry(0.14, 0.012, 6, 24).toNonIndexed().translate(0, 0.19, -0.115), col("#c8a24a"), M);
+  b.add(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 24, 1, false, -Math.PI / 2, Math.PI).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0.19, -0.105), col("#f4efe2"), M);   // a half-round scale
+  b.add(new THREE.TorusGeometry(0.15, 0.012, 6, 24, Math.PI).toNonIndexed().translate(0, 0.19, -0.115), col("#c8a24a"), M); b.add(box(0, 0.19, -0.115, 0.32, 0.02, 0.02), col("#c8a24a"), M);
   for (let k = -4; k <= 4; k++) { const a = (k / 4) * 0.9, g = box(0, 0.115, 0, 0.006, 0.03, 0.004); g.rotateZ(-a); g.translate(0, 0.19, -0.117); b.add(g, col("#2a2420"), M); }
   return at(M, 0, 0.19, -0.124);
 };
