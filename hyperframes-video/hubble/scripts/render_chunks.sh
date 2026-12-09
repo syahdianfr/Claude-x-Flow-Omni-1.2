@@ -8,7 +8,8 @@ HF="node $(cd ../.. && pwd)/.claude/skills/hyperframes/scripts/plugin-cli.mjs --
 OUT=renders/chunks; mkdir -p "$OUT"
 # a slow frame (CPU shared with other jobs) must not abort the chunk: 15 min stall budget instead of 60 s
 export HF_DE_STALL_MS=${HF_DE_STALL_MS:-900000}
-EDGES=(0 10.6667 21.3667 32.0333 42.7 53.4 64.0667)
+# after chunk 2 the chunks are halved (~5.3 s each) so a container restart loses less work
+EDGES=(0 10.6667 21.3667 32.0333 37.3667 42.7 48.0333 53.4 58.7333 64.0667)
 LAST=$((${#EDGES[@]}-1)); END=${2:-$LAST}
 for ((i=${1:-0}; i<END; i++)); do
   f=$OUT/c$(printf %02d $i).mp4
