@@ -134,7 +134,7 @@ export const WALKS: Record<number, Walk> = {
   5: { p0: rel(LABF, -2.6, 0, 1.8), yaw: 90 * D, v: 0.75 },                               // with a flask of mould juice (screen-left)
   6: { p0: rel(LABF, 3.6, 0, 1.6), yaw: -90 * D, v: 0.55 },                               // ten years on: a cleaner sweeps along (screen-right)
   7: { p0: rel(OXF, 5.0, 0, 1.2), yaw: -90 * D, v: 0.85 },                                // Oxford: the team walks along the racks (screen-right)
-  8: { p0: rel(WARD, 4.6, 0, 1.6), yaw: -90 * D, v: 0.8, stop: 3.4 },                     // the nurse walks to the policeman's bed (screen-right)
+  8: { p0: rel(WARD, 4.6, 0, 1.6), yaw: -90 * D, v: 0.8, stop: 2.9 },                     // the nurse walks to the policeman's bed (screen-right)
   10: { p0: rel(WARD, -4.4, 0, 1.6), yaw: 90 * D, v: 0.85, stop: 3.2 },                   // the doctor walks in with the empty bottle (screen-left)
   11: { p0: rel(STREET, 3.2, 0, 1.0), yaw: -90 * D, v: 0.55 },                            // a kid walks along blowing up the balloon (screen-right)
   12: { p0: rel(PEORIA, -3.6, 0, 1.5), yaw: 90 * D, v: vTo(12, 4.1, T_PICK - 0.4), stop: 4.1 },   // a shopper walks along the stalls (screen-left) to the melons

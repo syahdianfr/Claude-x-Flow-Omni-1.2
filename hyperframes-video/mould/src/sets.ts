@@ -86,8 +86,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bi.add(box(X + 5.7, 1.0, Z - 1.0, 0.5, 2.0, 1.6), col("#5a5048"));  // a coat cupboard; a chair at the bench
   }
   const dusty = new THREE.Group(); inside.add(dusty);
-  { const w1 = decal("web", 256, 256, webDraw, 1.0, 1.0, true); w1.position.set(LABF[0] - 5.4, 3.0, LABF[2] + 4.94); dusty.add(w1);
-    const w2 = decal("web", 256, 256, webDraw, 0.8, 0.8, true); w2.rotation.y = Math.PI; w2.scale.x = -1; w2.position.set(LABF[0] + 5.5, 3.1, LABF[2] + 4.94); dusty.add(w2);
+  { const w1 = decal("web", 256, 256, webDraw, 1.6, 1.6, true); w1.position.set(LABF[0] - 4.6, 2.6, LABF[2] + 4.94); dusty.add(w1);
+    const w2 = decal("web", 256, 256, webDraw, 1.4, 1.4, true); w2.rotation.y = Math.PI; w2.scale.x = -1; w2.position.set(LABF[0] + 4.8, 2.7, LABF[2] + 4.94); dusty.add(w2);
     const db = new Batch(); for (let k = 0; k < 40; k++) db.add(box(LABF[0] - 4.2 + k * 0.21, 0.93, LABF[2] + 2.62 + 0.4 * hash(k, 9), 0.18, 0.006, 0.14), col("#c8beae")); db.build(dusty); }   // dust sheets over the bench
   // ---- Oxford, 1940: racks of bedpans and biscuit tins, each with its mat of mould ----
   {

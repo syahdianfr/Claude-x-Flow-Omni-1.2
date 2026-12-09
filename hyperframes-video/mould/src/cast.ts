@@ -179,7 +179,7 @@ const soldier = (v: number): Outfit => ({ jacket: "#6a6a42", pants: "#6a6a42", b
 /** a dock officer: khaki, a peaked cap */
 const OFFICER: Outfit = { jacket: "#8a7a52", pants: "#8a7a52", boots: "#2a1e16", hat: "navycap", cap: "#5a5038", skin: SKW[3], belt: "#5a3a22" };
 /** 1945 evening dress: white tie and tails; gowns */
-const tails = (v: number): Outfit => ({ jacket: "#1e1d22", pants: "#1e1d22", boots: "#141316", hat: "hair", hair: [GREY[0], HAIR[5], GREY[3]][v % 3], skin: SKW[(v + 1) % 5], tie: "#f8f6f0", shirt: "#f8f6f0", suit: true, ...(v === 1 ? { moustache: HAIR[5] } : {}) });
+const tails = (v: number): Outfit => ({ jacket: "#1e1d22", pants: "#1e1d22", boots: "#141316", hat: "hair", hair: [GREY[0], HAIR[5], GREY[3]][v % 3], skin: SKW[(v + 1) % 5], tie: "#f8f6f0", shirt: "#f8f6f0", ...(v === 1 ? { moustache: HAIR[5] } : {}) });
 const gown = (v: number): Outfit => ({ jacket: ["#5a3a6a", "#2a4a5a", "#7a2a3a"][v % 3], dress: ["#5a3a6a", "#2a4a5a", "#7a2a3a"][v % 3], pants: SKW[v % 5], boots: "#1e1a18", hat: "hair", hair: HAIR[(v + 2) % 7], skin: SKW[(v + 2) % 5] });
 /** today: hoodies, sneakers; a factory worker in a blue coverall with a hairnet-white cap */
 const today = (v: number): Outfit => ({ jacket: ["#2a2a30", "#6a7a8a", "#c8602a", "#3a5a4a", "#e8e4dc", "#5a4a7a"][v % 6], pants: ["#2a2a34", "#3a4a6a", "#6a6a70"][v % 3], boots: ["#f2f0ea", "#2a2420"][v % 2],
@@ -285,33 +285,33 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 1: London, 1928: the scientist walks along the pavement with a wobbling stack of culture dishes ----
   if (id === 1) {
     walker(out, cam, t, W2(FLEM_OUT, 10, "fl"), P, d, 0.8, true, { expr: "whistle", blink: B(10), prop: "hands" }, 1, hh(10, 3));
-    carry(out, cam, "dishes" + q(Math.sin(t * 5) * 0.12, 30), 200, 180, (p) => fxDishes(p, FLEM.skin!, Math.sin(t * 5) * 0.12), P, 1.08, 0.42, 0.38, 0.24);
+    carry(out, cam, "dishes" + q(Math.sin(t * 5) * 0.12, 30), 200, 180, (p) => fxDishes(p, "", Math.sin(t * 5) * 0.12), P, 1.08, 0.42, 0.38, 0.24);
     passersX(4, LONDON[2] + 7.5, LONDON[2] + 7.1, LONDON[0] + 7, 3.4, 0.85, 11, (k) => lon(k));
   }
   // ---- 2: his lab: hat on, suitcase in hand, he walks past the bench piled with dishes: off on holiday ----
   if (id === 2) {
     const v = walker(out, cam, t, W2(FLEM_OUT, 20, "fl"), P, d, 0.9, true, { expr: "whistle", blink: B(20) }, 1, hh(20, 3), true);
-    held(out, cam, v, "case", 200, 160, fxSuitcase, P, d, 0.44, 0.35, 0.5);
+    held(out, cam, v, "case", 200, 160, fxSuitcase, P, d, 0.44, 0.35, 0.82);
   }
   // ---- 3: back again: he walks along the bench and lifts one dish: a fuzzy mould ----
   if (id === 3) {
     if (mv) walker(out, cam, t, W2(FLEM, 30, "fl"), P, d, 0.8, true, { expr: "smile_closed", blink: B(30) }, 1, hh(30, 3));
     else {
       const up = t >= T_LIFT;
-      stand(out, cam, W2(FLEM, 30, "fl"), P, { mode: "stand", expr: up ? "shock" : "neutral", blink: B(30), facing: 1, ...(up ? { prop: "hold" as const } : {}) });
-      if (up) { const g = Math.round(clamp01((t - T_LIFT) / 0.6) * 12) / 12; carry(out, cam, "dish" + g, 220, 230, (p) => fxDish(p, FLEM.skin!, 0.4 + 0.6 * g, 0), P, 1.3, 0.3, 0.32, 0.26); }
+      stand(out, cam, W2(FLEM, 30, "fl"), P, { mode: "stand", expr: up ? "shock" : "neutral", blink: B(30), facing: 1, ...(up ? { prop: "hands" as const } : {}) });
+      if (up) { const g = Math.round(clamp01((t - T_LIFT) / 0.6) * 12) / 12; carry(out, cam, "dish" + g, 220, 230, (p) => fxDish(p, "", 0.4 + 0.6 * g, 0), P, 1.3, 0.3, 0.32, 0.26); }
     }
   }
   // ---- 4: from the window toward us, the dish held up: round the mould the bacteria are gone ----
   if (id === 4) {
     const r = Math.round(clamp01((t - T_GONE + 0.7) / 0.8) * 16) / 16;
-    walker(out, cam, t, W2(FLEM, 40, "fl"), P, d, 0.45, true, { expr: r > 0.6 ? "grin" : "nervous", blink: B(40), prop: "hold" }, 1, hh(40, 3));
-    carry(out, cam, "dishR" + r, 220, 230, (p) => fxDish(p, FLEM.skin!, 1, r), P, 1.18, 0.3, 0.32, 0.28);
+    walker(out, cam, t, W2(FLEM, 40, "fl"), P, d, 0.45, true, { expr: r > 0.6 ? "grin" : "nervous", blink: B(40), prop: "hands" }, 1, hh(40, 3));
+    carry(out, cam, "dishR" + r, 220, 230, (p) => fxDish(p, "", 1, r), P, 1.18, 0.3, 0.32, 0.28);
   }
   // ---- 5: he walks with a flask of yellow mould juice, beaming ----
   if (id === 5) {
     const v = walker(out, cam, t, W2(FLEM, 50, "fl"), P, d, 0.75, true, { expr: t >= T_JUICE ? "laugh" : "grin", blink: B(50), headTilt: t >= T_JUICE ? -0.12 : 0 }, 1, hh(50, 3), true);
-    held(out, cam, v, "flask", 160, 230, (p) => fxFlask(p, FLEM.skin!), P, d, 0.24, 0.34, 1.05);
+    held(out, cam, v, "flask", 160, 230, (p) => fxFlask(p, ""), P, d, 0.24, 0.34, 1.05);
   }
   // ---- 6: ten years on: the lab gone dusty; a cleaner sweeps along ----
   if (id === 6) {
@@ -330,28 +330,29 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 8-10: the ward: the constable in bed (helmet and a rose on the table), the nurse, the doctor ----
   if (id >= 8 && id <= 10) {
-    const bedP: V3 = [BED[0], 0.45, BED[2] + 0.5];
+    const up = id === 8 ? 0 : id === 9 ? clamp01((t - T_WORKS + 0.2) / 0.35) : 1;
+    const bedP: V3 = [BED[0], 0.12 + 0.33 * up, BED[2] + 0.62 - 0.12 * up];
     const ex: Expr = id === 8 ? "pained" : id === 9 ? (t >= T_WORKS ? "grin" : "dazed") : t >= T_OUT + 0.3 ? "shock" : "relief";
     stand(out, cam, W2(PC, 80, "pc"), bedP, { mode: "sit", expr: ex, blink: B(80), facing: id === 10 ? 1 : -1, ...(id === 9 && t >= T_WORKS ? { wave: 0.6 + 0.3 * Math.sin(t * 8) } : {}) }, 1, {}, front, false);
     if (id === 8) {
       if (mv) walker(out, cam, t, W2(NURSE, 81, "nu"), P, d, 0.8, true, { expr: "smile_closed", blink: B(81), prop: "tray" }, 1, hh(81, 3), false, false, { prop: "tray" });
       else stand(out, cam, W2(NURSE, 81, "nu"), P, { mode: "stand", expr: "smile", blink: B(81), facing: 1, prop: "tray" });
     } else {
-      stand(out, cam, W2(NURSE, 81, "nu"), rel(WARD, 0.65, 0, 2.0), { mode: "stand", expr: id === 9 ? (t >= T_WORKS ? "laugh" : "nervous") : "smile", blink: B(81), facing: 1 });
-      if (id === 9) stand(out, cam, W2(coat(0), 82, "dr"), rel(WARD, -0.7, 0, 2.1), { mode: "stand", expr: t >= T_WORKS ? "grin" : "nervous", blink: B(82), facing: -1 });
+      stand(out, cam, W2(NURSE, 81, "nu"), rel(WARD, 0.55, 0, 2.0), { mode: "stand", expr: id === 9 ? (t >= T_WORKS ? "laugh" : "nervous") : "smile", blink: B(81), facing: 1 });
+      if (id === 9) stand(out, cam, W2(coat(0), 82, "dr"), rel(WARD, -0.6, 0, 2.1), { mode: "stand", expr: t >= T_WORKS ? "grin" : "nervous", blink: B(82), facing: -1 });
       else {
-        if (mv) { const v = walker(out, cam, t, W2(coat(0), 82, "dr"), P, d, 0.85, true, { expr: "neutral", blink: B(82) }, 1, hh(82, 3), true); held(out, cam, v, "bottle", 120, 230, (p) => fxBottle(p, skinOf(1)), P, d, 0.14, 0.27, 1.0); }
-        else { const show = t >= T_OUT; stand(out, cam, W2(coat(0), 82, "dr"), P, { mode: "stand", expr: show ? "nervous" : "neutral", blink: B(82), facing: -1, prop: "hold" });
-          carry(out, cam, "bottle", 120, 230, (p) => fxBottle(p, skinOf(1)), P, show ? 1.4 : 1.2, 0.17, 0.32, 0.25); }
+        if (mv) { const v = walker(out, cam, t, W2(coat(0), 82, "dr"), P, d, 0.85, true, { expr: "neutral", blink: B(82) }, 1, hh(82, 3), true); held(out, cam, v, "bottle", 120, 230, (p) => fxBottle(p, ""), P, d, 0.14, 0.27, 1.0); }
+        else { const show = t >= T_OUT; stand(out, cam, W2(coat(0), 82, "dr"), P, { mode: "stand", expr: show ? "nervous" : "neutral", blink: B(82), facing: -1, prop: "hands" });
+          carry(out, cam, "bottle", 120, 230, (p) => fxBottle(p, ""), P, show ? 1.45 : 1.2, 0.17, 0.32, 0.25, 0, show ? { rot: Math.PI } : {}); }
       }
     }
   }
   // ---- 11: today: a kid walks along blowing up a balloon with a weak spot: pop ----
   if (id === 11) {
     const popped = t >= T_BURST, u = clamp01((t - T0) / Math.max(0.5, T_BURST - T0)), s2 = Math.round((0.3 + 0.7 * u) * 20) / 20;
-    walker(out, cam, t, W2(kidT(1), 110, "kid"), P, d, 0.55, true, { expr: popped ? "shock" : "whistle", blink: popped ? false : B(110), prop: "hold" }, 0.72, hh(110, 3));
+    walker(out, cam, t, W2(kidT(1), 110, "kid"), P, d, 0.55, true, { expr: popped ? "shock" : "whistle", blink: popped ? false : B(110), prop: "hands" }, 0.72, hh(110, 3));
     const h = 0.62 * s2, w = 0.45 * s2;
-    if (!popped) carry(out, cam, "bal" + s2, 220, 300, (p) => fxBalloonW(p, "#e8483a", s2), P, 0.86 + h / 2, w, h, 0.3);
+    if (!popped) carry(out, cam, "bal" + s2, 220, 300, (p) => fxBalloonW(p, "#e8483a", s2), P, 0.83 + h / 2, w, h, 0.3, 0.1 * screenFwd(cam, d));
     else if (t < T_BURST + 0.4) { const pu = Math.round(((t - T_BURST) / 0.4) * 10) / 10; carry(out, cam, "pop" + pu, 260, 260, (p) => fxPop(p, "#e8483a", pu), P, 1.15, 0.8, 0.8, 0.3, 0, { glow: 1.02 }); }
     walker(out, cam, t, W2(today(3), 111, "par"), follow(P, d, 1.4, -0.4), d, 0.55, true, { expr: popped ? "laugh" : "smile", blink: B(111) }, 1, hh(111, 3));
   }
@@ -360,7 +361,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (mv) walker(out, cam, t, W2(MARY, 120, "mary"), P, d, 0.7, true, { expr: "smile_closed", blink: B(120) }, 1, hh(120, 3));
     else { const got = t >= T_PICK;
       stand(out, cam, W2(MARY, 120, "mary"), P, { mode: "stand", expr: got ? "grin" : "smile", blink: B(120), facing: got ? 0 : -1, ...(got ? { prop: "hands" as const } : {}) });
-      if (got) carry(out, cam, "melon", 220, 200, (p) => fxMelon(p, MARY.skin!), P, 1.02, 0.36, 0.33, 0.28); }
+      if (got) carry(out, cam, "melon", 220, 200, (p) => fxMelon(p, ""), P, 1.02, 0.36, 0.33, 0.28); }
     stand(out, cam, W2(ill(2), 121, "seller"), rel(PEORIA, 0.6, 0, 3.3), { mode: "stand", expr: "smile", blink: B(121), facing: -1 });
     stand(out, cam, W2(ill(1), 122, "s2"), rel(PEORIA, -5.2, 0, 3.3), { mode: "stand", expr: "smile_closed", blink: B(122), facing: 1 });
     passersX(3, PEORIA[2] + 4.6, PEORIA[2] + 5.0, PEORIA[0] + 6, 4, 0.75, 123, (k) => ill(k + 3));
@@ -368,8 +369,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 13: the government lab, 1943: she walks in past the tanks with the melon; the team cheers ----
   if (id === 13) {
     const cheer = t >= T_CHEER;
-    walker(out, cam, t, W2(MARYLAB, 130, "mary"), P, d, 0.85, true, { expr: cheer ? "laugh" : "grin", blink: B(130), prop: "hands" }, 1, hh(130, 3));
-    carry(out, cam, "melon", 220, 200, (p) => fxMelon(p, MARY.skin!), P, 1.02, 0.36, 0.33, 0.28);
+    walker(out, cam, t, W2(MARY, 130, "mary"), P, d, 0.85, true, { expr: cheer ? "laugh" : "grin", blink: B(130), prop: "hands" }, 1, hh(130, 3));
+    carry(out, cam, "melon", 220, 200, (p) => fxMelon(p, ""), P, 1.02, 0.36, 0.33, 0.28);
     walker(out, cam, t, W2(coat(1), 131, "c1"), follow(P, d, 1.2, 0.5), d, 0.85, true, { expr: cheer ? "grin" : "smile_closed", blink: B(131) }, 1, hh(131, 3));
     [[-24.0, 1.3], [-22.5, 1.7], [-21.0, 1.2]].forEach(([x, z], k) => stand(out, cam, W2(coat(k + 2), 132 + k, "w" + k), rel(PLANT, x, 0, z),
       { mode: "stand", expr: cheer ? "laugh" : "smile", blink: B(132 + k), facing: -1, ...(cheer ? { wave: 0.5 + 0.4 * Math.sin(t * 9 + k) } : {}) }));
@@ -396,9 +397,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 16) {
     walker(out, cam, t, W2(WORKER, 170, "wk"), P, d, 0.8, true, { expr: "smile_closed", blink: B(170) }, 1, hh(170, 3));
     const c = v3(SPOTS.case);
-    stand(out, cam, W2(kidT(0), 171, "k0"), [c[0] + 0.75, 0, c[2] + 0.6], { mode: "stand", expr: "grin", blink: B(171), facing: 1, prop: "point" }, 0.72);
-    stand(out, cam, W2(kidT(3), 172, "k1"), [c[0] - 0.8, 0, c[2] + 0.7], { mode: "stand", expr: "laugh", blink: B(172), facing: -1 }, 0.72);
-    stand(out, cam, W2(today(2), 173, "tch"), [c[0] - 1.6, 0, c[2] + 1.3], { mode: "stand", expr: "smile", blink: B(173), facing: -1 });
+    backOf(out, cam, W2(kidT(0), 171, "k0"), [c[0] + 0.45, 0, c[2] + 0.75], 0.72);
+    backOf(out, cam, W2(kidT(3), 172, "k1"), [c[0] - 0.4, 0, c[2] + 0.8], 0.72);
+    backOf(out, cam, W2(today(2), 173, "tch"), [c[0] + 0.05, 0, c[2] + 1.5]);
   }
   void lopeAt; void THREE; void smooth; void SKB; void GREY; void bodyFront; void bodySide; void fxContact; void fxShadow; void faceTo; void atDepth; void off3; void rope; void span; void dyOf;
   return out;

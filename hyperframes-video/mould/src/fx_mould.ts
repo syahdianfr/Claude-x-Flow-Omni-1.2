@@ -6,6 +6,7 @@ import { Pen } from "./toon";
 type P2 = [number, number];
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const grip = (p: Pen, x: number, y: number, r: number, skin: string) => {
+  if (!skin) return;   // the character card draws the hands
   p.ell(x, y, r, r * 0.78, skin, 4);
   p.ell(x - r * 0.75, y - r * 0.55, r * 0.34, r * 0.5, skin, 3.5, 0, 360, -30);
 };
@@ -48,7 +49,7 @@ export const fxFlask = (p: Pen, skin: string) => {
 };
 /** an empty glass bottle held up, 120 x 230 */
 export const fxBottle = (p: Pen, skin: string) => {
-  p.ol = 5; p.poly([[48, 20], [72, 20], [72, 60], [96, 90], [96, 206], [24, 206], [24, 90], [48, 60]], "#d8eef0", 5);
+  p.ol = 5; p.poly([[48, 20], [72, 20], [72, 60], [96, 90], [96, 206], [24, 206], [24, 90], [48, 60]], "#a8d4e4", 5);
   p.poly([[28, 196], [92, 196], [92, 202], [28, 202]], "#e8c040", 0);   // a last thin film of yellow at the bottom
   p.g.fillStyle = "rgba(255,255,255,0.6)"; p.g.beginPath(); p.g.ellipse(40, 140, 5, 34, 0, 0, Math.PI * 2); p.g.fill();
   grip(p, 60, 130, 24, skin);
