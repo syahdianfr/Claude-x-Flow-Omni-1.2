@@ -138,9 +138,9 @@ export const WALKS: Record<number, Walk> = {
   10: { p0: rel(WARD, -4.4, 0, 1.6), yaw: 90 * D, v: 0.85, stop: 3.2 },                   // the doctor walks in with the empty bottle (screen-left)
   11: { p0: rel(STREET, 3.2, 0, 1.0), yaw: -90 * D, v: 0.55 },                            // a kid walks along blowing up the balloon (screen-right)
   12: { p0: rel(PEORIA, -3.6, 0, 1.5), yaw: 90 * D, v: vTo(12, 4.1, T_PICK - 0.4), stop: 4.1 },   // a shopper walks along the stalls (screen-left) to the melons
-  13: { p0: rel(PLANT, -33, 0, -0.9), yaw: 90 * D, v: 0.85 },                             // she walks in past the tanks with the melon (screen-left) toward the team
+  13: { p0: rel(PLANT, -30.5, 0, -0.9), yaw: 90 * D, v: 0.85 },                             // she walks in past the tanks with the melon (screen-left) toward the team
   14: { p0: rel(QUAY, -6.0, 0, -0.2), yaw: 90 * D, v: 1.0 },                              // soldiers walk along the quay (screen-left) past the crates
-  15: { p0: rel(HALLN, 8.0, 0, -0.5), yaw: -90 * D, v: 0.8 },                             // three laureates walk the carpet toward the stage (screen-right)
+  15: { p0: rel(HALLN, 3.5, 0, -0.5), yaw: -90 * D, v: 0.8 },                             // three laureates walk the carpet toward the stage (screen-right)
   16: { p0: rel(PLANT, 26, 0, -1.6), yaw: 90 * D, v: 0.8 },                               // today: a worker walks past the tanks toward the case (screen-left)
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };

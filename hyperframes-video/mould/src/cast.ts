@@ -5,7 +5,7 @@
 // laureates in tails before a seated hall, a worker and visiting kids today. Generic people: no likenesses.
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, bodyBack, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow } from "./toon";
-import { fxRope } from "./fx_electric";
+import { fxRope, fxRod } from "./fx_electric";
 import { fxDishes, fxDish, fxSuitcase, fxFlask, fxBottle, fxBalloonW, fxPop, fxMelon, fxBroom } from "./fx_mould";
 import { FPS, SHOTS, V3, clamp01, Light, rel, smooth, LONDON, OXF, WARD, PLANT, HALLN, PEORIA, STREET, QUAY, BED,
   WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, T_LIFT, T_GONE, T_JUICE, T_WORKS, T_OUT, T_BURST, T_PICK, T_CHEER, T_PRIZE } from "./story";
@@ -317,7 +317,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 6) {
     const v = walker(out, cam, t, W2(CLEANER, 60, "cl"), P, d, 0.55, true, { expr: "sad", blink: B(60), prop: "rake" }, 1, hh(60, 3), false, false, { prop: "rake" });
     const sf = screenFwd(cam, d), sw = Math.sin(t * 6) * 0.08;
-    carry(out, cam, "broom", 200, 100, fxBroom, P, 0.07, v.side && sf < 0 ? -0.4 : 0.4, 0.2, 0.2, (v.side ? 0.5 : 0.2) * sf + sw);
+    const lat = (v.side ? 0.32 : 0.15) * sf + sw;
+    carry(out, cam, "broom", 200, 100, fxBroom, P, 0.07, v.side && sf < 0 ? -0.36 : 0.36, 0.18, 0.2, lat);
+    span(out, cam, "handle", 32, 512, fxRod, off3(cam, P, 0.12 * sf, 0.95, 0.15), off3(cam, P, lat, 0.12, 0.2), 0.035);
   }
   // ---- 7: Oxford: the team walks along racks of bedpans and biscuit tins growing mould ----
   if (id === 7) {
@@ -369,7 +371,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     walker(out, cam, t, W2(MARYLAB, 130, "mary"), P, d, 0.85, true, { expr: cheer ? "laugh" : "grin", blink: B(130), prop: "hands" }, 1, hh(130, 3));
     carry(out, cam, "melon", 220, 200, (p) => fxMelon(p, MARY.skin!), P, 1.02, 0.36, 0.33, 0.28);
     walker(out, cam, t, W2(coat(1), 131, "c1"), follow(P, d, 1.2, 0.5), d, 0.85, true, { expr: cheer ? "grin" : "smile_closed", blink: B(131) }, 1, hh(131, 3));
-    [[-26.5, 1.3], [-25.0, 1.7], [-23.4, 1.2]].forEach(([x, z], k) => stand(out, cam, W2(coat(k + 2), 132 + k, "w" + k), rel(PLANT, x, 0, z),
+    [[-24.0, 1.3], [-22.5, 1.7], [-21.0, 1.2]].forEach(([x, z], k) => stand(out, cam, W2(coat(k + 2), 132 + k, "w" + k), rel(PLANT, x, 0, z),
       { mode: "stand", expr: cheer ? "laugh" : "smile", blink: B(132 + k), facing: -1, ...(cheer ? { wave: 0.5 + 0.4 * Math.sin(t * 9 + k) } : {}) }));
   }
   // ---- 14: a quay before D-Day, golden light: soldiers walk past the crates going aboard ----
@@ -381,7 +383,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 15: the prize hall, 1945: three laureates walk the carpet to the stage; the hall applauds ----
   if (id === 15) {
     const clap = t >= T_PRIZE;
-    for (let k = 0; k < 3; k++) walker(out, cam, t, W2(tails(k), 150 + k, "lau" + k), follow(P, d, k * 1.15, 0), d, 0.8, true, { expr: clap ? "grin" : "smile_closed", blink: B(150 + k) }, 1, hh(k, 15));
+    for (let k = 0; k < 3; k++) walker(out, cam, t, W2(tails(k), 150 + k, "lau" + k), follow(P, d, k === 1 ? 0 : 0.5, (k - 1) * 0.8), d, 0.8, true, { expr: clap ? "grin" : "smile_closed", blink: B(150 + k) }, 1, hh(k, 15));
     const stg = v3(SPOTS.stage);
     for (let r = 0; r < 2; r++) for (let k = 0; k < 7; k++) for (const s of [-1, 1]) {
       const cx = HALLN[0] - 8 + k * 1.6 + 0.05, cz = HALLN[2] - 0.5 + s * (2.0 + r * 1.1), i = 160 + r * 20 + k * 2 + (s > 0 ? 1 : 0), Q: V3 = [cx, 0.36, cz];
