@@ -342,8 +342,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (id === 9) stand(out, cam, W2(coat(0), 82, "dr"), rel(WARD, -0.6, 0, 2.1), { mode: "stand", expr: t >= T_WORKS ? "grin" : "nervous", blink: B(82), facing: -1 });
       else {
         if (mv) { const v = walker(out, cam, t, W2(coat(0), 82, "dr"), P, d, 0.85, true, { expr: "neutral", blink: B(82) }, 1, hh(82, 3), true); held(out, cam, v, "bottle", 120, 230, (p) => fxBottle(p, ""), P, d, 0.14, 0.27, 1.0); }
-        else { const show = t >= T_OUT; stand(out, cam, W2(coat(0), 82, "dr"), P, { mode: "stand", expr: show ? "nervous" : "neutral", blink: B(82), facing: -1, prop: "hands" });
-          carry(out, cam, "bottle", 120, 230, (p) => fxBottle(p, ""), P, show ? 1.45 : 1.2, 0.17, 0.32, 0.25, 0, show ? { rot: Math.PI } : {}); }
+        else { const show = true; stand(out, cam, W2(coat(0), 82, "dr"), P, { mode: "stand", expr: show ? "nervous" : "neutral", blink: B(82), facing: -1, prop: "hands" });
+          carry(out, cam, "bottle", 120, 230, (p) => fxBottle(p, ""), P, 1.22, 0.17, 0.32, 0.25, 0.18, show ? { rot: Math.PI } : {}); }
       }
     }
   }
@@ -395,11 +395,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 16: today: a worker walks past the tanks; under glass, the one mouldy melon; kids on a visit look in ----
   if (id === 16) {
-    walker(out, cam, t, W2(WORKER, 170, "wk"), P, d, 0.8, true, { expr: "smile_closed", blink: B(170) }, 1, hh(170, 3));
+    walker(out, cam, t, W2(WORKER, 170, "wk"), P, d, 0.8, mv, { expr: "smile_closed", blink: B(170) }, 1, hh(170, 3));
     const c = v3(SPOTS.case);
-    backOf(out, cam, W2(kidT(0), 171, "k0"), [c[0] + 0.45, 0, c[2] + 0.75], 0.72);
-    backOf(out, cam, W2(kidT(3), 172, "k1"), [c[0] - 0.4, 0, c[2] + 0.8], 0.72);
-    backOf(out, cam, W2(today(2), 173, "tch"), [c[0] + 0.05, 0, c[2] + 1.5]);
+    backOf(out, cam, W2(kidT(0), 171, "k0"), [c[0] + 0.62, 0, c[2] + 0.35], 0.72);
+    backOf(out, cam, W2(kidT(3), 172, "k1"), [c[0] - 0.62, 0, c[2] + 0.4], 0.72);
   }
   void lopeAt; void THREE; void smooth; void SKB; void GREY; void bodyFront; void bodySide; void fxContact; void fxShadow; void faceTo; void atDepth; void off3; void rope; void span; void dyOf;
   return out;

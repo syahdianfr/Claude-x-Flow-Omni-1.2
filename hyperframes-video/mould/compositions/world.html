@@ -7,7 +7,7 @@
     #world-dim { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 34% 22% at 58% 56%, rgba(8, 14, 36, 0) 0%, rgba(8, 14, 36, 0.5) 55%, rgba(8, 14, 36, 0.86) 100%); }
   </style>
   <div id="root" data-composition-id="world" data-width="1440" data-height="2560" data-layout-allow-overlap>
-    <div id="world-stage" class="clip" data-start="0" data-duration="69.2667" data-track-index="0">
+    <div id="world-stage" class="clip" data-start="0" data-duration="60.6667" data-track-index="0">
       <canvas id="world-gl" width="1440" height="2560"></canvas>
       <canvas id="world-over" width="1440" height="2560"></canvas>
       <div id="world-dim"></div>
@@ -124,7 +124,7 @@
       // 15 the prize hall, down the carpet from the stage end: three laureates walk toward us between the seated rows
       track(15, [-6.0, 2.3, 0.6], [0.5, 1.0, 0.0], 60, -0.02, [-5.5, 2.2, 0.5], [0.5, 1.0, 0.0], 0.0014, [[N.T_PRIZE, 0.6]]);
       // 16 today, looking across the hall: a worker walks past the tanks (screen-right); the camera turns onto the melon under glass
-      track(16, [-0.3, 1.5, 3.0], [1.0, 1.2, -3.0], 52, 0.02, [-1.0, 1.4, 1.8], [-1.5, 1.1, -2.0], 0.0012, [], after(16, N.walkKeys(16)[0] + 1.8, 2.2));
+      track(16, [-0.3, 1.5, 3.0], [1.0, 1.2, -3.0], 52, 0.02, [0.7, 1.45, 3.0], [0.4, 1.0, -2.0], 0.0012, [], after(16, N.walkKeys(16)[0] + 1.6, 2.4));
     }
 
     // the white flash after the hook

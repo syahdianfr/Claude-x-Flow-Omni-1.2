@@ -129,19 +129,19 @@ const vTo = (id: number, dist: number, tq: number) => Math.min(1.2, Math.max(0.4
 export const WALKS: Record<number, Walk> = {
   1: { p0: rel(LONDON, -4.0, 0, 6.1), yaw: 90 * D, v: 0.8 },                              // Fleming walks along the pavement (screen-left) with a stack of dishes
   2: { p0: rel(LABF, -3.6, 0, 1.9), yaw: 90 * D, v: 0.9 },                                // hat on, suitcase in hand, past the piled bench (screen-left)
-  3: { p0: rel(LABF, 3.0, 0, 2.05), yaw: -90 * D, v: vTo(3, 3.6, T_LIFT - 0.5), stop: 3.6 },   // back: along the bench (screen-right) to the mouldy dish
-  4: { p0: rel(LABF, -1.6, 0, 3.4), yaw: 180 * D, v: 0.45 },                              // from the window toward us, the dish held up
+  3: { p0: rel(LABF, 0.7, 0, 2.05), yaw: -90 * D, v: vTo(3, 1.3, T_LIFT - 0.4), stop: 1.3 },   // back: along the bench (screen-right) to the mouldy dish
+  4: { p0: rel(LABF, -1.6, 0, 2.0), yaw: 180 * D, v: 0.45 },                              // from the window toward us, the dish held up
   5: { p0: rel(LABF, -2.6, 0, 1.8), yaw: 90 * D, v: 0.75 },                               // with a flask of mould juice (screen-left)
   6: { p0: rel(LABF, 3.6, 0, 1.6), yaw: -90 * D, v: 0.55 },                               // ten years on: a cleaner sweeps along (screen-right)
   7: { p0: rel(OXF, 5.0, 0, 1.2), yaw: -90 * D, v: 0.85 },                                // Oxford: the team walks along the racks (screen-right)
   8: { p0: rel(WARD, 4.6, 0, 1.6), yaw: -90 * D, v: 0.8, stop: 2.9 },                     // the nurse walks to the policeman's bed (screen-right)
-  10: { p0: rel(WARD, -4.4, 0, 1.6), yaw: 90 * D, v: 0.85, stop: 3.2 },                   // the doctor walks in with the empty bottle (screen-left)
+  10: { p0: rel(WARD, -2.4, 0, 1.6), yaw: 90 * D, v: 0.85, stop: 1.2 },                   // the doctor walks in with the empty bottle (screen-left)
   11: { p0: rel(STREET, 3.2, 0, 1.0), yaw: -90 * D, v: 0.55 },                            // a kid walks along blowing up the balloon (screen-right)
   12: { p0: rel(PEORIA, -3.6, 0, 1.5), yaw: 90 * D, v: vTo(12, 4.1, T_PICK - 0.4), stop: 4.1 },   // a shopper walks along the stalls (screen-left) to the melons
   13: { p0: rel(PLANT, -30.5, 0, -0.9), yaw: 90 * D, v: 0.85 },                             // she walks in past the tanks with the melon (screen-left) toward the team
   14: { p0: rel(QUAY, -6.0, 0, -0.2), yaw: 90 * D, v: 1.0 },                              // soldiers walk along the quay (screen-left) past the crates
   15: { p0: rel(HALLN, 3.5, 0, -0.5), yaw: -90 * D, v: 0.8 },                             // three laureates walk the carpet toward the stage (screen-right)
-  16: { p0: rel(PLANT, 26, 0, -1.6), yaw: 90 * D, v: 0.8 },                               // today: a worker walks past the tanks toward the case (screen-left)
+  16: { p0: rel(PLANT, 25.6, 0, -1.6), yaw: 90 * D, v: 0.8, stop: 2.6 },                               // today: a worker walks past the tanks toward the case (screen-left)
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */
