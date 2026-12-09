@@ -10,3 +10,4 @@ assets/js/world.js
 dbg_*.html
 .hyperframes/cache/
 .hyperframes/preview/
+.hyperframes/*-lock/
