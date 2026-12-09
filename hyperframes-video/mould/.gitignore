@@ -11,3 +11,4 @@ dbg_*.html
 .hyperframes/cache/
 .hyperframes/preview/
 .hyperframes/*-lock/
+renders_log.txt
