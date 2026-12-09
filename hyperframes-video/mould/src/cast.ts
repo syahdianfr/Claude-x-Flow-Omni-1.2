@@ -286,7 +286,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     walker(out, cam, t, W2(FLEM_OUT, 10, "fl"), P, d, 0.8, true, { expr: "whistle", blink: B(10), prop: "hands" }, 1, hh(10, 3));
     carry(out, cam, "dishes" + q(Math.sin(t * 5) * 0.12, 30), 200, 180, (p) => fxDishes(p, "", Math.sin(t * 5) * 0.12), P, 1.08, 0.42, 0.38, 0.24);
-    passersX(4, LONDON[2] + 7.5, LONDON[2] + 7.1, LONDON[0] + 7, 3.4, 0.85, 11, (k) => lon(k));
+    // a couple of Londoners chatting on the steps, well ahead of him (nobody crosses behind his head)
+    stand(out, cam, W2(lon(1), 11, "l1"), rel(LONDON, 3.6, 0, 7.4), { mode: "stand", expr: "smile", blink: B(11), facing: -1 });
+    stand(out, cam, W2(lon(2), 12, "l2"), rel(LONDON, 4.4, 0, 7.6), { mode: "stand", expr: "laugh", blink: B(12), facing: 1 });
   }
   // ---- 2: his lab: hat on, suitcase in hand, he walks past the bench piled with dishes: off on holiday ----
   if (id === 2) {
