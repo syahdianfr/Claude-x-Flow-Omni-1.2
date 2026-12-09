@@ -83,7 +83,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bi.add(box(X - 5.6, 1.6, Z + 0.5, 0.6, 3.2, 2.6), wood);                                                  // a shelf of jars on the west wall
     for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) bi.add(cyl(0.06, 0.06, 0.22, 8).translate(X - 5.5, 0.45 + k * 0.75, Z - 0.5 + j * 0.45), unlit(["#c8dce8", "#e8d8a0", "#e8c8a0"][(j + k) % 3], 0.95));
     SPOTS.shelfFlask = V(X - 5.45, 2.7, Z + 1.3);
-    bi.add(box(X + 5.7, 1.0, Z - 1.0, 0.5, 2.0, 1.6), col("#5a5048")); place("chair", inside, X + 1.6, 0, Z + 2.0, 1.0, 3.0);  // a coat cupboard; a chair at the bench
+    bi.add(box(X + 5.7, 1.0, Z - 1.0, 0.5, 2.0, 1.6), col("#5a5048"));  // a coat cupboard; a chair at the bench
   }
   const dusty = new THREE.Group(); inside.add(dusty);
   { const w1 = decal("web", 256, 256, webDraw, 1.0, 1.0, true); w1.position.set(LABF[0] - 5.4, 3.0, LABF[2] + 4.94); dusty.add(w1);

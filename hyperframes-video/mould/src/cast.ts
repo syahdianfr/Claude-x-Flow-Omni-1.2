@@ -306,7 +306,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 4) {
     const r = Math.round(clamp01((t - T_GONE + 0.7) / 0.8) * 16) / 16;
     walker(out, cam, t, W2(FLEM, 40, "fl"), P, d, 0.45, true, { expr: r > 0.6 ? "grin" : "nervous", blink: B(40), prop: "hold" }, 1, hh(40, 3));
-    carry(out, cam, "dishR" + r, 220, 230, (p) => fxDish(p, FLEM.skin!, 1, r), P, 1.3, 0.3, 0.32, 0.28);
+    carry(out, cam, "dishR" + r, 220, 230, (p) => fxDish(p, FLEM.skin!, 1, r), P, 1.18, 0.3, 0.32, 0.28);
   }
   // ---- 5: he walks with a flask of yellow mould juice, beaming ----
   if (id === 5) {

@@ -72,11 +72,11 @@ export const fxPop = (p: Pen, c: string, u: number) => {
 };
 /** a mouldy cantaloupe held in both hands, 220 x 200 */
 export const fxMelon = (p: Pen, skin: string) => {
-  const g = p.g; p.ol = 5; p.ell(110, 96, 82, 74, "#dcac62", 5);
-  g.strokeStyle = "#c49a62"; g.lineWidth = 2.5; for (let k = -3; k <= 3; k++) { g.beginPath(); g.ellipse(110, 96, Math.abs(k) * 24 + 6, 74, 0, -Math.PI / 2, Math.PI / 2, k < 0); g.stroke(); }
-  for (let i = 0; i < 46; i++) { const a = hh(i, 3) * Math.PI * 2, r = 28 * Math.sqrt(hh(i, 4)), x = 136 + Math.cos(a) * r, y = 70 + Math.sin(a) * r * 0.8; g.fillStyle = MOULD[i % 3];
+  const g = p.g; p.ol = 5; p.ell(110, 96, 82, 74, "#e8a454", 5);
+  g.strokeStyle = "#a8743a"; g.lineWidth = 3; for (let k = -3; k <= 3; k++) { g.beginPath(); g.ellipse(110, 96, Math.abs(k) * 24 + 6, 74, 0, -Math.PI / 2, Math.PI / 2, k < 0); g.stroke(); }
+  for (let i = 0; i < 26; i++) { const a = hh(i, 3) * Math.PI * 2, r = 20 * Math.sqrt(hh(i, 4)), x = 136 + Math.cos(a) * r, y = 70 + Math.sin(a) * r * 0.8; g.fillStyle = MOULD[i % 3];
     g.beginPath(); g.arc(x, y, 6 + 6 * hh(i, 5), 0, Math.PI * 2); g.fill(); }
-  for (let i = 0; i < 16; i++) { const a = hh(i, 7) * Math.PI * 2, r = 16 * Math.sqrt(hh(i, 8)); g.fillStyle = MOULD[(i + 1) % 3]; g.beginPath(); g.arc(78 + Math.cos(a) * r, 124 + Math.sin(a) * r * 0.8, 5 + 4 * hh(i, 9), 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 8; i++) { const a = hh(i, 7) * Math.PI * 2, r = 16 * Math.sqrt(hh(i, 8)); g.fillStyle = MOULD[(i + 1) % 3]; g.beginPath(); g.arc(78 + Math.cos(a) * r, 124 + Math.sin(a) * r * 0.8, 5 + 4 * hh(i, 9), 0, Math.PI * 2); g.fill(); }
   g.fillStyle = "#f4f2ea"; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(130 + 30 * (hh(i, 11) - 0.5), 70 + 26 * (hh(i, 12) - 0.5), 2.4, 0, Math.PI * 2); g.fill(); }
   p.ell(110, 96, 82, 74, null, 5);
   grip(p, 34, 150, 22, skin); grip(p, 186, 150, 22, skin);
