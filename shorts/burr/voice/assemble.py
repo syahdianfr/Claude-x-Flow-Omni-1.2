@@ -1,21 +1,19 @@
 # Assemble the cloned VO: trim each F5-TTS take, join with natural gaps -> voice_raw.wav (48 kHz), speed 1.3x
 # (rubberband) -> voice.wav; align every take on its own (pocketsphinx forced alignment) -> words.json and the
-# per-sentence timings the picture reads (hyperframes-video/mould/assets/data/sentences.json). Times are in the 1.3x VO.
+# per-sentence timings the picture reads (hyperframes-video/burr/assets/data/sentences.json). Times are in the 1.3x VO.
 import os, re, json, subprocess
 import numpy as np, soundfile as sf
 from pocketsphinx import Decoder
 HERE = os.path.dirname(os.path.abspath(__file__)); TEMPO, GAP, SR = 1.3, 0.34, 48000
-SENT_OUT = os.path.join(HERE, "..", "..", "..", "hyperframes-video", "mould", "assets", "data", "sentences.json")
+SENT_OUT = os.path.join(HERE, "..", "..", "..", "hyperframes-video", "burr", "assets", "data", "sentences.json")
 TOK_OUT = SENT_OUT.replace("sentences.json", "words_script.json")
-# raw seconds before the 1.3x speed-up: a beat after the hook and after "a party trick", almost none between the shock
-# and the jump, a laugh after the jump, the monks and the Russian scientist, a breath around the explanation, before
-# "today" and before the last two lines
-GAP_AFTER = {0: 0.7, 1: 0.4, 2: 0.5, 3: 0.6, 4: 0.6, 5: 0.7, 6: 0.4, 7: 0.5, 8: 0.7, 9: 0.6, 10: 0.3, 11: 0.6, 12: 0.5, 13: 0.6, 14: 0.3}
+# raw seconds before the 1.3x speed-up: a beat after the hook, a breath before the explanation, a long beat after "cheap"
+GAP_AFTER = {0: 0.7, 1: 0.4, 2: 0.5, 3: 0.5, 4: 0.6, 5: 0.6, 6: 0.5, 7: 0.6, 8: 0.6, 9: 0.6, 10: 0.5, 11: 0.9, 12: 0.4, 13: 0.6}
 script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO)")[1].split("\n## ")[0].strip()
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
-SPELL = {}
-DICT = {"peoria": "P IY AO R IY AH", "florey": "F L AO R IY", "mould": "M OW L D", "mouldy": "M OW L D IY", "bedpans": "B EH D P AE N Z", "unluckily": "AH N L AH K AH L IY", "cantaloupe": "K AE N T AH L OW P", "penicillin": "P EH N AH S IH L AH N"}
+SPELL = {"Lyon": "Lee on", "Velours": "Vel oor", "crochet": "crow shay"}
+DICT = {"burrs": "B ER Z", "vel": "V EH L", "oor": "UH R", "shay": "SH EY", "scruffy": "S K R AH F IY", "unluckily": "AH N L AH K AH L IY", "nasa": "N AE S AH", "grumble": "G R AH M B AH L"}
 def words_of(l):
     for k, v in SPELL.items(): l = l.replace(k, v)
     return [w.lower() for w in re.findall(r"[A-Za-z']+", l)]

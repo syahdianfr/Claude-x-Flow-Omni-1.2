@@ -840,7 +840,7 @@ def build_sfx():
     steps3(2, "asphalt", -7); paws(2, T0(2), T1(2)); ev(T0(2), "pant", pant(L(2), r), -19, 0.2)
     for j, n in enumerate([79, 83, 86, 83, 79]): ev(T0(2) + 0.6 + 0.28 * j, "whistle", fades(np.sin(TAU * m2f(n) * tt(0.24)) * 0.12 * np.minimum(1, tt(0.24) / 0.03), 0.01, 0.05), -22, 0.1, 0.3)
     # 3 through the burdock: rustling weeds, burrs ticking onto cloth and fur
-    steps3(3, "asphalt", -7, add=lambda t: ev(t + 0.05, "rustle", straw_rustle(r, 0.4), -20, 0.1, 0.2))
+    steps3(3, "asphalt", -7, add=lambda t: ev(t + 0.05, "rustle", straw_rustle(r, 0.9), -20, 0.1, 0.2))
     paws(3, T0(3), T1(3))
     for k in range(14): ev(T_BURR0 + 0.3 + k * (T_BURR1 - T_BURR0) / 14 + r.uniform(0, 0.1), "burr", burr_tick(r), -14, r.uniform(-0.4, 0.4), 0.1)
     ev(T1(3) - 0.8, "whine", bark(r, 700, 0.3) * 0.5, -18, -0.2)
