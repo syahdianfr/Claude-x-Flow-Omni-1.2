@@ -271,6 +271,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const legBurrs = (Q: V3, n: number, up = 0.42) => { if (n > 0) carry(out, cam, "burrs" + n, 160, 160, (p) => fxBurrs(p, n), Q, up, 0.3, 0.3, 0.2, 0); };
   const nB = (t0: number, t1: number, n: number) => Math.round(clamp01((t - t0) / Math.max(0.3, t1 - t0)) * n);
 
+  const SH_UP = 0.95, RAISE_UP = 2.05;   // hand heights of a full-size adult card: prop "hands" / prop "raise"
   // ---- 1: today: a kid walks along the pavement in strap shoes, the scruffy dog trotting ahead ----
   if (id === 1) {
     walker(out, cam, t, W2(kidT(0), 10, "kid"), P, d, 0.7, true, { expr: "grin", blink: B(10) }, 0.72, hh(10, 3));
@@ -313,14 +314,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 7) {
     const pr = Math.round(clamp01((t - T_PRESS) / 0.4) * 8) / 8;
     walker(out, cam, t, W2(GEO_IN, 70, "gi"), P, d, 0.6, true, { expr: pr > 0.5 ? "grin" : "smile_closed", blink: B(70), prop: "hands" }, 1, hh(70, 3));
-    carry(out, cam, "strips" + pr, 260, 140, (p) => fxStrips(p, pr), P, 1.08, 0.62, 0.33, 0.3, 0);
+    carry(out, cam, "strips" + pr, 260, 140, (p) => fxStrips(p, pr), P, SH_UP, 0.62, 0.33, 0.3, 0);
     dog(rel(WORK, 5.0, 0.2, 2.6), [-1, 0], false, 16, true);
   }
   // ---- 8: Lyon: he walks along the shop fronts with his strips; weavers in a doorway laugh ----
   if (id === 8) {
     const lau = t >= T_LAUGH;
-    const v = walker(out, cam, t, W2(GEO, 80, "geo"), P, d, 0.85, true, { expr: lau ? "nervous" : "smile_closed", blink: B(80) }, 1, hh(80, 3), true);
-    held(out, cam, v, "strip", 240, 120, (p) => fxStrip(p, false), P, d, 0.36, 0.18, 1.0);
+    walker(out, cam, t, W2(GEO, 80, "geo"), P, d, 0.85, true, { expr: lau ? "nervous" : "smile_closed", blink: B(80), prop: "hands" }, 1, hh(80, 3));
+    carry(out, cam, "strip", 240, 120, (p) => fxStrip(p, false), P, SH_UP, 0.42, 0.21, 0.3, 0);
     [[-0.1, 7.3], [0.7, 7.5], [1.5, 7.2], [3.2, 7.4]].forEach(([x, z], k) => stand(out, cam, W2(weaver(k), 81 + k, "w" + k), rel(LYON, x, 0, z),
       { mode: "stand", expr: lau ? "laugh" : "smile", blink: B(81 + k), facing: k % 2 ? -1 : 1, headTilt: lau ? 0.1 * Math.sin(t * 10 + k) : 0, ...(lau && k === 1 ? { prop: "point" as const } : {}) }));
   }
@@ -337,27 +338,25 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 10: night in the workshop, a red heat lamp: he walks along with a nylon strip that holds ----
   if (id === 10) {
-    const v = walker(out, cam, t, W2(GEO_IN, 100, "gi"), P, d, 0.5, true, { expr: "grin", blink: B(100) }, 1, hh(100, 3), true);
-    held(out, cam, v, "nylon", 240, 120, (p) => fxStrip(p, true), P, d, 0.36, 0.18, 1.0);
+    walker(out, cam, t, W2(GEO_IN, 100, "gi"), P, d, 0.5, true, { expr: "grin", blink: B(100), prop: "hands" }, 1, hh(100, 3));
+    carry(out, cam, "nylon", 240, 120, (p) => fxStrip(p, true), P, SH_UP, 0.42, 0.21, 0.3, 0);
     dog(rel(WORK, 5.0, 0.2, 2.6), [-1, 0], false, 0, true);
   }
   // ---- 11: a line of kids holding hands walks toward us; the end kid pulls: they hold; then they peel apart ----
   if (id === 11) {
-    const N = 6, gap = 0.62, pull = t >= T_PULL && t < T_PEEL;
+    const LINK_UP = 0.4, N = 5, gap = 0.5, pull = t >= T_PULL && t < T_PEEL;
     for (let k = 0; k < N; k++) {
       const out0 = Math.max(0, (t - (T_PEEL + 0.3 * k)) / 0.4), sep = k === 0 ? 0 : Math.min(1, out0) * 0.35 * k;
       const side = (k - (N - 1) / 2) * gap + (k === N - 1 && pull ? -0.12 : 0), Q = follow(P, d, 0, side + sep * Math.sign(side || 1));
       const lean = k === N - 1 && pull ? 0.18 : k === 0 && pull ? -0.1 : 0;
-      walker(out, cam, t, W2(kidT(k), 110 + k, "hk" + k), Q, d, 0.45, true, { expr: pull ? (k === N - 1 ? "nervous" : "grin") : out0 > 0 ? "laugh" : "smile", blink: B(110 + k), tilt: lean }, 0.72, hh(k, 11));
-      if (k < N - 1) { const nextOut = Math.max(0, (t - (T_PEEL + 0.3 * (k + 1))) / 0.4); if (nextOut < 0.25) {
-        const R = follow(P, d, 0, (k + 1 - (N - 1) / 2) * gap + (k + 1 === N - 1 && pull ? -0.12 : 0));
-        span(out, cam, "link", 64, 256, (p) => fxLink(p, kidT(k).skin ?? "#f2c9a8"), off3(cam, Q, 0.0, 0.42, 0.05), off3(cam, R, 0.0, 0.42, 0.05), 0.05); } }
+      walker(out, cam, t, W2(kidT(k), 110 + k, "hk" + k), Q, d, 0.45, true, { expr: pull ? (k === N - 1 ? "nervous" : "grin") : out0 > 0 ? "laugh" : "smile", blink: B(110 + k), tilt: lean, ...(out0 < 0.25 ? { prop: "link" as const } : {}) }, 0.72, hh(k, 11));
+      void LINK_UP;
     }
   }
   // ---- 12: he walks down the street proudly holding the strip up high ----
   if (id === 12) {
-    walker(out, cam, t, W2(GEO, 120, "geo"), P, d, 0.85, true, { expr: "laugh", blink: B(120), prop: "hands" }, 1, hh(120, 3));
-    carry(out, cam, "nylonUp", 240, 120, (p) => fxStrip(p, true), P, 1.75, 0.5, 0.25, 0.3, 0);
+    walker(out, cam, t, W2(GEO, 120, "geo"), P, d, 0.85, true, { expr: "laugh", blink: B(120), prop: "raise" }, 1, hh(120, 3));
+    carry(out, cam, "nylonUp", 240, 120, (p) => fxStrip(p, true), P, RAISE_UP, 0.5, 0.25, 0.3, 0);
     stand(out, cam, W2(weaver(5), 121, "w5"), rel(LYON, 14.0, 0, 7.4), { mode: "stand", expr: "smile", blink: B(121), facing: -1 });
   }
   // ---- 13: a fashion show: the model walks the runway in a coat with a strap; the critics turn up their noses ----
@@ -367,13 +366,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     carry(out, cam, "strap", 120, 50, fxStrap, P, 1.12, 0.22, 0.09, 0.12, 0);
     for (let r = 0; r < 2; r++) for (let k = 0; k < 14; k++) { const Q: V3 = [RUNWAY[0] - 10 + k * 1.5, 0.12, RUNWAY[2] + 1.6 + r * 1.0], i = 131 + r * 14 + k;
       if (near(Q) > 14) continue;
-      stand(out, cam, W2(critic(k + r), i, "cr" + i), Q, { mode: "sit", expr: ch ? (k % 3 ? "stern" : "sad") : "neutral", blink: B(i), facing: (P[0] - Q[0]) * cam.right.x > 0 ? 1 : -1, headTilt: ch ? -0.14 : 0 }, 1, {}, front, false); }
+      stand(out, cam, W2(critic(k + r), i, "cr" + i), Q, { mode: "sit", expr: ch ? (k % 2 ? "stern" : "sad") : "neutral", blink: B(i), facing: (P[0] - Q[0]) * cam.right.x > 0 ? 1 : -1, headTilt: ch ? (k % 2 ? -0.2 : 0.2) : 0 }, 1, {}, front, false); }
   }
   // ---- 14: the space cabin: an astronaut drifts along and sticks a food pouch to the wall, so it can't float away ----
   if (id === 14) {
-    const fl = 0.35 + 0.06 * Math.sin(t * 1.7), Q: V3 = [P[0], P[1] + fl, P[2]], got = t >= T_STICK + 0.2;
+    const fl = 0.55 + 0.08 * Math.sin(t * 1.7), Q: V3 = [P[0], P[1] + fl, P[2]], got = t >= T_STICK + 0.2;
     stand(out, cam, W2(astro(0), 140, "as0"), Q, { mode: "stand", expr: got ? "grin" : "smile", blink: B(140), facing: 1, tilt: 0.12 * Math.sin(t * 0.9), ...(got ? {} : { prop: "hands" as const }) }, 1, {}, front, false);
-    if (!got) carry(out, cam, "pouch", 120, 160, (p) => fxPouch(p), Q, 1.05, 0.14, 0.19, 0.3, 0);
+    if (!got) carry(out, cam, "pouch", 120, 160, (p) => fxPouch(p), Q, 1.0, 0.36, 0.5, 0.3, 0);
+    else carry(out, cam, "pouchW", 120, 160, (p) => fxPouch(p), [P[0], P[1], CAPS[2] + 1.6], 1.3, 0.36, 0.5, 0, -0.5);
     const Q2: V3 = [CAPS[0] + 2.6, 0.7 + 0.08 * Math.sin(t * 1.3 + 1), CAPS[2] + 0.9];
     stand(out, cam, W2(astro(1), 141, "as1"), Q2, { mode: "stand", expr: "laugh", blink: B(141), facing: -1, tilt: -0.3 }, 1, {}, front, false);
     carry(out, cam, "pouchF", 120, 160, (p) => fxPouch(p, "#3a8ad8"), [CAPS[0] + 1.8, 1.4 + 0.1 * Math.sin(t * 2), CAPS[2] + 0.9], 0, 0.14, 0.19, 0, 0, { rot: t * 0.6 });

@@ -94,17 +94,17 @@
     function buildShots() {
       const SP = N.SPOTS, SC = A.SCOPE;
       // 1 today, low on the pavement: a kid walks along (screen-right) in strap shoes, the dog trotting ahead, a parent behind
-      track(1, [0.3, 1.05, -4.4], [-0.5, 0.8, 2.0], 52, -0.02, [0.2, 1.0, -4.0], [-0.5, 0.8, 2.0]);
+      track(1, [0.0, 1.05, -4.6], [-0.85, 0.8, 2.0], 52, -0.02, [-0.1, 1.0, -4.2], [-0.85, 0.8, 2.0]);
       // 2 the Alps, 1941: George walks his dog along the meadow path (screen-left), snowy peaks far behind
       track(2, [0.6, 1.5, -5.0], [1.0, 1.3, 6.0], 52, 0.02, [0.4, 1.45, -4.6], [1.0, 1.3, 6.0]);
       // 3 lower, through the burdock: the burrs catch on his trousers and the dog
-      track(3, [0.6, 1.2, -4.4], [0.9, 0.9, 5.0], 52, -0.02, [0.5, 1.1, -3.9], [0.9, 0.8, 5.0]);
+      track(3, [0.8, 1.2, -4.6], [1.2, 0.9, 5.0], 52, -0.02, [0.7, 1.1, -4.1], [1.2, 0.8, 5.0]);
       // 4 home: he walks to the desk (screen-left) with the dog; close in as he bends to the microscope
       track(4, [0.4, 1.5, -3.4], [-0.4, 1.2, 2.0], 50, 0.02, [0.3, 1.35, -2.4], [0.2, 1.15, 1.0], 0.0012, [], after(4, N.walkKeys(4)[1] - 0.6, 1.0));
       // 5 down the microscope: the round field, a slow push
       glide(5, [[SC[0], 1.6, SC[2] - 3.6], [SC[0], 1.6, SC[2]]], [[SC[0], 1.6, SC[2] - 3.1], [SC[0], 1.6, SC[2]]], 50, 0.0, 0.002);
       // 6 low: the burry dog trots across the room (screen-right), George behind with burrs on his socks
-      track(6, [0.6, 1.05, -4.4], [0.85, 0.7, 2.0], 54, -0.02, [0.6, 1.0, -4.1], [0.85, 0.7, 2.0]);
+      track(6, [0.4, 1.05, -4.6], [0.55, 0.7, 2.0], 54, -0.02, [0.4, 1.0, -4.3], [0.55, 0.7, 2.0]);
       // 7 along the workbench (screen-left): he presses the two strips together
       track(7, [0.4, 1.5, -3.0], [-0.5, 1.2, 2.0], 50, 0.02, [0.2, 1.45, -2.6], [-0.4, 1.2, 2.0], 0.0012, [[N.T_PRESS, 0.5]]);
       // 8 Lyon, from the street: he walks along the shop fronts (screen-left) toward the weavers in a doorway
@@ -112,19 +112,19 @@
       // 9 the weaver's room: he walks in (screen-right) to the old weaver at her loom
       track(9, [-0.3, 1.5, -3.6], [-0.7, 1.1, 2.0], 50, 0.02, [-0.4, 1.4, -3.0], [-0.7, 1.1, 2.0], 0.0014, [[N.T_FRAY, 0.6]]);
       // 10 night, the red lamp: he walks along the desk (screen-right) with the nylon strip
-      track(10, [0.3, 1.5, -3.2], [-0.4, 1.2, 2.0], 50, -0.02, [0.2, 1.45, -2.9], [-0.4, 1.2, 2.0]);
+      track(10, [0.3, 1.5, -3.5], [-0.15, 1.25, 2.0], 50, -0.02, [0.2, 1.45, -3.2], [-0.15, 1.25, 2.0]);
       // 11 the lawn: a line of kids holding hands walks toward us; the camera backs off as they peel apart
-      track(11, [0.0, 1.0, -3.9], [0.0, 0.6, 0.5], 60, 0.0, [0.0, 1.3, -5.6], [0.0, 0.6, 0.5], 0.0008, [], after(11, N.T_PEEL - 0.5, 2.0));
+      track(11, [0.0, 0.8, -4.0], [0.0, 0.85, 0.5], 56, 0.0, [0.0, 1.3, -5.6], [0.0, 0.6, 0.5], 0.0008, [], after(11, N.T_PEEL - 0.5, 2.0));
       // 12 Lyon again: he walks along (screen-right) holding the strip high
       track(12, [0.3, 1.4, -4.6], [-0.6, 1.5, 5.0], 50, 0.02, [0.2, 1.4, -4.2], [-0.6, 1.5, 5.0]);
       // 13 the salon: the model walks the runway (screen-right), the critics seated behind
-      track(13, [0.3, 1.3, -4.4], [-0.6, 0.9, 3.0], 50, -0.02, [0.2, 1.25, -4.0], [-0.6, 0.9, 3.0], 0.0012, [[N.T_CHEAP, 0.5]]);
+      track(13, [0.3, 1.3, -4.4], [-0.6, 0.9, 3.0], 50, -0.02, [0.3, 1.0, -2.4], [-0.9, 0.85, 3.0], 0.0012, [[N.T_CHEAP, 0.5]], after(13, N.T_CHEAP - 0.25, 0.6));
       // 14 the cabin: the astronaut drifts along the wall (screen-left) and sticks the pouch on
       track(14, [0.4, 1.3, -2.65], [-0.5, 1.1, 2.0], 62, 0.03, [0.3, 1.3, -2.5], [-0.4, 1.1, 2.0]);
       // 15 today: kids run along the pavement (screen-left), the dog ahead
-      track(15, [0.3, 1.0, -4.8], [-0.4, 0.75, 2.0], 55, 0.02, [0.2, 1.0, -4.5], [-0.4, 0.75, 2.0]);
+      track(15, [0.15, 0.32, -1.9], [-0.15, 0.3, 2.0], 50, 0.02, [0.1, 0.3, -1.7], [-0.15, 0.3, 2.0]);
       // 16 the Alps again: the burry dog trots home (screen-right), George laughing behind
-      track(16, [0.7, 1.3, -5.0], [0.9, 0.9, 5.0], 52, -0.02, [0.6, 1.3, -4.7], [0.9, 0.9, 5.0]);
+      track(16, [0.2, 1.0, -3.6], [0.0, 0.5, 5.0], 50, -0.02, [0.1, 0.95, -3.0], [0.0, 0.5, 5.0]);
     }
 
     // the white flash after the hook

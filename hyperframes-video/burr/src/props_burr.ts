@@ -98,6 +98,6 @@ export const porthole = (b: Batch, x: number, y: number, z: number, r = 0.32) =>
   b.add(new THREE.CircleGeometry(r * 0.7, 20, 0, Math.PI).toNonIndexed().rotateY(Math.PI).translate(x, y - r * 0.7, z - 0.03), unlit("#3a7ad8", 1.1));   // the Earth's limb
 };
 /** a food pouch stuck flat on a +z wall (silver, a coloured patch) */
-export const pouch = (b: Batch, x: number, y: number, z: number, c: string) => {
-  b.add(box(x, y, z - 0.02, 0.16, 0.22, 0.03), col("#d8dce2")); b.add(box(x, y - 0.01, z - 0.04, 0.09, 0.09, 0.01), col(c));
+export const pouch = (b: Batch, x: number, y: number, z: number, c: string, s = 1) => {
+  b.add(box(x, y, z - 0.02 * s, 0.16 * s, 0.22 * s, 0.03 * s), col("#d8dce2")); b.add(box(x, y - 0.01 * s, z - 0.04 * s, 0.09 * s, 0.09 * s, 0.01), col(c));
 };

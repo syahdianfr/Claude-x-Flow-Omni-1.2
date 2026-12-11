@@ -60,7 +60,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     const [X, , Z] = WORK;
     room(bi, X - 6, X + 6, Z - 5, Z + 5, 3.2, phMat("plaster", 1, 1, "#e8dcc0"), phMat("wood", 1, 1, "#9a7048"), unlit("#e6dcc8", 1));
     for (const x of [-3.4, 0.3, 3.6]) northWindow(bi, X + x, 2.0, Z + 5, 1.4, 1.5);
-    desk(bi, X + 0.3, Z + 3.5); microscope(bi, DESK[0], 0.91, DESK[2]);
+    desk(bi, X + 0.3, Z + 3.5);
     workbench(bi, X - 3.6, Z + 3.6, 3.4);
     bi.add(box(X + 3.8, 1.2, Z + 4.6, 2.4, 2.4, 0.6), col("#6a4a30")); for (let k = 0; k < 4; k++) for (let j = 0; j < 6; j++) bi.add(box(X + 2.8 + j * 0.38, 0.4 + k * 0.6, Z + 4.4, 0.08, 0.32, 0.24), col(["#7a2a2a", "#2a4a6a", "#5a5a2a", "#3a2a4a", "#8a6a3a"][(j + k) % 5]));
     bi.add(cyl(0.45, 0.4, 0.22, 16).translate(X + 5.0, 0.11, Z + 2.6), col("#8a6a3a")); bi.add(cyl(0.38, 0.38, 0.1, 16).translate(X + 5.0, 0.2, Z + 2.6), col("#a83a3a")); // the dog's basket
@@ -107,9 +107,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ---- the microscope view: a dark box (the card itself is cast.ts's) ----
   { const [X, , Z] = SCOPE; room(bi, X - 6, X + 6, Z - 6, Z + 6, 8, col("#0a090c"), col("#0a090c"), unlit("#0a090c", 1)); }
   bi.build(inside);
+  { const ms = new THREE.Group(), mb = new Batch(); microscope(mb, 0, 0, 0); mb.build(ms); ms.scale.setScalar(2.2); ms.position.set(DESK[0], 0.91, DESK[2]); inside.add(ms); }
   // the pouch the astronaut sticks on (shown only once it is on the wall)
   const stuck = new THREE.Group(); inside.add(stuck);
-  { const sb = new Batch(); pouch(sb, SPOTS.wall.x, SPOTS.wall.y, CAPS[2] + 1.97, "#e8743a"); sb.build(stuck); }
+  { const sb = new Batch(); pouch(sb, SPOTS.wall.x, SPOTS.wall.y, CAPS[2] + 1.97, "#e8743a", 2.6); sb.build(stuck); }
 
   // ======== LYON, 1940s: TALL SHUTTERED HOUSES, SHOP FRONTS, A COBBLED STREET ========
   const lyon = mk(), bl = new Batch(), [LX, , LZ] = LYON;
