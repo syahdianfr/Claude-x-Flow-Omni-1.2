@@ -1,15 +1,17 @@
-# Sound for "One Mouldy Melon" (penicillin): synthesized SFX (own numpy synthesis + the skill's sfx_gen / instruments)
-# and an ORIGINAL score (our own 96 bpm groove in D major, no existing tune): a light pluck groove for the unwashed
-# dishes, a glock sting when the mould turns up, a sparkle when the bacteria vanish, sparse minor piano for the ten idle
-# years, a busy groove for the Oxford bedpans, warm "luckily" chords and a deadpan chord on the recycled urine, a crash
-# on the balloon's pop, the whole band for Peoria, Mouldy Mary and D-Day, a fanfare-ish hit on the Nobel Prize and the
-# opening pluck again for the one mouldy melon.
-# SFX: footsteps on the walkers' actual footfalls (picture timeline), a 1920s street with hooves and a motor, dishes
-# clinking, lab room tone and a clock, a broom, bedpans and tins, a ward, a balloon blown up and popping, a market, the
-# tank hall's hum and the team cheering, a harbour with gulls and a ship's horn, the prize hall's applause.
+# Sound for "The Dog Who Invented Velcro": synthesized SFX (own numpy synthesis + the skill's sfx_gen / instruments) and
+# an ORIGINAL score (our own 96 bpm groove in D major, no existing tune): a light pluck groove for the kid and the dog,
+# the band for the mountain walk, a glock plink for every burr that sticks, piano and a sting at the microscope, a
+# sparkle as the loops catch, a deadpan chord when Lyon laughs, warm "luckily" / minor "unluckily" with a rip as the
+# cotton frays, ten patient years in minor piano turning major on the nylon, a playful groove for the kids holding
+# hands, the glock hook on the name, a dead stop after "cheap", the whole band for the astronauts and the kids, and the
+# opening pluck again for the scruffy dog.
+# SFX: footsteps on the walkers' actual footfalls (picture timeline), the dog's paws, pants and barks, alpine breeze and
+# cowbells far off, burdock rustle and burrs ticking on, a workshop's clock, a microscope focus, Lyon street, a loom's
+# clack, crickets and a lamp's buzz at night, a park with birds, a salon murmur and camera shutters, a cabin's hum and
+# radio beeps, kids laughing.
 # Standard mix: music +3 dB, SFX -6 dB, voice unchanged; music ducks -3 dB under the words. Master -15 LUFS, <= -1.2
 # dBTP, 48 kHz, exact length.
-# Usage: (hyperframes-video/mould/scripts/export_timeline.sh first) python3 mould_audio.py
+# Usage: (hyperframes-video/burr/scripts/export_timeline.sh first) python3 burr_audio.py
 import os, sys, json, shutil
 import numpy as np
 from scipy.ndimage import uniform_filter1d, maximum_filter1d
@@ -21,7 +23,7 @@ import instruments as I
 import sfx_gen as G
 
 ROOT = os.path.dirname(HERE)
-HF = os.path.join(ROOT, '..', '..', 'hyperframes-video', 'mould')
+HF = os.path.join(ROOT, '..', '..', 'hyperframes-video', 'burr')
 TL = json.load(open(os.path.join(HF, 'assets', 'data', 'timeline.json')))
 FPS, TOTAL, SENT = TL['fps'], TL['total'], TL['sentences']
 DUR = TOTAL / FPS
@@ -31,11 +33,11 @@ T0 = lambda i: SH[i]['a'] / FPS
 T1 = lambda i: SH[i]['b'] / FPS
 SP0 = lambda i: SH[i]['span'][0] / FPS
 SP1 = lambda i: SH[i]['span'][1] / FPS
-XF = {2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16}   # shots that start with a crossfade (story.ts XFADE)
+XF = set(range(2, 17))   # shots that start with a crossfade (story.ts XFADE)
 s_ = lambda i: SENT[i]['s']
 e_ = lambda i: SENT[i]['e']
 BT = TL['beats']
-T_LIFT, T_GONE, T_JUICE, T_WORKS, T_OUT, T_BURST, T_PICK, T_CHEER, T_PRIZE = (BT[k] for k in ('lift', 'gone', 'juice', 'works', 'out', 'burst', 'pick', 'cheer', 'prize'))
+T_BURR0, T_BURR1, T_SCOPE, T_HOOK, T_PRESS, T_LAUGH, T_TRY, T_FRAY, T_PULL, T_PEEL, T_CHEAP, T_STICK = (BT[k] for k in ('burr0', 'burr1', 'scope', 'hook', 'press', 'laugh', 'try', 'fray', 'pull', 'peel', 'cheap', 'stick'))
 WORDS = json.load(open(os.path.join(ROOT, 'voice', 'words.json')))
 def wt(i, w, n=0):
     for x in WORDS:
@@ -207,49 +209,54 @@ def hit(S, t, r, g=1.0):
     S.add(I.cymbal(0.55, r, 2.6, 1.2), tq, 0, 0.24 * g, 0.4); S.add(kick(1.0), tq, 0, 0.55 * g, 0.05)
 
 def compose():
-    S, r = Score(), rng(1928)
+    S, r = Score(), rng(1941)
     # A the hook: a pluck run up and the light groove (hook on pluck)
     for j, n in enumerate([62, 66, 69, 74]): S.add(lyre(m2f(n), 0.5, r), 0.02 + 0.09 * j, -0.3 + 0.2 * j, 0.32, 0.35)
     groove(S, 0.0, s_(1) - 0.05, 1, hook='pluck', r=r, hats=0.5)
-    # B London 1928, off on holiday: the groove grows
-    groove(S, s_(1) - 0.05, s_(2) - 0.05, 2, hook='pluck', r=r, hats=0.7)
-    # C back again: piano only, a glock sting when he lifts the mouldy dish
-    groove(S, s_(2) - 0.05, s_(3) - 0.05, 0, r=r)
-    S.add(I.glock(m2f(93), 0.5, r, 1.0), T_LIFT + 0.05, 0.2, 0.24, 0.35)
-    # D the bacteria are gone: the vibes hook, a sparkle as the ring clears
-    groove(S, s_(3) - 0.05, s_(4) - 0.05, 1, hook='vibes', r=r, hats=0.6)
-    sparkle_up(S, T_GONE + 0.05, r)
-    # E mould juice: the band with the glock hook
-    groove(S, s_(4) - 0.05, s_(5) - 0.05, 2, hook='glock', r=r)
-    # F ten years of nothing: sparse minor piano and a low pad
-    groove(S, s_(5) - 0.05, s_(6) - 0.05, 0, chords=CH_MIN, r=r)
-    S.add(I.pad([m2f(n) for n in [47, 54, 59, 62]], s_(6) - s_(5), 0.3, r, 0.6, 0.6, 900, 9), s_(5), 0, 0.1, 0.4)
-    # G Oxford tries anyway: a busy groove, the hook on e-piano
-    groove(S, s_(6) - 0.05, s_(7) - 0.05, 2, hook='ep', r=r, hats=0.9)
-    # H the first patient: the minor groove, gentle
-    groove(S, s_(7) - 0.05, s_(8) - 0.05, 1, chords=CH_MIN, r=r, hats=0.5)
-    # I luckily (warm chords and a pad) / unluckily (minor) ... a deadpan chord on "urine"
-    tU = wto(8, 'unluckily', 1.6) - 0.05; tW = wto(8, 'urine', 4.0)
-    groove(S, s_(8) - 0.05, tU, 0, r=r, until=tU + 0.2)
-    S.add(I.pad([m2f(n) for n in [50, 57, 62, 66, 69]], tU - s_(8), 0.3, r, 0.6, 0.6, 1100, 7), s_(8) - 0.05, 0, 0.12, 0.4)
-    groove(S, tU, tW - 0.05, 0, chords=CH_MIN, r=r, until=tW)
-    for j, n in enumerate(CH_MIN[3][1]): S.add(epiano(m2f(n), 0.42, 1.8), tW + 0.012 * j, -0.2 + 0.13 * j, 0.26, 0.35)
-    # J the balloon: the pluck groove, a crash on the pop and a breath of silence after it
-    groove(S, s_(9) - 0.05, T_BURST, 1, hook='pluck', r=r, hats=0.6, until=T_BURST + 0.02)
-    hit(S, T_BURST, r, 0.8)
-    # K America joins in: the groove with kick, the hook on vibes
-    groove(S, s_(10) - 0.05, s_(11) - 0.05, 2, hook='vibes', r=r, hats=0.8)
-    # L far more penicillin, Mouldy Mary: a crash and the whole band
-    hit(S, T_CHEER, r, 0.8)
-    groove(S, s_(11) - 0.05, s_(12) - 0.05, 3, hook='glock', r=r)
-    # M D-Day: a timpani roll, the whole band
-    S.add(I.timpani(m2f(38), 0.5, r, 2.4), s_(12), 0, 0.24, 0.3)
-    groove(S, s_(12) - 0.05, s_(13) - 0.05, 3, hook='glock', r=r)
-    # N the Nobel Prize: the glock hook, a crash and a rising sparkle on "Nobel"
-    groove(S, s_(13) - 0.05, s_(14) - 0.05, 2, hook='glock', r=r, hats=0.7)
-    hit(S, T_PRIZE, r, 0.9); sparkle_up(S, T_PRIZE + 0.05, r, 78)
-    # O the one mouldy melon: the opening pluck again, a resolved D chord and a long pad on "melon"
-    tz = wto(14, 'melon', e_(14) - s_(14) - 0.4)
+    # B the mountain walk: the band, the hook on vibes
+    groove(S, s_(1) - 0.05, s_(2) - 0.05, 2, hook='vibes', r=r, hats=0.7)
+    # C burrs: the light groove; every burr that sticks is a glock plink (rising)
+    groove(S, s_(2) - 0.05, s_(3) - 0.05, 1, r=r, hats=0.5)
+    for k in range(10): S.add(I.glock(m2f(81 + [0, 2, 4, 7, 9][k % 5] + 12 * (k // 5)), 0.4, r, 0.6), T_BURR0 + 0.35 + k * (T_BURR1 - T_BURR0) / 10, -0.3 + 0.06 * k, 0.16, 0.3)
+    # D the microscope: piano only, a glock sting as he bends to it
+    groove(S, s_(3) - 0.05, s_(4) - 0.05, 0, r=r)
+    S.add(I.glock(m2f(93), 0.5, r, 1.0), T_SCOPE + 0.1, 0.2, 0.24, 0.35)
+    # E hooks and loops: the vibes hook, a sparkle as they catch
+    groove(S, s_(4) - 0.05, s_(5) - 0.05, 1, hook='vibes', r=r, hats=0.6)
+    sparkle_up(S, T_HOOK + 0.1, r)
+    # F the idea: the band with the glock hook
+    groove(S, s_(5) - 0.05, s_(6) - 0.05, 2, hook='glock', r=r)
+    # G Lyon laughs: the groove, cut to a deadpan minor chord on "laugh"
+    groove(S, s_(6) - 0.05, T_LAUGH, 1, hook='pluck', r=r, hats=0.6, until=T_LAUGH + 0.05)
+    for j, n in enumerate(CH_MIN[3][1]): S.add(epiano(m2f(n), 0.42, 1.8), T_LAUGH + 0.05 + 0.012 * j, -0.2 + 0.13 * j, 0.26, 0.35)
+    # H luckily (warm chords and a pad) / unluckily (minor)
+    tU = wto(7, 'unluckily', 1.6) - 0.05
+    groove(S, s_(7) - 0.05, tU, 0, r=r, until=tU + 0.2)
+    S.add(I.pad([m2f(n) for n in [50, 57, 62, 66, 69]], tU - s_(7), 0.3, r, 0.6, 0.6, 1100, 7), s_(7) - 0.05, 0, 0.12, 0.4)
+    groove(S, tU, s_(8) - 0.05, 0, chords=CH_MIN, r=r)
+    # I ten years: sparse minor piano and a low pad, turning major (the pluck groove) on "nylon"
+    tN = wto(8, 'nylon', 2.5) - 0.05
+    groove(S, s_(8) - 0.05, tN, 0, chords=CH_MIN, r=r, until=tN + 0.1)
+    S.add(I.pad([m2f(n) for n in [47, 54, 59, 62]], max(0.5, tN - s_(8)), 0.3, r, 0.6, 0.6, 900, 9), s_(8), 0, 0.1, 0.4)
+    groove(S, tN, s_(9) - 0.05, 1, hook='pluck', r=r, hats=0.5)
+    sparkle_up(S, tN + 0.05, r, 78, 0.16)
+    # J one hook, thousands: a playful groove; a kick on "pull", a falling run as they peel apart
+    groove(S, s_(9) - 0.05, s_(10) - 0.05, 2, hook='ep', r=r, hats=0.8)
+    for j, n in enumerate([86, 83, 81, 78, 76, 74]): S.add(I.pluck(m2f(n), 0.5, r, 0.5, 0.7), T_PEEL + 0.1 + 0.3 * j, 0.3 - 0.12 * j, 0.2, 0.3)
+    # K the name: the glock hook
+    groove(S, s_(10) - 0.05, s_(11) - 0.05, 2, hook='glock', r=r, hats=0.7)
+    # L the fashion world: a sniffy minor groove, then a dead stop after "cheap"
+    groove(S, s_(11) - 0.05, T_CHEAP + 0.1, 0, chords=CH_MIN, r=r, until=T_CHEAP + 0.3)
+    for j, n in enumerate([40, 52, 55, 58]): S.add(epiano(m2f(n), 0.4, 1.2), T_CHEAP + 0.05 + 0.02 * j, -0.2 + 0.13 * j, 0.24, 0.3)
+    # M the astronauts: a timpani, the whole band with vibes
+    S.add(I.timpani(m2f(38), 0.5, r, 2.4), s_(12) - 0.05, 0, 0.22, 0.3)
+    groove(S, s_(12) - 0.05, s_(13) - 0.05, 3, hook='vibes', r=r)
+    sparkle_up(S, T_STICK + 0.1, r, 74, 0.18)
+    # N every kid: the whole band with the glock hook, a crash on "suddenly"
+    hit(S, s_(13) + 0.1, r, 0.8)
+    groove(S, s_(13) - 0.05, s_(14) - 0.05, 3, hook='glock', r=r)
+    # O the scruffy dog: the opening pluck again, a resolved D chord and a long pad on "dog"
+    tz = wto(14, 'dog', e_(14) - s_(14) - 0.3)
     groove(S, s_(14) - 0.05, tz, 1, hook='pluck', r=r, hats=0.5, until=tz + 0.1)
     sparkle_up(S, tz + 0.05, r)
     for j, n in enumerate([38, 50, 57, 62, 66, 69, 74]): S.add(epiano(m2f(n), 0.5, 4.0), tz + 0.05 + 0.02 * j, -0.35 + 0.1 * j, 0.3, 0.4)
@@ -257,8 +264,8 @@ def compose():
     S.add(I.pad([m2f(n) for n in [50, 57, 62, 66, 69]], max(0.5, DUR - tz), 0.4, r, 0.2, 0.8, 1400, 7), tz, 0, 0.18, 0.45)
     ir = make_ir(1.8, 5, hf=0.6)
     out = S.dry + convolve_st(S.wet, ir)[:, :N]
-    # a beat of silence after the pop (reverb tail too), back with "So America"
-    j0, j1 = ns(T_BURST + 0.6), ns(s_(10) - 0.08)
+    # a beat of silence after "cheap" (reverb tail too), back with "Then astronauts"
+    j0, j1 = ns(T_CHEAP + 1.0), ns(s_(12) - 0.08)
     if j1 > j0: out[:, j0:j1] *= np.clip(1 - np.arange(j1 - j0) / ns(0.25), 0, 1)
     return out
 
@@ -770,87 +777,138 @@ def sweep(r, dur=0.45):
     return fades(bp(colored(n, r, 0.3), 1500, 7000) * env * 0.35, 0.01, 0.03)
 def slosh(r, dur=0.5): return fades(G.water_bed(dur, r, 1.0, 2.0) * 0.5, 0.02, 0.05)
 
+# ---------------------------------------------------------------- the burr short's own sounds
+def bark(r, f0=520.0, dur=0.16):
+    """a small dog's bark: a falling harmonic burst through a mouth formant, a breathy edge"""
+    t = tt(dur); f = f0 * (1.0 - 0.35 * t / dur)
+    saw = 2 * ((np.cumsum(f) / SR) % 1.0) - 1
+    y = bp(saw, 600, 2600) * 0.8 + bp(r.standard_normal(len(t)), 900, 3500) * 0.25
+    return fades(y * np.minimum(1, t / 0.01) * np.exp(-t / 0.06) * 0.6, 0.002, 0.03)
+def pant(dur, r, rate=4.2):
+    """a dog panting: quick breathy in-out puffs"""
+    n = ns(dur); y = np.zeros(n); t = 0.0
+    while t < dur - 0.2:
+        m = ns(0.11); i = ns(t); x = bp(r.standard_normal(m), 700 if int(t * rate) % 2 else 1100, 3200) * np.hanning(m) * 0.25
+        y[i:i + m] += x[:max(0, min(m, n - i))]; t += 1 / rate + r.uniform(-0.02, 0.02)
+    return fades(y, 0.05, 0.1)
+def paw(r):
+    """a paw on the ground: a soft short pat"""
+    t = tt(0.06); return fades(lp(r.standard_normal(len(t)), 1800) * np.exp(-t / 0.012) * 0.35, 0.001, 0.01)
+def burr_tick(r):
+    """a burr catching on cloth: a dry little tick with a scratch"""
+    t = tt(0.08); return fades(bp(r.standard_normal(len(t)), 1800, 7000) * np.exp(-t / 0.01) * 0.5, 0.0005, 0.02)
+def loom_clack(r):
+    """a loom's beater: a woody double clack"""
+    out = np.zeros(ns(0.3))
+    for d, g in [(0.0, 1.0), (0.11, 0.6)]:
+        f = r.uniform(380, 460); x = modal(0.12, [(f, 1.0, 0.03), (f * 2.7, 0.5, 0.02), (f * 5.1, 0.25, 0.012)], r) * g * 0.5; i = ns(d); out[i:i + len(x)] += x[:len(out) - i]
+    return fades(out, 0.001, 0.03)
+def cowbells(dur, r):
+    """cowbells far off on the mountainside"""
+    n = ns(dur); y = np.zeros(n); t = r.uniform(0, 0.6)
+    while t < dur - 0.6:
+        f = r.uniform(780, 980); x = modal(0.6, [(f, 1.0, 0.25), (f * 2.4, 0.5, 0.12), (f * 3.9, 0.3, 0.06)], r) * 0.18; i = ns(t); y[i:i + len(x)] += x[:max(0, n - i)]; t += r.uniform(0.35, 1.1)
+    return fades(lp(y, 3000), 0.2, 0.2)
+def sewing(dur, r, rate=11.0):
+    """a treadle sewing machine: a fast mechanical tick-tack over a soft whirr"""
+    n = ns(dur); y = lp(colored(n, r, 0.6), 700) * 0.06; t = 0.0
+    while t < dur - 0.05:
+        x = tick(r) * 0.5; i = ns(t); y[i:i + len(x)] += x[:max(0, n - i)]; t += 1 / rate
+    return fades(y, 0.05, 0.1)
+def thup(r):
+    """two strips of hook tape pressed together: a soft muffled thump with a fizz"""
+    t = tt(0.12); return fades(lp(r.standard_normal(len(t)), 900) * np.exp(-t / 0.02) * 0.5 + bp(r.standard_normal(len(t)), 3000, 8000) * np.exp(-t / 0.03) * 0.15, 0.001, 0.02)
+
 def build_sfx():
-    r = rng(1945)
+    r = rng(1951)
     for i in range(2, 17):
         if i in XF: ev(T0(i) - 0.25, "transition", whoosh(r), -24, 0)
     L = lambda i: T1(i) - T0(i) + 0.3
-    # 1 London, 1928: street murmur, a horse and cart, a motor; steps on the pavement; the dishes clinking as they wobble
-    ev(0, "street", murmur(L(1), r, 5, 0.7), -21, 0, 0.3)
-    ev(0, "hooves", hooves(L(1), r), -20, -0.4, 0.2)
-    ev(0.4, "motor", car_pass(min(4.0, L(1)), r, 1.8), -22, 0.4)
-    steps3(1, "concrete", -6)
-    t = 0.15
-    while t < T1(1): ev(t, "dishes", glass_clink(r), -20, 0.1, 0.2); t += r.uniform(0.3, 0.6)
-    # 2 the lab: room tone, a clock, steps on the boards, his whistle (a few notes), the suitcase creaks
-    ev(T0(2), "lab", roomtone(L(2) + L(3) + L(4) + L(5), r, 50), -24, 0, 0.3)
-    for k in range(int((T1(5) - T0(2)) / 0.5)): ev(T0(2) + 0.5 * k, "clock", tick(r) * 0.5, -27, -0.5, 0.2)
-    steps3(2, "wood", -5)
-    for j, n in enumerate([79, 83, 81, 76, 79]): ev(T0(2) + 0.3 + 0.28 * j, "whistle", fades(np.sin(TAU * m2f(n) * tt(0.24)) * 0.12 * np.minimum(1, tt(0.24) / 0.03), 0.01, 0.05), -22, 0.1, 0.3)
-    # 3 back: steps; the dish lifted off the pile (a clink) and his "hm?"
-    steps3(3, "wood", -5)
-    ev(T_LIFT - 0.05, "dish", glass_clink(r), -14, 0.1, 0.2)
-    ev(T_LIFT + 0.25, "hm", G.oof(r, "oof"), -18, 0.1, 0.2)
-    # 4 the bacteria gone: steps; a soft swell and a sparkle as the ring clears
-    steps3(4, "wood", -7)
-    ev(T_GONE - 0.2, "swell", blur_swell(r, 0.9), -18, 0, 0.3)
-    ev(T_GONE + 0.1, "sparkle", sparkle(r), -18, 0, 0.35)
-    # 5 mould juice: steps; the flask sloshing; his delighted laugh on "juice"
-    steps3(5, "wood", -6, add=lambda t: ev(t + 0.05, "slosh", slosh(r, 0.35), -24, 0.15, 0.2))
-    ev(T_JUICE + 0.2, "laugh", G.hurrah(r, 140, 1.0), -19, 0.1)
-    # 6 ten years on: wind outside, a slow clock, the broom
-    ev(T0(6), "wind", wind(L(6), r, 0.5, 0.3, 600), -24, 0)
-    ev(T0(6), "room", roomtone(L(6), r, 50), -26, 0, 0.3)
-    for k in range(int(L(6) / 1.0)): ev(T0(6) + 1.0 * k, "clock", tick(r) * 0.5, -26, -0.5, 0.3)
-    steps3(6, "wood", -8, add=lambda t: ev(t + 0.1, "broom", sweep(r), -16, 0.1, 0.2))
-    # 7 Oxford: the busy lab: steps on tile, bedpans and tins clinking on the racks, voices
-    ev(T0(7), "lab", roomtone(L(7), r, 50), -24, 0, 0.3)
-    ev(T0(7), "voices", murmur(L(7), r, 3, 0.5), -27, 0, 0.4)
-    steps3(7, "tile", -6, extra=2)
-    for k in range(9): ev(T0(7) + 0.3 + k * L(7) / 9 + r.uniform(0, 0.2), "bedpan", metal_clank(r, r.uniform(700, 1100)) * 0.5 if k % 2 else glass_clink(r), -21, r.uniform(-0.5, 0.5), 0.3)
-    # 8-10 the ward: quiet, a cough; the nurse's steps on the lino and her tray; luckily: his laugh; unluckily: the empty bottle
-    ev(T0(8), "ward", roomtone(L(8) + L(9) + L(10), r, 50), -25, 0, 0.3)
-    ev(T0(8) + 0.8, "cough", G.oof(r, "oof"), -20, 0.2, 0.3)
-    steps3(8, "lino", -6, add=lambda t: ev(t + 0.12, "tray", glass_clink(r) * 0.4, -26, 0, 0.2))
-    ev(T_WORKS, "sparkle", sparkle(r), -19, 0, 0.35)
-    ev(T_WORKS + 0.2, "he laughs", G.hurrah(r, 130, 0.95), -16, 0)
-    steps3(10, "lino", -6)
-    ev(T_OUT, "bwomp", bwomp(r), -14, 0)
-    ev(T_OUT + 0.05, "bottle", glass_clink(r), -18, 0.1, 0.2)
-    # 11 today: birds, a car far off, the kid's steps; breaths into the balloon, the rubber stretching; POP and a yelp
-    ev(T0(11), "birds", G.bird_chirps(L(11), r, 0.5), -21, 0.3)
-    ev(T0(11), "wind", wind(L(11), r, 0.5, 0.3, 900), -25, 0)
-    steps3(11, "concrete", -8)
-    t = T0(11) + 0.3
-    while t < T_BURST - 0.6: ev(t, "breath", breath_in(r), -16, 0.1, 0.1); ev(t + 0.4, "stretch", stretch(r, 0.5), -22, 0.1, 0.1); t += 1.0
-    ev(T_BURST, "pop", pop(r), -6, 0.1, 0.3)
-    ev(T_BURST + 0.15, "yelp", G.oof(r, "oof"), -15, 0.1, 0.2)
-    # 12 Peoria: the market, a shop bell, steps on the paving; the melon picked up
-    ev(T0(12), "market", murmur(L(12), r, 7, 0.9), -19, 0, 0.3)
-    ev(T0(12) + 0.6, "shop bell", shop_bell(r), -24, -0.4, 0.3)
+    def paws(i, t0, t1, db=-12, rate=3.0):
+        t = t0
+        while t < t1: ev(t, "paws", paw(r), db, r.uniform(-0.3, 0.3)); t += 1 / rate + r.uniform(-0.03, 0.03)
+    # 1 today: birds, a car far off, the kid's steps, the dog's paws and panting; a bark
+    ev(0, "birds", G.bird_chirps(L(1), r, 0.5), -21, 0.3)
+    ev(0, "wind", wind(L(1), r, 0.5, 0.3, 900), -25, 0)
+    steps3(1, "concrete", -8, extra=1)
+    paws(1, 0.1, T1(1)); ev(0.1, "pant", pant(L(1), r), -18, -0.2)
+    ev(T1(1) - 1.0, "bark", bark(r), -12, -0.2, 0.2)
+    # 2 the Alps: breeze, cowbells far off, birds; steps on the dirt path; the dog trots and pants
+    ev(T0(2), "breeze", wind(L(2) + L(3), r, 0.7, 0.35, 900), -22, 0)
+    ev(T0(2), "cowbells", cowbells(L(2) + L(3), r), -24, 0.4, 0.4)
+    ev(T0(2), "birds", G.bird_chirps(L(2) + L(3), r, 0.4), -24, -0.3)
+    steps3(2, "asphalt", -7); paws(2, T0(2), T1(2)); ev(T0(2), "pant", pant(L(2), r), -19, 0.2)
+    for j, n in enumerate([79, 83, 86, 83, 79]): ev(T0(2) + 0.6 + 0.28 * j, "whistle", fades(np.sin(TAU * m2f(n) * tt(0.24)) * 0.12 * np.minimum(1, tt(0.24) / 0.03), 0.01, 0.05), -22, 0.1, 0.3)
+    # 3 through the burdock: rustling weeds, burrs ticking onto cloth and fur
+    steps3(3, "asphalt", -7, add=lambda t: ev(t + 0.05, "rustle", straw_rustle(r, 0.4), -20, 0.1, 0.2))
+    paws(3, T0(3), T1(3))
+    for k in range(14): ev(T_BURR0 + 0.3 + k * (T_BURR1 - T_BURR0) / 14 + r.uniform(0, 0.1), "burr", burr_tick(r), -14, r.uniform(-0.4, 0.4), 0.1)
+    ev(T1(3) - 0.8, "whine", bark(r, 700, 0.3) * 0.5, -18, -0.2)
+    # 4 home: room tone and a clock; steps on the boards; the microscope's focus clicks
+    ev(T0(4), "room", roomtone(L(4) + L(5) + L(6) + L(7), r, 50), -25, 0, 0.3)
+    for k in range(int((T1(7) - T0(4)) / 0.5)): ev(T0(4) + 0.5 * k, "clock", tick(r) * 0.5, -28, -0.5, 0.2)
+    steps3(4, "wood", -6)
+    for k in range(3): ev(T_SCOPE + 0.3 + 0.18 * k, "focus", focus_click(r), -16, 0.1, 0.1)
+    # 5 the hooks catch the loops: a soft swell, a velcro crackle as they catch
+    ev(T_HOOK - 0.6, "swell", blur_swell(r, 0.9), -18, 0, 0.3)
+    ev(T_HOOK + 0.05, "catch", thup(r), -12, 0, 0.1)
+    # 6 the burry dog trots past, George after it
+    paws(6, T0(6), T1(6), -11); ev(T0(6), "pant", pant(L(6), r), -18, 0.2)
+    steps3(6, "wood", -8)
+    # 7 the idea: steps; the strips pressed together (thup) and a little rip as he tests them
+    steps3(7, "wood", -7)
+    ev(T_PRESS + 0.25, "press", thup(r), -12, 0.1, 0.1)
+    ev(T_PRESS + 0.8, "test rip", tape_rip(r, 0.35), -18, 0.1, 0.1)
+    # 8 Lyon: the street, a cart, steps on the paving; the weavers laughing
+    ev(T0(8), "street", murmur(L(8), r, 5, 0.7), -21, 0, 0.3)
+    ev(T0(8), "hooves", hooves(L(8), r), -24, 0.4, 0.2)
+    steps3(8, "concrete", -6)
+    for k in range(4): ev(T_LAUGH + 0.1 + 0.14 * k, "laugh", G.hurrah(r, 140 + 35 * k, 1.0), -17 - k, 0.2 + 0.15 * k, 0.3)
+    # 9 the weaver's room: the loom clacking; luckily a strip; unluckily it tears
+    ev(T0(9), "room", roomtone(L(9), r, 50), -26, 0, 0.3)
+    steps3(9, "wood", -7)
+    t = T0(9) + 0.2
+    while t < T_TRY - 0.2: ev(t, "loom", loom_clack(r), -18, -0.3, 0.2); t += 0.75
+    ev(T_FRAY + 0.05, "tear", tape_rip(r, 0.6), -10, 0, 0.15)
+    ev(T_FRAY + 0.5, "bwomp", bwomp(r), -16, 0)
+    # 10 night: crickets outside, the lamp's buzz, the sewing machine
+    ev(T0(10), "crickets", cicadas(L(10), r, 0.4), -26, 0.3)
+    ev(T0(10), "lamp", lamp_buzz(L(10), r), -27, 0.2, 0.2)
+    ev(T0(10) + 0.3, "sewing", sewing(min(L(10) - 0.5, 4.0), r), -22, -0.2, 0.2)
+    steps3(10, "wood", -8)
+    # 11 the park: birds, kids' chatter; a strain on "pull"; rips one by one as they peel apart
+    ev(T0(11), "birds", G.bird_chirps(L(11), r, 0.5), -22, 0.3)
+    ev(T0(11), "kids", murmur(L(11), r, 4, 0.5), -27, 0, 0.3)
+    steps3(11, "asphalt", -10, extra=3)
+    ev(T_PULL + 0.1, "strain", G.oof(r, "oof"), -18, 0.3)
+    for k in range(5): ev(T_PEEL + 0.3 * (k + 1), "peel", tape_rip(r, 0.22), -16, -0.4 + 0.2 * k, 0.1)
+    ev(T_PEEL + 1.7, "giggles", G.hurrah(r, 300, 0.8), -20, 0)
+    # 12 Lyon again: the street, his steps; a bell
+    ev(T0(12), "street", murmur(L(12), r, 5, 0.7), -22, 0, 0.3)
     steps3(12, "concrete", -6)
-    ev(T_PICK, "pick up", box_thump(r) * 0.5, -18, 0.1, 0.2)
-    ev(T_PICK + 0.3, "ooh", G.whoa(r, base=230), -18, 0.1)
-    # 13 the government lab: the tank hall's hum, her steps, the team cheering and clapping
-    ev(T0(13), "hall hum", hvac(L(13), r), -20, 0, 0.4)
-    steps3(13, "concrete", -6, extra=1)
-    for k in range(3): ev(T_CHEER + 0.1 + 0.12 * k, "cheer", G.hurrah(r, 150 + 40 * k, 1.0), -16 - k, -0.4 + 0.4 * k, 0.4)
-    ev(T_CHEER + 0.2, "clap", G.applause(1.6, r, 6), -18, 0, 0.4)
-    # 14 the quay before D-Day: the harbour, gulls, a ship's horn, boots marching on the concrete
-    ev(T0(14), "harbour", surf(L(14), r, 0.6), -22, 0.3)
-    ev(T0(14), "gulls", G.bird_chirps(L(14), r, 0.3), -24, -0.3)
-    ev(T0(14) + 0.8, "horn", horn(r), -16, 0.3, 0.5)
-    steps3(14, "concrete", -5, extra=4)
-    # 15 the prize hall: a hushed hall, steps on the carpet; applause on "Nobel"
-    ev(T0(15), "hall", hall_tone(L(15), r), -22, 0, 0.4)
-    ev(T0(15), "hush", murmur(L(15), r, 4, 0.4), -28, 0, 0.5)
-    steps3(15, "carpet", -6, extra=2)
-    ev(T_PRIZE, "applause", G.applause(max(1.0, T1(15) - T_PRIZE + 0.3), r, 40), -12, 0, 0.5)
-    # 16 today: the tank hall's hum, the worker's steps; kids' "whoa" at the case, a sparkle on the melon
-    ev(T0(16), "hall hum", hvac(L(16), r), -20, 0, 0.4)
-    steps3(16, "concrete", -6)
-    ev(T0(16) + 1.2, "kids", G.whoa(r, base=330), -19, 0.3)
-    ev(T1(16) - 2.2, "sparkle", sparkle(r), -20, 0, 0.35)
+    ev(T0(12) + 0.6, "bell", shop_bell(r), -24, -0.4, 0.3)
+    # 13 the salon: a murmur, camera shutters, heels on the runway; a sniff on "cheap"
+    ev(T0(13), "salon", murmur(L(13), r, 6, 0.6), -22, 0, 0.4)
+    steps3(13, "wood", -7)
+    for k in range(4): ev(T0(13) + 0.4 + k * 0.7 + r.uniform(0, 0.2), "shutter", shutter(r), -20, r.uniform(-0.5, 0.5), 0.2)
+    ev(T_CHEAP + 0.15, "hmph", G.oof(r, "oof"), -16, 0.2, 0.2)
+    # 14 the cabin: its hum, radio beeps; the pouch pressed onto the wall (thup)
+    ev(T0(14), "cabin", suit_hum(L(14), r), -22, 0, 0.3)
+    ev(T0(14) + 0.3, "beep", quindar(), -24, 0.3, 0.2)
+    ev(T_STICK + 0.15, "stick", thup(r), -10, -0.1, 0.1)
+    ev(T_STICK + 0.6, "beep", quindar(2525.0, 0.2), -26, 0.3, 0.2)
+    # 15 kids running: sneakers on the pavement, laughter, the dog's bark
+    ev(T0(15), "birds", G.bird_chirps(L(15), r, 0.5), -23, 0.3)
+    steps3(15, "concrete", -8, extra=2)
+    ev(T0(15) + 0.3, "laugh", G.hurrah(r, 320, 1.0), -18, 0)
+    paws(15, T0(15), T1(15), -12, 4.0); ev(T0(15) + 1.2, "bark", bark(r), -13, -0.3, 0.2)
+    # 16 the Alps again: breeze, cowbells; the dog's paws and a happy bark; George's laugh
+    ev(T0(16), "breeze", wind(L(16), r, 0.7, 0.35, 900), -22, 0)
+    ev(T0(16), "cowbells", cowbells(L(16), r), -24, 0.4, 0.4)
+    paws(16, T0(16), T1(16)); ev(T0(16), "pant", pant(L(16), r), -18, -0.2)
+    steps3(16, "asphalt", -8)
+    ev(T0(16) + 0.8, "laugh", G.hurrah(r, 130, 0.95), -17, 0.2)
+    ev(T1(16) - 1.6, "bark", bark(r, 560), -11, -0.2, 0.2); ev(T1(16) - 1.35, "bark", bark(r, 600), -12, -0.2, 0.2)
 
 
 def render_sfx():
@@ -900,7 +958,7 @@ def main():
     os.makedirs(os.path.join(HF, "assets", "audio"), exist_ok=True)
     shutil.copy(os.path.join(HERE, "mix.wav"), os.path.join(HF, "assets", "audio", "mix.wav"))
     for name, s in [("voice", voice), ("music", music), ("sfx", sfx)]: write_wav(os.path.join(HERE, f"stem_{name}.wav"), s * g)
-    rep = [f"# One Mouldy Melon: sound cues ({DUR:.3f} s, 48 kHz stereo)", "",
+    rep = [f"# The Dog Who Invented Velcro: sound cues ({DUR:.3f} s, 48 kHz stereo)", "",
            f"- master: {integrated(out):.2f} LUFS integrated, true peak {true_peak(out):.2f} dBTP, LRA {lra(out):.1f} LU",
            f"- voice {integrated(voice * g):.2f} LUFS, music {integrated(music * g):.2f} LUFS (original score, ducked -3 dB under words), sfx {integrated(sfx * g):.2f} LUFS", "",
            "| t (s) | frame | event | dB | pan |", "|---|---|---|---|---|"]
