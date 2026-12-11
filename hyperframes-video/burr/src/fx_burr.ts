@@ -67,7 +67,7 @@ export const fxHooks = (p: Pen, u: number) => {
     g.strokeStyle = "#a87a40"; g.lineWidth = 12; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke();
   }
   // wool loops hanging from above, coming down by u
-  const dy = -90 + 150 * Math.min(1, Math.max(0, u));
+  const dy = -90 + 235 * Math.min(1, Math.max(0, u));
   for (let k = 0; k < 6; k++) {
     const x = 110 + k * 78, bot = 200 + dy + 20 * hh(k, 7);
     g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 24; g.beginPath(); g.moveTo(x - 26, 20); g.bezierCurveTo(x - 30, bot + 30, x + 30, bot + 30, x + 26, 20); g.stroke();

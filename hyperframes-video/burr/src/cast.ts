@@ -321,7 +321,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const lau = t >= T_LAUGH;
     const v = walker(out, cam, t, W2(GEO, 80, "geo"), P, d, 0.85, true, { expr: lau ? "nervous" : "smile_closed", blink: B(80) }, 1, hh(80, 3), true);
     held(out, cam, v, "strip", 240, 120, (p) => fxStrip(p, false), P, d, 0.36, 0.18, 1.0);
-    [[4.6, 7.4], [5.4, 7.6], [6.3, 7.3], [9.6, 7.5]].forEach(([x, z], k) => stand(out, cam, W2(weaver(k), 81 + k, "w" + k), rel(LYON, x, 0, z),
+    [[-0.1, 7.3], [0.7, 7.5], [1.5, 7.2], [3.2, 7.4]].forEach(([x, z], k) => stand(out, cam, W2(weaver(k), 81 + k, "w" + k), rel(LYON, x, 0, z),
       { mode: "stand", expr: lau ? "laugh" : "smile", blink: B(81 + k), facing: k % 2 ? -1 : 1, headTilt: lau ? 0.1 * Math.sin(t * 10 + k) : 0, ...(lau && k === 1 ? { prop: "point" as const } : {}) }));
   }
   // ---- 9: the old weaver at her loom: she holds up a strip (luckily); it frays at once (unluckily) ----

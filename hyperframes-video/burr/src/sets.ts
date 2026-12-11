@@ -119,7 +119,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0, x = -40; x < 70; k++) { const w = 6 + 2 * hash(k, 41), h = 12 + 4 * hash(k, 42); townHouse(bl, T(LX + x + w / 2, 0, LZ + 12), w, 8, h, { ...LH[k % 4], key: "ly" + k });
     bl.add(box(LX + x + w / 2, 2.7, LZ + 7.5, w * 0.8, 0.06, 1.1), col(["#2a5a4a", "#8a2a2a", "#2a4a6a", "#6a5a2a"][k % 4])); x += w; }   // shop awnings
   for (let k = 0, x = -40; x < 70; k++) { const w = 6 + 2 * hash(k, 43), h = 12 + 4 * hash(k, 44); townHouse(bl, T(LX + x + w / 2, 0, LZ - 12, Math.PI), w, 8, h, { ...LH[(k + 2) % 4], key: "ls" + k }); x += w; }
-  for (let k = 0; k < 10; k++) { const x = LX - 30 + k * 10; bl.add(cyl(0.07, 0.09, 3.8, 6).translate(x, 1.9, LZ + 4.2), col("#2a2a2e")); bl.add(box(x, 3.9, LZ + 4.2, 0.34, 0.46, 0.34), col("#e8e2c8")); }
+  for (let k = 0; k < 10; k++) { const x = LX - 30 + k * 10; bl.add(box(x, 3.4, LZ + 7.75, 0.08, 0.08, 0.5), col("#2a2a2e")); bl.add(box(x, 3.2, LZ + 7.5, 0.3, 0.4, 0.3), col("#e8e2c8")); }
   for (let k = 0; k < 6; k++) bl.add(box(LX - 20 + k * 14, 0.5, LZ + 7.6, 0.8, 1.0, 0.5), col("#7a5a3a"));   // bolts of cloth on stands by the doors
   bl.build(lyon);
 
