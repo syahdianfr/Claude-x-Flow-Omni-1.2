@@ -94,7 +94,7 @@
     function buildShots() {
       const SC = A.SCOPE, L = A.LAB;
       // 1 today, the kitchen, low: a kid carries a bowl to the microwave (screen-left), the dog behind
-      track(1, [-0.7, 1.05, -3.3], [-0.2, 0.75, 2.0], 54, -0.02, [-0.5, 1.0, -2.9], [-0.1, 0.75, 2.0]);
+      track(1, [-0.3, 1.1, -3.4], [0.7, 0.85, 2.0], 56, -0.02, [-0.2, 1.05, -3.1], [0.6, 0.85, 2.0]);
       // 2 the radar lab, 1945: Percy walks along the benches (screen-left) past colleagues at the consoles
       track(2, [0.4, 1.5, -5.0], [1.0, 1.2, 4.0], 52, 0.02, [0.3, 1.45, -4.6], [1.0, 1.2, 4.0]);
       // 3 reading as he walks (screen-right)
@@ -108,18 +108,18 @@
       // 7 up to the rig with the bag (screen-left); the kernels burst all over
       track(7, [0.4, 1.4, -4.2], [0.9, 1.1, 3.0], 50, -0.02, [-0.3, 1.3, -3.9], [0.0, 1.05, 2.0], 0.0012, [[N.T_POP, 0.7]]);
       // 8 next morning: in with the kettle (screen-right); a colleague by the rig leans in
-      track(8, [-0.3, 1.45, -4.2], [-0.9, 1.15, 2.5], 50, 0.02, [-0.7, 1.4, -4.0], [-1.0, 1.1, 2.0]);
+      track(8, [-0.3, 1.45, -4.3], [-0.9, 1.15, 2.5], 54, 0.02, [-0.7, 1.4, -4.4], [-0.95, 1.1, 2.0]);
       // 9 the egg wobbles... and explodes in the colleague's face
-      shot(9, [{ t: N.shotSpan(9)[0] / F, pos: [L[0] + 0.5, 1.45, L[2] - 1.0], look: [L[0] + 0.32, 1.2, L[2] + 3.0], fov: 48, roll: 0 },
-        { t: N.shotSpan(9)[0] / F, dur: (N.shotSpan(9)[1] - N.shotSpan(9)[0]) / F, ease: "sine.inOut", pos: [L[0] + 0.45, 1.42, L[2] - 0.55], look: [L[0] + 0.3, 1.2, L[2] + 3.0] }], 0.0015, [], [[N.T_EGG, 0.9]]);
+      shot(9, [{ t: N.shotSpan(9)[0] / F, pos: [L[0] - 0.1, 1.45, L[2] + 0.1], look: [L[0] - 0.15, 1.25, L[2] + 3.0], fov: 46, roll: 0 },
+        { t: N.shotSpan(9)[0] / F, dur: (N.shotSpan(9)[1] - N.shotSpan(9)[0]) / F, ease: "sine.inOut", pos: [L[0] - 0.12, 1.42, L[2] + 0.5], look: [L[0] - 0.15, 1.28, L[2] + 3.0] }], 0.0015, [], [[N.T_EGG, 0.9]]);
       // 10 the water molecules: the round field, a slow push
       glide(10, [[SC[0], 1.6, SC[2] - 5.2], [SC[0], 1.6, SC[2]]], [[SC[0], 1.6, SC[2] - 4.4], [SC[0], 1.6, SC[2]]], 50, 0.0, 0.002);
       // 11 a cold day: kids walk toward us along the pavement rubbing their hands
-      track(11, [-4.2, 1.0, -1.6], [0.0, 0.75, 0.0], 46, 0.0, [-3.8, 1.0, -1.4], [0.0, 0.75, 0.0]);
+      track(11, [-2.6, 0.95, -1.2], [0.7, 0.85, 0.0], 48, 0.0, [-2.3, 0.95, -1.1], [0.7, 0.85, 0.0]);
       // 12 the giant oven wheeled through the lab (screen-left), Percy ahead of it
-      track(12, [1.2, 1.5, -5.6], [1.4, 1.2, 3.0], 52, 0.02, [1.1, 1.45, -5.2], [1.4, 1.2, 3.0]);
+      track(12, [1.3, 0.95, -6.1], [1.5, 1.5, 3.0], 58, 0.02, [1.2, 0.95, -5.8], [1.5, 1.5, 3.0]);
       // 13 the ship's galley: the cook walks past the giant oven (screen-left)
-      track(13, [0.0, 1.45, -3.3], [0.5, 1.2, 2.0], 56, -0.02, [0.0, 1.4, -3.1], [0.5, 1.2, 2.0]);
+      track(13, [0.2, 1.3, -3.3], [0.9, 1.25, 2.0], 60, -0.02, [0.1, 1.3, -3.1], [0.8, 1.25, 2.0]);
       // 14 today: a family walks home along the houses (screen-left)
       track(14, [-0.4, 1.4, -5.6], [-0.5, 1.1, 4.0], 52, 0.02, [-0.4, 1.35, -5.2], [-0.5, 1.1, 4.0]);
       // 15 the kitchen: the kid walks off with the steaming bowl (screen-right), the dog following

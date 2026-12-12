@@ -44,7 +44,7 @@ export const radarange = (b: Batch, M: THREE.Matrix4) => {
   const steel = col("#c8ccc4"), dark = col("#3a3e42");
   b.add(box(0, 0.92, 0, 0.95, 1.8, 0.75), steel, M);
   b.add(box(0, 1.25, -0.38, 0.72, 0.5, 0.02), col("#b4b8b0"), M);
-  b.add(box(0, 1.25, -0.395, 0.34, 0.22, 0.01), unlit("#2a2620", 1), M);
+  b.add(box(0, 1.25, -0.395, 0.34, 0.22, 0.01), unlit("#ffb04a", 1.25), M);
   b.add(box(0.28, 1.25, -0.4, 0.04, 0.3, 0.03), dark, M);
   b.add(cyl(0.06, 0.06, 0.03, 14).rotateX(Math.PI / 2).translate(-0.25, 1.62, -0.39), dark, M);
   b.add(new THREE.SphereGeometry(0.025, 8, 6).toNonIndexed().translate(0.25, 1.62, -0.39), unlit("#ffb83a", 1.3), M);
@@ -55,7 +55,6 @@ export const radarange = (b: Batch, M: THREE.Matrix4) => {
 export const dolly = (b: Batch, M: THREE.Matrix4) => {
   b.add(box(0, 0.12, 0, 1.2, 0.05, 0.9), col("#7a5a3a"), M);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(cyl(0.07, 0.07, 0.05, 12).rotateX(Math.PI / 2).translate(sx * 0.5, 0.07, sz * 0.4), col("#1e1d22"), M);
-  b.add(cyl(0.015, 0.015, 0.9, 6).rotateZ(-0.9).translate(0.95, 0.45, 0), col("#3a3a40"), M);
 };
 /** a modern countertop microwave on a counter top at y, front facing -z: a white box, a dark glass door, a keypad */
 export const microwave = (b: Batch, x: number, y: number, z: number) => {

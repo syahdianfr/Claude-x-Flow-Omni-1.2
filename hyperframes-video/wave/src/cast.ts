@@ -161,7 +161,7 @@ const coll = (v: number): Outfit => ({ jacket: "#f2f0ea", pants: ["#3a3a44", "#4
 /** workers in bib overalls and caps */
 const worker = (v: number): Outfit => ({ jacket: ["#c8b898", "#8a9aaa"][v % 2], pants: "#3a5a8a", boots: "#2a2018", bib: "#3a5a8a", braces: "#3a5a8a", hat: v % 2 ? "newsboy" : "flatcap", cap: ["#4a4038", "#2a2a2e"][v % 2], hair: HAIR[(v + 3) % 7], skin: skinOf(v + 2) });
 /** a ship's cook: white jacket and trousers, a white cap */
-const COOK: Outfit = { jacket: "#f6f4ee", pants: "#f0eee8", boots: "#2a2420", hat: "navycap", cap: "#f6f4ee", hair: HAIR[2], skin: SKB[1], belt: "#2a2a2e" };
+const COOK: Outfit = { jacket: "#f6f4ee", pants: "#f0eee8", boots: "#2a2420", hat: "bonnet", cap: "#f6f4ee", hair: HAIR[2], skin: SKB[1], belt: "#2a2a2e" };
 /** kids on a cold day: puffy coats, bobble hats, scarves */
 const kidW = (v: number): Outfit => ({ jacket: ["#c8352c", "#2a6aa8", "#e8b83a", "#3a8a5a"][v % 4], pants: ["#2a2a34", "#3a4a6a"][v % 2], boots: "#4a3a2a", hat: "bonnet", cap: ["#f2ece0", "#e8483a", "#3a5a8a", "#f2c43a"][v % 4], hair: HAIR[(v + 2) % 7], skin: skinOf(v + 1), scarf: ["#f2c43a", "#e8e2d4", "#c8352c", "#e86a9a"][v % 4], build: "kid" });
 /** today: hoodies, sneakers; kids in bright tops and white strap shoes */
@@ -302,8 +302,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 5: warm and sticky: he pulls the chocolate bar out of his pocket and it has melted ----
   if (id === 5) {
     const Q = rel(LAB, 0.2, 0, 2.6), m = q(clamp01((t - T_MELT) / Math.max(0.4, T_MELTED - T_MELT)), 8), out1 = t >= T_MELT - 0.3;
-    stand(out, cam, W2(PERCY, 50, "pc"), Q, { mode: "stand", expr: m > 0.6 ? "shock" : out1 ? "nervous" : "neutral", blink: B(50), look: out1 ? 0 : 0.3, ...(out1 ? { prop: "hands" as const } : {}) });
-    if (out1) carry(out, cam, "choc" + m, 220, 160, (p) => fxChoc(p, m), Q, SH_UP + 0.05, 0.34, 0.25, 0.3, 0);
+    stand(out, cam, W2(PERCY, 50, "pc"), Q, { mode: "stand", expr: m > 0.6 ? "shock" : out1 ? "nervous" : "neutral", blink: B(50), look: out1 ? 0 : 0.3, ...(out1 ? { wave: 0.6 } : {}) });
+    if (out1) carry(out, cam, "choc" + m, 220, 160, (p) => fxChoc(p, m), Q, 1.45, 0.52, 0.38, 0.3, 0.42);
     const ph = q((t * 0.8) % 1, 24);
     carry(out, cam, "waves" + ph, 512, 512, (p) => fxWaves(p, ph), [RIG[0] - 0.48, RIG[1] + 0.2, RIG[2]], 0, 1.1, 1.1, 0.25, -0.55, { soft: true, opacity: 0.9 });
   }
@@ -320,15 +320,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       : (stand(out, cam, W2(PERCY, 70, "pc"), P, {}, 1, { mode: "stand", expr: popped ? "laugh" : "smile_closed", blink: B(70), reach: true }, faceTo(cam, P, RIG)), { side: true });
     ahead(v, "bag", 160, 200, fxBag, P, mv ? d : [1, 0], 1.12, 0.26, 0.32);
     crew([1]);
-    stand(out, cam, W2(coll(1), 301, "c1"), rel(LAB, -1.3, 0, 2.9), { mode: "stand", expr: popped ? "shock" : "neutral", blink: B(301), facing: -1, ...(popped ? { prop: "hands" as const } : {}) });
+    stand(out, cam, W2(coll(1), 301, "c1"), rel(LAB, -0.85, 0, 2.95), { mode: "stand", expr: popped ? "shock" : "neutral", blink: B(301), facing: -1, ...(popped ? { prop: "hands" as const } : {}) });
     if (popped) {
       const u = t - T_POP, O: V3 = [RIG[0] - 0.55, RIG[1] + 0.22, RIG[2] - 0.3];
-      for (let k = 0; k < 26; k++) {
-        const t0 = 0.05 * k * hh(k, 4), uu = u - t0; if (uu < 0 || uu > 2.2) continue;
+      for (let k = 0; k < 70; k++) {
+        const t0 = 0.03 * k * hh(k, 4), uu = u - t0; if (uu < 0 || uu > 2.2) continue;
         const vx = (hh(k, 1) - 0.65) * 3.0, vy = 1.6 + 2.4 * hh(k, 2), vz = -(0.6 + 1.6 * hh(k, 3)), y = O[1] + vy * uu - 4.9 * uu * uu;
         const Y = Math.max(0.03, y), X = O[0] + vx * Math.min(uu, 1.4), Z = O[2] + vz * Math.min(uu, 1.4);
-        if (uu < 0.12) out.fx.push({ key: "pstar", cw: 96, ch: 96, draw: fxPopStar, x: X, y: Y, z: Z, w: 0.16, h: 0.16 });
-        else out.fx.push({ key: "corn" + (k % 4), cw: 64, ch: 64, draw: (p) => fxPopcorn(p, k % 4), x: X, y: Y, z: Z, w: 0.075, h: 0.075, rot: uu * 6 * (k % 2 ? 1 : -1) });
+        if (uu < 0.12) out.fx.push({ key: "pstar", cw: 96, ch: 96, draw: fxPopStar, x: X, y: Y, z: Z, w: 0.26, h: 0.26 });
+        else out.fx.push({ key: "corn" + (k % 4), cw: 64, ch: 64, draw: (p) => fxPopcorn(p, k % 4), x: X, y: Y, z: Z, w: 0.15, h: 0.15, rot: uu * 6 * (k % 2 ? 1 : -1) });
       }
     }
   }
@@ -349,7 +349,6 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const CQ = rel(LAB, -0.35, 0, 2.95);
     stand(out, cam, W2(coll(0), 300, "c0"), CQ, { mode: "stand", expr: boom ? "shock" : "smile", blink: B(300), facing: 1, headTilt: boom ? 0 : -0.12 });
     if (boom) carry(out, cam, "yolk" + q(clamp01((t - T_EGG - 0.3) / 1.6), 8), 200, 240, (p) => fxYolk(p, clamp01((t - T_EGG - 0.3) / 1.6)), CQ, 1.36, 0.34, 0.41, 0.3, 0);
-    stand(out, cam, W2(PERCY, 90, "pc"), rel(LAB, 1.05, 0, 2.55), { mode: "stand", expr: boom ? "nervous" : "smile", blink: B(90), facing: -1 });
     carry(out, cam, "ketS", 200, 180, fxKettle, KET, 0.11, 0.24, 0.22, 0.32, 0);
     if (!boom) carry(out, cam, "egg" + wob, 100, 130, (p) => fxEgg(p, wob, clamp01((t - T_EGG + 0.6) / 0.6)), KET, 0.3, 0.12, 0.155, 0.4, 0);
     if (boom && u < 1) carry(out, cam, "splat" + u, 320, 320, (p) => fxSplat(p, u), KET, 0.3, 0.3 + 0.9 * u, 0.3 + 0.9 * u, 0.42, 0);
@@ -365,14 +364,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     for (let k = 0; k < 3; k++) {
       const Q = follow(P, d, k * 0.9, (k - 1) * 0.55), ph = q(walkPhase(t * 3, k * 0.3), 8);
       walker(out, cam, t, W2(kidW(k), 110 + k, "kw" + k), Q, d, 0.6, true, { expr: warm ? "grin" : k % 2 ? "nervous" : "smile_closed", blink: B(110 + k), prop: "hands" }, 0.72, hh(k, 11));
-      carry(out, cam, "rub" + ph, 120, 80, (p) => fxRub(p, ph), Q, 0.66, 0.2, 0.13, 0.3, 0);
+      carry(out, cam, "rub" + ph, 120, 80, (p) => fxRub(p, ph), Q, 0.7, 0.34, 0.22, 0.3, 0);
       const bu = q(((t + k * 0.4) % 1.6) / 1.6, 10); carry(out, cam, "br" + bu, 160, 120, (p) => fxBreath(p, bu), Q, 0.98, 0.3, 0.22, 0.3, 0.12, { soft: true });
     }
+  }
+  if (id === 11) for (let k = 0; k < 60; k++) {   // falling snow round the camera
+    const ph = (t * 0.25 + hh(k, 71)) % 1, x = cam.pos.x + (hh(k, 72) - 0.5) * 6, z = cam.pos.z + 1.0 + 5 * hh(k, 73), y = 3.2 - 3.4 * ph + 0.1 * Math.sin(t * 2 + k);
+    out.fx.push({ key: "flake", cw: 32, ch: 32, draw: (p) => p.ell(16, 16, 12, 12, "#ffffff", 0), x: x + 0.2 * Math.sin(t + k), y, z, w: 0.04, h: 0.04, nofog: true });
   }
   // ---- 12: two workers wheel in the first giant microwave oven on a dolly; Percy walks ahead ----
   if (id === 12) {
     walker(out, cam, t, W2(worker(0), 120, "wk0"), P, d, 0.55, true, { expr: "pained", blink: B(120) }, 1, hh(120, 3), false, false, { mode: "push", pose: 1 });
-    walker(out, cam, t, W2(worker(1), 121, "wk1"), follow(P, d, 0.1, -0.7), d, 0.55, true, { expr: "nervous", blink: B(121) }, 1, hh(121, 3), false, false, { mode: "push", pose: 1 });
+    walker(out, cam, t, W2(worker(1), 121, "wk1"), follow(P, d, 0.3, 0.75), d, 0.55, true, { expr: "nervous", blink: B(121) }, 1, hh(121, 3), false, false, { mode: "push", pose: 1 });
     walker(out, cam, t, W2(PERCY, 122, "pc"), follow(P, d, -2.2, 0.0), d, 0.55, true, { expr: "grin", blink: B(122) }, 1, hh(122, 3));
   }
   // ---- 13: a ship's galley: a cook walks past the giant oven with a steaming plate ----
@@ -399,7 +402,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (mv) { const v = walker(out, cam, t, W2(kidT(0), 160, "kid"), P, d, 0.55, true, { expr: "grin", blink: B(160) }, 0.72, hh(160, 3), false, false, REACH);
       const ph = q((t * 0.7) % 1, 12); ahead(v, "bowlS" + ph, 220, 220, (p) => fxBowl(p, ph), P, d, 0.98, 0.26, 0.26, 0.72); }
     else { stand(out, cam, W2(kidT(0), 160, "kid"), P, { mode: "stand", expr: goo ? "shock" : "smile", blink: B(160), prop: "hands" }, 0.72);
-      if (goo) carry(out, cam, "chocK", 220, 160, (p) => fxChoc(p, 1), P, 0.7, 0.24, 0.18, 0.25, 0); else carry(out, cam, "bowlK", 220, 220, (p) => fxBowl(p, 0.3), P, 0.7, 0.24, 0.24, 0.25, 0); }
+      if (goo) carry(out, cam, "chocK", 220, 160, (p) => fxChoc(p, 1), P, 0.6, 0.36, 0.26, 0.3, 0); else carry(out, cam, "bowlK", 220, 220, (p) => fxBowl(p, 0.3), P, 0.7, 0.24, 0.24, 0.25, 0); }
     dog(follow(walkAt(16, t), d, -0.9, -0.3), [-d[0], -d[1]], false, true);
   }
   void lopeAt; void THREE; void smooth; void SKB; void GREY; void bodyFront; void bodySide; void fxContact; void fxShadow; void faceTo; void atDepth; void off3; void rope; void span; void dyOf;

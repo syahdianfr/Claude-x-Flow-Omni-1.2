@@ -71,7 +71,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     room(bi, X - 6, X + 6, Z - 3, Z + 2.4, 2.6, col("#c8ccc8"), col("#8a3a32"), unlit("#e2e6e2", 1));
     for (const x of [-4.2, -1.4, 3.6]) { bi.add(new THREE.CircleGeometry(0.42, 20).toNonIndexed().rotateY(Math.PI).translate(X + x, 1.6, Z + 2.39), col("#b8862a")); bi.add(new THREE.CircleGeometry(0.33, 20).toNonIndexed().rotateY(Math.PI).translate(X + x, 1.6, Z + 2.38), unlit("#9ac8e8", 1.05)); bi.add(new THREE.CircleGeometry(0.33, 20, Math.PI, Math.PI).toNonIndexed().rotateY(Math.PI).translate(X + x, 1.6, Z + 2.37), unlit("#2a6a9a", 1)); }
     galleyCounter(bi, X - 3.0, Z + 1.8, 3.4); galleyCounter(bi, X + 3.4, Z + 1.8, 2.6);
-    radarange(bi, T(X + 1.0, 0, Z + 1.85, 0));
+    SPOTS.galleyOven = V(X + 1.0, 0, Z + 1.75);
     for (let k = 0; k < 8; k++) bi.add(cyl(0.03, 0.03, 0.4, 6).translate(X - 5 + k * 1.3, 2.4, Z + 2.2), col("#6a6e72"));   // pipes
     bi.add(cyl(0.05, 0.05, 11.6, 8).rotateZ(Math.PI / 2).translate(X, 2.35, Z + 2.25), col("#6a6e72"));
     for (let k = 0; k < 6; k++) bi.add(cyl(0.12, 0.1, 0.18, 12).translate(X - 4.4 + k * 0.4, 2.05, Z + 2.25), col(["#8a6a4a", "#5a5e62"][k % 2]));   // hanging pans
@@ -81,8 +81,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   { const [X, , Z] = SCOPE; room(bi, X - 6, X + 6, Z - 6, Z + 6, 8, col("#0a090c"), col("#0a090c"), unlit("#0a090c", 1)); }
   bi.build(inside);
   // the giant oven on its dolly, wheeled through the lab (shot 12; posed per frame)
+  { const g2 = new THREE.Group(), gb = new Batch(); radarange(gb, T(0, 0, 0, 0)); gb.build(g2); g2.scale.setScalar(1.25); g2.position.copy(SPOTS.galleyOven); inside.add(g2); }
   const oven = new THREE.Group(); inside.add(oven);
-  { const ob = new Batch(); dolly(ob, T(0, 0, 0, 0)); radarange(ob, T(0, 0.15, 0, 0)); ob.build(oven); }
+  { const ob = new Batch(); dolly(ob, T(0, 0, 0, 0)); radarange(ob, T(0, 0.15, 0, 0)); ob.build(oven); oven.scale.setScalar(1.4); }
 
   // ======== THE TOWN, 1940s: TALL HOUSES, SHOP FRONTS WITH AWNINGS ========
   const town = mk(), bl = new Batch(), [LX, , LZ] = TOWN;
@@ -109,11 +110,20 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (const x of [-24, -14, 2, 16, 28]) leafTree(bs, SX + x, SZ + 6, 6 + 0.1 * x, "#4e8a3a", x);
   for (let k = 0; k < 8; k++) leafTree(bs, SX - 30 + k * 9, SZ - 9, 6 + hash(k, 50), "#4e8a3a", k + 3);
   bs.build(street);
+  // snow on the ground, the fence and the pavement edges (the cold day, shot 11)
+  const snow = new THREE.Group(); street.add(snow);
+  { const sb = new Batch(), w = unlit("#f4f7fb", 1.0), ws = col("#eef2f8");
+    sb.add(box(SX, 0.012, SZ + 39.6, 300, 0.024, 75), ws); sb.add(box(SX, 0.03, SZ - 3.0, 300, 0.02, 5.2), col("#e2e8f0")); sb.add(box(SX, 0.012, SZ - 43.0, 300, 0.024, 75), ws);
+    sb.add(box(SX, 0.79, SZ + 2.4, 80, 0.04, 0.08), w);
+    for (let k = 0; k < 60; k++) sb.add(new THREE.SphereGeometry(0.25 + 0.3 * hash(k, 60), 8, 5).toNonIndexed().scale(1.6, 0.35, 1).translate(SX - 30 + k * 1.1, 0.03, SZ + 0.0 + 0.2 * hash(k, 61)), ws);
+    for (const x of [-24, -14, 2, 16, 28]) sb.add(new THREE.SphereGeometry(2.2, 10, 6, 0, Math.PI * 2, 0, 1.2).toNonIndexed().translate(SX + x, 6 + 0.1 * x + 1.4, SZ + 6), ws);
+    for (let k = 0; k < 8; k++) sb.add(new THREE.SphereGeometry(2.0, 10, 6, 0, Math.PI * 2, 0, 1.2).toNonIndexed().translate(SX - 30 + k * 9, 6 + hash(k, 50) + 1.3, SZ - 9), ws);
+    sb.build(snow); }
 
   // ---- per-frame posing ----
   const all: Sets = { inside, town, street };
   root.userData.pose = (id: number, t: number) => {
-    oven.visible = id === 12;
+    oven.visible = id === 12; snow.visible = id === 11;
     if (id === 12) { const w = walkAt(12, t); oven.position.set(w[0] + 0.9, 0, w[2] + 0.35); }
     (cob as unknown as { color: THREE.Color }).color.setScalar(1);
   };

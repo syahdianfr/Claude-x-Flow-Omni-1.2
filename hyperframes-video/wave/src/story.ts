@@ -58,7 +58,7 @@ const PLAN: [number, At, Light, SetName, Partial<ShotDef>?][] = [
   [7, -0.1, "interior", "inside", { sunAz: -150 }],                                        // 8 next morning: he walks in with a kettle and an egg; a colleague leans in
   [8, -0.1, "interior", "inside", { sunAz: -150 }],                                        // 9 luckily it works; unluckily the egg explodes in the colleague's face
   [9, -0.1, "interior", "inside", { sunAz: 150 }],                                         // 10 the water molecules in food flip back and forth
-  [10, -0.1, "grey", "street", { sunAz: 140, sunEl: 30, fogNear: 40, fogFar: 500 }],      // 11 a cold day: kids walk along rubbing their hands
+  [10, -0.1, "snow", "street", { sunAz: 140, sunEl: 30, fogNear: 30, fogFar: 260 }],      // 11 a cold day: kids walk along rubbing their hands
   [11, -0.1, "interior", "inside", { sunAz: 150 }],                                        // 12 two workers wheel in the first giant microwave oven, Percy beside it
   [12, -0.1, "interior", "inside", { sunAz: 150 }],                                        // 13 a ship's galley: a cook walks past the giant oven with a plate
   [13, -0.1, "day", "street", { sunAz: 140, sunEl: 44, fogNear: 80, fogFar: 900 }],        // 14 today: a family walks home along the houses

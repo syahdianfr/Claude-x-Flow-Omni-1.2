@@ -17,12 +17,11 @@ export const fxChoc = (p: Pen, melt: number) => {
   const top: P2[] = [[92, 46], [140, 48 + sag * 0.5], [200, 52 + sag * 1.4]], bot: P2[] = [[200, 94 + sag * 1.5], [140, 92 + sag * 0.6], [92, 92]];
   p.poly([...top, ...bot], CHOC, 5);
   if (m < 0.4) for (let k = 0; k < 3; k++) { const x = 104 + k * 32; p.poly([[x, 54 + sag * 0.2 * k], [x + 26, 54 + sag * 0.3 * k], [x + 26, 86 + sag * 0.3 * k], [x, 86 + sag * 0.2 * k]], CHOC_L, 2.5); }
-  // drips
-  if (m > 0.2) for (let k = 0; k < 4; k++) {
-    const x = 118 + k * 24, y0 = 90 + sag * (0.5 + k * 0.25), L = (20 + 40 * hh(k, 3)) * (m - 0.2) / 0.8;
-    g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 15; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + L); g.stroke();
-    g.strokeStyle = CHOC_D; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + L); g.stroke();
-    p.ell(x, y0 + L + 3, 7, 8, CHOC_D, 3);
+  // drips: uneven, tapered goo runs with a bulb at the end
+  if (m > 0.2) for (let k = 0; k < 3; k++) {
+    const x = 122 + k * 30 + 8 * hh(k, 2), y0 = 88 + sag * (0.5 + k * 0.3), L = (14 + 46 * hh(k, 3)) * (m - 0.2) / 0.8, w = 9 + 5 * hh(k, 5);
+    p.poly([[x - w, y0 - 4], [x + w, y0 - 4], [x + 3, y0 + L * 0.7], [x - 2, y0 + L * 0.7]], CHOC_D, 3.5);
+    p.ell(x, y0 + L, 5 + 4 * hh(k, 6), 7 + 4 * hh(k, 6), CHOC_D, 3);
   }
   g.fillStyle = "rgba(255,230,200,0.35)"; g.beginPath(); g.ellipse(150, 58 + sag * 0.6, 34, 5, 0.1 + 0.15 * m, 0, Math.PI * 2); g.fill();
 };
@@ -78,10 +77,12 @@ export const fxSplat = (p: Pen, u: number) => {
 const shell = (p: Pen, x: number, y: number, i: number) => p.poly([[x - 8, y - 4], [x + 6, y - 8], [x + 9, y + 4], [x - 5, y + 7]], "#f6ead2", 2.5 + (i % 2));
 /** egg on a face: yolk dripping down from the forehead, 200 x 240 (placed over the head) */
 export const fxYolk = (p: Pen, drip: number) => {
-  const d = Math.max(0, Math.min(1, drip));
-  p.poly([[30, 40], [80, 20], [140, 26], [176, 52], [168, 96], [120, 84], [70, 100], [34, 86]], "#fbf8ee", 4);
-  p.ell(108, 54, 32, 24, "#f2b82a", 4);
-  for (let k = 0; k < 4; k++) { const x = 52 + k * 36, L = (30 + 60 * hh(k, 8)) * d; p.line([[x, 86], [x + 2, 90 + L]], k % 2 ? "#f2b82a" : "#fbf8ee", 12); p.ell(x + 2, 94 + L, 8, 9, k % 2 ? "#f2b82a" : "#fbf8ee", 3); }
+  const d = Math.max(0, Math.min(1, drip)), pts: [number, number][] = [];
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, r = (k % 2 ? 46 : 70) + 14 * hh(k, 9) + (Math.sin(a) > 0.5 ? 34 * d : 0); pts.push([100 + Math.cos(a) * r * 1.1, 90 + Math.sin(a) * r * 0.8]); }
+  p.poly(pts, "#fbf8ee", 4);
+  p.ell(112, 82, 30, 24, "#f2b82a", 4);
+  p.ell(78, 146 + 40 * d, 12, 16, "#f2b82a", 3);
+  p.g.fillStyle = "rgba(255,255,255,0.6)"; p.g.beginPath(); p.g.ellipse(104, 74, 8, 5, -0.4, 0, Math.PI * 2); p.g.fill();
 };
 
 /** an open book (no writing: grey lines only), 240 x 160 */
