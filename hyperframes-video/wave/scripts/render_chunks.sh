@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 HF="node $(cd ../.. && pwd)/.claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.9.104"
 OUT=renders/chunks; mkdir -p "$OUT"
 # ~5.3 s chunks so a container restart loses little work
-EDGES=(0 5.2 10.4 15.6 20.8333 26.0333 31.2333 36.4333 41.6333 46.8667 52.0667 57.2667 62.4667)
+EDGES=(0 5.5667 11.1667 16.7333 22.3333 27.9 33.4667 39.0667 44.6333 50.2333 55.8)
 LAST=$((${#EDGES[@]}-1)); END=${2:-$LAST}
 for ((i=${1:-0}; i<END; i++)); do
   f=$OUT/c$(printf %02d $i).mp4

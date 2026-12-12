@@ -347,11 +347,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 9) {
     const boom = t >= T_EGG, u = q(clamp01((t - T_EGG) / 0.5), 10), wob = boom ? 0 : q(0.12 * Math.sin((t - ST[8].s) * 18) * clamp01((t - ST[8].s) / 1.5), 40);
     const CQ = rel(LAB, -0.35, 0, 2.95);
-    stand(out, cam, W2(coll(0), 300, "c0"), CQ, { mode: "stand", expr: boom ? "shock" : "smile", blink: B(300) }, 1, {}, faceTo(cam, CQ, RIG));
-    if (boom) carry(out, cam, "yolk" + q(clamp01((t - T_EGG - 0.3) / 1.6), 8), 200, 240, (p) => fxYolk(p, clamp01((t - T_EGG - 0.3) / 1.6)), CQ, 1.5, 0.3, 0.36, 0.3, 0);
-    stand(out, cam, W2(PERCY, 90, "pc"), rel(LAB, 1.4, 0, 2.55), { mode: "stand", expr: boom ? "nervous" : "smile", blink: B(90), facing: -1 });
+    stand(out, cam, W2(coll(0), 300, "c0"), CQ, { mode: "stand", expr: boom ? "shock" : "smile", blink: B(300), facing: 1, headTilt: boom ? 0 : -0.12 });
+    if (boom) carry(out, cam, "yolk" + q(clamp01((t - T_EGG - 0.3) / 1.6), 8), 200, 240, (p) => fxYolk(p, clamp01((t - T_EGG - 0.3) / 1.6)), CQ, 1.36, 0.34, 0.41, 0.3, 0);
+    stand(out, cam, W2(PERCY, 90, "pc"), rel(LAB, 1.05, 0, 2.55), { mode: "stand", expr: boom ? "nervous" : "smile", blink: B(90), facing: -1 });
     carry(out, cam, "ketS", 200, 180, fxKettle, KET, 0.11, 0.24, 0.22, 0.32, 0);
-    if (!boom) carry(out, cam, "egg" + wob, 100, 130, (p) => fxEgg(p, wob, clamp01((t - T_EGG + 0.6) / 0.6)), KET, 0.26, 0.08, 0.1, 0.4, 0);
+    if (!boom) carry(out, cam, "egg" + wob, 100, 130, (p) => fxEgg(p, wob, clamp01((t - T_EGG + 0.6) / 0.6)), KET, 0.3, 0.12, 0.155, 0.4, 0);
     if (boom && u < 1) carry(out, cam, "splat" + u, 320, 320, (p) => fxSplat(p, u), KET, 0.3, 0.3 + 0.9 * u, 0.3 + 0.9 * u, 0.42, 0);
   }
   // ---- 10: the water molecules in food flip back and forth, and warm up ----

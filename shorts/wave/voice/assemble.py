@@ -13,7 +13,7 @@ script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
 SPELL = {}
-DICT = {"magnetron": "M AE G N AH T R AA N", "unluckily": "AH N L AH K AH L IY", "leftovers": "L EH F T OW V ER Z", "percy": "P ER S IY", "massachusetts": "M AE S AH CH UW S AH T S"}
+DICT = {"radar's": "R EY D AA R Z", "magnetron": "M AE G N AH T R AA N", "unluckily": "AH N L AH K AH L IY", "leftovers": "L EH F T OW V ER Z", "percy": "P ER S IY", "massachusetts": "M AE S AH CH UW S AH T S"}
 def words_of(l):
     for k, v in SPELL.items(): l = l.replace(k, v)
     return [w.lower() for w in re.findall(r"[A-Za-z']+", l)]

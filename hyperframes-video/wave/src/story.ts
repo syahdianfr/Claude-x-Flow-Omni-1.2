@@ -130,7 +130,7 @@ export const WALKS: Record<number, Walk> = {
   13: { p0: rel(GALLEY, -2.2, 0, 0.6), yaw: 90 * D, v: 0.6 },                             // the cook along the galley (screen-left)
   14: { p0: rel(STREET, -6.0, 0, 1.0), yaw: 90 * D, v: 0.8 },                             // the family walks home (screen-left)
   15: { p0: rel(KITCHEN, 0.0, 0, 1.6), yaw: -90 * D, v: 0.6 },                            // the kid walks off with the bowl (screen-right)
-  16: { p0: rel(KITCHEN, -1.6, 0, 1.6), yaw: -90 * D, v: 0.55, stop: 1.0 },              // ...and stops
+  16: { p0: rel(KITCHEN, -1.6, 0, 1.6), yaw: -90 * D, v: 0.55, stop: 0.35 },              // ...and stops
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */
