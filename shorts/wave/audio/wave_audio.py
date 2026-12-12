@@ -833,7 +833,7 @@ def splat(r):
     t = tt(0.6); n = len(t)
     thud = lp(r.standard_normal(n), 500) * np.exp(-t / 0.05) * 1.2
     wet = bp(r.standard_normal(n), 600, 3500) * np.exp(-t / 0.12) * 0.5 * (1 + 0.5 * np.abs(smooth_noise(n, r, 40)))
-    y = thud + wet; sl = slosh(r, 0.4); y[ns(0.05):ns(0.05) + len(sl)] += sl[:n - ns(0.05)] * 0.6
+    y = thud + wet; sl = np.atleast_2d(slosh(r, 0.4)).mean(0); y[ns(0.05):ns(0.05) + len(sl)] += sl[:n - ns(0.05)] * 0.6
     return fades(y, 0.0005, 0.1)
 def mw_hum(dur, r):
     """a microwave running: a low drone, a fan, the turntable motor"""
