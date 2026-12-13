@@ -41,7 +41,7 @@ export const fxPeel = (p: Pen, peel: number) => {
 };
 /** a hymn book held open, 260 x 180; tabs = how many paper bookmarks stick out of the top; yel = the bookmarks are yellow notes */
 export const fxHymn = (p: Pen, tabs: number, yel = false) => {
-  for (let k = 0; k < tabs; k++) { const x = 40 + k * 46 + 6 * hh(k, 2); p.poly([[x, 6 + 6 * hh(k, 3)], [x + 26, 6 + 6 * hh(k, 3)], [x + 26, 60], [x, 60]], yel ? YEL : "#f6f2e6", 4); }
+  for (let k = 0; k < tabs; k++) { const x = 40 + k * 46 + 6 * hh(k, 2); p.poly([[x, 2 + 6 * hh(k, 3)], [x + (yel ? 34 : 26), 2 + 6 * hh(k, 3)], [x + (yel ? 34 : 26), 60], [x, 60]], yel ? YEL : "#f6f2e6", 4); }
   p.poly([[12, 44], [128, 32], [130, 160], [16, 160]], "#f6f0e0", 5);
   p.poly([[248, 44], [132, 32], [130, 160], [244, 160]], "#f2eada", 5);
   const g = p.g; g.strokeStyle = "#b0a890"; g.lineWidth = 4;

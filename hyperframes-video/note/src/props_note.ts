@@ -48,10 +48,10 @@ export const organPipes = (b: Batch, x: number, z: number, n = 13) => {
 };
 /** a ball pit: a round padded wall filled with coloured balls (top of the balls at about 0.34 m) */
 export const ballPit = (b: Batch, x: number, z: number, r = 0.75) => {
-  b.add(new THREE.CylinderGeometry(r, r, 0.4, 28, 1, true).toNonIndexed().translate(x, 0.2, z), col("#3a8ad8"));
-  b.add(new THREE.TorusGeometry(r, 0.07, 8, 28).toNonIndexed().rotateX(Math.PI / 2).translate(x, 0.4, z), col("#e8483a"));
+  b.add(new THREE.CylinderGeometry(r, r, 0.28, 28, 1, true).toNonIndexed().translate(x, 0.14, z), col("#3a8ad8"));
+  b.add(new THREE.TorusGeometry(r, 0.07, 8, 28).toNonIndexed().rotateX(Math.PI / 2).translate(x, 0.28, z), col("#e8483a"));
   const C = ["#e8483a", "#f2c43a", "#3a8ad8", "#4ac87a", "#e86a9a", "#f6f4ee"];
-  for (let k = 0; k < 120; k++) { const a = k * 2.4, rr = (r - 0.08) * Math.sqrt(hh(k, 1)), y = 0.06 + 0.24 * hh(k, 2);
+  for (let k = 0; k < 200; k++) { const a = k * 2.4, rr = (r - 0.08) * Math.sqrt(hh(k, 1)), y = 0.06 + 0.26 * hh(k, 2);
     b.add(new THREE.SphereGeometry(0.07, 8, 6).toNonIndexed().translate(x + Math.cos(a) * rr, y + 0.04, z + Math.sin(a) * rr), col(C[k % 6])); }
 };
 /** a few toy blocks scattered on the floor */

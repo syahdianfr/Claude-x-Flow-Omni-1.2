@@ -271,21 +271,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   /** a falling paper (a bookmark or a slip) from p, starting at t0: flutters down to the floor y0 */
   const fall = (key: string, draw: (p: Pen) => void, cw: number, ch: number, p: V3, t0: number, w: number, h: number, y0: number, k = 0) => {
     const u = t - t0; if (u < 0) return;
-    const y = Math.max(y0 + 0.01, p[1] - 0.9 * u - 0.25 * u * u), sway = 0.18 * Math.sin(u * 5 + k);
+    const y = Math.max(y0 + 0.01, p[1] - 0.6 * u - 0.5 * u * u), sway = 0.18 * Math.sin(u * 5 + k);
     out.fx.push({ key, cw, ch, draw, x: p[0] + sway * cam.right.x + 0.15 * u * (hh(k, 5) - 0.5), y, z: p[2] + sway * cam.right.z, w, h, rot: y > y0 + 0.02 ? 0.8 * Math.sin(u * 6 + k) : 1.5 });
   };
   /** colleagues standing at the benches (seen from behind) */
   const crew = (xs: number[]) => xs.forEach((x, k) => backOf(out, cam, W2(coll(k), 300 + k, "cb" + k), rel(LAB, x, 0, 3.0)));
-  /** the choir on the riser: singers holding hymn books; art = the middle singer is Art; tabs drop out of the others' books after tDrop */
+  /** the choir files along the riser, books held out: Art is second in line; slips drop out of the books after their time */
   const choir = (artYellow: boolean, tDrop: number, artDrop: number) => {
-    CHOIR.forEach((Q, k) => {
-      const isArt = k === 1, who = isArt ? W2(ART_ROBE, 70, "ar") : W2(singer(k), 71 + k, "sg" + k), sing = Math.sin(t * 5 + k) > -0.2;
-      const drop = isArt ? artDrop : tDrop, gone = t >= drop + 0.1;
-      stand(out, cam, who, Q, { mode: "stand", expr: isArt && artYellow && t > tDrop ? "grin" : isArt && gone ? "nervous" : sing ? "laugh" : "smile_closed", blink: B(70 + k), prop: "hands" });
-      const tabs = gone && !(isArt && artYellow) ? 0 : isArt && artYellow ? 3 : 2;
-      carry(out, cam, `hymn|${tabs}|${isArt && artYellow}`, 260, 180, (p) => fxHymn(p, tabs, isArt && artYellow), Q, 1.12, 0.42, 0.29, 0.3, 0);
-      if (!(isArt && artYellow)) for (let j = 0; j < 2; j++) fall("slip", fxSlip, 60, 160, off3(cam, Q, -0.08 + 0.16 * j, 1.3, 0.32), drop + 0.12 * j, 0.07, 0.19, Q[1], k * 2 + j);
-    });
+    for (let k = 0; k < 3; k++) {
+      const isArt = k === 1, who = isArt ? W2(ART_ROBE, 70, "ar") : W2(singer(k), 71 + k, "sg" + k), Q = follow(P, d, k * 1.05, 0);
+      const drop = isArt ? artDrop : tDrop, gone = t >= drop + 0.1, sing = Math.sin(t * 5 + k) > -0.2;
+      const v = walker(out, cam, t, who, Q, d, 0.55, true, { expr: isArt && artYellow && t > tDrop ? "grin" : isArt && gone ? "nervous" : sing ? "laugh" : "smile_closed", blink: B(70 + k) }, 1, hh(70 + k, 3), false, false, REACH);
+      const yel = isArt && artYellow, tabs = yel ? 3 : gone ? 0 : 2;
+      ahead(v, `hymn|${tabs}|${yel}`, 260, 180, (p) => fxHymn(p, tabs, yel), Q, d, 1.1, yel ? 0.5 : 0.4, yel ? 0.35 : 0.28);
+      if (!yel) for (let j = 0; j < 3; j++) fall("slip", fxSlip, 60, 160, off3(cam, Q, 0.34 * screenFwd(cam, d) - 0.05 + 0.08 * j, 1.0, 0.2), drop + 0.12 * j, 0.09, 0.24, Q[1], k * 3 + j);
+    }
   };
 
   // ---- 1: today: a kid walks to the fridge and sticks a yellow note on it ----
@@ -294,38 +294,41 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const stuck = !mv;
     const v = walker(out, cam, t, W2(kidT(0), 10, "kid"), P, d, 0.75, mv, { expr: stuck ? "grin" : "smile", blink: B(10) }, 0.72, hh(10, 3), false, false, REACH);
     if (stuck) carry(out, cam, "note", 160, 160, (p) => fxNote(p, 0.15), fridgeSpot(-0.15, 1.02), 0, 0.17, 0.17, 0, 0);
-    else ahead(v, "note", 160, 160, (p) => fxNote(p, 0.15), P, d, 0.98, 0.16, 0.16, 0.72);
+    else ahead(v, "note", 160, 160, (p) => fxNote(p, 0.15), P, d, 0.78, 0.18, 0.18, 0.72);
     dog(follow(P, d, 1.0, -0.3), d, mv, !mv);
   }
   // ---- 2: 1968, the lab: Spencer walks along the benches with a flask of glue, colleagues at work ----
   if (id === 2) {
     const v = walker(out, cam, t, W2(SPENCER, 20, "sp"), P, d, 0.85, true, { expr: "smile_closed", blink: B(20) }, 1, hh(20, 3), false, false, REACH);
-    ahead(v, "flask", 140, 200, fxFlask, P, d, 1.12, 0.18, 0.26);
-    crew([-5.4, -2.0, 4.6]);
+    ahead(v, "flask", 140, 200, fxFlask, P, d, 1.1, 0.34, 0.48);
+    crew([-6.2, 5.2]);
   }
   // ---- 3: he walks with a test card; the slip peels right off and drops ----
   if (id === 3) {
     const pu = q(clamp01((t - T_PEEL) / 0.45), 10);
     const v = mv ? walker(out, cam, t, W2(SPENCER, 30, "sp"), P, d, 0.6, true, { expr: "smile", blink: B(30) }, 1, hh(30, 3), false, false, REACH)
       : (stand(out, cam, W2(SPENCER, 30, "sp"), P, {}, 1, { mode: "stand", expr: pu >= 1 ? "shock" : "smile", blink: B(30), reach: true }, { side: true, mirror: screenFwd(cam, d) < 0 }), { side: true });
-    ahead(v, "peel" + pu, 220, 160, (p) => fxPeel(p, pu), P, d, 1.2, 0.3, 0.22);
+    ahead(v, "peel" + pu, 220, 160, (p) => fxPeel(p, pu), P, d, 1.08, 0.42, 0.31);
     const sf = screenFwd(cam, d);
-    if (t >= T_PEEL + 0.4) fall("slipY", (p) => fxNote(p, 0.3), 160, 160, off3(cam, P, 0.34 * sf, 1.3, 0.12), T_PEEL + 0.4, 0.15, 0.15, 0, 3);
-    crew([-5.4, -2.0, 4.6]);
+    if (t >= T_PEEL + 0.4) fall("slipY", (p) => fxNote(p, 0.3), 160, 160, off3(cam, P, 0.34 * sf, 1.1, 0.12), T_PEEL + 0.4, 0.2, 0.2, 0, 3);
+    crew([-6.2, 5.2]);
   }
   // ---- 4: he walks past his colleagues holding the card up; they look, unimpressed ----
   if (id === 4) {
     const v = walker(out, cam, t, W2(SPENCER, 40, "sp"), P, d, 0.7, true, { expr: "grin", blink: B(40) }, 1, hh(40, 3), false, false, REACH);
-    ahead(v, "peel0", 220, 160, (p) => fxPeel(p, 0), P, d, 1.35, 0.3, 0.22);
-    [-1.6, 0.6, 2.8].forEach((x, k) => stand(out, cam, W2(coll(k), 300 + k, "c" + k), rel(LAB, x, 0, 3.0), { mode: "stand", expr: k === 1 ? "dazed" : "neutral", blink: B(300 + k), facing: (P[0] > LAB[0] + x ? -1 : 1) as -1 | 1 }));
+    ahead(v, "peel0", 220, 160, (p) => fxPeel(p, 0), P, d, 1.12, 0.4, 0.29);
+    [-2.2, 0.4, 3.0].forEach((x, k) => stand(out, cam, W2(coll(k), 300 + k, "c" + k), rel(LAB, x, 0, 3.4), { mode: "stand", expr: k === 1 ? "dazed" : "neutral", blink: B(300 + k), facing: (P[0] > LAB[0] + x ? -1 : 1) as -1 | 1 }));
   }
-  // ---- 5: two colleagues walk off shrugging; Spencer stays with his card ----
+  // ---- 5: two colleagues shrug and walk off; Spencer stays in front with his card ----
   if (id === 5) {
-    walker(out, cam, t, W2(coll(0), 300, "c0"), P, d, 0.65, mv, { expr: "nervous", blink: B(300) }, 1, hh(300, 3));
-    walker(out, cam, t, W2(coll(2), 302, "c2"), follow(P, d, 0.9, 0.5), d, 0.65, mv, { expr: "dazed", blink: B(302) }, 1, hh(302, 3));
-    const S = rel(LAB, 1.9, 0, 2.3);
+    const C2 = follow(P, d, 0.9, 0.5);
+    if (mv) { walker(out, cam, t, W2(coll(0), 300, "c0"), P, d, 0.65, true, { expr: "nervous", blink: B(300) }, 1, hh(300, 3));
+      walker(out, cam, t, W2(coll(2), 302, "c2"), C2, d, 0.65, true, { expr: "dazed", blink: B(302) }, 1, hh(302, 3)); }
+    else { stand(out, cam, W2(coll(0), 300, "c0"), P, { mode: "stand", expr: "nervous", blink: B(300), prop: "palm" });
+      stand(out, cam, W2(coll(2), 302, "c2"), C2, { mode: "stand", expr: "dazed", blink: B(302), prop: "palm" }); }
+    const S = rel(LAB, 1.1, 0, 0.7);
     stand(out, cam, W2(SPENCER, 50, "sp"), S, { mode: "stand", expr: "sad", blink: B(50), facing: -1, prop: "hands" });
-    carry(out, cam, "peel0", 220, 160, (p) => fxPeel(p, 0), S, 1.15, 0.3, 0.22, 0.3, 0);
+    carry(out, cam, "peel0", 220, 160, (p) => fxPeel(p, 0), S, 1.05, 0.4, 0.29, 0.3, 0);
   }
   // ---- 6: the church: Art walks up the aisle toward us, hymn book in hand ----
   if (id === 6) {
@@ -341,7 +344,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const dabbed = t >= T_DAB + 0.4;
     const v = mv ? walker(out, cam, t, W2(ART, 80, "at"), P, d, 0.6, true, { expr: "smile_closed", blink: B(80) }, 1, hh(80, 3), false, false, REACH)
       : (stand(out, cam, W2(ART, 80, "at"), P, {}, 1, { mode: "stand", expr: dabbed ? "grin" : "smile_closed", blink: B(80), reach: true }, { side: true, mirror: screenFwd(cam, d) < 0 }), { side: true });
-    ahead(v, `hymn|${dabbed ? 3 : 0}|${dabbed}`, 260, 180, (p) => fxHymn(p, dabbed ? 3 : 0, dabbed), P, d, 1.15, 0.36, 0.25);
+    ahead(v, `hymn|${dabbed ? 3 : 0}|${dabbed}`, 260, 180, (p) => fxHymn(p, dabbed ? 3 : 0, dabbed), P, d, 1.05, 0.46, 0.32);
     carry(out, cam, "glue", 140, 160, fxGlue, rel(LAB, 0.2, 0.93, 3.3), 0.08, 0.16, 0.18, 0, 0);
     crew([-5.4, 4.6]);
   }
@@ -355,9 +358,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 11: the playroom: the dog trots up, hops onto the ball pit and sits on top; hops off on "pull" ----
   if (id === 11) {
     const on = t >= T_SIT && t < T_PULL, up = q(clamp01((t - T_SIT) / 0.35), 8) * (1 - q(clamp01((t - T_PULL) / 0.35), 8));
-    const ox = t >= T_PULL ? 0.9 * (t - T_PULL) : 0, Q: V3 = t >= T_SIT ? [PIT[0] + ox, 0.32 * up + hop(t, T_SIT, 0.25), PIT[2]] : P;
+    const ox = t >= T_PULL ? 0.9 * (t - T_PULL) : 0, Q: V3 = t >= T_SIT ? [PIT[0] + ox, 0.36 * up + hop(t, T_SIT, 0.25), PIT[2]] : P;
     dog(Q, d, !on && (mv || t >= T_PULL), on && up >= 1);
-    stand(out, cam, W2(kidT(1), 110, "k1"), rel(PLAY, -0.3, 0, 2.9), { mode: "stand", expr: on ? "laugh" : "smile", blink: B(110), facing: 1 }, 0.72);
+    stand(out, cam, W2(kidT(1), 110, "k1"), rel(PLAY, 0.5, 0, 2.3), { mode: "stand", expr: on ? "laugh" : "smile", blink: B(110), facing: 1 }, 0.72);
   }
   // ---- 12: the test sale: a shopper walks up to the display of pads, shrugs; another walks past ----
   if (id === 12) {
@@ -393,7 +396,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 16) {
     const v = walker(out, cam, t, W2(kidT(0), 160, "kid"), P, d, 0.6, mv, { expr: mv ? "smile" : "grin", blink: B(160) }, 0.72, hh(160, 3), false, false, REACH);
     if (t >= T_FAIL && !mv) carry(out, cam, "noteS", 160, 160, (p) => fxNote(p, 0.15, true), fridgeSpot(-0.2, 0.98), 0, 0.17, 0.17, 0.02, 0);
-    else ahead(v, "noteS", 160, 160, (p) => fxNote(p, 0.15, true), P, d, 0.98, 0.16, 0.16, 0.72);
+    else ahead(v, "noteS", 160, 160, (p) => fxNote(p, 0.15, true), P, d, 0.78, 0.18, 0.18, 0.72);
     const DQ = follow(P, d, 1.0, -0.3); dog(DQ, d, mv, !mv);
     carry(out, cam, "noteD", 160, 160, (p) => fxNote(p, 0.1), DQ, 0.66, 0.13, 0.13, 0.08, screenFwd(cam, d) * 0.22, { rot: 0.25 });
   }
