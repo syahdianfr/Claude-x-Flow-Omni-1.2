@@ -128,7 +128,7 @@ const stopAt = (id: number, v: number, frac: number) => Math.max(0.6, v * frac *
 /** the speed that covers dist metres by time tq (clamped to a believable walk) */
 const vTo = (id: number, dist: number, tq: number) => Math.min(1.2, Math.max(0.4, dist / Math.max(0.5, tq - shotSpan(id)[0] / FPS)));
 export const WALKS: Record<number, Walk> = {
-  1: { p0: rel(KITCHEN, -0.6, 0, 1.85), yaw: 90 * D, v: 0.75, stop: 2.7 },                 // the kid walks to the fridge (screen-left), stops there
+  1: { p0: rel(KITCHEN, 0.2, 0, 1.85), yaw: 90 * D, v: 0.9, stop: 1.9 },                 // the kid walks to the fridge (screen-left), stops there
   2: { p0: rel(LAB, -4.0, 0, 2.2), yaw: 90 * D, v: 0.85 },                                // Spencer along the benches with the flask (screen-left)
   3: { p0: rel(LAB, 3.4, 0, 1.8), yaw: -90 * D, v: vTo(3, 2.0, T_PEEL - 0.2), stop: 2.0 },  // with the test card (screen-right), stops as it peels
   4: { p0: rel(LAB, -3.4, 0, 1.6), yaw: 90 * D, v: 0.7 },                                 // past the colleagues, the card held up (screen-left)
@@ -137,12 +137,12 @@ export const WALKS: Record<number, Walk> = {
   7: { p0: rel(CHURCH, -0.4, 0.3, 3.0), yaw: 90 * D, v: 0.55 },                          // the choir files along the riser (screen-left)
   9: { p0: rel(CHURCH, -0.4, 0.3, 3.0), yaw: 90 * D, v: 0.55 },                          // again, with Art's yellow bookmarks
   8: { p0: rel(LAB, -2.8, 0, 2.4), yaw: 90 * D, v: vTo(8, 2.4, T_DAB - 0.3), stop: 2.4 },  // Art to the bench with the book and the glue (screen-left)
-  11: { p0: rel(PLAY, -2.6, 0, 1.6), yaw: 90 * D, v: vTo(11, 2.2, T_SIT - 0.35), stop: 2.2, lope: true },  // the dog trots up to the pit (screen-left)
-  12: { p0: rel(TOWN, 5.8, 0, 5.4), yaw: -90 * D, v: 0.8, stop: 1.5 },                    // a shopper walks up to the window display, stops (screen-right)
+  11: { p0: rel(PLAY, -1.1, 0, 1.6), yaw: 90 * D, v: 1.1, stop: 0.7, lope: true },  // the dog trots up to the pit (screen-left)
+  12: { p0: rel(TOWN, 5.0, 0, 5.4), yaw: -90 * D, v: 0.8, stop: 0.7 },                    // a shopper walks up to the window display, stops (screen-right)
   13: { p0: rel(TOWN, -7.0, 0, 5.2), yaw: 90 * D, v: 0.8 },                               // people walk off with free pads (screen-left)
   14: { p0: rel(LAB, 6.2, 0, 1.6), yaw: -90 * D, v: 0.65 },                               // the worker carries the yellow ream (screen-right)
   15: { p0: rel(TOWN, 10.0, 0, 5.2), yaw: -90 * D, v: 0.85 },                             // 1980: people along the shop fronts (screen-right)
-  16: { p0: rel(KITCHEN, -0.4, 0, 1.85), yaw: 90 * D, v: 0.6, stop: 2.3 },                 // the kid back to the fridge, the dog behind (screen-left)
+  16: { p0: rel(KITCHEN, 1.1, 0, 1.85), yaw: 90 * D, v: 0.8, stop: 0.8 },                 // the kid back to the fridge, the dog behind (screen-left)
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */

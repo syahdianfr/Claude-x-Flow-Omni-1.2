@@ -1,6 +1,6 @@
 # Assemble the cloned VO: trim each F5-TTS take, join with natural gaps -> voice_raw.wav (48 kHz), speed 1.3x
 # (rubberband) -> voice.wav; align every take on its own (pocketsphinx forced alignment) -> words.json and the
-# per-sentence timings the picture reads (hyperframes-video/wave/assets/data/sentences.json). Times are in the 1.3x VO.
+# per-sentence timings the picture reads (hyperframes-video/note/assets/data/sentences.json). Times are in the 1.3x VO.
 import os, re, json, subprocess
 import numpy as np, soundfile as sf
 from pocketsphinx import Decoder
@@ -13,7 +13,7 @@ script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
 SPELL = {}
-DICT = {"radar's": "R EY D AA R Z", "magnetron": "M AE G N AH T R AA N", "unluckily": "AH N L AH K AH L IY", "leftovers": "L EH F T OW V ER Z", "percy": "P ER S IY", "massachusetts": "M AE S AH CH UW S AH T S"}
+DICT = {"unluckily": "AH N L AH K AH L IY", "minnesota": "M IH N AH S OW T AH", "idaho": "AY D AH HH OW", "spencer": "S P EH N S ER", "hymn": "HH IH M", "dabs": "D AE B Z"}
 def words_of(l):
     for k, v in SPELL.items(): l = l.replace(k, v)
     return [w.lower() for w in re.findall(r"[A-Za-z']+", l)]
@@ -31,8 +31,16 @@ pieces, sents, words_all, cur = [], [], [], 0.0
 for i, line in enumerate(lines):
     x = load(i); ws = words_of(line)
     m3 = len(x) // 3 * 3; pcm16 = x[:m3].reshape(-1, 3).mean(1)  # 48k -> 16k
-    dec.set_align_text(" ".join(ws)); dec.start_utt(); dec.process_raw((np.clip(pcm16, -1, 1) * 32767).astype(np.int16).tobytes(), full_utt=True); dec.end_utt()
-    seg = [(re.sub(r"\(\d+\)$", "", s.word), s.start_frame / 100, (s.end_frame + 1) / 100) for s in dec.seg() if s.word not in ("<s>", "</s>", "<sil>", "(NULL)")]
+    seg = None
+    for pad in (0.0, 0.3, 0.6):   # a take the grammar can't finish: retry with a little silence after it
+        p16 = np.concatenate([pcm16, np.zeros(int(pad * 16000), np.float32)])
+        dec.set_align_text(" ".join(ws)); dec.start_utt(); dec.process_raw((np.clip(p16, -1, 1) * 32767).astype(np.int16).tobytes(), full_utt=True); dec.end_utt()
+        try: seg = [(re.sub(r"\(\d+\)$", "", s.word), s.start_frame / 100, (s.end_frame + 1) / 100) for s in dec.seg() if s.word not in ("<s>", "</s>", "<sil>", "(NULL)")]
+        except TypeError: seg = None
+        if seg and len(seg) == len(ws): break
+    if not seg or len(seg) != len(ws):   # last resort: spread the words over the take by their length
+        print("FALLBACK sentence", i); L = len(x) / SR - 0.12; cw = np.cumsum([0] + [len(w) + 2 for w in ws]); cw = cw / cw[-1]
+        seg = [(w, 0.04 + L * cw[k], 0.04 + L * cw[k + 1] - 0.03) for k, w in enumerate(ws)]
     if len(seg) != len(ws): print("WARN sentence", i, "aligned", len(seg), "of", len(ws))
     on = [(cur + a) / TEMPO for _, a, _ in seg]; en = [(cur + b) / TEMPO for _, _, b in seg]
     sents.append({"s": round(on[0], 3), "e": round(en[-1], 3), "w": [round(v, 3) for v in on]})
