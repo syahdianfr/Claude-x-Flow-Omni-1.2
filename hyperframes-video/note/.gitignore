@@ -12,3 +12,4 @@ dbg_*.html
 .hyperframes/preview/
 .hyperframes/*-lock/
 renders_log.txt
+.hyperframes/
