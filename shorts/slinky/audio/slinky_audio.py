@@ -905,7 +905,7 @@ def build_sfx():
     # 10 the bucket line: kids, a slosh at every hand-off
     ev(T0(10), "kids", murmur(L(10), r, 6, 0.8), -22, 0, 0.3)
     t = T0(10) + 0.2
-    while t < T1(10): ev(t, "slosh", slosh(r), -16, r.uniform(-0.3, 0.3), 0.2); t += 0.95 / 0.8
+    while t < T1(10): ev(t, "slosh", slosh(r), -16, r.uniform(-0.3, 0.3), 0.2); t += 0.7 / 0.7
     # 11 the store: a crowd, the couple's steps; the spring down the ramp, "ooh"s and cheers
     for i in (11, 12): ev(T0(i), "crowd", murmur(L(i), r, 8, 1.0), -20, 0, 0.3)
     steps3(11, "concrete", -8, extra=1)

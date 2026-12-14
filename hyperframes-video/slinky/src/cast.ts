@@ -304,8 +304,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const found = t >= T_SLINKY, fl = found ? -1 : q((t * 1.6) % 1, 12);
     const v = walker(out, cam, t, W2(BETTY, 60, "be"), P, d, 0.6, true, { expr: found ? "laugh" : "smile_closed", blink: B(60) }, 1, hh(60, 3), false, false, REACH);
     ahead(v, "dict" + fl, 280, 200, (p) => fxDict(p, fl), P, d, 1.08, 0.5, 0.36);
-    stand(out, cam, W2(RICH, 61, "ri"), rel(PARLOR, -1.0, 0, 2.05), { mode: "sit", expr: found ? "grin" : "smile", blink: B(61), prop: "hands" }, 1, {}, front, false);
-    carry(out, cam, "coil", 160, 160, fxCoil, rel(PARLOR, -1.0, 0, 2.05), 0.78, 0.18, 0.18, 0.3, 0);
+    stand(out, cam, W2(RICH, 61, "ri"), rel(PARLOR, -1.35, 0, 2.05), { mode: "sit", expr: found ? "grin" : "smile", blink: B(61), prop: "hands" }, 1, {}, front, false);
+    carry(out, cam, "coil", 160, 160, fxCoil, rel(PARLOR, -1.35, 0, 2.05), 0.6, 0.17, 0.17, 0.3, 0);
   }
   // ---- 7: the workshop: the couple walks past the rows of new springs, carrying a box and a spring ----
   if (id === 7) {
@@ -324,15 +324,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const Q = follow(P, d, 0.9, 0.4);
     if (mv) walker(out, cam, t, W2(BETTY, 81, "be"), Q, d, WALKS[8].v, true, { expr: "smile", blink: B(81) }, 1, hh(81, 3));
     else stand(out, cam, W2(BETTY, 81, "be"), Q, { mode: "stand", expr: no ? "nervous" : "smile", blink: B(81), facing: -1 });
-    stand(out, cam, W2(OWNER, 82, "ow"), rel(TOYS, 1.7, 0, 2.4), { mode: "stand", expr: no ? "stern" : "neutral", blink: B(82), headTilt: shake, ...(no && t > T_UNLUCK + 1.4 ? { prop: "palm" as const } : {}) });
+    stand(out, cam, W2(OWNER, 82, "ow"), rel(TOYS, 1.7, 0, 2.4), { mode: "stand", expr: no ? "pained" : "neutral", blink: B(82), headTilt: shake, ...(no ? { prop: "palm" as const } : {}) });
   }
   // ---- 10: kids pass a bucket of water down a line; the camera rides with the bucket ----
   if (id === 10) {
-    for (let k = 0; k < 7; k++) {
-      const x = -3.0 + k * 0.95, Kx = rel(TOWN, x, 0, 5.9), has = Math.abs(P[0] - Kx[0]) < 0.48;
+    for (let k = 0; k < 10; k++) {
+      const x = -3.0 + k * 0.7, Kx = rel(TOWN, x, 0, 5.9), has = Math.abs(P[0] - Kx[0]) < 0.35;
       stand(out, cam, W2(kid40(k), 100 + k, "kb" + k), Kx, { mode: "stand", expr: has ? "grin" : k % 2 ? "smile" : "smile_closed", blink: B(100 + k), ...(has ? { prop: "hands" as const } : {}) }, 0.72);
     }
-    carry(out, cam, "bucket", 160, 160, fxBucket, [P[0], 0, 5.9 + TOWN[2]], 0.62 + 0.05 * Math.abs(Math.sin(t * 6)), 0.3, 0.3, 0.32, 0);
+    carry(out, cam, "bucket", 160, 160, fxBucket, [P[0], 0, 5.9 + TOWN[2]], 0.5 + 0.04 * Math.abs(Math.sin(t * 7)), 0.26, 0.26, 0.32, 0);
   }
   // ---- 11: the department store: the couple walks to the ramp; the spring walks down it; a crowd watches ----
   if (id === 11) {
@@ -342,9 +342,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const Q = follow(P, d, 0.9, 0.4);
     if (mv) walker(out, cam, t, W2(BETTY, 111, "be"), Q, d, 0.8, true, { expr: "smile", blink: B(111) }, 1, hh(111, 3));
     else stand(out, cam, W2(BETTY, 111, "be"), Q, { mode: "stand", expr: on ? "laugh" : "smile", blink: B(111), facing: -1 });
-    ([[-1.2, 3.75, 0], [-0.3, 3.8, 1], [0.6, 3.75, 2], [1.6, 3.7, 3], [2.5, 2.4, 4]] as const).forEach(([x, z, k]) =>
+    ([[1.75, 2.1, 0], [2.45, 2.3, 1], [-2.1, 2.2, 2], [3.0, 2.0, 3], [-2.8, 2.4, 4]] as const).forEach(([x, z, k]) =>
       stand(out, cam, W2(forties(k), 112 + k, "f" + k), rel(STORE, x, 0, z), { mode: "stand", expr: on ? (k % 2 ? "laugh" : "grin") : "neutral", blink: B(112 + k), facing: 0 }));
-    stand(out, cam, W2(kid40(1), 118, "kx"), rel(STORE, 2.0, 0, 1.9), { mode: "stand", expr: on ? "laugh" : "smile", blink: B(118), facing: -1 }, 0.72);
+    stand(out, cam, W2(kid40(1), 118, "kx"), rel(STORE, 1.35, 0, 1.7), { mode: "stand", expr: on ? "laugh" : "smile", blink: B(118), facing: -1 }, 0.72);
   }
   // ---- 12: shoppers walk off with boxes; the table empties by "ninety"; the couple grins ----
   if (id === 12) {

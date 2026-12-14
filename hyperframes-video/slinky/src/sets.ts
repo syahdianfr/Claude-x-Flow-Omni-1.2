@@ -81,7 +81,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     staticSpring(bi, RAMP_X0 - 0.3, RAMP_TOP, RAMP_Z + 0.08, 1.25);
     for (const x of [-5.2, 4.6]) shopCounter(bi, X + x, Z + 2.6, 3.0, "#7a4a2e");
     for (const x of [-5.6, -4.8, 4.0, 4.8]) staticSpring(bi, X + x, 0.94, Z + 2.55);
-    for (const x of [-6.4, -2.8, 2.6, 6.2]) { bi.add(box(X + x, 1.6, Z + 4.2, 2.6, 2.4, 0.4), col("#c89a6a"));
+    for (const x of [-6.4, -3.4, 3.2, 6.2]) { bi.add(box(X + x, 1.6, Z + 4.2, 2.6, 2.4, 0.4), col("#c89a6a"));
       for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) bi.add(box(X + x - 1.05 + k * 0.42, 0.6 + r * 0.55, Z + 3.95, 0.3, 0.3, 0.14), col(["#3a6aa8", "#e8c040", "#c8352c", "#4a8a5a"][(k + r) % 4])); }
     for (const x of [-4.0, 4.0]) bi.add(box(X + x, 1.8, Z + 0.2, 0.4, 3.6, 0.4), col("#e2d6bc"));
     lamps(bi, X - 6, 5, 3, 3.4, Z + 1.0);
@@ -128,7 +128,6 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   for (let k = 0, x = -40; x < 70; k++) { const w = 6 + 2 * hash(k, 43), h = 9 + 4 * hash(k, 44); townHouse(bl, T(LX + x + w / 2, 0, LZ - 12, Math.PI), w, 8, h, { ...LH[(k + 2) % 4], key: "ts" + k }); x += w; }
   for (let k = 0; k < 10; k++) { const x = LX - 30 + k * 10; bl.add(box(x, 3.4, LZ + 7.75, 0.08, 0.08, 0.5), col("#2a2a2e")); bl.add(box(x, 3.2, LZ + 7.5, 0.3, 0.4, 0.3), col("#e8e2c8")); }
   bl.add(box(LX + 0.2, 1.0, LZ + 7.96, 1.0, 2.0, 0.06), col("#5a3a26"));                                         // the couple's front door (shot 5)
-  place("barrel", town, LX + 4.4, 0.12, LZ + 7.3, 1, 0);
   bl.build(town);
   // Christmas (shot 14): strings of coloured bulbs along the awnings, a wreath on each door
   const xmas = new THREE.Group(); town.add(xmas);
@@ -144,6 +143,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   { const br = box(0, 0, 0, 2.0, 0.13, 0.13); br.rotateZ(-0.18); br.translate(BRANCH[0] + 0.85, BRANCH[1] + 0.1, BRANCH[2] + 0.1); bf.add(br, col("#6a5040")); }
   for (let k = 0; k < 4; k++) bf.add(new THREE.IcosahedronGeometry(1.3 + 0.4 * hash(k, 7), 1).toNonIndexed().translate(BRANCH[0] + 1.8 + (hash(k, 8) - 0.5) * 2, 7.4 + hash(k, 9), BRANCH[2] + 0.9 + (hash(k, 10) - 0.5) * 1.6), col(["#3a7a3a", "#4a8a3a", "#2e6a36"][k % 3]));
   for (let k = 0; k < 34; k++) { const x = FX - 30 + 60 * hash(k, 21), z = FZ + 7 + 30 * hash(k, 22); if (Math.abs(x - BRANCH[0] - 1) < 3.5 && z < FZ + 10) continue; jungleTree(bf, x, z, 6 + 4 * hash(k, 23), k); }
+  for (let k = 0; k < 9; k++) { const x = FX - 12 + 24 * hash(k, 51), z = FZ + 6.5 + 6 * hash(k, 52), h = 4.5 + 2.5 * hash(k, 53);
+    if (Math.abs(x - BRANCH[0] - 1) < 3) continue;
+    const tr = cyl(0.16, 0.11, h, 8); tr.rotateZ(0.12 * (hash(k, 54) - 0.5)); tr.translate(x, h / 2, z); bf.add(tr, col("#8a6a48"));
+    for (let j = 0; j < 7; j++) { const a = (j / 7) * Math.PI * 2, fr = box(0, 0, 0, 2.0, 0.04, 0.5); fr.translate(1.0, 0, 0); fr.rotateZ(-0.45); fr.rotateY(a); fr.translate(x, h, z); bf.add(fr, col(j % 2 ? "#3e8a3a" : "#2e7a34")); } }
   for (let k = 0; k < 14; k++) bush(bf, FX - 14 + 28 * hash(k, 31), FZ + 6 + 3 * hash(k, 32), 1 + 0.5 * hash(k, 33), k);
   bf.build(field);
   place("crate", field, FX + 2.4, 0, FZ + 5.0, 1, 0.4);

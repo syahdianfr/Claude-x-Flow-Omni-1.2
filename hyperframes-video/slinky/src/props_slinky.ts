@@ -31,7 +31,8 @@ export const crate = (b: Batch, x: number, z: number, w: number, h: number) => {
 /** a stack of n books (top at about n * 0.1) */
 export const books = (b: Batch, x: number, z: number, n: number) => {
   const C = ["#8a2a2a", "#2a4a6a", "#4a6a3a", "#c8a04a", "#6a3a5a", "#3a3a3a"];
-  for (let k = 0; k < n; k++) b.add(box(x + 0.03 * (hh(k, 1) - 0.5), 0.05 + k * 0.1, z + 0.03 * (hh(k, 2) - 0.5), 0.34 - 0.04 * hh(k, 3), 0.095, 0.26), col(C[k % 6]));
+  for (let k = 0; k < n; k++) { const bx = x + 0.03 * (hh(k, 1) - 0.5), bz = z + 0.03 * (hh(k, 2) - 0.5), w = 0.34 - 0.04 * hh(k, 3);
+    b.add(box(bx, 0.05 + k * 0.1, bz, w, 0.095, 0.26), col(C[k % 6])); b.add(box(bx + 0.012, 0.05 + k * 0.1, bz - 0.006, w - 0.01, 0.07, 0.26), col("#f2ead4")); }   // page edges on the front and side
 };
 /** a round dial gauge on a +z wall (no numbers: plain ticks) */
 export const gauge = (b: Batch, x: number, y: number, z: number, r = 0.16) => {

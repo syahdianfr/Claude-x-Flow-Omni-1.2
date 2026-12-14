@@ -146,7 +146,7 @@ export const WALKS: Record<number, Walk> = {
   6: { p0: rel(PARLOR, -2.2, 0, 1.4), yaw: 90 * D, v: 0.6 },                                    // Betty walks with the dictionary (screen-left)
   7: { p0: rel(WORK, 3.0, 0, 2.9), yaw: -90 * D, v: 0.75 },                                     // the couple past the rows of springs (screen-right)
   8: { p0: rel(TOYS, -2.6, 0, 0.9), yaw: 90 * D, v: vTo(8, 2.0, T_UNLUCK - 0.4), stop: 2.0 },    // into the toy shop to the counter (screen-left)
-  10: { p0: rel(TOWN, -3.0, 0, 5.6), yaw: 90 * D, v: 0.8 },                                     // the bucket goes along the line (screen-left): the camera rides with it
+  10: { p0: rel(TOWN, -3.0, 0, 5.6), yaw: 90 * D, v: 0.7 },                                     // the bucket goes along the line (screen-left): the camera rides with it
   11: { p0: rel(STORE, -3.6, 0, 1.3), yaw: 90 * D, v: 0.8, stop: 2.4 },                          // the couple to the ramp display (screen-left)
   12: { p0: rel(STORE, 0.6, 0, 1.2), yaw: -90 * D, v: 0.85 },                                   // shoppers walk off with boxes (screen-right)
   13: { p0: rel(FIELD, -3.4, 0, 2.6), yaw: 90 * D, v: 0.7 },                                    // the radio man walks out from under the tree (screen-left)
