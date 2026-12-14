@@ -342,7 +342,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const Q = follow(P, d, 0.9, 0.4);
     if (mv) walker(out, cam, t, W2(BETTY, 111, "be"), Q, d, 0.8, true, { expr: "smile", blink: B(111) }, 1, hh(111, 3));
     else stand(out, cam, W2(BETTY, 111, "be"), Q, { mode: "stand", expr: on ? "laugh" : "smile", blink: B(111), facing: -1 });
-    ([[-0.9, 3.35, 0], [0.0, 3.45, 1], [0.8, 3.35, 2], [1.7, 3.4, 3], [2.5, 2.4, 4]] as const).forEach(([x, z, k]) =>
+    ([[-1.2, 3.75, 0], [-0.3, 3.8, 1], [0.6, 3.75, 2], [1.6, 3.7, 3], [2.5, 2.4, 4]] as const).forEach(([x, z, k]) =>
       stand(out, cam, W2(forties(k), 112 + k, "f" + k), rel(STORE, x, 0, z), { mode: "stand", expr: on ? (k % 2 ? "laugh" : "grin") : "neutral", blink: B(112 + k), facing: 0 }));
     stand(out, cam, W2(kid40(1), 118, "kx"), rel(STORE, 2.0, 0, 1.9), { mode: "stand", expr: on ? "laugh" : "smile", blink: B(118), facing: -1 }, 0.72);
   }

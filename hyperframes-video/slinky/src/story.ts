@@ -139,10 +139,10 @@ const stopAt = (id: number, v: number, frac: number) => Math.max(0.6, v * frac *
 const vTo = (id: number, dist: number, tq: number) => Math.min(1.2, Math.max(0.4, dist / Math.max(0.5, tq - shotSpan(id)[0] / FPS)));
 void stopAt;
 export const WALKS: Record<number, Walk> = {
-  1: { p0: [STAIR_X0 - 0.95, 0, HOME[2] + 1.15], yaw: 90 * D, v: RUN / FLIP },                    // the kid walks beside the spring (screen-left)
+  1: { p0: [STAIR_X0 - 0.75, 0, HOME[2] + 0.9], yaw: 90 * D, v: RUN / FLIP },                    // the kid walks beside the spring (screen-left)
   2: { p0: rel(WORK, -4.2, 0, 3.3), yaw: 90 * D, v: 0.85 },                                     // Richard along the benches with a tray (screen-left)
-  3: { p0: rel(WORK, -0.5, 0, 4.0), yaw: 90 * D, v: vTo(3, 1.6, T_KNOCK) },                  // past the shelf; his elbow knocks the spring on "knocks"
-  5: { p0: rel(TOWN, -6.0, 0, 5.4), yaw: 90 * D, v: 1.0, stop: 6.2 },                            // he hurries home (screen-left) to Betty at the door
+  3: { p0: rel(WORK, 0.35, 0, 4.0), yaw: 90 * D, v: vTo(3, 0.75, T_KNOCK) },                  // past the shelf; his elbow knocks the spring on "knocks"
+  5: { p0: rel(TOWN, -3.0, 0, 5.4), yaw: 90 * D, v: 1.0, stop: 3.2 },                            // he hurries home (screen-left) to Betty at the door
   6: { p0: rel(PARLOR, -2.2, 0, 1.4), yaw: 90 * D, v: 0.6 },                                    // Betty walks with the dictionary (screen-left)
   7: { p0: rel(WORK, 3.0, 0, 2.9), yaw: -90 * D, v: 0.75 },                                     // the couple past the rows of springs (screen-right)
   8: { p0: rel(TOYS, -2.6, 0, 0.9), yaw: 90 * D, v: vTo(8, 2.0, T_UNLUCK - 0.4), stop: 2.0 },    // into the toy shop to the counter (screen-left)
@@ -151,7 +151,7 @@ export const WALKS: Record<number, Walk> = {
   12: { p0: rel(STORE, 0.6, 0, 1.2), yaw: -90 * D, v: 0.85 },                                   // shoppers walk off with boxes (screen-right)
   13: { p0: rel(FIELD, -3.4, 0, 2.6), yaw: 90 * D, v: 0.7 },                                    // the radio man walks out from under the tree (screen-left)
   14: { p0: rel(TOWN, 8.0, 0, 5.4), yaw: -90 * D, v: 0.85 },                                    // families with presents (screen-right)
-  15: { p0: [STAIR_X0 + 4 * RUN - 0.95, 0, HOME[2] + 1.15], yaw: 90 * D, v: RUN / FLIP, stop: 4 * RUN }, // the kid beside the last steps, stops at the bottom
+  15: { p0: [STAIR_X0 + 4 * RUN - 0.75, 0, HOME[2] + 0.9], yaw: 90 * D, v: RUN / FLIP, stop: 4 * RUN }, // the kid beside the last steps, stops at the bottom
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
 /** distance walked at time t: stops at `stop` metres; `pace` = back and forth over that many metres */
