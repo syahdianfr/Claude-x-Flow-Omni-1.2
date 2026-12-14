@@ -13,7 +13,7 @@ import { cobbleHD } from "./paint";
 import { T, townHouse } from "./props_electric";
 import { labBench } from "./props_lab";
 import { stairs, wallShelf, crate, books, gauge, springRows, sofa, bookcase, floorLamp, shopCounter, toyShelves, rampDisplay, jungleTree, bush } from "./props_slinky";
-import { SpringRig, walkPath, staticSpring, flip, stackAt, stretched } from "./spring";
+import { SpringRig, walkPath, staticSpring, flip, stackAt, stretched, SPRINGS } from "./spring";
 import { phMat, place } from "./assets";
 import { V3, WORK, HOME, STORE, TOYS, SCOPE, PARLOR, TOWN, FIELD, STEP_N, RISE, RUN, STAIR_X0, STAIR_Z, stairSpot, SHELF_PATH, RAMP_N, RAMP_RISE, RAMP_RUN, RAMP_X0, RAMP_Z, RAMP_TOP, rampSpot,
   SCOPE_A, SCOPE_B, SCOPE_SC, BRANCH, SHOTS, FPS, shotSpan, walkAt, FLIP, T_KNOCK, T_BOOKS, T_FLOOR, T_TIPS, T_WALKING, T_END, T_TREES, ST } from "./story";
@@ -115,7 +115,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     bi.add(box(SCOPE_B[0] - 0.1, SCOPE_B[1] / 2, Z, 1.0, SCOPE_B[1], 1.4), col("#d8b07a"));
     bi.add(box(X - 1.7, 0.0, Z, 1.6, 0.02, 1.4), col("#b8885a"));
   }
-  bi.build(inside);
+  bi.build(inside); SPRINGS.build(inside);
 
   // ======== THE STREET, 1940s: TALL HOUSES, SHOP FRONTS WITH AWNINGS ========
   const town = mk(), bl = new Batch(), [LX, , LZ] = TOWN;
@@ -140,10 +140,10 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   // ======== THE CLEARING: TALL TREES, BUSHES ========
   const field = mk(), bf = new Batch(), [FX, , FZ] = FIELD;
   bf.add(box(FX, -0.5, FZ, 200, 1, 200, 4), phMat("grass", 1, 1, "#9ab87a"));
-  bf.add(cyl(0.24, 0.16, 7.2, 10).translate(BRANCH[0], 3.6, BRANCH[2] + 0.9), col("#6a5040"));
-  { const br = box(0, 0, 0, 0.12, 0.12, 1.4); br.rotateX(0.25); br.translate(BRANCH[0], BRANCH[1] + 0.12, BRANCH[2] + 0.35); bf.add(br, col("#6a5040")); }
-  for (let k = 0; k < 4; k++) bf.add(new THREE.IcosahedronGeometry(1.3 + 0.4 * hash(k, 7), 1).toNonIndexed().translate(BRANCH[0] + (hash(k, 8) - 0.5) * 2, 7.0 + hash(k, 9), BRANCH[2] + 1.2 + (hash(k, 10) - 0.5) * 1.6), col(["#3a7a3a", "#4a8a3a", "#2e6a36"][k % 3]));
-  for (let k = 0; k < 34; k++) { const x = FX - 30 + 60 * hash(k, 21), z = FZ + 7 + 30 * hash(k, 22); if (Math.abs(x - BRANCH[0]) < 2.5 && z < FZ + 9) continue; jungleTree(bf, x, z, 6 + 4 * hash(k, 23), k); }
+  bf.add(cyl(0.26, 0.16, 7.6, 10).translate(BRANCH[0] + 1.8, 3.8, BRANCH[2] + 0.3), col("#6a5040"));
+  { const br = box(0, 0, 0, 2.0, 0.13, 0.13); br.rotateZ(-0.18); br.translate(BRANCH[0] + 0.85, BRANCH[1] + 0.1, BRANCH[2] + 0.1); bf.add(br, col("#6a5040")); }
+  for (let k = 0; k < 4; k++) bf.add(new THREE.IcosahedronGeometry(1.3 + 0.4 * hash(k, 7), 1).toNonIndexed().translate(BRANCH[0] + 1.8 + (hash(k, 8) - 0.5) * 2, 7.4 + hash(k, 9), BRANCH[2] + 0.9 + (hash(k, 10) - 0.5) * 1.6), col(["#3a7a3a", "#4a8a3a", "#2e6a36"][k % 3]));
+  for (let k = 0; k < 34; k++) { const x = FX - 30 + 60 * hash(k, 21), z = FZ + 7 + 30 * hash(k, 22); if (Math.abs(x - BRANCH[0] - 1) < 3.5 && z < FZ + 10) continue; jungleTree(bf, x, z, 6 + 4 * hash(k, 23), k); }
   for (let k = 0; k < 14; k++) bush(bf, FX - 14 + 28 * hash(k, 31), FZ + 6 + 3 * hash(k, 32), 1 + 0.5 * hash(k, 33), k);
   bf.build(field);
   place("crate", field, FX + 2.4, 0, FZ + 5.0, 1, 0.4);
@@ -164,17 +164,17 @@ export const buildSets = (root: THREE.Object3D): Sets => {
       // knocked off on "knocks": over the edge onto the crate at once; down to the books on "books", to the floor on "floor"
       rig.set(walkPath(SHELF_PATH, [T_KNOCK + 0.1, T_KNOCK + 0.75, T_BOOKS, T_FLOOR], t, 1, 0.12, 0.65));
     }
-    else if (id === 9) { const t1 = ST[8].e + 0.2, u = Math.max(0, Math.min(1, (t - T_TIPS) / (t1 - T_TIPS))); rig.set(flip(SCOPE_A, SCOPE_B, u, SCOPE_SC, 18, 0.12), SCOPE_SC); }
+    else if (id === 9) { const t1 = ST[8].e + 0.2, u = Math.max(0, Math.min(1, (t - T_TIPS) / (t1 - T_TIPS))); rig.set(flip(SCOPE_A, SCOPE_B, u, SCOPE_SC, 34, 0.12), SCOPE_SC); }
     else if (id === 11) { // down the ramp, then again from the top
       const L = (RAMP_N - 1) * 0.45 + 0.8, k = t < T_WALKING ? 0 : Math.floor((t - T_WALKING) / L), ts = T_WALKING + k * L;
       const path: V3[] = [], times: number[] = []; for (let i = 0; i < RAMP_N; i++) { path.push(rampSpot(i)); times.push(ts + i * 0.45); }
-      rig.set(t < T_WALKING ? stackAt(rampSpot(0), 18, 1.25) : walkPath(path, times, t, 1.25, 0.08), 1.25);
+      rig.set(t < T_WALKING ? stackAt(rampSpot(0), 34, 1.25) : walkPath(path, times, t, 1.25, 0.08), 1.25);
     }
     else if (id === 13) { // stretched from the radio man's pack up to the branch: longer as he walks away
       const w = walkAt(13, t), pack: V3 = [w[0] - 0.16, 1.25, w[2] + 0.05], up2 = Math.max(0, Math.min(1, (t - T_TREES) / 0.6));
       const top: V3 = t < T_TREES ? [w[0] + 0.18, 2.05, w[2] - 0.05] : [pack[0] + (BRANCH[0] - pack[0]) * up2, 2.05 + (BRANCH[1] - 2.05) * up2, pack[2] + (BRANCH[2] - pack[2]) * up2];
       const mid: V3 = [(pack[0] + top[0]) / 2, (pack[1] + top[1]) / 2 - 0.25, (pack[2] + top[2]) / 2];
-      rig.set(stretched([pack, mid, top], 140), 0.55);
+      rig.set(stretched([pack, mid, top], 90), 0.75);
     }
     else rig.set(null);
   };

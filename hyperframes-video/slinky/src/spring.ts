@@ -5,15 +5,20 @@
 // The rings are rebuilt each frame into one preallocated mesh (no per-frame allocation). Static springs (sitting on a
 // shelf, in a box) go into the merged Batches with staticSpring().
 import * as THREE from "three";
-import { Batch, col } from "./geo";
+import { Batch, lam } from "./geo";
+import { NOINK } from "./ink";
 import type { V3 } from "./story";
 
 export type Ring = { p: V3; ax: V3 };
-export const COILS = 18, RAD = 0.1, WIRE = 0.0062, PITCH = 0.0108;
+export const COILS = 34, RAD = 0.1, WIRE = 0.0042, PITCH = 0.0058;
 const SEG_T = 22, SEG_R = 5;
 const TPL = (() => { const g = new THREE.TorusGeometry(1, WIRE / RAD, SEG_R, SEG_T).toNonIndexed(); g.rotateX(Math.PI / 2); return g; })();
 const TP = TPL.attributes.position.array as Float32Array, TN = TPL.attributes.normal.array as Float32Array, TV = TPL.attributes.position.count;
 export const STEEL = "#cdd3dc";
+/** ribbed steel: rings alternate light / darker (vertex colours), no world ink (the packed rings would ink solid black) */
+const TONES = [[0.86, 0.88, 0.92], [0.55, 0.59, 0.66]];
+const springMat = () => lam("springVC", () => ({ color: "#ffffff", vertexColors: true }));
+const toneInto = (c: Float32Array, o: number, k: number) => { const t = TONES[k % 2]; for (let i = 0; i < TV; i++) { const j = (o + i) * 3; c[j] = t[0]; c[j + 1] = t[1]; c[j + 2] = t[2]; } };
 
 const up = new THREE.Vector3(0, 1, 0), qa = new THREE.Quaternion(), va = new THREE.Vector3(), m4 = new THREE.Matrix4(), nm = new THREE.Matrix3(), sv = new THREE.Vector3();
 /** write one ring (centre p, axis ax, radius scale sc) into arrays at vertex offset o */
@@ -34,11 +39,13 @@ export class SpringRig {
   mesh: THREE.Mesh; private pos: Float32Array; private nor: Float32Array; private max: number;
   constructor(parent: THREE.Object3D, max = 140) {
     this.max = max; this.pos = new Float32Array(max * TV * 3); this.nor = new Float32Array(max * TV * 3);
+    const cc = new Float32Array(max * TV * 3); for (let k = 0; k < max; k++) toneInto(cc, k * TV, k);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute("normal", new THREE.BufferAttribute(this.nor, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(max * TV * 2), 2));
-    this.mesh = new THREE.Mesh(g, col(STEEL)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.visible = false;
+    g.setAttribute("color", new THREE.BufferAttribute(cc, 3));
+    this.mesh = new THREE.Mesh(g, springMat()); this.mesh.layers.set(NOINK); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.visible = false;
     parent.add(this.mesh);
   }
   set(rings: Ring[] | null, sc = 1) {
@@ -100,10 +107,21 @@ export const stretched = (pts: V3[], n: number): Ring[] => {
   }
   return out;
 };
-/** a static spring stack merged into a Batch (on a shelf, a counter, a table) */
-export const staticSpring = (b: Batch, x: number, y: number, z: number, sc = 1, lean = 0) => {
-  const rings = stackAt([x, y, z], COILS, sc, lean), pos = new Float32Array(rings.length * TV * 3), nor = new Float32Array(rings.length * TV * 3);
-  rings.forEach((r, k) => ringInto(pos, nor, k * TV, r, sc));
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
-  b.add(g, col(STEEL));
-};
+/** static spring stacks (on a shelf, a counter, a table): collected, then built into one NOINK mesh per set */
+export class SpringBatch {
+  private pos: number[][] = []; private nor: number[][] = []; private cc: number[][] = [];
+  add(x: number, y: number, z: number, sc = 1, lean = 0) {
+    const rings = stackAt([x, y, z], COILS, sc, lean), pos = new Float32Array(rings.length * TV * 3), nor = new Float32Array(rings.length * TV * 3), c = new Float32Array(rings.length * TV * 3);
+    rings.forEach((r, k) => { ringInto(pos, nor, k * TV, r, sc); toneInto(c, k * TV, k); });
+    this.pos.push(Array.from(pos)); this.nor.push(Array.from(nor)); this.cc.push(Array.from(c));
+  }
+  build(parent: THREE.Object3D) {
+    if (!this.pos.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos.flat(), 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.nor.flat(), 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(this.cc.flat(), 3));
+    const m = new THREE.Mesh(g, springMat()); m.layers.set(NOINK); m.castShadow = true; m.receiveShadow = true; parent.add(m);
+  }
+}
+export const SPRINGS = new SpringBatch();
+/** a static spring stack (built with SPRINGS.build at the end of the set) */
+export const staticSpring = (_b: Batch, x: number, y: number, z: number, sc = 1, lean = 0) => SPRINGS.add(x, y, z, sc, lean);

@@ -68,14 +68,15 @@ export const shopCounter = (b: Batch, x: number, z: number, w: number, c = "#8a5
 };
 /** a wall of toy shelves (+z wall): balls, blocks, drums, tops (no words) */
 export const toyShelves = (b: Batch, x: number, z: number, w = 3.0) => {
-  b.add(box(x, 1.1, z - 0.2, w, 2.2, 0.36), col("#c89a6a"));
+  b.add(box(x, 1.1, z - 0.02, w, 2.2, 0.04), col("#e8d8bc"));
+  for (const s of [-1, 1]) b.add(box(x + s * (w / 2 - 0.02), 1.1, z - 0.2, 0.04, 2.2, 0.38), col("#8a6040"));
   const C = ["#e8483a", "#3a8ad8", "#f2c43a", "#4ac87a", "#e86a9a", "#8a5ad8"];
-  for (let s = 0; s < 4; s++) { const y = 0.25 + s * 0.5; b.add(box(x, y + 0.24, z - 0.37, w - 0.1, 0.44, 0.01), col("#8a6040"));
-    for (let k = 0; k < Math.floor(w / 0.32); k++) { const tx = x - w / 2 + 0.2 + k * 0.32, c = col(C[(k + s) % 6]), kind = (k * 3 + s) % 4;
-      if (kind === 0) b.add(new THREE.SphereGeometry(0.1, 10, 8).toNonIndexed().translate(tx, y + 0.12, z - 0.3), c);
-      else if (kind === 1) b.add(box(tx, y + 0.1, z - 0.3, 0.18, 0.18, 0.18), c);
-      else if (kind === 2) { b.add(cyl(0.1, 0.1, 0.16, 12).translate(tx, y + 0.1, z - 0.3), c); b.add(cyl(0.1, 0.1, 0.02, 12).translate(tx, y + 0.19, z - 0.3), col("#f2eee4")); }
-      else b.add(new THREE.ConeGeometry(0.1, 0.2, 10).toNonIndexed().rotateX(Math.PI).translate(tx, y + 0.12, z - 0.3), c); } }
+  for (let s = 0; s < 4; s++) { const y = 0.3 + s * 0.52; b.add(box(x, y, z - 0.2, w - 0.06, 0.04, 0.38), col("#8a6040"));
+    for (let k = 0; k < Math.floor((w - 0.2) / 0.3); k++) { const tx = x - w / 2 + 0.24 + k * 0.3, c = col(C[(k + s) % 6]), kind = (k * 3 + s) % 4;
+      if (kind === 0) b.add(new THREE.SphereGeometry(0.11, 12, 8).toNonIndexed().translate(tx, y + 0.13, z - 0.2), c);
+      else if (kind === 1) { b.add(box(tx, y + 0.1, z - 0.2, 0.18, 0.18, 0.18), c); b.add(box(tx, y + 0.27, z - 0.2, 0.14, 0.14, 0.14), col(C[(k + s + 2) % 6])); }
+      else if (kind === 2) { b.add(cyl(0.11, 0.11, 0.18, 14).translate(tx, y + 0.11, z - 0.2), c); b.add(cyl(0.115, 0.115, 0.025, 14).translate(tx, y + 0.2, z - 0.2), col("#f2eee4")); }
+      else b.add(new THREE.ConeGeometry(0.11, 0.22, 12).toNonIndexed().rotateX(Math.PI).translate(tx, y + 0.13, z - 0.2), c); } }
 };
 /** the stepped ramp display on a draped table: steps going down toward +x from (x0, top) */
 export const rampDisplay = (b: Batch, x0: number, z: number, n: number, rise: number, run: number, top: number) => {

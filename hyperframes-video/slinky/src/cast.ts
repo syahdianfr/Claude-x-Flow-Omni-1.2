@@ -167,7 +167,7 @@ const forties = (v: number): Outfit => v % 2
 /** 1940s kids */
 const kid40 = (v: number): Outfit => ({ jacket: ["#c8602a", "#3a6aa8", "#8a3a3a", "#4a7a4a", "#c8a03a", "#6a5a8a"][v % 6], pants: ["#4a4038", "#3a3a48"][v % 2], boots: "#2a2018", hat: v % 3 === 0 ? "newsboy" : "hair", cap: "#5a5048", hair: HAIR[(v + 3) % 7], skin: skinOf(v + 2), build: "kid" });
 /** the radio man: olive fatigues, a helmet */
-const RADIO: Outfit = { jacket: "#5a6a42", pants: "#5a6a42", boots: "#2a2420", hat: "helmet", cap: "#4a5a36", hair: HAIR[0], skin: SKB[1] };
+const RADIO: Outfit = { jacket: "#5a6a42", pants: "#5a6a42", boots: "#2a2420", hat: "hardhat", cap: "#4a5a36", hair: HAIR[0], skin: SKB[1] };
 /** today: a kid in a bright top and white shoes */
 const kidT = (v: number): Outfit => ({ jacket: ["#e8483a", "#3a8ad8", "#f2c43a", "#4ac87a"][v % 4], pants: ["#2a2a34", "#3a4a6a"][v % 2], boots: "#f6f4ee", hat: "hair", hair: HAIR[(v + 5) % 7], skin: skinOf(v + 5), build: "kid" });
 
