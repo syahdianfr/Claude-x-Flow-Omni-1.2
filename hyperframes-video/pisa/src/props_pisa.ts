@@ -51,17 +51,21 @@ export const pisaTower = (parent: THREE.Object3D, x: number, z: number, sc = 1):
   const floors: THREE.Group[] = [];
   for (let k = 0; k < TW_FLOORS; k++) { const g = new THREE.Group(), b = new Batch(); floorGeo(b, k, sc); b.build(g); g.position.y = floorY(k) * sc; root.add(g); floors.push(g); }
   // a wooden scaffold: a ring of poles with two rings of planks (sits on the top floor shown)
-  const scaffold = new THREE.Group(); { const b = new Batch(), w = col(WOODC), R = (TW_R + 0.9) * sc, H = 4.4 * sc;
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; b.add(cyl(0.07 * sc, 0.07 * sc, H, 6).translate(Math.cos(a) * R, H / 2, Math.sin(a) * R), w); }
+  const scaffold = new THREE.Group(), poles = new THREE.Group(), planks = new THREE.Group(); scaffold.add(poles, planks);
+  { const b = new Batch(), w = col(WOODC), R = (TW_R + 0.9) * sc;
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; b.add(cyl(0.07 * sc, 0.07 * sc, 1, 6).translate(Math.cos(a) * R, 0.5, Math.sin(a) * R), w); }
+    b.build(poles); }
+  { const b = new Batch(), w = col(WOODC), R = (TW_R + 0.9) * sc;
     for (const y of [1.3, 3.2]) for (let i = 0; i < 12; i++) { const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
       b.add(strut(V(Math.cos(a0) * R, y * sc, Math.sin(a0) * R), V(Math.cos(a1) * R, y * sc, Math.sin(a1) * R), 0.05 * sc, 5), w); }
-    b.build(scaffold); }
+    b.build(planks); }
   root.add(scaffold);
   const set = (n: number, leanDeg: number, sink = 0, scaf = false) => {
     const full = Math.floor(n), part = n - full;
     floors.forEach((g, k) => { g.visible = k < full || (k === full && part > 0.01); g.scale.y = k < full ? 1 : Math.max(0.01, part); });
     root.rotation.z = THREE.MathUtils.degToRad(leanDeg); root.position.y = -sink * sc;
-    scaffold.visible = scaf; scaffold.position.y = Math.max(0, towerTop(Math.min(TW_FLOORS, Math.ceil(n - 0.01))) * sc - 1.2 * sc);
+    scaffold.visible = scaf; const top = towerTop(Math.min(TW_FLOORS, Math.ceil(n - 0.01))) * sc;
+    planks.position.y = Math.max(0, top - 1.2 * sc); poles.scale.y = Math.max(4.4 * sc, top + 3.2 * sc);
   };
   return { root, floors, scaffold, sc, set };
 };
@@ -111,6 +115,7 @@ export const drillRig = (b: Batch, x: number, z: number, yaw = 0) => {
   b.add(box(0, 0.5, 0, 1.6, 1.0, 1.0), y, M); b.add(box(0.4, 1.3, 0, 0.6, 0.6, 0.7), y, M);
   b.add(strut(V(0.6, 2.2, 0), V(-1.8, -0.6, 0), 0.09, 8), steel, M);
   b.add(box(-0.3, 1.2, 0, 0.3, 1.6, 0.3), steel, M);
+  b.add(box(0.1, 3.0, 0, 0.22, 4.2, 0.22), y, M); b.add(box(0.1, 5.15, 0, 0.6, 0.2, 0.4), steel, M);   // the mast
 };
 /** the counterweight: a concrete collar on the high side with lead ingots stacked on it (n ingots shown) */
 export const leadStack = (b: Batch, x: number, z: number, n: number) => {
@@ -125,8 +130,8 @@ export const railing = (b: Batch, x0: number, z0: number, x1: number, z1: number
   for (const y of [0.15, h - 0.05]) b.add(strut(V(x0, y, z0), V(x1, y, z1), 0.03, 5), m);
 };
 /** a gate leaf of the railing (in its own group so it can swing), hinge at the group origin, leaf along +x */
-export const gateLeaf = (b: Batch, w: number, h = 1.1) => {
-  const m = col("#2e3236"), n = Math.round(w / 0.2);
+export const gateLeaf = (b: Batch, w: number, h = 1.5) => {
+  const m = col("#8a2a22"), n = Math.round(w / 0.2);
   for (let i = 0; i <= n; i++) b.add(box((i / n) * w, h / 2, 0, 0.04, h, 0.04), m);
   for (const y of [0.15, h * 0.5, h - 0.05]) b.add(box(w / 2, y, 0, w, 0.05, 0.05), m);
 };

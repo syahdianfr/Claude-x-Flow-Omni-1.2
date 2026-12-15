@@ -49,3 +49,10 @@ export const fxHose = (p: Pen) => {
   for (let k = 0; k < 4; k++) { g.lineWidth = 16; g.strokeStyle = INK; g.beginPath(); g.ellipse(90, 74 + k * 4, 70 - k * 8, 34 - k * 3, 0, 0, Math.PI * 2); g.stroke();
     g.lineWidth = 9; g.strokeStyle = "#3a3a3e"; g.beginPath(); g.ellipse(90, 74 + k * 4, 70 - k * 8, 34 - k * 3, 0, 0, Math.PI * 2); g.stroke(); }
 };
+/** a shepherd's crook: a long staff with a hook at the top, 120 x 600 */
+export const fxCrook = (p: Pen) => {
+  p.stroke([[60, 590], [60, 90]], 20, INK); p.stroke([[60, 590], [60, 90]], 11, "#8a6440");
+  const g = p.g; for (const [w, c] of [[20, INK], [11, "#8a6440"]] as [number, string][]) { g.lineWidth = w; g.strokeStyle = c; g.lineCap = "round"; g.beginPath(); g.arc(88, 90, 28, Math.PI, Math.PI * 2.15); g.stroke(); }
+};
+/** a stretch of black rubber hose (the whole card is the hose), 32 x 512 */
+export const fxHoseLine = (p: Pen) => { const g = p.g; g.fillStyle = "#1e1c1e"; g.fillRect(0, 0, 32, 512); g.fillStyle = "#4a484c"; g.fillRect(9, 0, 6, 512); };

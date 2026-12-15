@@ -41,7 +41,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const field = mk(), bf = new Batch(), [PX, , PZ] = PIAZZA;
   bf.add(box(PX, -0.5, PZ + 30, 400, 1, 400, 4), phMat("grass", 1, 1, "#a8c47a"));
   bf.add(box(PX, 0.02, PZ + 8, 300, 0.04, 5.0, 4), phMat("pave", 1, 1, "#e2dccc"));                 // the path along the square
-  bf.add(box(PX, 0.03, TOWER[2] - 7, 3.0, 0.04, 16, 4), phMat("pave", 1, 1, "#e2dccc"));          // the path up to the tower
+  bf.add(box(PX, 0.03, (TOWER[2] + PZ + 10.45) / 2, 3.0, 0.04, TOWER[2] - PZ - 10.45, 4), phMat("pave", 1, 1, "#e2dccc"));          // the path up to the tower
   bf.add(cyl(TR + 3.2, TR + 3.2, 0.05, 40).translate(TOWER[0], 0.025, TOWER[2]), phMat("pave", 1, 1, "#d8d0bc"));
   basilica(bf, PX + 34, PZ + 40, 46, 16);
   bf.add(new THREE.CylinderGeometry(9, 9, 12, 24).toNonIndexed().translate(PX + 72, 6, PZ + 44), col("#f2ece0"));   // a round baptistery
@@ -53,7 +53,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   const tower = pisaTower(field, TOWER[0], TOWER[2], TS);
   // ---- era groups ----
   const site = mk(field), weeds = mk(field), works34 = mk(field), modern = mk(field), lead = mk(field), drill = mk(field), gate = mk(field);
-  { const b = new Batch(); crane(b, TOWER[0] + 8, TOWER[2] - 2, -Math.PI / 2, 10); blocks(b, PX - 7, PZ + 13, 12, 1); blocks(b, PX + 6.5, PZ + 14, 9, 2);
+  { const b = new Batch(); blocks(b, PX - 7, PZ + 13, 12, 1); blocks(b, PX + 6.5, PZ + 14, 9, 2);
     for (let k = 0; k < 4; k++) b.add(box(PX - 9 + k * 1.1, 0.1, PZ + 16, 0.25, 0.2, 3.2), col("#8a6440"));   // timbers on the ground
     b.add(box(TOWER[0], 0.02, TOWER[2], 14, 0.04, 14), col("#b89a74"));                                       // trodden earth round the works
     b.build(site); place("ladder", site, PX - 4.6, 0, TOWER[2] - 4.8, 1, 0.3); place("bucket", site, PX + 4.0, 0, PZ + 12.5, 1, 0); }
@@ -62,7 +62,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     blocks(b, PX - 7, PZ + 13, 5, 1); b.build(weeds); }
   { const b = new Batch(); mixer(b, TOWER[0] + 4.0, TOWER[2] - 7.5, 0.3);
     for (let k = 0; k < 5; k++) b.add(box(TOWER[0] + 6.5 + k * 0.5, 0.12, TOWER[2] - 8.5, 0.45, 0.24, 0.7), col("#d8ccb0"));     // cement sacks
-    b.build(works34); place("cement", works34, TOWER[0] + 6.0, 0, TOWER[2] - 6.4, 1.2, 0.5); }
+    b.build(works34); }
   { const b = new Batch(), R = TR + 3.0, n = 28;
     for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2, mid = (a0 + a1) / 2;
       if (Math.abs(Math.sin(mid) + 1) < 0.02 || (Math.sin(mid) < -0.97)) continue;   // leave the gate gap at the front (-z)
@@ -102,7 +102,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   }
   // the pillow and the book stack (in their own group: the stack leans and grows per frame)
   const stackG = mk(inside), pillow = new Batch();
-  pillow.add(new THREE.SphereGeometry(1, 16, 10).toNonIndexed().scale(0.24, 0.13, 0.5).translate(STACK[0] - 0.2, 0.84, STACK[2]), col("#fbf8f2"));
+  pillow.add(new THREE.SphereGeometry(1, 16, 10).toNonIndexed().scale(0.26, 0.08, 0.42).translate(STACK[0] - 0.16, 0.8, STACK[2]), col("#fbf8f2"));
   pillow.build(inside);
   const BOOKC = ["#c8352c", "#3a6aa8", "#e8c040", "#4a8a5a", "#8a4a8a", "#d8783a", "#2e6a6a"];
   const books: THREE.Group[] = [];
@@ -114,10 +114,11 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     room(bi, X - 6, X + 6, Z - 6, Z + 6, 8, col("#1c1a22"), col("#1c1a22"), unlit("#0c0b10", 1));
     const top = CUT_T[1];
     bi.add(box(X + 0.9, top / 2, CUT_T[2], 1.8, top, 1.2), col("#d8b87a"));   // sand
-    bi.add(box(X - 0.9, top / 2, CUT_T[2], 1.8, top, 1.2), col("#7a6a5a"));   // clay
+    bi.add(box(X - 0.9, (top - 0.18) / 2, CUT_T[2], 1.8, top - 0.18, 1.2), col("#8a6e58"));   // soft clay, sunk lower
+    bi.add(box(X - 0.9, top - 0.18 + 0.01, CUT_T[2], 1.8, 0.02, 1.2), col("#6a8a44"));      // its sagging skin of grass
     for (let k = 0; k < 5; k++) { const y = 0.15 + k * 0.22; bi.add(box(X + 0.9, y, CUT_T[2] - 0.61, 1.8, 0.03, 0.01), col("#c4a066")); bi.add(box(X - 0.9, y + 0.05 * Math.sin(k), CUT_T[2] - 0.61, 1.8, 0.04, 0.01), col("#5e5044")); }
     for (let k = 0; k < 14; k++) bi.add(new THREE.SphereGeometry(0.03, 6, 4).toNonIndexed().translate(X - 1.7 + 1.6 * hash(k, 3), 0.15 + 0.9 * hash(k, 4), CUT_T[2] - 0.62), col("#e8e0d0"));   // shells in the clay
-    bi.add(box(X, top + 0.01, CUT_T[2], 3.6, 0.02, 1.2), col("#8aa85a"));   // a skin of grass on top
+    bi.add(box(X + 0.9, top + 0.01, CUT_T[2], 1.8, 0.02, 1.2), col("#8aa85a"));   // a skin of grass on the sand
   }
   bi.build(inside);
   const miniH = mk(inside); miniH.position.y = CUT_T[1]; const mini = pisaTower(miniH, CUT_T[0], CUT_T[2], CUT_SC);
@@ -151,7 +152,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     else { lean = LEAN.fixed; sink = 0.5; }
     tower.set(n, lean, sink, scaf);
     // the cutaway's small tower sinks into the clay side
-    if (id === 7) mini.set(8, lean, 0.3 + 0.6 * ramp(t, span0(7) + 0.5, ST[6].e), false);
+    if (id === 7) mini.set(8, lean + 2.5 * ramp(t, span0(7) + 0.5, ST[6].e), 0.6 + 1.6 * ramp(t, span0(7) + 0.5, ST[6].e), false);
     // the book stack: one book per beat, leaning toward the pillow (-x)
     if (id === 8) {
       const nb = 3 + (t >= T_WEIGHT - 0.6 ? 1 : 0) + (t >= T_WEIGHT + 0.6 ? 1 : 0) + (t >= T_SINKS - 0.3 ? 1 : 0) + (t >= span0(8) + 1.2 ? 1 : 0);

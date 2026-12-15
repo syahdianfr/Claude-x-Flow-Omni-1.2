@@ -1,7 +1,7 @@
 # The Tower That Leaned Too Soon: sound cues (55.833 s, 48 kHz stereo)
 
 - master: -15.01 LUFS integrated, true peak -1.52 dBTP, LRA 1.4 LU
-- voice -15.24 LUFS, music -26.47 LUFS (original score, ducked -3 dB under words), sfx -29.88 LUFS
+- voice -15.24 LUFS, music -26.47 LUFS (original score, ducked -3 dB under words), sfx -29.79 LUFS
 
 | t (s) | frame | event | dB | pan |
 |---|---|---|---|---|
@@ -105,7 +105,6 @@
 | 27.40 | 822 | step carpet | -11 | -0.1 |
 | 27.72 | 832 | book | -16 | +0.1 |
 | 27.90 | 837 | step carpet | -11 | +0.1 |
-| 28.40 | 852 | step carpet | -11 | -0.1 |
 | 28.92 | 868 | book | -16 | +0.1 |
 | 29.45 | 884 | book | -16 | +0.1 |
 | 29.55 | 887 | squeak | -20 | +0.1 |
@@ -174,9 +173,6 @@
 | 50.42 | 1513 | step concrete | -9 | -0.1 |
 | 50.47 | 1514 | visitors | -24 | +0.0 |
 | 50.92 | 1528 | step concrete | -9 | +0.1 |
-| 51.42 | 1543 | step concrete | -9 | -0.1 |
-| 51.92 | 1558 | step concrete | -9 | +0.1 |
-| 52.42 | 1573 | step concrete | -9 | -0.1 |
 | 52.70 | 1581 | visitors | -24 | +0.0 |
 | 52.91 | 1587 | step concrete | -11 | +0.1 |
 | 53.30 | 1599 | shutter | -16 | -0.3 |

@@ -6,10 +6,10 @@ import * as THREE from "three";
 import { Pen, bodyFront, bodySide, bodyBack, Outfit, Expr, FrontOpts, SideOpts, fxContact, fxShadow } from "./toon";
 import { fxRope } from "./fx_electric";
 import { fxDog } from "./fx_burr";
-import { fxStone, fxSheep, fxShield, fxLead, fxCamera, fxHose } from "./fx_pisa";
+import { fxHoseLine, fxCrook, fxStone, fxSheep, fxShield, fxLead, fxCamera } from "./fx_pisa";
 import { FPS, SHOTS, ST, V3, clamp01, Light, rel, smooth, PIAZZA, STREET, BEDROOM, TOWER, STACK,
   WALKS, walkAt, walkDir, walkPhase, walkSense, lopeAt, shotSpan, hop, T_ONE, T_SECOND, T_THIRD, T_TIP, T_MORE1, T_WEIGHT, T_SINKS, T_CEMENT, T_MORE2, T_CLOSES, T_LEAD, T_OPENS, T_STOP, T_PURPOSE } from "./story";
-import { GATE } from "./sets";
+import { GATE, TR } from "./sets";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -304,16 +304,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 4: golden: the builders walk, stop and stare as the tower tips ----
   if (id === 4) {
     const tipped = t > T_TIP;
-    lead(W2(builder(2), 40, "b2"), P, 0.8, mv, "smile_closed", tipped ? "shock" : "nervous");
+    lead(W2(builder(2), 40, "b2"), P, 0.8, mv, tipped ? "shock" : "smile_closed", tipped ? "shock" : "nervous");
     const Q = follow(P, d, 0.9, 0.5);
-    if (mv) walker(out, cam, t, W2(builder(3), 41, "b3"), Q, d, 0.8, true, { expr: "smile", blink: B(41) }, 1, hh(41, 3));
+    if (mv) walker(out, cam, t, W2(builder(3), 41, "b3"), Q, d, 0.8, true, { expr: tipped ? "shock" : "smile", blink: B(41) }, 1, hh(41, 3));
     else stand(out, cam, W2(builder(3), 41, "b3"), Q, { mode: "stand", expr: tipped ? "shock" : "dazed", blink: B(41), facing: 0 });
     stand(out, cam, W2(MASTER, 42, "ma"), rel(PIAZZA, 1.4, 0, 11.0), { mode: "stand", expr: tipped ? "pained" : "nervous", blink: B(42), facing: 0, ...(tipped ? { prop: "palm" as const } : {}) });
   }
   // ---- 5: Pisa goes to war: soldiers march down the street with shields ----
   if (id === 5) {
     for (let k = 0; k < 6; k++) {
-      const Q = follow(P, d, (k >> 1) * 1.3, (k % 2) * 0.9 - 0.2), v = walker(out, cam, t, W2(soldier(k), 50 + k, "s" + k), Q, d, 1.1, true, { expr: k % 3 ? "stern" : "smile_closed", blink: B(50 + k) }, 1, hh(50, 3) + (k % 2) * 0.5);
+      const Q = follow(P, d, k * 1.05, (k % 2) * 0.7 - 0.3), v = walker(out, cam, t, W2(soldier(k), 50 + k, "s" + k), Q, d, 1.1, true, { expr: k % 3 ? "stern" : "smile_closed", blink: B(50 + k) }, 1, hh(50, 3) + (k % 2) * 0.5);
       if (!v.side) continue;
       carry(out, cam, "shield" + (k % 2), 160, 160, (p) => fxShield(p, k % 2 ? "#a8322c" : "#3a5a8a"), Q, 1.0, 0.46, 0.48, 0.3, -0.05 * screenFwd(cam, d));
     }
@@ -329,21 +329,27 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   // ---- 8: the bedroom: a kid walks to the bed with a book and adds it to the stack ----
   if (id === 8) {
-    const v = lead(W2(kidT(2), 80, "k2"), P, 0.6, mv, "smile_closed", t > T_SINKS ? "shock" : "grin", 0.72, mv ? REACH : { prop: "hands" as never });
+    const v = lead(W2(kidT(2), 80, "k2"), P, 0.6, mv, "smile_closed", t > T_SINKS ? "shock" : "grin", 0.72, mv ? REACH : {});
     void v;
     if (mv) ahead({ side: true }, "book", 200, 160, (p) => fxBookCard(p), P, d, 0.75, 0.26, 0.2, 0.72);
     void STACK; void T_WEIGHT;
   }
   // ---- 9: the long pause: a shepherd and his sheep pass the half-built tower ----
   if (id === 9) {
-    walker(out, cam, t, W2(SHEPHERD, 90, "sh"), P, d, 0.7, true, { expr: "smile_closed", blink: B(90) }, 1, hh(90, 3));
-    [[1.4, 0.5], [2.4, -0.3], [3.3, 0.6], [4.4, 0.0]].forEach(([b2, sd], k) => sheep(follow(P, d, -b2 + 5.4, sd), d, k));
+    const v = walker(out, cam, t, W2(SHEPHERD, 90, "sh"), P, d, 0.7, true, { expr: "smile_closed", blink: B(90) }, 1, hh(90, 3), false, false, REACH);
+    ahead(v, "crook", 120, 600, fxCrook, P, d, 1.05, 0.36, 1.8);
+    [[1.0, 0.6], [1.8, -0.2], [2.5, 0.7], [-1.3, 0.4]].forEach(([b2, sd], k) => sheep(follow(P, d, -b2, sd), d, k));
   }
   // ---- 10: 1934: workers drag a hose to the base; cement goes in; it leans more ----
   if (id === 10) {
     const more = t > T_MORE2;
-    const v = lead(W2(w34(0), 100, "w0"), P, 0.8, mv, "stern", more ? "shock" : "smile_closed", 1, REACH);
-    ahead(v, "hose", 180, 140, fxHose, P, d, 1.0, 0.4, 0.31);
+    lead(W2(w34(0), 100, "w0"), P, 0.8, mv, "stern", more ? "shock" : "smile_closed", 1, REACH);
+    // the hose: from the mixer to the worker's hands, and from the mixer into the tower's base
+    const MX = rel(TOWER, 4.0, 0.9, -7.5), sf = screenFwd(cam, d), HAND = off3(cam, P, 0.34 * sf, 1.0, 0.1);
+    rope(out, cam, MX, [MX[0] - 0.6, 0.08, MX[2] - 0.6], 0.09, 3, "hose", fxHoseLine);
+    rope(out, cam, [MX[0] - 0.6, 0.08, MX[2] - 0.6], [HAND[0], 0.08, HAND[2] - 0.3], 0.09, 8, "hose", fxHoseLine);
+    rope(out, cam, [HAND[0], 0.08, HAND[2] - 0.3], HAND, 0.09, 3, "hose", fxHoseLine);
+    rope(out, cam, MX, rel(TOWER, 0.9, 0.4, -TR - 0.1), 0.09, 10, "hose", fxHoseLine);
     const Q = follow(P, d, 1.1, 0.5);
     if (mv) walker(out, cam, t, W2(w34(1), 101, "w1"), Q, d, 0.8, true, { expr: "smile_closed", blink: B(101) }, 1, hh(101, 3));
     else stand(out, cam, W2(w34(1), 101, "w1"), Q, { mode: "stand", expr: more ? "shock" : t > T_CEMENT ? "grin" : "neutral", blink: B(101), facing: -1 });
@@ -361,7 +367,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   // ---- 12: engineers carry lead weights to the north side; the drill hums ----
   if (id === 12) {
     for (let k = 0; k < 2; k++) {
-      const Q = follow(P, d, k * 1.4, k * 0.5), mvk = mv || k === 1;
+      const Q = follow(P, d, k * 2.2, -k * 0.9), mvk = mv || k === 1;
       const v = mvk ? walker(out, cam, t, W2(eng(k), 120 + k, "e" + k), Q, d, 0.75, true, { expr: "smile_closed", blink: B(120 + k) }, 1, hh(120 + k, 3), false, false, REACH)
         : sideStand(W2(eng(k), 120 + k, "e" + k), Q, "smile", d, B(120 + k), 1, REACH);
       if (mvk || t < T_LEAD + 2.5) ahead(v, "lead", 200, 120, fxLead, Q, d, 1.0, 0.42, 0.25);
@@ -388,10 +394,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 15) {
     const posed = !mv;
     if (mv) walker(out, cam, t, W2(kidT(0), 150, "k0"), P, d, 0.6, true, { expr: "grin", blink: B(150) }, 0.72, hh(150, 3));
-    else stand(out, cam, W2(kidT(0), 150, "k0"), P, { mode: "stand", expr: "laugh", blink: B(150), facing: -1, prop: "raise" as never }, 0.72);
+    else stand(out, cam, W2(kidT(0), 150, "k0"), P, { mode: "stand", expr: "grin", blink: B(150), facing: -1, prop: "pushup" as never }, 0.72);
     stand(out, cam, W2(tour(1), 151, "t1"), rel(PIAZZA, -3.0, 0, 7.0), { mode: "stand", expr: posed ? "laugh" : "smile", blink: B(151), facing: 1 });
     carry(out, cam, "cam", 120, 100, (p) => fxCamera(p), rel(PIAZZA, -3.0, 0, 7.0), 1.45, 0.16, 0.13, 0.25, 0);
-    walker(out, cam, t, W2(tour(2), 152, "t2"), rel(PIAZZA, 3.5 - 0.7 * (t - T0), 0, 10.5), [-1, 0], 0.7, true, { expr: "smile", blink: B(152) }, 1, hh(152, 3));
+    walker(out, cam, t, W2(tour(2), 152, "t2"), rel(PIAZZA, 7.0 - 0.7 * (t - T0), 0, 16.5), [-1, 0], 0.7, true, { expr: "smile", blink: B(152) }, 1, hh(152, 3));
   }
   void lopeAt; void THREE; void smooth; void SKB; void GREY; void bodyFront; void bodySide; void fxContact; void fxShadow; void faceTo; void atDepth; void off3; void rope; void span; void dyOf;
   void T0; void held; void v3; void hop; void ST; void BEDROOM; void STREET; void T_LEAD; void T_TIP; void clamp01; void fxDog;

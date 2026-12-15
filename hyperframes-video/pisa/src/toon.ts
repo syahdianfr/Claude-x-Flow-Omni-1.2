@@ -725,7 +725,7 @@ const tieFront = (p: Pen, o: Outfit, x: number, chin: number, Ta: number, HH: nu
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "grab" | "icecream" | "shako" | ["hammer", number] | "mic" | "binoculars" | "bomb" | ["shirt", string] | "point" | "crossed"
-  | "sack" | "heart" | "palm" | "puppet" | "bowl" | "hug" | "play" | ["play", number] | "hands" | "hold" | "tray" | "shake" | "kretek" | "rake" | "pot" | "torch" | "coin" | "bags" | "tuck" | "phone" | "link" | "raise";
+  | "sack" | "heart" | "palm" | "puppet" | "bowl" | "hug" | "play" | ["play", number] | "hands" | "hold" | "tray" | "shake" | "kretek" | "rake" | "pot" | "torch" | "coin" | "bags" | "tuck" | "phone" | "link" | "raise" | "pushup";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -840,6 +840,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (prop === "grab") { // both hands reach out to one side at chest height, gripping something big (the box in orbit)
     arms.push({ pts: [sh(-1), [tcx - 0.1 * T.a, sh(-1)[1] + 0.34 * HH], [tcx + 1.3 * T.a + 40 * u, chin + 0.44 * HH]], front: true });
     arms.push({ pts: [sh(1), [tcx + 1.2 * T.a + 16 * u, sh(1)[1] + 0.12 * HH], [tcx + 1.4 * T.a + 46 * u, chin + 0.3 * HH]], front: false });
+  } else if (prop === "pushup") { // both arms straight up and out to the left, palms flat: "holding up" something leaning over
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx - 0.9 * T.a - 30 * u + side * 6 * u, sh(side)[1] - 0.55 * HH], [tcx - 1.5 * T.a - 62 * u + side * 10 * u, chin - 1.3 * HH - side * 6 * u]], front: true });
   } else if (prop === "raise") { // both hands up over the head, holding something up high
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.25 * T.a + 10 * u), sh(side)[1] - 0.3 * HH], [tcx + side * 0.5 * T.a, chin - 1.05 * HH]], front: true });
   } else if (prop === "link") { // both arms angled out and down to the neighbours' hands (kids holding hands in a line)
@@ -901,7 +903,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const drawArm = (a: Arm) => {
     if (darkCoat && a.front) p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 8.4 * u, INK);
     p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
-    if (prop === "palm" && a === arms[arms.length - 1]) { const [x, y] = a.pts[2]; p.ell(x, y - 2 * u, 7 * u, 9 * u, skin, 2 * u); for (let k = -1; k <= 1; k++) p.stroke([[x + k * 3.5 * u, y - 8 * u], [x + k * 4 * u, y - 15 * u]], 3 * u, skin); }
+    if (prop === "pushup") { const [x, y] = a.pts[2]; p.ell(x, y, 8 * u, 8 * u, skin, 2 * u); for (let k = -1; k <= 1; k++) p.stroke([[x - 4 * u, y + k * 4 * u], [x - 13 * u, y + k * 4.5 * u - 4 * u]], 3 * u, skin); }
+    else if (prop === "palm" && a === arms[arms.length - 1]) { const [x, y] = a.pts[2]; p.ell(x, y - 2 * u, 7 * u, 9 * u, skin, 2 * u); for (let k = -1; k <= 1; k++) p.stroke([[x + k * 3.5 * u, y - 8 * u], [x + k * 4 * u, y - 15 * u]], 3 * u, skin); }
     else if (prop === "kretek" && a === arms[arms.length - 1]) { const [x, y] = a.pts[2]; p.band([[x + 2 * u, y - 4 * u], [x + 24 * u, y - 13 * u]], "#efe6d2", 3.4 * u, 0.7 * u, "round"); p.dot(x + 25 * u, y - 13 * u, 2.8 * u, "#ff8a3a"); p.dot(x, y, 5.5 * u); }
     else p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
   };

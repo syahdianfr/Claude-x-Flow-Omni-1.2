@@ -115,7 +115,7 @@ export const T_STRAIGHT = wtOr(12, "straightens", 0.5), T_METRE = wtOr(12, "metr
 /** "stop": the engineer's palm */
 export const T_STOP = wtOr(13, "stop", 0.6), T_PURPOSE = wtOr(13, "purpose", 2.4);
 /** the lean of the tower (degrees toward -x) by era */
-export const LEAN = { tip: 3.4, resumed: 5.8, before34: 6.6, after34: 7.8, y1990: 8.8, fixed: 6.4 };
+export const LEAN = { tip: 3.4, resumed: 5.8, before34: 6.6, after34: 7.8, y1990: 10.0, fixed: 6.6 };
 // ---------------- walkers ----------------
 /** lead walker of a shot: position at the shot's first frame (span start), heading (radians, 0 = +z, PI/2 = +x), speed m/s */
 export type Walk = { p0: V3; yaw: number; v: number; stop?: number; pace?: number; delay?: number; lope?: boolean };
@@ -134,13 +134,13 @@ export const WALKS: Record<number, Walk> = {
   4: { p0: PZ(-2.4, 9.0), yaw: 90 * D, v: 0.8, stop: 1.6 },             // builders walk, stop, stare
   5: { p0: rel(STREET, -4.0, 0, 5.4), yaw: 90 * D, v: 1.1 },            // soldiers march (screen-left)
   6: { p0: PZ(3.0, 8.0), yaw: -90 * D, v: 0.8 },                        // builders again (screen-right)
-  8: { p0: rel(BEDROOM, -1.8, 0, 0.95), yaw: 90 * D, v: 0.6, stop: 1.9 }, // the kid walks to the bed with a book
+  8: { p0: rel(BEDROOM, -1.8, 0, 0.95), yaw: 90 * D, v: 0.6, stop: 1.65 }, // the kid walks to the bed with a book
   9: { p0: PZ(-4.0, 8.0), yaw: 90 * D, v: 0.7 },                        // the shepherd and the sheep (screen-left)
   10: { p0: PZ(-3.0, 10.0), yaw: 90 * D, v: 0.8, stop: 3.0 },           // workers drag the hose to the base (screen-left)
   11: { p0: PZ(1.6, 16.9), yaw: -90 * D, v: 0.8, stop: 1.6 },           // the guard walks to the gate (screen-right)
   12: { p0: PZ(9.0, 18.5), yaw: -90 * D, v: 0.75, stop: 3.0 },          // workers carry lead to the north side (screen-right)
   13: { p0: PZ(-3.0, 8.0), yaw: 90 * D, v: 0.75 },                     // visitors walk toward the gate (screen-left)
-  14: { p0: PZ(-3.0, 10.0), yaw: 90 * D, v: 0.75, stop: 1.8 },          // the engineer walks, stops
+  14: { p0: PZ(-3.0, 10.0), yaw: 90 * D, v: 0.75, stop: 0.6 },          // the engineer walks, stops
   15: { p0: PZ(-1.6, 9.0), yaw: 90 * D, v: 0.6, stop: 1.0 },            // visitors step into the pose
 };
 export const walkDir = (id: number): [number, number] => { const w = WALKS[id]; return [Math.sin(w.yaw), Math.cos(w.yaw)]; };
