@@ -102,7 +102,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   }
   // the pillow and the book stack (in their own group: the stack leans and grows per frame)
   const stackG = mk(inside), pillow = new Batch();
-  pillow.add(new THREE.SphereGeometry(1, 16, 10).toNonIndexed().scale(0.38, 0.14, 0.62).translate(STACK[0] - 0.2, 0.86, STACK[2]), col("#fbf8f2"));
+  pillow.add(new THREE.SphereGeometry(1, 16, 10).toNonIndexed().scale(0.24, 0.13, 0.5).translate(STACK[0] - 0.2, 0.84, STACK[2]), col("#fbf8f2"));
   pillow.build(inside);
   const BOOKC = ["#c8352c", "#3a6aa8", "#e8c040", "#4a8a5a", "#8a4a8a", "#d8783a", "#2e6a6a"];
   const books: THREE.Group[] = [];
@@ -140,7 +140,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     let n = 8, lean = LEAN.fixed, sink = 0, scaf = false;
     if (id === 2) { n = 0.35 + 0.5 * ramp(t, span0(2), ST[1].e); scaf = true; lean = 0; }
     else if (id === 3) { n = 0.85 + 0.15 * pop(t, T_ONE - 0.15) + pop(t, T_SECOND - 0.15) + pop(t, T_THIRD - 0.15); scaf = true; lean = 0; }
-    else if (id === 4) { n = 3; scaf = true; lean = LEAN.tip * ramp(t, ST[3].s + 0.3, T_TIP + 0.7); sink = 0.25 * ramp(t, ST[3].s + 0.3, T_TIP + 0.7); }
+    else if (id === 4) { n = 3; scaf = true; lean = LEAN.tip * ramp(t, ST[3].s + 0.2, T_TIP + 0.45); sink = 0.25 * ramp(t, ST[3].s + 0.2, T_TIP + 0.45); }
     else if (id === 6) { const u = ramp(t, T_AGAIN, T_MORE1 - 0.3); n = 3 + 4 * u; scaf = true; lean = lerp(LEAN.tip, LEAN.resumed - 0.6, u) + 0.6 * ramp(t, T_MORE1 - 0.15, T_MORE1 + 0.35); sink = 0.3; }
     else if (id === 7) { n = 8; lean = LEAN.resumed + 0.4 * ramp(t, span0(7) + 0.5, ST[6].e); sink = 0.4 + 1.0 * ramp(t, span0(7) + 0.5, ST[6].e); }
     else if (id === 9) { n = 3; lean = LEAN.tip; sink = 0.25 + 0.15 * ramp(t, span0(9), ST[8].e); }

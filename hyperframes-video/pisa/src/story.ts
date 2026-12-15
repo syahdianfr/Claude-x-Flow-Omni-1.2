@@ -134,7 +134,7 @@ export const WALKS: Record<number, Walk> = {
   4: { p0: PZ(-2.4, 9.0), yaw: 90 * D, v: 0.8, stop: 1.6 },             // builders walk, stop, stare
   5: { p0: rel(STREET, -4.0, 0, 5.4), yaw: 90 * D, v: 1.1 },            // soldiers march (screen-left)
   6: { p0: PZ(3.0, 8.0), yaw: -90 * D, v: 0.8 },                        // builders again (screen-right)
-  8: { p0: rel(BEDROOM, -1.8, 0, 1.6), yaw: 90 * D, v: 0.6, stop: 1.9 }, // the kid walks to the bed with a book
+  8: { p0: rel(BEDROOM, -1.8, 0, 0.95), yaw: 90 * D, v: 0.6, stop: 1.9 }, // the kid walks to the bed with a book
   9: { p0: PZ(-4.0, 8.0), yaw: 90 * D, v: 0.7 },                        // the shepherd and the sheep (screen-left)
   10: { p0: PZ(-3.0, 10.0), yaw: 90 * D, v: 0.8, stop: 3.0 },           // workers drag the hose to the base (screen-left)
   11: { p0: PZ(1.6, 16.9), yaw: -90 * D, v: 0.8, stop: 1.6 },           // the guard walks to the gate (screen-right)
