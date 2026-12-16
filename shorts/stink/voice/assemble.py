@@ -4,11 +4,11 @@
 import os, re, json, subprocess
 import numpy as np, soundfile as sf
 from pocketsphinx import Decoder
-HERE = os.path.dirname(os.path.abspath(__file__)); TEMPO, GAP, SR = 1.3, 0.34, 48000
+HERE = os.path.dirname(os.path.abspath(__file__)); TEMPO, GAP, SR = 1.2, 0.34, 48000
 SENT_OUT = os.path.join(HERE, "..", "..", "..", "hyperframes-video", "stink", "assets", "data", "sentences.json")
 TOK_OUT = SENT_OUT.replace("sentences.json", "words_script.json")
 # raw seconds before the 1.3x speed-up: a beat after the hook, a breath before the explanation, a long beat after "cheap"
-GAP_AFTER = {0: 0.7, 1: 0.5, 2: 0.4, 3: 0.5, 4: 0.5, 5: 0.6, 6: 0.4, 7: 0.6, 8: 0.5, 9: 0.5, 10: 0.5, 11: 0.4, 12: 0.6}
+GAP_AFTER = {0: 1.0, 1: 0.75, 2: 0.65, 3: 0.8, 4: 0.7, 5: 0.9, 6: 0.65, 7: 0.9, 8: 0.75, 9: 0.75, 10: 0.8, 11: 0.65, 12: 0.9}
 script = open(os.path.join(HERE, "..", "SCRIPT.md")).read().split("## Script (VO)")[1].split("\n## ")[0].strip()
 lines = [l.strip() for l in script.splitlines() if l.strip()]
 if os.environ.get("ONLY"): lines = lines[: int(os.environ["ONLY"])]
