@@ -85,7 +85,7 @@ export const brickTube = (b: Batch, x0: number, x1: number, y0: number, z: numbe
     b.add(g, mat);
     if (!inside) { const o = new THREE.CylinderGeometry(r + 0.35, r + 0.35, len, 40, 1, true, th0, th).toNonIndexed(); o.rotateZ(Math.PI / 2).translate(xc, y0 + r, z); b.add(o, mat); }
   };
-  if (open) { shell(L, cx, Math.PI * 0.5, Math.PI); for (let x = x0 + 1; x < x1 - 4; x += 6) shell(0.6, x, 0, Math.PI * 2); }
+  if (open) { shell(L, cx, Math.PI * 0.5, Math.PI); for (let x = x0 + 1; x < x1 - 4; x += 2.5) shell(0.7, x, 0, Math.PI * 2); }
   else shell(L, cx, 0, Math.PI * 2);
 };
 /** a cast-iron street pump facing +z: a fluted column, a cap, a handle, a spout over a stone trough */

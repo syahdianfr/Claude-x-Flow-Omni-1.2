@@ -16,7 +16,7 @@ export const fxStink = (p: Pen, phase: number, c = "#9ab83a") => {
 /** a white card, 120 x 160 */
 export const fxCard = (p: Pen) => { p.poly([[14, 14], [106, 14], [106, 146], [14, 146]], "#fbfaf4", 6); };
 /** a falling stream of murky water (64 x 512), phase scrolls the streaks */
-export const fxStream = (p: Pen, phase: number, c = "#7a6a3a") => {
+export const fxStream = (p: Pen, phase: number, c = "#5a4a26") => {
   p.poly([[14, 0], [50, 0], [56, 512], [8, 512]], c, 5);
   const g = p.g; g.strokeStyle = "rgba(60,48,24,0.6)"; g.lineWidth = 4;
   for (let k = 0; k < 6; k++) { const y = ((k / 6 + phase) % 1) * 512; g.beginPath(); g.moveTo(22 + 6 * hh(k, 1), y); g.lineTo(24 + 6 * hh(k, 1), y + 50); g.stroke(); }

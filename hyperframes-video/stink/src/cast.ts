@@ -171,7 +171,7 @@ const navvy = (v: number): Outfit => ({ jacket: ["#d8ccb0", "#c8b898", "#e0d4bc"
 /** a Victorian kid */
 const kidV = (v: number): Outfit => ({ jacket: ["#4a6a8a", "#8a4a3a", "#6a7a3a"][v % 3], pants: "#3a3a40", boots: "#2a1a14", hat: v % 2 ? "cap" : "hair", cap: "#5a4a3a", hair: HAIR[(v + 3) % 7], skin: skinOf(v + 3), build: "kid" });
 /** the scientist (generic: grey hair, dark coat), the engineer (top hat, big dark moustache) */
-const SCI: Outfit = { jacket: "#2e2a30", pants: "#4a4440", boots: "#1a1614", hat: "hair", hair: GREY[1], skin: SKW[0], tie: "#f2efe6", shirt: "#f2efe6" };
+const SCI: Outfit = { jacket: "#2e2a30", pants: "#4a4440", boots: "#1a1614", hat: "hair", hair: "#7a6a5a", skin: SKW[0], tie: "#f2efe6", shirt: "#f2efe6" };
 const ENGINEER: Outfit = { jacket: "#3a3428", pants: "#6a6458", boots: "#1a1614", hat: "tophat", hair: HAIR[0], skin: SKW[1], moustache: HAIR[6], tie: "#f2efe6", shirt: "#f2efe6" };
 
 const dyOf = (id: number) => {
@@ -291,8 +291,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const streams = (dirty = true) => {
     const ph = q((t * 1.6) % 1, 10);
     for (const x of OUTFALLS) {
-      const X = RIVER[0] + x, a: V3 = [X, OUT_Y - 0.1, RIVER[2] + OUT_Z], b: V3 = [X, WATER_Y, RIVER[2] + OUT_Z + 1.0];
-      span(out, cam, `stream|${ph}`, 64, 512, (p) => fxStream(p, ph, dirty ? "#7a6a3a" : "#8a9aa8"), a, b, 0.42);
+      const X = RIVER[0] + x, a: V3 = [X, OUT_Y - 0.05, RIVER[2] + OUT_Z + 0.1], b: V3 = [X, WATER_Y, RIVER[2] + OUT_Z + 1.4];
+      span(out, cam, `stream|${ph}`, 64, 512, (p) => fxStream(p, ph, dirty ? "#5a4a26" : "#8a9aa8"), a, b, 0.5);
       out.fx.push({ key: `splash|${ph}`, cw: 256, ch: 128, draw: (p) => fxSplash(p, ph), x: X, y: WATER_Y + 0.18, z: b[2], w: 1.3, h: 0.6 });
     }
   };
@@ -300,7 +300,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const bubbles = (x0: number, x1: number, z0: number, z1: number, n: number, rate: number) => {
     for (let k = 0; k < n; k++) {
       const u = ((t * rate + hh(k, 31)) % 1), s = q(u, 10);
-      out.fx.push({ key: `bub|${s}`, cw: 64, ch: 64, draw: (p) => fxBubble(p, s), x: x0 + (x1 - x0) * hh(k, 32), y: WATER_Y + 0.02, z: z0 + (z1 - z0) * hh(k, 33), w: 0.7, h: 0.7 });
+      out.fx.push({ key: `bub|${s}`, cw: 64, ch: 64, draw: (p) => fxBubble(p, s), x: x0 + (x1 - x0) * hh(k, 32), y: WATER_Y + 0.3, z: z0 + (z1 - z0) * hh(k, 33), w: 1.3, h: 1.3 });
     }
   };
   const RV = (x: number, y: number, z: number) => rel(RIVER, x, y, z);
@@ -338,7 +338,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     pinW(W2(mp(4), 41, "m4"), follow(P, d, 0.9, 0.5), d, 0.8, "dazed");
     const hot = t > T_COOK ? 1 : 0;
     bubbles(RIVER[0] - 12, RIVER[0] + 12, RIVER[2] + 15, RIVER[2] + 34, 14 + 16 * hot, 0.6 + 0.8 * hot);
-    stink(RIVER[0], WATER_Y, RIVER[2] + 19, 10 + 6 * hot, 24, 1);
+    stink(RIVER[0], WATER_Y, RIVER[2] + 19, 10 + 6 * hot, 24, 1, 2.6);
     streams();
   }
   // ---- 5: "Luckily": the gentlemen stroll proudly along the terrace ----

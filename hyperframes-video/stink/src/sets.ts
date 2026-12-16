@@ -22,7 +22,7 @@ export type Sets = Record<string, THREE.Group>;
 /** world points the cast and camera read */
 export const SPOTS: Record<string, THREE.Vector3> = {};
 /** outfall pipe x positions (relative to RIVER) and their mouth: height, z */
-export const OUTFALLS = [-14, -10, -6, -2, 2, 6, 10, 14], OUT_Y = 0.6, OUT_Z = QUAY + 0.8;
+export const OUTFALLS = [-14, -10, -6, -2, 2, 6, 10, 14], OUT_Y = 1.1, OUT_Z = QUAY + 0.8;
 /** the street pump (relative to STREET) and the gutter house's downpipe */
 export const PUMP: [number, number] = [14.0, 5.0], DOWNPIPE: [number, number] = [1.2, 6.0];
 /** the tunnel's radius before "twice" */
@@ -100,10 +100,12 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   }
   // ---- the sewer tunnel: built at the origin, scaled about its floor line on "twice" ----
   const tun = mk(inside);
-  { const b = new Batch(), brick = phMat("brick", 8, 40, "#c88a6a");
+  { const b = new Batch(), brick = unlit("#a8603e", 1);
     brickTube(b, -60, 60, 0, 0, TUN_R, brick, false, true);
+    for (let x = -58; x <= 58; x += 1.4) b.add(new THREE.TorusGeometry(TUN_R - 0.02, 0.05, 6, 32).toNonIndexed().rotateY(Math.PI / 2).translate(x, TUN_R, 0), unlit("#5a2e20", 1));
+    for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * 0.32; b.add(box(0, TUN_R + Math.sin(a) * (TUN_R - 0.03), Math.cos(a) * (TUN_R - 0.03), 120, 0.03, 0.03), unlit("#7a4030", 1)); }
     for (const x of [-60, 60]) b.add(box(x, TUN_R, 0, 0.2, TUN_R * 2.2, TUN_R * 2.2), col("#1a1614"));
-    b.add(box(0, 0.06, 0, 120, 0.04, 0.9), col("#6a5a34"));                           // a trickle of murky water down the invert
+    b.add(box(0, 0.06, 0, 120, 0.04, 0.9), unlit("#4a3e24", 1));
     b.build(tun); tun.position.set(TUNNEL[0], 0, TUNNEL[2]); }
   bi.build(inside);
   // curtains: their own material (they go pale and lime-white on "soaked")
