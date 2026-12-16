@@ -601,8 +601,7 @@ export const facadeHD = (key: string, wm: number, hm: number, o: { wall: string;
       g.fillStyle = gl; g.fillRect(x0, y0, ww, wh);
       if (r() < 0.35) { // curtains from the top corners
         g.fillStyle = pick(r, ["#f5c4c8", "#f3e3c6", "#d7e6cf"]);
-        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + ww * 0.42, y0); g.lineTo(x0, y0 + wh * 0.75); g.fill();
-        g.beginPath(); g.moveTo(x0 + ww, y0); g.lineTo(x0 + ww * 0.58, y0); g.lineTo(x0 + ww, y0 + wh * 0.75); g.fill();
+        g.fillRect(x0, y0, ww * 0.18, wh); g.fillRect(x0 + ww * 0.82, y0, ww * 0.18, wh);   // straight drops (tied-back ones read as letters)
       }
       g.save(); g.beginPath(); g.rect(x0, y0, ww, wh); g.clip(); // two diagonal glints
       g.fillStyle = "rgba(255,255,255,0.5)";

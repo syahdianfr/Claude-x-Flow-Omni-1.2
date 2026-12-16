@@ -54,16 +54,13 @@ export const quayWall = (b: Batch, x0: number, x1: number, z: number, parapet = 
   b.add(box(cx, 0.06, z - 0.5, L, 0.14, 1.1), col("#c8bca4"));                  // coping
   if (parapet) { b.add(box(cx, parapet / 2, z - 0.35, L, parapet, 0.5), col("#c8bca4")); b.add(box(cx, parapet + 0.06, z - 0.35, L, 0.12, 0.62), col("#dcd2bc")); }
 };
-/** an outfall pipe: it comes up out of the paving at (x, z0) through a dark iron collar, runs at height yp out over the
- *  quay edge zq to its open mouth at zq + 0.8 */
-export const outfall = (b: Batch, x: number, z0: number, zq: number, yp = 0.6, r = 0.26) => {
-  const m = col("#6a5a4a"), ring = col("#3a3028"), z1 = zq + 0.8;
-  b.add(cyl(r, r, yp, 14).translate(x, yp / 2, z0), m);                                   // rising out of the ground
-  b.add(cyl(r + 0.12, r + 0.12, 0.12, 14).translate(x, 0.06, z0), ring);                  // the collar on the paving
-  b.add(new THREE.SphereGeometry(r, 12, 8).toNonIndexed().translate(x, yp, z0), m);       // the elbow
-  b.add(cyl(r, r, z1 - z0, 14).rotateX(Math.PI / 2).translate(x, yp, (z0 + z1) / 2), m);
-  for (let z = z0 + 0.8; z < z1; z += 1.0) b.add(cyl(r + 0.05, r + 0.05, 0.12, 14).rotateX(Math.PI / 2).translate(x, yp, z), ring);
-  b.add(cyl(r * 0.8, r * 0.8, 0.02, 14).rotateX(Math.PI / 2).translate(x, yp, z1 + 0.01), col("#2a2018"));
+/** an outfall: a big pipe mouth sticking out of the river wall (face at zq) at height yp, with an iron ring */
+export const outfall = (b: Batch, x: number, zq: number, yp = -0.35, r = 0.36) => {
+  const m = col("#5a4a3a"), ring = col("#3a3028");
+  b.add(cyl(r, r, 0.7, 16).rotateX(Math.PI / 2).translate(x, yp, zq + 0.25), m);
+  b.add(cyl(r + 0.07, r + 0.07, 0.14, 16).rotateX(Math.PI / 2).translate(x, yp, zq + 0.56), ring);
+  b.add(cyl(r * 0.82, r * 0.82, 0.02, 16).rotateX(Math.PI / 2).translate(x, yp, zq + 0.64), col("#1e1810"));
+  b.add(box(x, yp - r - 0.4, zq + 0.04, 0.9, 0.8, 0.06), col("#5a5030"));   // a brown stain down the wall
 };
 /** a Victorian lamp post (iron column, lantern) */
 export const lampPost = (b: Batch, x: number, z: number, h = 3.6) => {
@@ -80,6 +77,7 @@ export const brickTube = (b: Batch, x0: number, x1: number, y0: number, z: numbe
   const L = x1 - x0, cx = (x0 + x1) / 2;
   const shell = (len: number, xc: number, th0: number, th: number) => {
     const g = new THREE.CylinderGeometry(r, r, len, 40, 1, true, th0, th).toNonIndexed();
+    { const uv = g.attributes.uv.array as Float32Array; for (let i = 0; i < uv.length; i += 2) { uv[i] *= Math.max(1, (r * th) / 1.2); uv[i + 1] *= Math.max(1, len / 1.2); } }
     g.rotateZ(Math.PI / 2).translate(xc, y0 + r, z);
     if (inside) { const p = g.attributes.position.array as Float32Array; for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) { const t = p[i + 3 + k]; p[i + 3 + k] = p[i + 6 + k]; p[i + 6 + k] = t; } g.computeVertexNormals(); }
     b.add(g, mat);
@@ -126,8 +124,8 @@ export const curtainGeo = (w: number, h: number) => {
 /** an eaves gutter along a house front (x0..x1 at height y, wall at z facing -z) and a downpipe at xd to a drain */
 export const gutter = (b: Batch, x0: number, x1: number, y: number, z: number, xd: number) => {
   const m = col("#3a3e44");
-  b.add(cyl(0.13, 0.13, x1 - x0, 10, ).rotateZ(Math.PI / 2).translate((x0 + x1) / 2, y, z - 0.2), m);
-  b.add(cyl(0.07, 0.07, y - 0.3, 8).translate(xd, (y - 0.3) / 2 + 0.3, z - 0.12), m);
+  b.add(cyl(0.34, 0.34, x1 - x0, 12).rotateZ(Math.PI / 2).translate((x0 + x1) / 2, y, z - 0.38), m);
+  b.add(cyl(0.16, 0.16, y - 0.3, 10).translate(xd, (y - 0.3) / 2 + 0.3, z - 0.2), m);
   b.add(box(xd, 0.28, z - 0.32, 0.16, 0.08, 0.4), m);
   b.add(box(xd, 0.02, z - 0.55, 0.5, 0.04, 0.4), col("#2a2a2e"));
 };

@@ -14,15 +14,15 @@ import { cobbleHD } from "./paint";
 import { T, townHouse } from "./props_electric";
 import { leafTree } from "./props_wtc";
 import { gothicHall, quayWall, outfall, lampPost, brickTube, pump, benches, tallWindow, curtainGeo, gutter, steamer } from "./props_stink";
-import { phMat, place } from "./assets";
+import { phMat, place, litMat } from "./assets";
 import { twoTone } from "./shade";
-import { RIVER, WORKS, STREET, CHAMBER, TUNNEL, QUAY, SHOTS, smooth, T_SOAK, T_LIME, T_TWICE } from "./story";
+import { RIVER, WORKS, STREET, CHAMBER, TUNNEL, QUAY, SHOTS, smooth, shotSpan, FPS, WALKS, T_SOAK, T_LIME, T_TWICE } from "./story";
 
 export type Sets = Record<string, THREE.Group>;
 /** world points the cast and camera read */
 export const SPOTS: Record<string, THREE.Vector3> = {};
 /** outfall pipe x positions (relative to RIVER) and their mouth: height, z */
-export const OUTFALLS = [-14, -10, -6, -2, 2, 6, 10, 14], OUT_Y = 1.1, OUT_Z = QUAY + 0.8;
+export const OUTFALLS = [-18, -12, -6, 5, 11, 17], OUT_Y = -0.35, OUT_Z = QUAY + 0.64;
 /** the street pump (relative to STREET) and the gutter house's downpipe */
 export const PUMP: [number, number] = [14.0, 5.0], DOWNPIPE: [number, number] = [1.2, 6.0];
 /** the tunnel's radius before "twice" */
@@ -57,9 +57,9 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   place("barrel", field, PX + 18, 0, PZ + 6.5, 1, 0.4); place("crate", field, PX - 20, 0, PZ + 7.2, 1, 0.2);
   // ---- era groups ----
   const g1858 = mk(field), works = mk(field), after = mk(field), today = mk(field);
-  { const b = new Batch(); for (const x of OUTFALLS) outfall(b, PX + x, PZ + QUAY - 1.4, PZ + QUAY, OUT_Y); b.build(g1858); }
+  { const b = new Batch(); for (const x of OUTFALLS) outfall(b, PX + x, PZ + QUAY, OUT_Y); b.build(g1858); }
   { const b = new Batch(), brick = phMat("brick", 1, 1, "#d8a080");
-    brickTube(b, WX - 30, WX + 60, -3.0, PZ + 6.1, 1.7, brick, true);
+    brickTube(b, WX - 1, WX + 60, -2.3, PZ + 6.1, 1.7, brick, true);
     for (let k = 0; k < 8; k++) { const x = WX - 14 + k * 5 + 2 * hash(k, 5); b.add(box(x, 0.2, PZ + 3.3, 0.9, 0.4, 0.5), phMat("brick", 0.4, 0.2, "#d8a080")); }
     for (let k = 0; k < 6; k++) b.add(box(WX - 12 + k * 6, 0.06, PZ + 3.6, 2.6, 0.12, 0.4), col("#8a6440"));   // planks along the trench edge
     b.build(works);
@@ -100,7 +100,7 @@ export const buildSets = (root: THREE.Object3D): Sets => {
   }
   // ---- the sewer tunnel: built at the origin, scaled about its floor line on "twice" ----
   const tun = mk(inside);
-  { const b = new Batch(), brick = unlit("#a8603e", 1);
+  { const b = new Batch(), brick = litMat("brick", 0.85);
     brickTube(b, -60, 60, 0, 0, TUN_R, brick, false, true);
     for (let x = -58; x <= 58; x += 1.4) b.add(new THREE.TorusGeometry(TUN_R - 0.02, 0.05, 6, 32).toNonIndexed().rotateY(Math.PI / 2).translate(x, TUN_R, 0), unlit("#5a2e20", 1));
     for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * 0.32; b.add(box(0, TUN_R + Math.sin(a) * (TUN_R - 0.03), Math.cos(a) * (TUN_R - 0.03), 120, 0.03, 0.03), unlit("#7a4030", 1)); }
@@ -120,7 +120,8 @@ export const buildSets = (root: THREE.Object3D): Sets => {
     g1858.visible = era === "1858"; works.visible = era === "works"; after.visible = era === "after" || era === "today"; today.visible = era === "today";
     boat.position.set(PX + 30 - 1.2 * t, 0, PZ + 34);
     // curtains soak through "soaked" .. "lime"
-    const u = id === 7 ? smooth((t - T_SOAK) / Math.max(0.3, T_LIME + 0.6 - T_SOAK)) : 0;
+    const arrive = shotSpan(7)[0] / FPS + (WALKS[7].stop ?? 0) / WALKS[7].v, t0 = Math.max(T_SOAK, arrive);
+    const u = id === 7 ? smooth((t - t0) / Math.max(0.4, T_LIME + 0.8 - t0)) : id === 9 ? 1 : 0;
     (curMat as THREE.MeshLambertMaterial).color.copy(RED).lerp(LIMEC, u);
     // the tunnel doubles on "twice" (scaled about the floor line; x unchanged)
     const k = id === 12 ? 1 + smooth((t - T_TWICE + 0.1) / 0.5) : 1;

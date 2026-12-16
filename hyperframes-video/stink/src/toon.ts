@@ -843,7 +843,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (prop === "pushup") { // both arms straight up and out to the left, palms flat: "holding up" something leaning over
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx - 0.9 * T.a - 30 * u + side * 6 * u, sh(side)[1] - 0.55 * HH], [tcx - 1.5 * T.a - 62 * u + side * 10 * u, chin - 1.3 * HH - side * 6 * u]], front: true });
   } else if (prop === "raise") { // both hands up over the head, holding something up high
-    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.25 * T.a + 10 * u), sh(side)[1] - 0.3 * HH], [tcx + side * 0.5 * T.a, chin - 1.05 * HH]], front: true });
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.2 * T.a + 8 * u), sh(side)[1] - 0.45 * HH], [tcx + side * (1.25 * T.a + 12 * u), chin - 1.55 * HH]], front: true });
   } else if (prop === "link") { // both arms angled out and down to the neighbours' hands (kids holding hands in a line)
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.2 * T.a + 14 * u), sh(side)[1] + 0.3 * HH], [tcx + side * (1.5 * T.a + 60 * u), chin + 0.7 * HH]], front: true });
   } else if (prop === "bomb" || Array.isArray(prop) && prop[0] === "shirt" || prop === "crossed") {

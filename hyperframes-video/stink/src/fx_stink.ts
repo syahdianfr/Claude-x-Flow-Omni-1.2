@@ -31,8 +31,15 @@ export const fxSplash = (p: Pen, phase: number, c = "#8a7a48") => {
 export const fxBubble = (p: Pen, s: number, c = "#8a8a4a") => { const r = 6 + 20 * s; p.ell(32, 60 - r, r, r, c, 4); p.ell(32 - r * 0.35, 60 - r * 1.35, r * 0.22, r * 0.22, "#c8c88a", 0); };
 /** a long dripping sheet carried between two people (512 x 160) */
 export const fxSheet = (p: Pen, phase: number) => {
-  p.poly([[10, 20], [502, 20], [500, 120], [12, 120]], "#eef0e2", 6);
-  for (let k = 0; k < 7; k++) { const x = 40 + k * 70, y = 128 + ((k * 0.37 + phase) % 1) * 26; p.ell(x, y, 5, 8, "#c8d8a8", 3); }
+  // a wet cloth sagging between two hands at the top corners, folds, drips falling from its low middle
+  const pts: [number, number][] = [[12, 14]];
+  for (let k = 1; k < 12; k++) { const x = 12 + (k / 12) * 488; pts.push([x, 14 + 26 * Math.sin((k / 12) * Math.PI)]); }
+  pts.push([500, 14]);
+  for (let k = 12; k >= 0; k--) { const x = 12 + (k / 12) * 488; pts.push([x, 60 + 60 * Math.sin((k / 12) * Math.PI) + 6 * Math.sin(k * 2.3)]); }
+  p.poly(pts, "#e6ecd4", 6);
+  const g = p.g; g.strokeStyle = "rgba(120,140,100,0.55)"; g.lineWidth = 4;
+  for (let k = 1; k < 6; k++) { const x = 60 + k * 70; g.beginPath(); g.moveTo(x, 30 + 20 * Math.sin((x / 512) * Math.PI)); g.lineTo(x + 8, 70 + 50 * Math.sin((x / 512) * Math.PI)); g.stroke(); }
+  for (let k = 0; k < 6; k++) { const x = 150 + k * 42, y = 124 + 30 * Math.sin((x / 512) * Math.PI) - 30 + ((k * 0.37 + phase) % 1) * 30; p.ell(x, y, 5, 8, "#b8d0a0", 3); }
 };
 /** a hod of bricks on the shoulder (200 x 160) */
 export const fxBricks = (p: Pen) => {

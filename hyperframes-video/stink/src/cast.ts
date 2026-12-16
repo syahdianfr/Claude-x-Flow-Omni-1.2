@@ -291,8 +291,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const streams = (dirty = true) => {
     const ph = q((t * 1.6) % 1, 10);
     for (const x of OUTFALLS) {
-      const X = RIVER[0] + x, a: V3 = [X, OUT_Y - 0.05, RIVER[2] + OUT_Z + 0.1], b: V3 = [X, WATER_Y, RIVER[2] + OUT_Z + 1.4];
-      span(out, cam, `stream|${ph}`, 64, 512, (p) => fxStream(p, ph, dirty ? "#5a4a26" : "#8a9aa8"), a, b, 0.5);
+      const X = RIVER[0] + x, a: V3 = [X, OUT_Y - 0.1, RIVER[2] + OUT_Z + 0.05], b: V3 = [X, WATER_Y, RIVER[2] + OUT_Z + 0.45];
+      span(out, cam, `stream|${ph}`, 64, 512, (p) => fxStream(p, ph, dirty ? "#5a4a26" : "#8a9aa8"), a, b, 0.6);
       out.fx.push({ key: `splash|${ph}`, cw: 256, ch: 128, draw: (p) => fxSplash(p, ph), x: X, y: WATER_Y + 0.18, z: b[2], w: 1.3, h: 0.6 });
     }
   };
@@ -323,12 +323,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 3) {
     const dropped = t > T_DROP;
     const v = lead(W2(SCI, 30, "sci"), P, 0.6, mv, "neutral", t > T_ONCE - 0.3 ? "shock" : "stern", 1, dropped ? {} : REACH);
-    if (!dropped) ahead(v, "card", 120, 160, (p) => fxCard(p), P, d, 1.15, 0.12, 0.16);
+    if (!dropped) ahead(v, "card", 120, 160, (p) => fxCard(p), P, d, 1.15, 0.26, 0.34);
     else {
-      const u = t - T_DROP, x = P[0] + 0.3, z0 = P[2] + 0.4, zW = RIVER[2] + QUAY + 1.3;
+      const u = t - T_DROP, x = P[0] + 0.4 * d[0], z0 = P[2] + 0.5, zW = RIVER[2] + QUAY + 1.0;
       const fall = Math.min(1, u / 0.55), y = 1.15 + (WATER_Y + 0.05 - 1.15) * fall * fall, z = z0 + (zW - z0) * fall;
       const sink = Math.max(0, u - 0.55), op = Math.max(0, 1 - sink / 0.7);
-      if (op > 0.02) out.fx.push({ key: "card", cw: 120, ch: 160, draw: (p) => fxCard(p), x, y: y - sink * 0.15, z, w: 0.12, h: 0.16, rot: u * 4, soft: true, opacity: op, ...(fall >= 1 ? { flat: true } : {}) });
+      if (op > 0.02) out.fx.push({ key: "card", cw: 120, ch: 160, draw: (p) => fxCard(p), x, y: y - sink * 0.15, z, w: 0.26, h: 0.34, rot: u * 4, soft: true, opacity: op, ...(fall >= 1 ? { flat: true } : {}) });
     }
     streams(); stink(RIVER[0] + 4, WATER_Y, RIVER[2] + 16, 4, 14, 0.5);
   }
@@ -364,7 +364,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const v0 = lead(W2(navvy(1), 70, "n1"), A0, 0.7, mv, "nervous", "neutral", 1, REACH);
     lead(W2(navvy(2), 71, "n2"), A1, 0.7, mv, "pained", "pained", 1, REACH);
     const ph = q((t * 1.3) % 1, 10);
-    span(out, cam, `sheet|${ph}`, 512, 160, (p) => fxSheet(p, ph), [A1[0] + 0.2, 1.05, A1[2] - 0.05], [A0[0] - 0.2, 1.05, A0[2] - 0.05], 0.55);
+    out.fx.push({ key: `sheet|${ph}`, cw: 512, ch: 160, draw: (p) => fxSheet(p, ph), x: (A0[0] + A1[0]) / 2, y: 0.82, z: (A0[2] + A1[2]) / 2 - 0.1, w: Math.hypot(A0[0] - A1[0], A0[2] - A1[2]) - 0.5, h: 0.62 });
     void v0;
     pinS(W2(mp(1), 72, "m1"), rel(CHAMBER, 4.2, 0.59, 2.9), [-1, 0], "pained");
   }
@@ -405,7 +405,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     walker(out, cam, t, W2(kidV(1), 110, "kv1"), P, d, 0.7, true, { expr: "smile", blink: B(110) }, 0.72, hh(110, 3));
     walker(out, cam, t, W2(lady(1), 111, "l1"), follow(P, d, 1.1, -0.4), d, 0.7, true, { expr: "smile_closed", blink: B(111) }, 1, hh(111, 3));
     const ph = q((t * 2) % 1, 10), X = STREET[0] + DOWNPIPE[0], Z = STREET[2] + DOWNPIPE[1];
-    span(out, cam, `drain|${ph}`, 64, 512, (p) => fxStream(p, ph, "#9ab0c4"), [X, 0.3, Z - 0.5], [X, 0.02, Z - 0.7], 0.2);
+    span(out, cam, `drain|${ph}`, 64, 512, (p) => fxStream(p, ph, "#9ab0c4"), [X, 0.32, Z - 0.55], [X, 0.02, Z - 0.85], 0.32);
     for (let k = 0; k < 4; k++) out.fx.push({ key: `rain|${k}|${q((t * 3) % 1, 6)}`, cw: 256, ch: 512, draw: (p) => fxRain(p, k + Math.round(((t * 3) % 1) * 6) * 7), x: P[0] + (k - 1.5) * 3.2, y: 2.6, z: P[2] + (k % 2 ? -1.2 : 2.0), w: 3.0, h: 6.0, soft: true, opacity: 0.8 });
   }
   // ---- 12: inside the sewer: the engineer and a navvy with a pipe walk the tunnel; it doubles on "twice" ----
@@ -421,15 +421,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     else carry(out, cam, "bucketB", 160, 160, (p) => fxBucket(p), rel(STREET, PUMP[0], 0.14, PUMP[1] - 0.75), 0.17, 0.34, 0.34, 0, 0);
     if (t > T_DIRTY - 0.2) { const ph = q((t * 1.8) % 1, 10), X = STREET[0] + PUMP[0], Z = STREET[2] + PUMP[1] - 0.55;
       span(out, cam, `pumpw|${ph}`, 64, 512, (p) => fxStream(p, ph), [X, 1.0, Z], [X, 0.42, Z - 0.2], 0.12); }
-    pinW(W2(mp(6), 131, "m6"), rel(STREET, 11.0 + 0.7 * (t - T0), 0, 2.2), [1, 0], 0.7, t > T_DIDNT ? "dazed" : "pained");
-    pinW(W2(lady(3), 132, "l3"), rel(STREET, 9.8 + 0.7 * (t - T0), 0, 2.8), [1, 0], 0.7, "pained");
+    pinW(W2(mp(6), 131, "m6"), rel(STREET, 12.0 + 0.5 * (t - T0), 0, 2.0), [1, 0], 0.7, t > T_DIDNT ? "dazed" : "pained");
+    pinW(W2(lady(3), 132, "l3"), rel(STREET, 10.9 + 0.5 * (t - T0), 0, 2.6), [1, 0], 0.7, "pained");
   }
   // ---- 14: the new embankment: a clean river; families stroll ----
   if (id === 14) {
     walker(out, cam, t, W2(mp(7), 140, "m7"), P, d, 0.75, true, { expr: "smile", blink: B(140) }, 1, hh(140, 3));
-    walker(out, cam, t, W2(lady(4), 141, "l4"), follow(P, d, 0.3, 0.7), d, 0.75, true, { expr: "grin", blink: B(141) }, 1, hh(141, 3));
-    walker(out, cam, t, W2(kidV(2), 142, "kv2"), follow(P, d, -0.9, 0.3), d, 0.75, true, { expr: "laugh", blink: B(142) }, 0.72, hh(142, 3));
-    const ph = q(walkPhase(t * 1.3, 0.2), 12), Q = follow(P, d, -1.7, -0.2);
+    walker(out, cam, t, W2(lady(4), 141, "l4"), follow(P, d, 1.0, 0.9), d, 0.75, true, { expr: "grin", blink: B(141) }, 1, hh(141, 3));
+    walker(out, cam, t, W2(kidV(2), 142, "kv2"), follow(P, d, -1.0, -0.4), d, 0.75, true, { expr: "laugh", blink: B(142) }, 0.72, hh(142, 3));
+    const ph = q(walkPhase(t * 1.3, 0.2), 12), Q = follow(P, d, -2.2, 0.4);
     carry(out, cam, `dog|${ph}`, 300, 220, (p) => fxDog(p, ph), Q, 0.32, screenFwd(cam, d) > 0 ? 0.8 : -0.8, 0.58, 0.05, 0);
   }
   // ---- 15: today: tourists stroll the embankment; a steamer passes ----
