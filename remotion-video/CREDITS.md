@@ -41,6 +41,12 @@ The rest of the phone (`src/models/Phone.tsx`: glass, display, frame, battery,
 cameras, MagSafe coil, speaker parts) is modelled in code after the owner's
 exploded-view reference image. No Apple logo or Apple wallpaper is used.
 
+The packaging scene (scene 9) reuses the KiCad SoC and memory models above,
+pulled out of the same board file. The factory machines (`src/factory`) and the
+process props (`src/props`: sand, crucible, ingot, wafers, cleanroom, package
+substrate, phone feed screen) are modelled in code after the owner's reference
+sheets; the feed on the phone screen is original artwork with no app branding.
+
 ## Lighting
 
 - `public/hdri/studio_small_08_1k.hdr`: "Studio Small 08" by Sergej Majboroda,
