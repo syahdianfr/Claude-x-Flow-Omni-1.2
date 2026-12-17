@@ -6,6 +6,7 @@ import {
   CatmullRomCurve3,
   DoubleSide,
   SRGBColorSpace,
+  type Texture,
   TubeGeometry,
   Vector3,
 } from "three";
@@ -325,7 +326,11 @@ export const Phone: React.FC<{
   /** Multiplies the exploded distances (catalog-style layouts use ~2). */
   spread?: number;
   hide?: PhoneLayer[];
-}> = ({ explode = 0, screenOn = 0, flipBack = 0, boardLift, spread = 1, hide = [] }) => {
+  /** Replaces the wallpaper (e.g. a scrolling feed). */
+  screenMap?: Texture;
+  /** Passed to the logic board, e.g. to hide the SoC until it is placed. */
+  boardHide?: string[];
+}> = ({ explode = 0, screenOn = 0, flipBack = 0, boardLift, spread = 1, hide = [], screenMap, boardHide }) => {
   const { w, h, r } = PHONE;
   const e = explode;
   const wall = 0.16;
@@ -447,7 +452,7 @@ export const Phone: React.FC<{
           <mesh geometry={geo.display}>
             <meshPhysicalMaterial
               color="#060608"
-              emissiveMap={tex.wallpaper}
+              emissiveMap={screenMap ?? tex.wallpaper}
               emissive="#ffffff"
               emissiveIntensity={screenOn * 0.85}
               roughness={0.3}
@@ -553,7 +558,7 @@ export const Phone: React.FC<{
       {/* 6. KiCad logic board (components face the screen) */}
       {show("board") ? (
         <group position={[0, 0, -0.16 + z("board")]} rotation={[Math.PI / 2, 0, 0]}>
-          <Mainboard lift={boardLift ?? e} />
+          <Mainboard lift={boardLift ?? e} hide={boardHide} />
         </group>
       ) : null}
 

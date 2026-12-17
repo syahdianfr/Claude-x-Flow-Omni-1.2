@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { DoubleSide, LatheGeometry, MeshStandardMaterial, Vector2 } from "three";
 import { B, Beam, C, canvasTex, CutRing, CutShell, CutSolid, Flange, Floor, Foot, Keyboard, M, makeScreen, Monitor, Pipe, V3 } from "./kit";
 
@@ -10,14 +10,20 @@ import { B, Beam, C, canvasTex, CutRing, CutShell, CutSolid, Flange, Floor, Foot
  * pull: 0..1 how far the ingot has been drawn out of the melt.
  * spin: ingot rotation (radians). glow: heater / melt brightness 0..1.
  */
-export const CrystalFurnace: React.FC<{ pull?: number; spin?: number; glow?: number }> = ({
+export const CrystalFurnace: React.FC<{ pull?: number; spin?: number; glow?: number; dip?: number }> = ({
   pull = 0.6,
   spin = 0,
   glow = 1,
+  dip = 1,
 }) => {
   const meltY = 0.78;
   const bodyLen = 0.05 + pull * 1.25;
-  const topY = meltY + bodyLen + 0.27;
+  // Before it touches the melt (dip < 1) only the thin seed hangs above it.
+  const hang = (1 - Math.min(1, Math.max(0, dip))) * 0.5;
+  const topY = meltY + bodyLen + 0.27 + hang;
+  // The crystal widens from the seed's neck to full 300 mm diameter.
+  const grow = Math.min(1, pull / 0.18);
+  const R = 0.012 + 0.138 * grow * grow * (3 - 2 * grow);
 
   const meltTex = useMemo(
     () =>
@@ -59,19 +65,19 @@ export const CrystalFurnace: React.FC<{ pull?: number; spin?: number; glow?: num
 
   // Ingot profile from the melt up: rounded tail, body, shoulder cone, neck.
   const ingot = useMemo(() => {
-    const R = 0.15;
     const pts = [
       new Vector2(0.0001, 0),
       new Vector2(R * 0.7, 0.004),
       new Vector2(R, 0.03),
       new Vector2(R, bodyLen),
-      new Vector2(R * 0.55, bodyLen + 0.08),
-      new Vector2(0.014, bodyLen + 0.15),
+      new Vector2(Math.max(R * 0.55, 0.013), bodyLen + 0.08),
+      new Vector2(0.013, bodyLen + 0.15),
       new Vector2(0.012, bodyLen + 0.27),
       new Vector2(0.0001, bodyLen + 0.27),
     ];
     return new LatheGeometry(pts, 64);
-  }, [bodyLen]);
+  }, [bodyLen, R]);
+  useEffect(() => () => ingot.dispose(), [ingot]);
 
   const legs: V3[] = [
     [-0.62, 0, -0.56],
@@ -133,20 +139,22 @@ export const CrystalFurnace: React.FC<{ pull?: number; spin?: number; glow?: num
       <pointLight position={[0.1, meltY + 0.3, 0.15]} color="#ff8a3a" intensity={1.6 * glow} distance={1.4} decay={2} />
 
       {/* the growing ingot, seed cable and growth ridges */}
-      <group position={[0, meltY + 0.005, 0]} rotation={[0, spin, 0]}>
+      <group position={[0, meltY + 0.005 + hang, 0]} rotation={[0, spin, 0]}>
         <mesh geometry={ingot} material={mats.ingot} />
-        {[0, 1, 2, 3].map((k) => (
+        {(grow > 0.6 ? [0, 1, 2, 3] : []).map((k) => (
           <mesh
             key={k}
-            position={[Math.sin((k * Math.PI) / 2) * 0.15, 0.03 + bodyLen / 2, Math.cos((k * Math.PI) / 2) * 0.15]}
+            position={[Math.sin((k * Math.PI) / 2) * R, 0.03 + bodyLen / 2, Math.cos((k * Math.PI) / 2) * R]}
             material={M.steelDark}
           >
             <boxGeometry args={[0.012, Math.max(0.01, bodyLen - 0.03), 0.012]} />
           </mesh>
         ))}
-        <mesh position={[0, 0.018, 0]} material={mats.hot}>
-          <cylinderGeometry args={[0.153, 0.12, 0.035, 48]} />
-        </mesh>
+        {hang === 0 ? (
+          <mesh position={[0, 0.018, 0]} material={mats.hot}>
+            <cylinderGeometry args={[R + 0.003, R * 0.8, 0.035, 48]} />
+          </mesh>
+        ) : null}
         <C r={0.03} h={0.06} p={[0, bodyLen + 0.3, 0]} m={M.steelDark} />
       </group>
       <C r={0.004} h={3.32 - topY} p={[0, (3.32 + topY) / 2, 0]} m={M.dark} />

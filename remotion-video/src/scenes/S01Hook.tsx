@@ -1,96 +1,98 @@
-import { useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { Color, InstancedMesh, Object3D } from "three";
-import { easeIn, easeOut, lerp, lerp3, prog, seeded } from "../lib/anim";
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
+import { easeIn, easeInOut, easeOut, lerp, lerp3, prog } from "../lib/anim";
 import { C } from "../lib/theme";
+import { Phone } from "../models/Phone";
+import { duneHeight, Quartz, SandField } from "../props/Sand";
 import { CameraRig } from "../three/CameraRig";
-import { Stage } from "../three/Stage";
-import { Caption, HeroWord } from "../ui/Overlay";
+import { ClaySet, Sparkle } from "../three/Clay";
+import { HeroWord } from "../ui/Overlay";
+import { voAt } from "../video/timeline";
 
-const GRAINS = 7000;
-const SAND_TINTS = ["#e8d2a6", "#d8b07a", "#c48a4c", "#f2e6cf", "#a8733f", "#6e4a2a", "#ffffff"];
+const at = voAt(0);
+const CUT = Math.round(at(2.36)); // "Sand,"
 
-const duneHeight = (x: number, z: number) =>
-  Math.sin(x * 0.55) * 0.35 + Math.cos(z * 0.4 + x * 0.2) * 0.3;
+type V3 = [number, number, number];
 
-/** A macro field of irregular sand grains, built once. */
-const SandField: React.FC = () => {
-  const ref = useRef<InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const rnd = seeded(7);
-    const o = new Object3D();
-    for (let i = 0; i < GRAINS; i++) {
-      const x = (rnd() - 0.5) * 12;
-      const z = -rnd() * 14 + 3;
-      const s = 0.035 + rnd() * rnd() * 0.09;
-      o.position.set(x, duneHeight(x, z) + rnd() * 0.05, z);
-      o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
-      o.scale.set(s * (0.7 + rnd() * 0.6), s * (0.6 + rnd() * 0.5), s);
-      o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
-      mesh.setColorAt(i, new Color(SAND_TINTS[Math.floor(rnd() * SAND_TINTS.length)]));
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, []);
+/** "What's inside your phone's brain?" The phone bursts into its layers and we dive to the chip. */
+const PhoneDive: React.FC = () => {
+  const f = useCurrentFrame();
+  const e = prog(f, 10, 46, easeInOut);
+  const tip = prog(f, 6, 40, easeInOut);
+  const dive = prog(f, 40, CUT, easeIn);
+  const spread = 1.3;
+  // SoC on the board, phone lying flat (its +Z becomes world +Y).
+  const soc: V3 = [1.45, 0.3, -1.7];
+  const wide: V3 = lerp3([4, 1, 27], [26, 24, 30], tip);
+  const close: V3 = [2.4, 1.35, 1.2];
+  const cam: V3 = [lerp(wide[0], close[0], dive), lerp(wide[1], close[1], Math.pow(dive, 0.6)), lerp(wide[2], close[2], dive)];
+  const target = lerp3(lerp3([0, 0, 0], [0, 2, 0], tip), soc, dive);
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, GRAINS]}>
-      <icosahedronGeometry args={[1, 0]} />
-      <meshStandardMaterial roughness={0.45} metalness={0.05} flatShading />
-    </instancedMesh>
+    <ClaySet bg="#141626" floor="#1b1e33" floorY={-14} fog={[90, 200]} env={0.85} bloom={0.6} threshold={1.6} keyLight={1.4} hemi={0.35}>
+      <CameraRig position={cam} target={target} fov={lerp(38, 26, dive)} />
+      <directionalLight position={[-12, 6, -10]} intensity={1.6} color="#9b8cff" />
+      <group rotation={[-Math.PI / 2 * tip, 0.3 * (1 - tip) - 0.25 * tip * (1 - dive), 0]}>
+        <Phone explode={e} spread={spread} screenOn={1} boardLift={0} />
+      </group>
+    </ClaySet>
+  );
+};
+
+/** "Sand, seriously." Match cut from the chip to a glinting quartz grain. */
+const SandReveal: React.FC = () => {
+  const f = useCurrentFrame();
+  const back = prog(f, 22, 62, easeInOut);
+  const glint = interpolate(f, [0, 6, 18, 30], [0, 1, 0.45, 0.85], { extrapolateRight: "clamp" });
+  const hero: V3 = [0, duneHeight(0, -1) + 0.1, -1];
+  return (
+    <ClaySet
+      bg="#1d1309"
+      floor="#3a2612"
+      floorY={-0.3}
+      fog={[3, 11]}
+      env={0.35}
+      bloom={0.65}
+      threshold={1.4}
+      keyLight={2.4}
+      keyPos={[-6, 1.8, -4]}
+      hemi={0.25}
+    >
+      <CameraRig
+        position={lerp3([0.35, hero[1] + 0.12, -0.15], [0.8, 1.6, 3.4], back)}
+        target={lerp3(hero, [0, 0.1, -2.2], back)}
+        fov={lerp(32, 40, back)}
+      />
+      <directionalLight position={[4, 3, 4]} intensity={0.35} color="#6b7cff" />
+      <SandField />
+      <Quartz p={hero} rot={[0.5, f * 0.015, 0.35]} scale={0.07} glow={0.1 + 0.25 * glint} />
+      <pointLight position={[hero[0], hero[1] + 0.15, hero[2] + 0.1]} color={C.gold} intensity={0.25 * glint} distance={0.8} />
+      <Sparkle p={[hero[0] + 0.02, hero[1] + 0.06, hero[2] + 0.03]} size={0.14} amount={glint} rot={f * 0.03} />
+    </ClaySet>
   );
 };
 
 export const S01Hook: React.FC = () => {
-  const frame = useCurrentFrame();
-  const push = prog(frame, 0, 120, easeOut);
-  const glow = prog(frame, 45, 95, easeIn);
-  const pulse = 1 + Math.sin(frame * 0.5) * 0.15 * glow;
-  const hero: [number, number, number] = [0, duneHeight(0, -1) + 0.12, -1];
-
-
+  const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ backgroundColor: C.ink }}>
-      <Stage
-        background="#050302"
-        fog={["#050302", 4, 14]}
-        envIntensity={0.25}
-        bloom={0.55}
-        bloomThreshold={0.9}
-      >
-        <CameraRig
-          position={lerp3([0.7, 1.25, 4.2], [0.1, 0.72, 0.75], push)}
-          target={lerp3([0, 0.2, -2], hero, push)}
-          fov={lerp(40, 32, push)}
-        />
-        <ambientLight intensity={0.08} />
-        {/* Low raking golden sun: long grain shadows feel macro */}
-        <directionalLight position={[-6, 1.6, -4]} intensity={2.2} color="#ffb259" />
-        <directionalLight position={[4, 3, 4]} intensity={0.35} color="#6b7cff" />
-        <SandField />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.2, -6]}>
-          <planeGeometry args={[40, 40]} />
-          <meshStandardMaterial color="#2a1a0c" roughness={1} />
-        </mesh>
-        {/* Hero quartz grain: the motif glint that returns at the end */}
-        <mesh position={hero} rotation={[0.4, frame * 0.02, 0.2]} scale={0.075 * pulse}>
-          <icosahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial
-            color="#ffe2a8"
-            emissive={C.gold}
-            emissiveIntensity={lerp(0.05, 1.1, glow)}
-            roughness={0.2}
-            metalness={0.1}
-            flatShading
-          />
-        </mesh>
-        <pointLight position={hero} color={C.gold} intensity={lerp(0, 0.8, glow)} distance={1.2} />
-      </Stage>
-      <Caption from={6} to={58} text="Otak HP-mu…" size={84} top={1220} />
-      <Caption from={56} to={120} text="…dulunya cuma" size={64} top={1120} />
-      <HeroWord from={64} to={120} text="PASIR" top={1200} />
+    <AbsoluteFill style={{ backgroundColor: "#141626" }}>
+      <Sequence durationInFrames={CUT} name="Phone dive">
+        <PhoneDive />
+      </Sequence>
+      <Sequence from={CUT} name="Sand">
+        <SandReveal />
+      </Sequence>
+      {/* flash on the match cut */}
+      <AbsoluteFill
+        style={{
+          backgroundColor: "#fff3d6",
+          opacity: interpolate(f, [CUT - 2, CUT, CUT + 5], [0, 0.85, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: easeOut,
+          }),
+          pointerEvents: "none",
+        }}
+      />
+      <HeroWord from={CUT + 1} to={134} text="SAND" top={330} size={240} color={C.gold} />
     </AbsoluteFill>
   );
 };
