@@ -25,12 +25,44 @@ export const Mainboard: React.FC<{
   }, [scene]);
   // Exploded view: chips rise above the board, bigger chips higher.
   parts.forEach((p: Object3D) => {
-    if (p.userData.baseY === undefined) p.userData.baseY = p.position.y;
+    // KiCad space is Z-up: the board's thickness axis is the node's z.
+    if (p.userData.baseZ === undefined) p.userData.baseZ = p.position.z;
     const isPcb = p.name.startsWith("PCB");
     const big = /SoC|Memory|Storage|PMIC|Modem|RF_Transceiver|WiFi_BT|UWB/.test(p.name);
     const mem = /Memory/.test(p.name) ? 1.6 : 1;
-    p.position.y = p.userData.baseY + (isPcb ? 0 : lift * (big ? 0.012 * mem : 0.004));
+    p.position.z = p.userData.baseZ + (isPcb ? 0 : lift * (big ? 0.012 * mem : 0.004));
     p.visible = !hide.some((h) => p.name.startsWith(h));
   });
   return <primitive object={scene} scale={100 * scale} />;
+};
+
+/**
+ * One KiCad part pulled out of the same board file, e.g. the SoC package or
+ * a memory chip. Y-up, 1 = 1 cm, origin at the part's footprint centre.
+ * `rise` lifts named sub-meshes (cm), `hide` hides them.
+ */
+export const KicadPart: React.FC<{
+  name: string;
+  p?: [number, number, number];
+  rot?: [number, number, number];
+  rise?: Record<string, number>;
+  hide?: string[];
+}> = ({ name, p, rot, rise = {}, hide = [] }) => {
+  const gltf = useLoader(GLTFLoader, MAINBOARD_URL);
+  const node = useMemo(() => {
+    const n = gltf.scene.getObjectByName(name)!.clone(true);
+    n.position.set(0, 0, 0);
+    return n;
+  }, [gltf, name]);
+  node.children.forEach((c) => {
+    if (c.userData.baseZ === undefined) c.userData.baseZ = c.position.z;
+    const key = c.name.replace(name, "");
+    c.position.z = c.userData.baseZ + (rise[key] ?? 0) / 100;
+    c.visible = !hide.includes(key);
+  });
+  return (
+    <group position={p} rotation={rot}>
+      <primitive object={node} rotation={[-Math.PI / 2, 0, 0]} scale={100} />
+    </group>
+  );
 };

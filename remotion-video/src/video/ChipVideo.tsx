@@ -8,11 +8,11 @@ import { S05Clean } from "../scenes/S05Clean";
 import { S06Print } from "../scenes/S06Print";
 import { S07Build } from "../scenes/S07Build";
 import { S08Test } from "../scenes/S08Test";
+import { S09Package } from "../scenes/S09Package";
+import { S10Outro } from "../scenes/S10Outro";
 import { ChapterTag } from "../ui/Overlay";
 import { Captions } from "./Captions";
 import { FPS, SCENES, sceneStart } from "./timeline";
-
-const Placeholder: React.FC = () => <AbsoluteFill style={{ backgroundColor: "#eef0f3" }} />;
 
 export const SCENE_COMPONENTS: React.FC[] = [
   S01Hook,
@@ -23,8 +23,8 @@ export const SCENE_COMPONENTS: React.FC[] = [
   S06Print,
   S07Build,
   S08Test,
-  Placeholder,
-  Placeholder,
+  S09Package,
+  S10Outro,
 ];
 
 /** The full short: scenes back to back, the voiceover cut per scene, captions on top. */
