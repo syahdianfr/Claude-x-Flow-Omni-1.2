@@ -1,16 +1,16 @@
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import { useLayoutEffect, useMemo } from "react";
-import { useVideoConfig } from "remotion";
+import { staticFile, useVideoConfig } from "remotion";
 import {
   ACESFilmicToneMapping,
+  EquirectangularReflectionMapping,
   HalfFloatType,
-  PMREMGenerator,
   SRGBColorSpace,
   Vector2,
   WebGLRenderTarget,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -18,19 +18,19 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { VignetteShader } from "three/examples/jsm/shaders/VignetteShader.js";
 
-/** Procedural studio reflections, so metals and the wafer mirror read well. */
-const StudioEnv: React.FC<{ intensity: number }> = ({ intensity }) => {
-  const { gl, scene } = useThree();
-  const env = useMemo(() => {
-    const pmrem = new PMREMGenerator(gl);
-    const tex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-    return tex;
-  }, [gl]);
+/** Soft studio lighting from a Poly Haven HDRI (CC0, see CREDITS.md). */
+const StudioEnv: React.FC<{ intensity: number; rotation: number }> = ({
+  intensity,
+  rotation,
+}) => {
+  const scene = useThree((s) => s.scene);
+  const hdr = useLoader(HDRLoader, staticFile("hdri/studio_small_08_1k.hdr"));
   useLayoutEffect(() => {
-    scene.environment = env;
+    hdr.mapping = EquirectangularReflectionMapping;
+    scene.environment = hdr;
     scene.environmentIntensity = intensity;
-  }, [scene, env, intensity]);
+    scene.environmentRotation.set(0, rotation, 0);
+  }, [scene, hdr, intensity, rotation]);
   return null;
 };
 
@@ -80,6 +80,7 @@ export const Stage: React.FC<{
   background: string;
   fog?: [string, number, number];
   envIntensity?: number;
+  envRotation?: number;
   bloom?: number;
   bloomThreshold?: number;
   bloomRadius?: number;
@@ -88,7 +89,8 @@ export const Stage: React.FC<{
   children,
   background,
   fog,
-  envIntensity = 0.6,
+  envIntensity = 1,
+  envRotation = 0,
   bloom = 0.9,
   bloomThreshold = 0.85,
   bloomRadius = 0.5,
@@ -110,7 +112,7 @@ export const Stage: React.FC<{
     >
       <color attach="background" args={[background]} />
       {fog ? <fog attach="fog" args={fog} /> : null}
-      <StudioEnv intensity={envIntensity} />
+      <StudioEnv intensity={envIntensity} rotation={envRotation} />
       {children}
       <Post strength={bloom} threshold={bloomThreshold} radius={bloomRadius} />
     </ThreeCanvas>
