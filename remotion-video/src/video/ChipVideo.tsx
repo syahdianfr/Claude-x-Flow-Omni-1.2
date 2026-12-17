@@ -5,6 +5,9 @@ import { S02Purify } from "../scenes/S02Purify";
 import { S03Grow } from "../scenes/S03Grow";
 import { S04Slice } from "../scenes/S04Slice";
 import { S05Clean } from "../scenes/S05Clean";
+import { S06Print } from "../scenes/S06Print";
+import { S07Build } from "../scenes/S07Build";
+import { S08Test } from "../scenes/S08Test";
 import { ChapterTag } from "../ui/Overlay";
 import { Captions } from "./Captions";
 import { FPS, SCENES, sceneStart } from "./timeline";
@@ -17,9 +20,9 @@ export const SCENE_COMPONENTS: React.FC[] = [
   S03Grow,
   S04Slice,
   S05Clean,
-  Placeholder,
-  Placeholder,
-  Placeholder,
+  S06Print,
+  S07Build,
+  S08Test,
   Placeholder,
   Placeholder,
 ];

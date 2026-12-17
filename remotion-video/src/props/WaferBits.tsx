@@ -214,7 +214,7 @@ export const PrintedWafer: React.FC<{ printed: number; spread?: number; glow?: n
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
-  mat.emissiveIntensity = 0.35 + 1.2 * glow;
+  mat.emissiveIntensity = 0.2 + 0.6 * glow;
   return (
     <group>
       {base ? (
