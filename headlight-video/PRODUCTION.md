@@ -1,6 +1,7 @@
 # How car power reaches the headlight — production package
 
-Faceless 3D cutaway explainer. Vertical 9:16, rendered at 2K (1440 × 2560), 30 fps, 60 seconds.
+Faceless 3D cutaway explainer. Vertical 9:16, rendered at 2K (1440 × 2560), 30 fps, 55.5 seconds
+(the length of the recorded voiceover, 54.5 s, plus a short tail for the loop).
 Built in HyperFrames, with Three.js as the 3D engine inside it (no Remotion).
 Voiceover: English.
 
@@ -26,30 +27,30 @@ Simplifications, stated honestly:
 ## 2. Hook (under 8 words)
 
 - How do your headlights actually turn on?
-- **A tiny magnet turns your headlights on.** ← chosen (on screen 0–2.75 s)
+- **A tiny magnet turns your headlights on.** ← chosen (on screen 0–2.74 s)
 - Where does headlight power really come from?
 
-## 3. Voiceover script — 60 seconds, 155 words
+## 3. Voiceover script — 155 words
 
-Times are estimates at about 2.75 words a second. Once the voiceover is recorded, its word
-timings replace them (see section 8).
+Times are where each line starts in the recorded voiceover (`assets/audio/voiceover.mp3`),
+from its word timings (see section 8). The script was written for 60 s; the read came in at 54.5 s.
 
 | Time | Line |
 |---|---|
-| 0:00 | A tiny magnet turns your headlights on. |
-| 0:03 | Let's slice a car open and follow the power. |
-| 0:06 | It starts at the twelve-volt battery, packed with stored energy. |
-| 0:10 | A thick cable carries it to the fuse box. |
-| 0:14 | Now, flick the headlight switch. |
-| 0:16 | Only a trickle of current leaves it, just enough to wake a relay. |
-| 0:21 | Inside, that current flows through a copper coil, turning it into a magnet. |
-| 0:26 | The magnet pulls a metal contact shut. Click. |
-| 0:29 | Now the big current flows. First through a fuse, a thin strip that melts if too much current rushes in. |
-| 0:37 | Then across the contact, along the wire, and into the headlamp. |
-| 0:41 | A coil of tungsten wire heats to over two thousand five hundred degrees, and glows. |
-| 0:47 | A curved mirror throws that light onto the road. |
-| 0:50 | The current returns through the car's metal body, back to the battery. |
-| 0:55 | Switch off, the magnet lets go, and the light waits for your next flick. |
+| 0:00.1 | A tiny magnet turns your headlights on. |
+| 0:02.8 | Let's slice a car open and follow the power. |
+| 0:05.7 | It starts at the twelve-volt battery, packed with stored energy. |
+| 0:09.6 | A thick cable carries it to the fuse box. |
+| 0:12.2 | Now, flick the headlight switch. |
+| 0:14.3 | Only a trickle of current leaves it, just enough to wake a relay. |
+| 0:18.4 | Inside, that current flows through a copper coil, turning it into a magnet. |
+| 0:23.2 | The magnet pulls a metal contact shut. Click. |
+| 0:26.5 | Now the big current flows. First through a fuse, a thin strip that melts if too much current rushes in. |
+| 0:33.1 | Then across the contact, along the wire, and into the headlamp. |
+| 0:37.4 | A coil of tungsten wire heats to over two thousand five hundred degrees, and glows. |
+| 0:42.9 | A curved mirror throws that light onto the road. |
+| 0:45.8 | The current returns through the car's metal body, back to the battery. |
+| 0:49.6 | Switch off, the magnet lets go, and the light waits for your next flick. |
 
 Copy-paste for the voice tool:
 
@@ -67,37 +68,39 @@ wiring and the cut-open left headlamp.
 
 ## 5. Shots (17 shots, one camera move each, hard cuts; the last shot returns to the first frame)
 
+Times follow the recorded voiceover. Key beats sit on their words: the stalk turns on "flick",
+the contact snaps shut on "Click.", the filament turns white on "glows", the armature springs
+open on "lets go".
+
 | # | Time | Shot | What happens | Sound idea |
 |---|---|---|---|---|
 | 1 | 0:00–0:02.8 | Hook | Car, lights off, slow push-in; title on screen | soft room tone |
-| 2 | 0:02.8–0:06.3 | Slice open | Left half of the body cuts away to a glass ghost | soft whoosh |
-| 3 | 0:06.3–0:10.2 | Battery | Case turns see-through, the six cells glow one by one | low hum |
-| 4 | 0:10.2–0:13.8 | Thick cable | Power runs along the red cable to the fuse box | hum |
-| 5 | 0:13.8–0:15.9 | Headlight switch | Stalk collar turns to low beam, green telltale lights | stalk click |
-| 6 | 0:15.9–0:20.9 | Control wire | Thin cyan current runs from the column to the relay | soft tick |
-| 7 | 0:20.9–0:25.9 | Relay coil | Cover turns see-through, coil glows, field loops appear | rising tone |
-| 8 | 0:25.9–0:29.1 | Contact closes | Armature snaps shut, small spark | relay click |
-| 9 | 0:29.1–0:31.0 | Big current | Thick amber current leaves the battery | hum swells |
-| 10 | 0:31.0–0:36.6 | Fuse macro | Current crosses the bus, the fuse strip glows | buzz |
-| 11 | 0:36.6–0:40.9 | Wire to the lamp | Current runs across the contact and along both lamp wires | hum |
-| 12 | 0:40.9–0:46.6 | Filament | Tungsten coil heats orange → white, beam cone appears | soft ping |
-| 13 | 0:46.6–0:50.1 | Road | Wide: two beams light the road ahead | quiet |
-| 14 | 0:50.1–0:54.7 | Return path | Ground wire → metal body → battery − post light up | hum settles |
-| 15 | 0:54.7–0:56.2 | Switch off | Stalk turns back to OFF | stalk click |
-| 16 | 0:56.2–0:57.6 | Magnet lets go | Armature springs open, current dies, filament fades | relay click |
-| 17 | 0:57.6–1:00 | Back to the start | Body closes again, camera lands on the shot-1 frame (loop) | silence |
+| 2 | 0:02.8–0:05.7 | Slice open | Left half of the body cuts away to a glass ghost | soft whoosh |
+| 3 | 0:05.7–0:09.6 | Battery | Case turns see-through, the six cells glow one by one | low hum |
+| 4 | 0:09.6–0:12.2 | Thick cable | Power runs along the red cable to the fuse box | hum |
+| 5 | 0:12.2–0:14.3 | Headlight switch | Stalk collar turns to low beam, green telltale lights | stalk click |
+| 6 | 0:14.3–0:18.4 | Control wire | Thin cyan current runs from the column to the relay | soft tick |
+| 7 | 0:18.4–0:23.2 | Relay coil | Cover turns see-through, coil glows, field loops appear | rising tone |
+| 8 | 0:23.2–0:26.5 | Contact closes | Armature snaps shut, small spark | relay click |
+| 9 | 0:26.5–0:28.7 | Big current | Thick amber current leaves the battery | hum swells |
+| 10 | 0:28.7–0:33.1 | Fuse macro | Current crosses the bus, the fuse strip glows | buzz |
+| 11 | 0:33.1–0:37.4 | Wire to the lamp | Current runs across the contact and along both lamp wires | hum |
+| 12 | 0:37.4–0:42.9 | Filament | Tungsten coil heats orange → white, beam cone appears | soft ping |
+| 13 | 0:42.9–0:45.8 | Road | Wide: two beams light the road ahead | quiet |
+| 14 | 0:45.8–0:49.6 | Return path | Ground wire → metal body → battery − post light up | hum settles |
+| 15 | 0:49.6–0:51.0 | Switch off | Stalk turns back to OFF | stalk click |
+| 16 | 0:51.0–0:51.8 | Magnet lets go | Armature springs open, current dies, filament fades | relay click |
+| 17 | 0:51.8–0:55.5 | Back to the start | Body closes again, camera lands on the shot-1 frame (loop) | silence |
 
 Part labels pop in on screen: 12 V battery, Fuse box, Headlight switch, Relay, Copper coil,
 Contact, Fuse · 15 A, Tungsten filament · 2,500 °C, Reflector, Metal body = return path.
 
 ## 6. Voiceover settings
 
-- ElevenLabs (or CapCut text-to-speech)
-- Calm adult male, documentary tone, curious on the hook line
-- Speed about 1.0×; the whole read should land between 57 and 60 seconds. If it runs long,
-  try 1.05×; if it runs short, 0.95×
-- Leave a short pause after "Click." and after "and glows."
-- Export one MP3 for the whole script; the shots are retimed to the voice, never the other way
+- Used: ElevenLabs, voice "Jerry B. – California Surfer Dude" (chosen by the producer), one MP3
+  for the whole script, 54.5 s.
+- For a re-record: about 1.0× speed, a short pause after "Click." and after "and glows". Export
+  one MP3; the shots are retimed to the voice, never the other way (section 8).
 
 ## 7. Edit and finish (in HyperFrames instead of CapCut)
 
@@ -111,14 +114,38 @@ Contact, Fuse · 15 A, Tungsten filament · 2,500 °C, Reflector, Metal body = r
 6. No music, or a very quiet ambient tone.
 7. Export 1440 × 2560 (2K), 30 fps, H.264.
 
-## 8. After the voiceover arrives
+## 8. Timing to the voiceover, and rendering
 
-1. Transcribe it for word timings (whisper.cpp, already in this repo under
-   `remotion-video/whisper.cpp`).
-2. Move the numbers in `assets/scene/timeline.js` (`BEATS`, `SHOTS`, `EV`, `TAGS`) to the
-   spoken words. Nothing else needs to change.
-3. Regenerate captions and labels: `node tools/overlays.mjs`.
-4. Add the voice as an `<audio>` clip, run `npx hyperframes check`, look at snapshots, then render.
+The shots, events and labels are designed on a 60 s grid in `assets/scene/timeline.js`
+(`DESIGN_SHOTS`, `DESIGN_EV`, `DESIGN_TAGS`) and warped onto the voice: each script line's design
+start is pinned to the moment that line starts in the recording, and a few beats are pinned to
+single words (`PINS`). Captions are cut from the words themselves, up to 4 words a card.
+
+To retime after a new recording:
+
+1. Put the MP3 at `assets/audio/voiceover.mp3`.
+2. Transcribe it for word timings into `transcript.json` (`[{text, start, end}]`, seconds).
+   This repo has whisper.cpp under `remotion-video/whisper.cpp` (model `ggml-medium.en.bin`
+   there, not committed): `./main -m ggml-medium.en.bin -f vo16k.wav -ml 1 -sow -dtw medium.en -ojf`
+   on a 16 kHz mono WAV, then keep each token's text and start/end. Check the last few words against the waveform: whisper
+   tends to stretch the final word past the end of the speech.
+3. `node tools/retime.mjs` matches the 14 lines in `assets/scene/script.js` to the words and
+   writes `assets/scene/vo-timing.js`.
+4. `node tools/overlays.mjs` rewrites the audio clip, caption cards, labels and durations in
+   `index.html`.
+5. `npx hyperframes check`, then look at snapshots at the beats (`npx hyperframes snapshot --at …`).
+
+Render (2K, 30 fps):
+
+```
+HYPERFRAMES_BROWSER_PATH="$PWD/tools/chrome-render.sh" \
+  npx hyperframes render --fps 30 -q delivery -w 3 -o renders/headlight-explainer-2k.mp4
+```
+
+In Claude Code cloud containers, `tools/chrome-render.sh` lets HyperFrames use the container's
+faster SwiftShader build (HyperFrames starts Chrome with a trimmed environment that otherwise
+hides it). The pictures are identical; a frame takes about 1.6 s with 3 workers instead of
+about 10 s. On a machine with a real GPU, leave the variable out.
 
 ## 9. Caption and hashtags
 
