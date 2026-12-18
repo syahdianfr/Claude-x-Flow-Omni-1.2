@@ -86,7 +86,7 @@ export const EV = {
 // Labels pinned to parts: [start, end, text, anchor xyz, side]
 export const TAGS = [
   [6.7, 10.2, "12 V battery", [-0.47, 0.645, 0.06], "right"],
-  [11.6, 13.75, "Fuse box", [-0.5, 0.64, 0.32], "right"],
+  [12.7, 13.75, "Fuse box", [-0.5, 0.64, 0.32], "right"], // the box only settles above the captions late in the shot
   [14.0, 15.85, "Headlight switch", [0.545, 0.96, -0.73], "left"],
   [18.6, 20.85, "Relay", [-0.42, 0.66, 0.315], "right"],
   [22.4, 25.85, "Copper coil", "coil", "left"],

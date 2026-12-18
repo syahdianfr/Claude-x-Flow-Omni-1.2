@@ -51,7 +51,7 @@ BEATS.forEach(([start, text], i) => {
 TAGS.forEach(([start, end, text, anchor, side, stem = 120], i) => {
   const a = Array.isArray(anchor) ? anchor.join(",") : anchor;
   lines.push(
-    `      <div id="tag-${i + 1}" class="clip tag overlay ${side}" style="--stem: ${stem}px" data-stem="${stem}" data-start="${r2(start)}" data-duration="${r2(end - start)}" data-track-index="3" data-anchor="${a}"><i class="dot"></i><i class="stem"></i><b class="pill">${esc(text)}</b></div>`,
+    `      <div id="tag-${i + 1}" class="clip tag overlay ${side}" data-layout-allow-overflow style="--stem: ${stem}px" data-stem="${stem}" data-start="${r2(start)}" data-duration="${r2(end - start)}" data-track-index="3" data-anchor="${a}"><i class="dot"></i><i class="stem"></i><b class="pill">${esc(text)}</b></div>`,
   );
 });
 
