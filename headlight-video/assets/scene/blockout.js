@@ -1,7 +1,7 @@
 // Pass 1: blockout. Plain grey primitives at real scale so the layout, the
 // wire routes and every camera can be judged before any modelling.
 import * as THREE from "three";
-import { CAR, PARTS, WIRES } from "./layout.js";
+import { CAR, PARTS, WIRES } from "./blockout-layout.js";
 
 const grey = (c = "#b9bbbe") => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0 });
 

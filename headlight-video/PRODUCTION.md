@@ -1,101 +1,177 @@
 # How car power reaches the headlight — production package
 
-Faceless 3D cutaway explainer. Vertical 9:16, rendered at 2K (1440 × 2560), 30 fps.
+Faceless 3D cutaway explainer. Vertical 9:16, rendered at 2K (1440 × 2560), 30 fps, 60 seconds.
 Built in HyperFrames, with Three.js as the 3D engine inside it (no Remotion).
 Voiceover: English.
 
 ## 1. The real mechanism (classic relay + halogen headlamp circuit)
 
-1. The 12 V battery stores the energy. A thick wire runs from its + post to the fuse box.
+1. The 12 V battery stores the energy. A thick cable runs from its + post to the fuse box.
 2. Turning the headlight stalk sends a small current to the coil of the headlight relay.
 3. The coil becomes an electromagnet and pulls a metal contact shut, so the big current may pass.
-4. The big current runs battery → fuse (it blows if too much current flows) → relay contact →
-   wire → the halogen bulb's tungsten filament, which heats to about 2,500 °C and glows.
-5. The current returns through the ground wire to the car's metal body and back to the battery's
+4. The big current runs battery → fuse (its thin strip melts if too much current flows) → relay
+   contact → wire → the halogen bulb's tungsten filament, which heats to about 2,500 °C and glows.
+5. The curved reflector behind the bulb throws that light forward onto the road.
+6. The current returns through the ground wire to the car's metal body and back to the battery's
    − post. The loop is closed.
 
-Simplification, stated honestly: many newer cars switch the lamps through an electronic body
-module and use LED headlamps. The video shows the relay + halogen layout, which is still common
-and is the one whose parts can be seen working.
+Simplifications, stated honestly:
+
+- Many newer cars switch the lamps through an electronic body module and use LED headlamps.
+  The video shows the relay + halogen layout, which is still common and is the one whose parts
+  can be seen working.
+- Electric current cannot be seen. The glowing amber (power) and cyan (control) lines are an
+  illustration of where it flows, not a picture of it.
 
 ## 2. Hook (under 8 words)
 
 - How do your headlights actually turn on?
-- **A tiny magnet turns your headlights on.** ← chosen (on screen 0–2 s)
+- **A tiny magnet turns your headlights on.** ← chosen (on screen 0–2.75 s)
 - Where does headlight power really come from?
 
-## 3. Voiceover script (94 words)
+## 3. Voiceover script — 60 seconds, 155 words
 
-Timed:
+Times are estimates at about 2.75 words a second. Once the voiceover is recorded, its word
+timings replace them (see section 8).
 
 | Time | Line |
 |---|---|
 | 0:00 | A tiny magnet turns your headlights on. |
-| 0:03 | It all starts at the twelve-volt battery, full of stored energy. |
-| 0:08 | Flick the headlight switch, and a small current flows to a relay. |
-| 0:13 | Inside, that current turns a coil into a magnet, which snaps a contact shut. |
-| 0:19 | Now big current rushes through a safety fuse to the bulb. |
-| 0:24 | It squeezes through a thin tungsten wire that gets so hot it glows. |
-| 0:30 | Then it flows back through the car's metal body to the battery. |
-| 0:35 | Switch off, the magnet lets go, and the light waits for your next flick. |
+| 0:03 | Let's slice a car open and follow the power. |
+| 0:06 | It starts at the twelve-volt battery, packed with stored energy. |
+| 0:10 | A thick cable carries it to the fuse box. |
+| 0:14 | Now, flick the headlight switch. |
+| 0:16 | Only a trickle of current leaves it, just enough to wake a relay. |
+| 0:21 | Inside, that current flows through a copper coil, turning it into a magnet. |
+| 0:26 | The magnet pulls a metal contact shut. Click. |
+| 0:29 | Now the big current flows. First through a fuse, a thin strip that melts if too much current rushes in. |
+| 0:37 | Then across the contact, along the wire, and into the headlamp. |
+| 0:41 | A coil of tungsten wire heats to over two thousand five hundred degrees, and glows. |
+| 0:47 | A curved mirror throws that light onto the road. |
+| 0:50 | The current returns through the car's metal body, back to the battery. |
+| 0:55 | Switch off, the magnet lets go, and the light waits for your next flick. |
 
 Copy-paste for the voice tool:
 
 ```
-A tiny magnet turns your headlights on. It all starts at the twelve-volt battery, full of stored energy. Flick the headlight switch, and a small current flows to a relay. Inside, that current turns a coil into a magnet, which snaps a contact shut. Now big current rushes through a safety fuse to the bulb. It squeezes through a thin tungsten wire that gets so hot it glows. Then it flows back through the car's metal body to the battery. Switch off, the magnet lets go, and the light waits for your next flick.
+A tiny magnet turns your headlights on. Let's slice a car open and follow the power. It starts at the twelve-volt battery, packed with stored energy. A thick cable carries it to the fuse box. Now, flick the headlight switch. Only a trickle of current leaves it, just enough to wake a relay. Inside, that current flows through a copper coil, turning it into a magnet. The magnet pulls a metal contact shut. Click. Now the big current flows. First through a fuse, a thin strip that melts if too much current rushes in. Then across the contact, along the wire, and into the headlamp. A coil of tungsten wire heats to over two thousand five hundred degrees, and glows. A curved mirror throws that light onto the road. The current returns through the car's metal body, back to the battery. Switch off, the magnet lets go, and the light waits for your next flick.
 ```
 
 ## 4. Master frame (replaces the AI image prompt)
 
 Nothing is generated by an image or video model: every frame is rendered from the 3D scene.
-The master frame is shot 1: the front of a car seen from the front-left and above, the hood and
-the left fender sliced away like an X-ray, engine bay, battery, fuse box, wiring and the cut-open
-left headlamp visible, on a studio floor, dark studio background.
+The master frame is shot 1: a dark-blue saloon seen from the front-left and above, headlights
+off, on a night road in a dark studio. From shot 2 the left side of the car is sliced away like
+an X-ray (a faint glass ghost keeps its outline), showing the engine bay, battery, fuse box,
+wiring and the cut-open left headlamp.
 
-## 5. Shots (one motion per shot, last shot returns to the first frame)
+## 5. Shots (17 shots, one camera move each, hard cuts; the last shot returns to the first frame)
 
-| # | Time | What we see | Camera | Sound |
+| # | Time | Shot | What happens | Sound idea |
 |---|---|---|---|---|
-| 1 | 0:00–0:03 | Wide cutaway, headlights dark | slow push-in | soft room tone |
-| 2 | 0:03–0:08 | Battery; a warm glow builds at the + post | static close-up, slight push | low hum |
-| 3 | 0:08–0:13 | The stalk turns; a thin pulse runs along the control wire | static close-up | stalk click |
-| 4 | 0:13–0:19 | Relay cover turns see-through; coil glows, contact snaps shut | macro, very slight push | relay click |
-| 5 | 0:19–0:24 | Big current pulse runs through the fuse link and along the power wire | tracking along the wire | rising hum |
-| 6 | 0:24–0:30 | Cut-open headlamp: filament heats orange → white, beam appears | slow push-in | soft ping |
-| 7 | 0:30–0:35 | Ground wire and body path light up back to the battery − post | slow pull-back | hum settles |
-| 8 | 0:35–0:40 | Stalk off, relay opens, lamp fades; back to the shot-1 frame | slow pull-out to frame 1 | click, silence |
+| 1 | 0:00–0:02.8 | Hook | Car, lights off, slow push-in; title on screen | soft room tone |
+| 2 | 0:02.8–0:06.3 | Slice open | Left half of the body cuts away to a glass ghost | soft whoosh |
+| 3 | 0:06.3–0:10.2 | Battery | Case turns see-through, the six cells glow one by one | low hum |
+| 4 | 0:10.2–0:13.8 | Thick cable | Power runs along the red cable to the fuse box | hum |
+| 5 | 0:13.8–0:15.9 | Headlight switch | Stalk collar turns to low beam, green telltale lights | stalk click |
+| 6 | 0:15.9–0:20.9 | Control wire | Thin cyan current runs from the column to the relay | soft tick |
+| 7 | 0:20.9–0:25.9 | Relay coil | Cover turns see-through, coil glows, field loops appear | rising tone |
+| 8 | 0:25.9–0:29.1 | Contact closes | Armature snaps shut, small spark | relay click |
+| 9 | 0:29.1–0:31.0 | Big current | Thick amber current leaves the battery | hum swells |
+| 10 | 0:31.0–0:36.6 | Fuse macro | Current crosses the bus, the fuse strip glows | buzz |
+| 11 | 0:36.6–0:40.9 | Wire to the lamp | Current runs across the contact and along both lamp wires | hum |
+| 12 | 0:40.9–0:46.6 | Filament | Tungsten coil heats orange → white, beam cone appears | soft ping |
+| 13 | 0:46.6–0:50.1 | Road | Wide: two beams light the road ahead | quiet |
+| 14 | 0:50.1–0:54.7 | Return path | Ground wire → metal body → battery − post light up | hum settles |
+| 15 | 0:54.7–0:56.2 | Switch off | Stalk turns back to OFF | stalk click |
+| 16 | 0:56.2–0:57.6 | Magnet lets go | Armature springs open, current dies, filament fades | relay click |
+| 17 | 0:57.6–1:00 | Back to the start | Body closes again, camera lands on the shot-1 frame (loop) | silence |
+
+Part labels pop in on screen: 12 V battery, Fuse box, Headlight switch, Relay, Copper coil,
+Contact, Fuse · 15 A, Tungsten filament · 2,500 °C, Reflector, Metal body = return path.
 
 ## 6. Voiceover settings
 
 - ElevenLabs (or CapCut text-to-speech)
-- Calm adult male, documentary tone
-- Speed about 0.9×
-- Export the voice first; the shots are cut to the voice, never the other way round
+- Calm adult male, documentary tone, curious on the hook line
+- Speed about 1.0×; the whole read should land between 57 and 60 seconds. If it runs long,
+  try 1.05×; if it runs short, 0.95×
+- Leave a short pause after "Click." and after "and glows."
+- Export one MP3 for the whole script; the shots are retimed to the voice, never the other way
 
 ## 7. Edit and finish (in HyperFrames instead of CapCut)
 
-1. Voiceover goes on the timeline first; shot lengths follow its word timings.
-2. Each shot starts on its line; reveals land on the named word.
-3. Slow push-ins on close-ups are camera moves in the 3D scene.
-4. Burned-in captions: bold white, dark outline, 3–5 words a line, inside the platform safe zone.
-5. Sound effects quiet under the voice: stalk click, relay click, electrical hum, bulb ping.
+1. The voiceover goes on the timeline first; shot and event times follow its word timings.
+2. Each shot starts on its line; reveals land on the named word ("magnet", "Click", "glows").
+3. Push-ins are camera moves in the 3D scene, not zooms on the picture.
+4. Burned-in captions: bold white with a dark outline, up to 4 words a card, inside the
+   TikTok / Reels / Shorts safe zone (y 384–1664 at 2K).
+5. Sound effects sit quietly under the voice: stalk click, relay click, electrical hum, bulb ping.
+   They need sound files; none are bundled yet.
 6. No music, or a very quiet ambient tone.
-7. Export 1440 × 2560 (2K), 30 fps.
+7. Export 1440 × 2560 (2K), 30 fps, H.264.
 
-## 8. Caption and hashtags
+## 8. After the voiceover arrives
+
+1. Transcribe it for word timings (whisper.cpp, already in this repo under
+   `remotion-video/whisper.cpp`).
+2. Move the numbers in `assets/scene/timeline.js` (`BEATS`, `SHOTS`, `EV`, `TAGS`) to the
+   spoken words. Nothing else needs to change.
+3. Regenerate captions and labels: `node tools/overlays.mjs`.
+4. Add the voice as an `<audio>` clip, run `npx hyperframes check`, look at snapshots, then render.
+
+## 9. Caption and hashtags
 
 - On-screen title: **How Headlights Get Power**
-- Caption: One flick, one tiny magnet, and the road lights up. Did you know your headlights run through a relay?
+- Caption: One flick, one tiny magnet, and the road lights up. Did you know your headlights run
+  through a relay?
 - Hashtags: #howitworks #3danimation #carelectrical #automotive #engineering #headlights #faktaunik #carlife
 - Part 2 idea: how the alternator recharges the battery while you drive.
 
-## Build passes
+## 10. Build passes
 
-1. **Blockout** — grey primitives at real scale, wire routes, eight cameras (`assets/scene/blockout.js`, `assets/scene/layout.js`). Review sheet: `review/blockout-sheet.jpg`.
-2. **Model** — battery, fuse box with blade fuses, relay (cover, coil, armature, contacts), stalk switch and column, wiring harness, halogen bulb and headlamp (housing, reflector, lens), car body panels.
-3. **Color** — base colours from real parts: black battery case with red/black post caps, black fuse box, translucent coloured blade fuses, copper coil, chrome reflector, body paint.
-4. **Texture** — Poly Haven textures (CC0), for example `concrete_floor_worn_001` for the studio floor and `metal_plate` / `metal_plate_02` for chassis and brackets; small details such as plastic grain and part markings are drawn in code.
-5. **Materials** — PBR (metalness/roughness, clearcoat body paint, glass lens, emissive filament and current), lit by Poly Haven studio HDRIs (`studio_small_08` now; a darker studio HDRI for the final look).
+The `pass` variable on `<html data-composition-variables>` chooses which pass the composition
+renders (`model`, `color`, `texture` or `materials`; the default is `materials`, the finished
+look). Switch it in HyperFrames Studio's variables panel, or change the default in `index.html`.
+Captions, labels and current glows show only in the `materials` pass.
 
-Poly Haven has no model of a car battery, fuse box, relay, stalk switch or car headlamp, so those
-are modelled in code; Poly Haven supplies the textures and the HDRI lighting.
+1. **Blockout** — grey primitives at real scale, wire routes and cameras
+   (`assets/scene/blockout.js`, `assets/scene/blockout-layout.js`).
+   Review sheet: `review/blockout-sheet.jpg`.
+2. **Model** — every part rebuilt in detail (`assets/scene/body.js`, `bay.js`, `circuit.js`,
+   with shared helpers in `geo.js` and dimensions in `layout.js`):
+   - Car: lofted body shell with wheel arches, greenhouse and glass, grille, bumper, mirrors,
+     door handles, tail lamps, wheels (tyre, 5-spoke rim, disc, caliper), dash, cluster,
+     steering wheel and column, headlight stalk with a turning collar, seats, carpet.
+   - Engine bay: inner wings with strut towers, firewall, engine (block, head, ribbed cover,
+     intake runners, alternator, belt), radiator, coolant tank, air box, brake booster.
+   - Circuit: battery (case, lid, six cells of lead plates, posts, clamps, hold-down), fuse box
+     with blade and maxi fuses (the hero fuse has its S-shaped strip), relay (base, cover, coil,
+     iron core, yoke, spring-loaded armature, contacts), wiring with ring terminals and a ground
+     path, H4 halogen bulb (glass, tungsten coil, shield cup) in a cut-open headlamp
+     (housing, paraboloid reflector, lens).
+
+   Review: `review/passes-sheet.jpg`, row 2.
+3. **Color** — flat base colours taken from real parts: dark-blue paint, black battery and fuse
+   box, red + boot, translucent blade fuses in their rating colours, copper coil, steel and
+   aluminium bay parts. Review row 3.
+4. **Texture** — Poly Haven textures (below) for the road, leather and plastics; part markings
+   (battery label, fuse rating, stalk icons, cluster dials, tyre tread, radiator fins) are drawn
+   in code. Review row 4.
+5. **Materials** — PBR: clearcoat metallic paint, glass, chrome, brushed metals, translucent
+   plastics, sheen on the seats, emissive tungsten and current flows, a little bloom; lit by a
+   Poly Haven studio HDRI plus a key, rim and fill light. Review row 5 and
+   `review/storyboard-60s.jpg` (all 17 shots).
+
+## 11. Credits (all CC0, from Poly Haven)
+
+| Asset | Type | Author | Used for |
+|---|---|---|---|
+| asphalt_pit_lane | texture | Dimitrios Savva | road |
+| fabric_leather_02 | texture | Rob Tuytel | dash, steering wheel, seats |
+| rubberized_track | texture | Charlotte Baglioni | tyre and plastic grain |
+| studio_small_08 | HDRI | Sergej Majboroda | reflections and ambient light |
+
+Poly Haven has no model of a car, battery, fuse box, relay, stalk switch or headlamp, so those
+are modelled in code; Poly Haven supplies the textures and the HDRI lighting. Three.js (MIT) and
+GSAP are vendored under `assets/lib/`.

@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-composition-variables='[{"id":"pass","type":"enum","label":"Build pass","default":"materials","options":[{"value":"model","label":"2 Model"},{"value":"color","label":"3 Color"},{"value":"texture","label":"4 Texture"},{"value":"materials","label":"5 Materials (final)"}]}]'
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1440, height=2560" />
@@ -12,10 +15,12 @@
         }
       }
     </script>
+    <script src="assets/lib/gsap.min.js"></script>
     <style>
       :root {
-        --ground: #2a2d33;
+        --ground: #0c0e12;
         --ink: #ffffff;
+        --amber: #ffab3d;
         --font-display: "Inter", sans-serif;
       }
       * {
@@ -43,40 +48,200 @@
         height: 100%;
         display: block;
       }
-      .shot-label {
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+      }
+      /* review passes show the bare model */
+      #root:not([data-pass="materials"]) .overlay {
+        display: none !important;
+      }
+      /* hook title, top of the safe zone */
+      #hook {
         position: absolute;
         left: 160px;
-        right: 160px;
-        top: 420px;
+        width: 1024px;
+        top: 400px;
         text-align: center;
         color: var(--ink);
-        font-size: 64px;
+        font-size: 104px;
+        line-height: 1.05;
+        font-weight: 900;
+        letter-spacing: -1px;
+        text-shadow: 0 6px 28px rgba(0, 0, 0, 0.75);
+      }
+      #hook em {
+        font-style: normal;
+        color: var(--amber);
+      }
+      /* captions, bottom of the safe zone */
+      .cap {
+        position: absolute;
+        left: 160px;
+        width: 880px;
+        top: 1430px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 82px;
+        line-height: 1.08;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        -webkit-text-stroke: 3px rgba(0, 0, 0, 0.85);
+        paint-order: stroke fill;
+        text-shadow: 0 6px 22px rgba(0, 0, 0, 0.8);
+      }
+      .cap span {
+        display: inline-block;
+      }
+      /* part labels pinned to the 3D scene (left/top set by render.js) */
+      /* the runtime's .clip rule makes clips full-frame boxes; a tag must stay a
+         zero-size point, and its parts hang off its top-left corner */
+      #root .tag {
+        position: absolute;
+        inset: auto;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .tag .dot {
+        position: absolute;
+        left: -11px;
+        top: -11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 0 6px rgba(255, 171, 61, 0.28);
+      }
+      .tag .stem {
+        position: absolute;
+        left: -2px;
+        top: calc(-1 * var(--stem, 120px));
+        width: 4px;
+        height: var(--stem, 120px);
+        background: rgba(255, 255, 255, 0.9);
+        transform-origin: 50% 100%;
+      }
+      .tag .pill {
+        position: absolute;
+        top: calc(-1 * var(--stem, 120px) - 93px);
+        height: 93px;
+        box-sizing: border-box;
+        line-height: 59px;
+        white-space: nowrap;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: rgba(10, 12, 16, 0.82);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        color: var(--ink);
+        font-size: 48px;
         font-weight: 700;
-        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+      }
+      .tag.right .pill {
+        left: -20px;
+      }
+      .tag.left .pill {
+        right: -20px;
+      }
+      /* flipped under the dot when the dot sits near the top of the frame */
+      .tag.below .stem {
+        top: 0;
+        transform-origin: 50% 0;
+      }
+      .tag.below .pill {
+        top: var(--stem, 120px);
       }
     </style>
   </head>
   <body>
-    <!-- Pass 1: blockout review reel, one camera per second. -->
     <div
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="8"
+      data-duration="60"
       data-width="1440"
       data-height="2560"
-      data-no-timeline
     >
-      <canvas id="car-canvas" class="clip" data-start="0" data-duration="8" data-track-index="0"></canvas>
-      <div id="lbl-1" class="clip shot-label" data-start="0" data-duration="1" data-track-index="1">1 · Hook (wide)</div>
-      <div id="lbl-2" class="clip shot-label" data-start="1" data-duration="1" data-track-index="1">2 · Battery</div>
-      <div id="lbl-3" class="clip shot-label" data-start="2" data-duration="1" data-track-index="1">3 · Headlight switch</div>
-      <div id="lbl-4" class="clip shot-label" data-start="3" data-duration="1" data-track-index="1">4 · Relay (macro)</div>
-      <div id="lbl-5" class="clip shot-label" data-start="4" data-duration="1" data-track-index="1">5 · Fuse + power wire</div>
-      <div id="lbl-6" class="clip shot-label" data-start="5" data-duration="1" data-track-index="1">6 · Headlamp bulb</div>
-      <div id="lbl-7" class="clip shot-label" data-start="6" data-duration="1" data-track-index="1">7 · Ground return</div>
-      <div id="lbl-8" class="clip shot-label" data-start="7" data-duration="1" data-track-index="1">8 · Loop (wide)</div>
+      <canvas id="car-canvas" class="clip" data-layout-allow-overflow data-start="0" data-duration="60" data-track-index="0"></canvas>
+      <div id="vignette"></div>
+      <div id="hook" class="clip overlay" data-start="0" data-duration="2.75" data-track-index="1">A tiny <em>magnet</em> turns your headlights on.</div>
+      <!-- overlays:start -->
+      <div id="cap-1" class="clip cap overlay" data-start="0.05" data-duration="1.53" data-track-index="2"><span>A tiny magnet turns</span></div>
+      <div id="cap-2" class="clip cap overlay" data-start="1.58" data-duration="1.15" data-track-index="2"><span>your headlights on.</span></div>
+      <div id="cap-3" class="clip cap overlay" data-start="2.85" data-duration="1.52" data-track-index="2"><span>Let's slice a car</span></div>
+      <div id="cap-4" class="clip cap overlay" data-start="4.37" data-duration="1.91" data-track-index="2"><span>open and follow the power.</span></div>
+      <div id="cap-5" class="clip cap overlay" data-start="6.4" data-duration="1.51" data-track-index="2"><span>It starts at the</span></div>
+      <div id="cap-6" class="clip cap overlay" data-start="7.91" data-duration="0.76" data-track-index="2"><span>twelve-volt battery,</span></div>
+      <div id="cap-7" class="clip cap overlay" data-start="8.67" data-duration="1.51" data-track-index="2"><span>packed with stored energy.</span></div>
+      <div id="cap-8" class="clip cap overlay" data-start="10.3" data-duration="1.52" data-track-index="2"><span>A thick cable carries</span></div>
+      <div id="cap-9" class="clip cap overlay" data-start="11.82" data-duration="1.91" data-track-index="2"><span>it to the fuse box.</span></div>
+      <div id="cap-10" class="clip cap overlay" data-start="13.85" data-duration="1.98" data-track-index="2"><span>Now, flick the headlight switch.</span></div>
+      <div id="cap-11" class="clip cap overlay" data-start="15.95" data-duration="1.5" data-track-index="2"><span>Only a trickle of</span></div>
+      <div id="cap-12" class="clip cap overlay" data-start="17.45" data-duration="1.13" data-track-index="2"><span>current leaves it,</span></div>
+      <div id="cap-13" class="clip cap overlay" data-start="18.58" data-duration="1.5" data-track-index="2"><span>just enough to wake</span></div>
+      <div id="cap-14" class="clip cap overlay" data-start="20.08" data-duration="0.75" data-track-index="2"><span>a relay.</span></div>
+      <div id="cap-15" class="clip cap overlay" data-start="20.95" data-duration="1.5" data-track-index="2"><span>Inside, that current flows</span></div>
+      <div id="cap-16" class="clip cap overlay" data-start="22.45" data-duration="1.5" data-track-index="2"><span>through a copper coil,</span></div>
+      <div id="cap-17" class="clip cap overlay" data-start="23.95" data-duration="1.88" data-track-index="2"><span>turning it into a magnet.</span></div>
+      <div id="cap-18" class="clip cap overlay" data-start="25.95" data-duration="1.54" data-track-index="2"><span>The magnet pulls a</span></div>
+      <div id="cap-19" class="clip cap overlay" data-start="27.49" data-duration="1.54" data-track-index="2"><span>metal contact shut. Click.</span></div>
+      <div id="cap-20" class="clip cap overlay" data-start="29.15" data-duration="1.48" data-track-index="2"><span>Now the big current</span></div>
+      <div id="cap-21" class="clip cap overlay" data-start="30.63" data-duration="1.48" data-track-index="2"><span>flows. First through a</span></div>
+      <div id="cap-22" class="clip cap overlay" data-start="32.1" data-duration="1.48" data-track-index="2"><span>fuse, a thin strip</span></div>
+      <div id="cap-23" class="clip cap overlay" data-start="33.58" data-duration="1.48" data-track-index="2"><span>that melts if too</span></div>
+      <div id="cap-24" class="clip cap overlay" data-start="35.05" data-duration="1.48" data-track-index="2"><span>much current rushes in.</span></div>
+      <div id="cap-25" class="clip cap overlay" data-start="36.65" data-duration="1.52" data-track-index="2"><span>Then across the contact,</span></div>
+      <div id="cap-26" class="clip cap overlay" data-start="38.17" data-duration="1.14" data-track-index="2"><span>along the wire,</span></div>
+      <div id="cap-27" class="clip cap overlay" data-start="39.31" data-duration="1.52" data-track-index="2"><span>and into the headlamp.</span></div>
+      <div id="cap-28" class="clip cap overlay" data-start="40.95" data-duration="1.49" data-track-index="2"><span>A coil of tungsten</span></div>
+      <div id="cap-29" class="clip cap overlay" data-start="42.44" data-duration="1.49" data-track-index="2"><span>wire heats to over</span></div>
+      <div id="cap-30" class="clip cap overlay" data-start="43.93" data-duration="1.49" data-track-index="2"><span>two thousand five hundred</span></div>
+      <div id="cap-31" class="clip cap overlay" data-start="45.41" data-duration="1.12" data-track-index="2"><span>degrees, and glows.</span></div>
+      <div id="cap-32" class="clip cap overlay" data-start="46.65" data-duration="1.5" data-track-index="2"><span>A curved mirror throws</span></div>
+      <div id="cap-33" class="clip cap overlay" data-start="48.15" data-duration="1.88" data-track-index="2"><span>that light onto the road.</span></div>
+      <div id="cap-34" class="clip cap overlay" data-start="50.15" data-duration="1.49" data-track-index="2"><span>The current returns through</span></div>
+      <div id="cap-35" class="clip cap overlay" data-start="51.64" data-duration="1.49" data-track-index="2"><span>the car's metal body,</span></div>
+      <div id="cap-36" class="clip cap overlay" data-start="53.14" data-duration="1.49" data-track-index="2"><span>back to the battery.</span></div>
+      <div id="cap-37" class="clip cap overlay" data-start="54.75" data-duration="0.74" data-track-index="2"><span>Switch off,</span></div>
+      <div id="cap-38" class="clip cap overlay" data-start="55.49" data-duration="1.48" data-track-index="2"><span>the magnet lets go,</span></div>
+      <div id="cap-39" class="clip cap overlay" data-start="56.97" data-duration="1.48" data-track-index="2"><span>and the light waits</span></div>
+      <div id="cap-40" class="clip cap overlay" data-start="58.45" data-duration="1.48" data-track-index="2"><span>for your next flick.</span></div>
+      <div id="tag-1" class="clip tag overlay right" style="--stem: 120px" data-stem="120" data-start="6.7" data-duration="3.5" data-track-index="3" data-anchor="-0.47,0.645,0.06"><i class="dot"></i><i class="stem"></i><b class="pill">12 V battery</b></div>
+      <div id="tag-2" class="clip tag overlay right" style="--stem: 120px" data-stem="120" data-start="11.6" data-duration="2.15" data-track-index="3" data-anchor="-0.5,0.64,0.32"><i class="dot"></i><i class="stem"></i><b class="pill">Fuse box</b></div>
+      <div id="tag-3" class="clip tag overlay left" style="--stem: 120px" data-stem="120" data-start="14" data-duration="1.85" data-track-index="3" data-anchor="0.545,0.96,-0.73"><i class="dot"></i><i class="stem"></i><b class="pill">Headlight switch</b></div>
+      <div id="tag-4" class="clip tag overlay right" style="--stem: 120px" data-stem="120" data-start="18.6" data-duration="2.25" data-track-index="3" data-anchor="-0.42,0.66,0.315"><i class="dot"></i><i class="stem"></i><b class="pill">Relay</b></div>
+      <div id="tag-5" class="clip tag overlay left" style="--stem: 120px" data-stem="120" data-start="22.4" data-duration="3.45" data-track-index="3" data-anchor="coil"><i class="dot"></i><i class="stem"></i><b class="pill">Copper coil</b></div>
+      <div id="tag-6" class="clip tag overlay right" style="--stem: 120px" data-stem="120" data-start="26.2" data-duration="2.85" data-track-index="3" data-anchor="contact"><i class="dot"></i><i class="stem"></i><b class="pill">Contact</b></div>
+      <div id="tag-7" class="clip tag overlay right" style="--stem: 300px" data-stem="300" data-start="31.3" data-duration="5.25" data-track-index="3" data-anchor="fuse"><i class="dot"></i><i class="stem"></i><b class="pill">Fuse · 15 A</b></div>
+      <div id="tag-8" class="clip tag overlay right" style="--stem: 120px" data-stem="120" data-start="42.2" data-duration="4.35" data-track-index="3" data-anchor="-0.6,0.722,0.797"><i class="dot"></i><i class="stem"></i><b class="pill">Tungsten filament · 2,500 °C</b></div>
+      <div id="tag-9" class="clip tag overlay right" style="--stem: 220px" data-stem="220" data-start="47" data-duration="3.05" data-track-index="3" data-anchor="-0.6,0.77,0.86"><i class="dot"></i><i class="stem"></i><b class="pill">Reflector</b></div>
+      <div id="tag-10" class="clip tag overlay right" style="--stem: 120px" data-stem="120" data-start="51" data-duration="3.65" data-track-index="3" data-anchor="-0.626,0.645,0.2"><i class="dot"></i><i class="stem"></i><b class="pill">Metal body = return path</b></div>
+      <!-- overlays:end -->
     </div>
+    <script>
+      // Text motion: captions and labels pop in at their start.
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const at = (el) => Number(el.dataset.start);
+        const hook = document.getElementById("hook");
+        tl.fromTo(hook, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.05);
+        document.querySelectorAll(".cap").forEach((el) => {
+          tl.fromTo(el.firstElementChild, { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, at(el));
+        });
+        document.querySelectorAll(".tag").forEach((el) => {
+          const t = at(el);
+          tl.fromTo(el.querySelector(".dot"), { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, t);
+          tl.fromTo(el.querySelector(".stem"), { scaleY: 0 }, { scaleY: 1, duration: 0.2, ease: "power2.out" }, t + 0.08);
+          tl.fromTo(el.querySelector(".pill"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, t + 0.2);
+        });
+        tl.set({}, {}, 60);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
     <script type="module" src="assets/render.js"></script>
   </body>
 </html>
