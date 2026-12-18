@@ -72,6 +72,7 @@ const tagEls = [...document.querySelectorAll(".tag[data-anchor]")];
 function applyState(t) {
   const { body, circuit, lib } = world;
   const P = (k) => ramp(t, EV[k]);
+  const shot = shotAt(t);
   const m = lib.m;
 
   // cutaway
@@ -90,7 +91,7 @@ function applyState(t) {
   circuit.cells.forEach((c) => (c.visible = xr > 0.01));
 
   // relay x-ray: in the relay shots only
-  const rx = t >= EV.relayXray[0] && t < 29.1 ? ease(P("relayXray")) : t >= 56.2 && t < 57.6 ? 1 : 0;
+  const rx = shot.id === "coil" || shot.id === "contact" ? ease(P("relayXray")) : shot.id === "relayOff" ? 1 : 0;
   m.relayCover.opacity = 1 - 0.9 * rx;
   m.relayCover.depthWrite = rx < 0.01;
 
@@ -126,7 +127,8 @@ function applyState(t) {
     F.control.set(ease(P("control")), 0.95 * (1 - ease(P("controlOff"))), t);
     const field = ease(P("field"));
     circuit.fieldFlows.forEach((f) => f.set(field, 0.9 * (1 - ease(P("relayOff"))), t));
-    circuit.spark.set(t >= 28.3 && t < 29.1 ? 2.6 * Math.exp(-(t - 28.3) / 0.1) : 0, 1);
+    const sparkAt = EV.armature[1];
+    circuit.spark.set(shot.id === "contact" && t >= sparkAt ? 2.6 * Math.exp(-(t - sparkAt) / 0.1) : 0, 1);
 
     // filament heat, lamp light, beams
     const heat = ease(P("filament")) * (1 - ease(P("filamentOff")));
@@ -145,18 +147,17 @@ function applyState(t) {
 
   // the small bay and cabin lights only serve the close-ups; in the wide
   // shots the studio HDRI is turned so its softboxes miss the hood and grille
-  const wide = t < 2.8 || t >= 57.6;
+  const wide = shot.id === "hook" || shot.id === "end";
   bayLight.intensity = wide ? 0 : 0.55;
   cabinLight.intensity = wide ? 0 : 0.3;
   const envRot = wide ? 3.0 : 2.2;
   for (const mat of envMats) mat.envMapRotation.y = envRot;
 
   // camera
-  const s = shotAt(t);
-  camera.position.set(...s.cam);
-  camera.fov = s.fov;
+  camera.position.set(...shot.cam);
+  camera.fov = shot.fov;
   camera.updateProjectionMatrix();
-  camera.lookAt(...s.target);
+  camera.lookAt(...shot.target);
   camera.updateMatrixWorld();
 }
 
