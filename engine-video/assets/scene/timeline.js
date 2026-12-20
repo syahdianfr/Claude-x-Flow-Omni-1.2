@@ -232,7 +232,7 @@ export const TAGS = DESIGN_TAGS.map(([a, b, ...rest]) => [warp(a), warp(b), ...r
 
 // ---------- title cards: [start, end, id, class, html], design time ----------
 const DESIGN_CARDS = [
-  [7.5, 8.98, "card-cc", "card", "4 × 250 cc = <em>1000 cc</em>"],
+  [6.9, 8.98, "card-cc", "card", "4 × 250 cc = <em>1000 cc</em>"],
   [9.2, 10.98, "card-strokes", "card small", "Intake · Compression · Power · Exhaust"],
   [11.0, 15.98, "stroke-1", "stroke", "<b>1</b><span>Intake</span>"],
   [16.0, 20.88, "stroke-2", "stroke", "<b>2</b><span>Compression</span>"],
