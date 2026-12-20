@@ -241,6 +241,6 @@ const DESIGN_CARDS = [
   [25.2, 29.38, "stroke-4", "stroke", "<b>4</b><span>Exhaust</span>"],
   [39.4, 44.58, "card-order", "card small", "Firing order <em>1 · 2 · 4 · 3</em>"],
   [44.7, 49.88, "rpm", "rpm", "<b>12,000</b> rpm"],
-  [47.6, 49.88, "card-200", "card small low", "<em>200</em> up-and-downs a second"],
+  [47.3, 49.88, "card-200", "card small low", "<em>200</em> up-and-downs a second"],
 ];
 export const CARDS = DESIGN_CARDS.map(([a, b, ...rest]) => [warp(a), warp(b), ...rest]);

@@ -3,13 +3,15 @@
 // (after tools/retime.mjs whenever the voiceover changes). Before the
 // voiceover exists (VO = null) it writes the cards and labels on the design
 // timing and no audio or captions.
-// Captions: each spoken line is split into short cards of up to four words,
-// each shown from its first word to the next card.
+// Captions: each spoken line is split into the cards written in script.js
+// (CAPTIONS), or automatically into short cards of up to four words, each shown
+// from its first word to the next card.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { TAGS, CARDS, DURATION, BEATS } from "../assets/scene/timeline.js";
 import { VO } from "../assets/scene/vo-timing.js";
+import { CAPTIONS } from "../assets/scene/script.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const indexPath = join(here, "..", "index.html");
@@ -51,6 +53,26 @@ function chunks(words) {
   return out;
 }
 
+// The cards written in script.js (split by "|"), matched to the spoken words. Returns null
+// when they do not spell the same words, and the line is split automatically instead.
+const squash = (t) => t.toLowerCase().replace(/[^a-z0-9']/g, "");
+function byHand(words, text) {
+  if (!text) return null;
+  const out = [];
+  let k = 0;
+  for (const card of text.split("|").map(squash)) {
+    const got = [];
+    let have = "";
+    while (k < words.length && have.length < card.length) {
+      got.push(words[k]);
+      have += squash(words[k++].text);
+    }
+    if (have !== card) return null;
+    out.push(got);
+  }
+  return k === words.length ? out : null;
+}
+
 const lines = [];
 const cards = [];
 // the sound bed (effects only, no music), built by tools/sfx.mjs
@@ -60,13 +82,42 @@ if (existsSync(join(here, "..", "assets", "audio", "sfx.mp3"))) {
 if (VO) {
   lines.push(`      <audio id="voiceover" data-start="0" data-duration="${VO.duration}" data-track-index="5" data-volume="1" src="${VO.audio}"></audio>`);
   // line 1 is the hook: the on-screen title carries it, so it gets no caption
-  for (let i = 1; i < VO.lines.length; i++) cards.push(...chunks(VO.words.filter((w) => w.line === i)));
+  for (let i = 1; i < VO.lines.length; i++) {
+    const words = VO.words.filter((w) => w.line === i);
+    for (const c of byHand(words, CAPTIONS[i]) ?? chunks(words)) cards.push(Object.assign(c, { line: i }));
+  }
+}
+// on screen from just before its first word to the next card, or 0.7 s past its last word in a
+// long pause; the last card holds to the end of the film
+const span = (k) => {
+  const card = cards[k];
+  const start = Math.max(0, card[0].start - 0.04);
+  if (k === cards.length - 1) return [start, DURATION];
+  const spoken = card[card.length - 1].end;
+  return [start, Math.min(cards[k + 1][0].start - 0.06, spoken + 0.7)];
+};
+// a card read too fast to take in (under 0.75 x (0.5 s + 0.3 s a word)) joins a neighbour from
+// the same line, up to seven words
+const floor = (card) => 0.75 * (0.5 + 0.3 * card.length);
+for (let changed = true; changed; ) {
+  changed = false;
+  for (let k = 0; k < cards.length; k++) {
+    const [a, b] = span(k);
+    if (b - a >= floor(cards[k])) continue;
+    const join = (i) => i >= 0 && i < cards.length && cards[i].line === cards[k].line && cards[i].length + cards[k].length <= 7;
+    // a card that ends a phrase joins the one before it; otherwise the one after
+    const ends = /[,.!?:]$/.test(cards[k][cards[k].length - 1].text);
+    const order = ends ? [k - 1, k + 1] : [k + 1, k - 1];
+    const into = order.find(join) ?? -1;
+    if (into < 0) continue;
+    const [first, second] = into > k ? [k, into] : [into, k];
+    cards.splice(first, 2, Object.assign([...cards[first], ...cards[second]], { line: cards[k].line }));
+    changed = true;
+    break;
+  }
 }
 cards.forEach((card, k) => {
-  const start = Math.max(0, card[0].start - 0.04);
-  const spoken = card[card.length - 1].end;
-  const next = k + 1 < cards.length ? cards[k + 1][0].start - 0.06 : DURATION;
-  const end = Math.min(next, spoken + 0.7); // drop the card in long pauses
+  const [start, end] = span(k);
   lines.push(
     `      <div id="cap-${k + 1}" class="clip cap overlay" data-start="${r2(start)}" data-duration="${r2(end - start)}" data-track-index="2"><span>${esc(card.map((w) => w.text).join(" "))}</span></div>`,
   );

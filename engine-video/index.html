@@ -80,6 +80,10 @@
         font-style: normal;
         color: var(--amber);
       }
+      #hook em {
+        display: inline-block;
+        margin: 0 0.1em;
+      }
       /* stroke title, top of the safe zone: number badge + name */
       #root .stroke {
         position: absolute;
@@ -131,14 +135,14 @@
         font-weight: 800;
       }
       #root .card.low {
-        top: 572px;
+        top: 590px;
       }
       /* rpm counter: the number is written by render.js each frame */
       #root .rpm {
         position: absolute;
         inset: auto;
         left: 160px;
-        top: 390px;
+        top: 404px;
         width: 1024px;
         height: 170px;
         text-align: center;
@@ -254,44 +258,75 @@
       data-pass="materials"
       data-composition-id="main"
       data-start="0"
-      data-duration="60"
+      data-duration="66.5"
       data-width="1440"
       data-height="2560"
     >
-      <canvas id="engine-canvas" class="clip" data-layout-allow-overflow data-start="0" data-duration="60" data-track-index="0"></canvas>
+      <canvas id="engine-canvas" class="clip" data-layout-allow-overflow data-start="0" data-duration="66.5" data-track-index="0"></canvas>
       <div id="vignette"></div>
-      <div id="hook" class="clip overlay" data-start="0" data-duration="2.78" data-track-index="1">This engine fires <em>400 times</em> a second.</div>
+      <div id="hook" class="clip overlay" data-start="0" data-duration="3.5" data-track-index="1">This engine fires <em>400 times</em> a second.</div>
       <!-- overlays:start -->
-      <audio id="sfx" data-start="0" data-duration="60" data-track-index="6" data-volume="1" src="assets/audio/sfx.mp3"></audio>
-      <div id="card-cc" class="clip card overlay" data-start="6.9" data-duration="2.08" data-track-index="4">4 × 250 cc = <em>1000 cc</em></div>
-      <div id="card-strokes" class="clip card small overlay" data-start="9.2" data-duration="1.78" data-track-index="4">Intake · Compression · Power · Exhaust</div>
-      <div id="stroke-1" class="clip stroke overlay" data-start="11" data-duration="4.98" data-track-index="4"><b>1</b><span>Intake</span></div>
-      <div id="stroke-2" class="clip stroke overlay" data-start="16" data-duration="4.88" data-track-index="4"><b>2</b><span>Compression</span></div>
-      <div id="card-cr" class="clip card low overlay" data-start="19.3" data-duration="1.58" data-track-index="4">squeezed <em>13 : 1</em></div>
-      <div id="stroke-3" class="clip stroke overlay" data-start="20.9" data-duration="4.28" data-track-index="4"><b>3</b><span>Power</span></div>
-      <div id="stroke-4" class="clip stroke overlay" data-start="25.2" data-duration="4.18" data-track-index="4"><b>4</b><span>Exhaust</span></div>
-      <div id="card-order" class="clip card small overlay" data-start="39.4" data-duration="5.18" data-track-index="4">Firing order <em>1 · 2 · 4 · 3</em></div>
-      <div id="rpm" class="clip rpm overlay" data-start="44.7" data-duration="5.18" data-track-index="4"><b>12,000</b> rpm</div>
-      <div id="card-200" class="clip card small low overlay" data-start="47.6" data-duration="2.28" data-track-index="4"><em>200</em> up-and-downs a second</div>
-      <div id="tag-1" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="6.3" data-duration="2.65" data-track-index="3" data-anchor="cyl1"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
-      <div id="tag-2" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 250px" data-stem="250" data-start="6.55" data-duration="2.4" data-track-index="3" data-anchor="cyl2"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
-      <div id="tag-3" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="6.8" data-duration="2.15" data-track-index="3" data-anchor="cyl3"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
-      <div id="tag-4" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 250px" data-stem="250" data-start="7.05" data-duration="1.9" data-track-index="3" data-anchor="cyl4"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
-      <div id="tag-5" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="12.9" data-duration="3.05" data-track-index="3" data-anchor="intakeValve1"><i class="dot"></i><i class="stem"></i><b class="pill">Intake valves</b></div>
-      <div id="tag-6" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 160px" data-stem="160" data-start="21.4" data-duration="2.6" data-track-index="3" data-anchor="plug1"><i class="dot"></i><i class="stem"></i><b class="pill">Spark plug</b></div>
-      <div id="tag-7" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="26.3" data-duration="3.05" data-track-index="3" data-anchor="exhaustValve1"><i class="dot"></i><i class="stem"></i><b class="pill">Exhaust valves</b></div>
-      <div id="tag-8" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="29.7" data-duration="3.85" data-track-index="3" data-anchor="piston1"><i class="dot"></i><i class="stem"></i><b class="pill">Piston</b></div>
-      <div id="tag-9" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="30.5" data-duration="3.05" data-track-index="3" data-anchor="rod1"><i class="dot"></i><i class="stem"></i><b class="pill">Connecting rod</b></div>
-      <div id="tag-10" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="32.3" data-duration="1.25" data-track-index="3" data-anchor="crankshaft"><i class="dot"></i><i class="stem"></i><b class="pill">Crankshaft</b></div>
-      <div id="tag-11" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 150px" data-stem="150" data-start="34.4" data-duration="4.65" data-track-index="3" data-anchor="camIn"><i class="dot"></i><i class="stem"></i><b class="pill">Camshafts</b></div>
-      <div id="tag-12" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="37.6" data-duration="1.45" data-track-index="3" data-anchor="camChain"><i class="dot"></i><i class="stem"></i><b class="pill">Cam chain</b></div>
-      <div id="tag-13" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl1"><i class="dot"></i><i class="stem"></i><b class="pill">1</b></div>
-      <div id="tag-14" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl2"><i class="dot"></i><i class="stem"></i><b class="pill">2</b></div>
-      <div id="tag-15" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl3"><i class="dot"></i><i class="stem"></i><b class="pill">3</b></div>
-      <div id="tag-16" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl4"><i class="dot"></i><i class="stem"></i><b class="pill">4</b></div>
-      <div id="tag-17" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="50.7" data-duration="3.85" data-track-index="3" data-anchor="clutch"><i class="dot"></i><i class="stem"></i><b class="pill">Clutch</b></div>
-      <div id="tag-18" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="51.3" data-duration="3.25" data-track-index="3" data-anchor="gearbox"><i class="dot"></i><i class="stem"></i><b class="pill">Gearbox</b></div>
-      <div id="tag-19" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="52.4" data-duration="2.15" data-track-index="3" data-anchor="chain"><i class="dot"></i><i class="stem"></i><b class="pill">Chain</b></div>
+      <audio id="sfx" data-start="0" data-duration="66.5" data-track-index="6" data-volume="1" src="assets/audio/sfx.mp3"></audio>
+      <audio id="voiceover" data-start="0" data-duration="65.437" data-track-index="5" data-volume="1" src="assets/audio/voiceover.mp3"></audio>
+      <div id="cap-1" class="clip cap overlay" data-start="3.48" data-duration="1.98" data-track-index="2"><span>Let's cut it open and see how.</span></div>
+      <div id="cap-2" class="clip cap overlay" data-start="5.48" data-duration="1.44" data-track-index="2"><span>1000 cc means</span></div>
+      <div id="cap-3" class="clip cap overlay" data-start="6.94" data-duration="1.68" data-track-index="2"><span>the four pistons together</span></div>
+      <div id="cap-4" class="clip cap overlay" data-start="8.64" data-duration="1.38" data-track-index="2"><span>sweep one litre.</span></div>
+      <div id="cap-5" class="clip cap overlay" data-start="10.04" data-duration="2.58" data-track-index="2"><span>Every cylinder repeats four strokes.</span></div>
+      <div id="cap-6" class="clip cap overlay" data-start="12.64" data-duration="1.98" data-track-index="2"><span>Intake: the piston drops,</span></div>
+      <div id="cap-7" class="clip cap overlay" data-start="14.64" data-duration="1.55" data-track-index="2"><span>the intake valves open,</span></div>
+      <div id="cap-8" class="clip cap overlay" data-start="16.21" data-duration="2.17" data-track-index="2"><span>and fuel and air rush in.</span></div>
+      <div id="cap-9" class="clip cap overlay" data-start="18.4" data-duration="2.01" data-track-index="2"><span>Compression: the valves shut,</span></div>
+      <div id="cap-10" class="clip cap overlay" data-start="20.43" data-duration="1.28" data-track-index="2"><span>and the piston squeezes</span></div>
+      <div id="cap-11" class="clip cap overlay" data-start="21.73" data-duration="2.49" data-track-index="2"><span>the mix about 13 times smaller.</span></div>
+      <div id="cap-12" class="clip cap overlay" data-start="24.24" data-duration="2.16" data-track-index="2"><span>Power: the spark plug fires,</span></div>
+      <div id="cap-13" class="clip cap overlay" data-start="26.42" data-duration="2.77" data-track-index="2"><span>and burning gas slams the piston down.</span></div>
+      <div id="cap-14" class="clip cap overlay" data-start="29.21" data-duration="2.14" data-track-index="2"><span>Exhaust: the piston rises</span></div>
+      <div id="cap-15" class="clip cap overlay" data-start="31.37" data-duration="2.37" data-track-index="2"><span>and pushes the hot gas out the pipe.</span></div>
+      <div id="cap-16" class="clip cap overlay" data-start="33.76" data-duration="2.14" data-track-index="2"><span>Each piston pushes a connecting rod,</span></div>
+      <div id="cap-17" class="clip cap overlay" data-start="35.92" data-duration="2.02" data-track-index="2"><span>and the rods spin the crankshaft.</span></div>
+      <div id="cap-18" class="clip cap overlay" data-start="37.96" data-duration="1.57" data-track-index="2"><span>Up top, two camshafts</span></div>
+      <div id="cap-19" class="clip cap overlay" data-start="39.55" data-duration="2.23" data-track-index="2"><span>open each valve right on time,</span></div>
+      <div id="cap-20" class="clip cap overlay" data-start="41.8" data-duration="1.94" data-track-index="2"><span>driven by a chain from the crank.</span></div>
+      <div id="cap-21" class="clip cap overlay" data-start="43.76" data-duration="1.66" data-track-index="2"><span>The cylinders take turns,</span></div>
+      <div id="cap-22" class="clip cap overlay" data-start="45.44" data-duration="2.3" data-track-index="2"><span>one, two, four, three,</span></div>
+      <div id="cap-23" class="clip cap overlay" data-start="47.76" data-duration="2.78" data-track-index="2"><span>so a power stroke lands every half turn.</span></div>
+      <div id="cap-24" class="clip cap overlay" data-start="50.56" data-duration="1.92" data-track-index="2"><span>At 12,000 rpm,</span></div>
+      <div id="cap-25" class="clip cap overlay" data-start="52.5" data-duration="1.73" data-track-index="2"><span>each piston goes up and down</span></div>
+      <div id="cap-26" class="clip cap overlay" data-start="54.25" data-duration="2.21" data-track-index="2"><span>200 times a second.</span></div>
+      <div id="cap-27" class="clip cap overlay" data-start="56.48" data-duration="2.22" data-track-index="2"><span>The crank feeds the clutch and gearbox,</span></div>
+      <div id="cap-28" class="clip cap overlay" data-start="58.72" data-duration="1.98" data-track-index="2"><span>and a chain turns the rear wheel.</span></div>
+      <div id="cap-29" class="clip cap overlay" data-start="60.72" data-duration="2.27" data-track-index="2"><span>400 fires a second,</span></div>
+      <div id="cap-30" class="clip cap overlay" data-start="63.01" data-duration="3.49" data-track-index="2"><span>all to turn one wheel.</span></div>
+      <div id="card-cc" class="clip card overlay" data-start="7.56" data-duration="2.5" data-track-index="4">4 × 250 cc = <em>1000 cc</em></div>
+      <div id="card-strokes" class="clip card small overlay" data-start="10.34" data-duration="2.31" data-track-index="4">Intake · Compression · Power · Exhaust</div>
+      <div id="stroke-1" class="clip stroke overlay" data-start="12.68" data-duration="5.74" data-track-index="4"><b>1</b><span>Intake</span></div>
+      <div id="stroke-2" class="clip stroke overlay" data-start="18.44" data-duration="5.82" data-track-index="4"><b>2</b><span>Compression</span></div>
+      <div id="card-cr" class="clip card low overlay" data-start="22.43" data-duration="1.82" data-track-index="4">squeezed <em>13 : 1</em></div>
+      <div id="stroke-3" class="clip stroke overlay" data-start="24.28" data-duration="4.95" data-track-index="4"><b>3</b><span>Power</span></div>
+      <div id="stroke-4" class="clip stroke overlay" data-start="29.25" data-duration="4.53" data-track-index="4"><b>4</b><span>Exhaust</span></div>
+      <div id="card-order" class="clip card small overlay" data-start="44.12" data-duration="6.45" data-track-index="4">Firing order <em>1 · 2 · 4 · 3</em></div>
+      <div id="rpm" class="clip rpm overlay" data-start="50.72" data-duration="5.78" data-track-index="4"><b>12,000</b> rpm</div>
+      <div id="card-200" class="clip card small low overlay" data-start="53.81" data-duration="2.69" data-track-index="4"><em>200</em> up-and-downs a second</div>
+      <div id="tag-1" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="6.84" data-duration="3.18" data-track-index="3" data-anchor="cyl1"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-2" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 250px" data-stem="250" data-start="7.14" data-duration="2.88" data-track-index="3" data-anchor="cyl2"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-3" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="7.44" data-duration="2.58" data-track-index="3" data-anchor="cyl3"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-4" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 250px" data-stem="250" data-start="7.74" data-duration="2.28" data-track-index="3" data-anchor="cyl4"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-5" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="14.95" data-duration="3.43" data-track-index="3" data-anchor="intakeValve1"><i class="dot"></i><i class="stem"></i><b class="pill">Intake valves</b></div>
+      <div id="tag-6" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 160px" data-stem="160" data-start="25.01" data-duration="2.98" data-track-index="3" data-anchor="plug1"><i class="dot"></i><i class="stem"></i><b class="pill">Spark plug</b></div>
+      <div id="tag-7" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="30.78" data-duration="2.98" data-track-index="3" data-anchor="exhaustValve1"><i class="dot"></i><i class="stem"></i><b class="pill">Exhaust valves</b></div>
+      <div id="tag-8" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="34.13" data-duration="3.83" data-track-index="3" data-anchor="piston1"><i class="dot"></i><i class="stem"></i><b class="pill">Piston</b></div>
+      <div id="tag-9" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="35.01" data-duration="2.95" data-track-index="3" data-anchor="rod1"><i class="dot"></i><i class="stem"></i><b class="pill">Connecting rod</b></div>
+      <div id="tag-10" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="36.89" data-duration="1.07" data-track-index="3" data-anchor="crankshaft"><i class="dot"></i><i class="stem"></i><b class="pill">Crankshaft</b></div>
+      <div id="tag-11" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 150px" data-stem="150" data-start="38.75" data-duration="5" data-track-index="3" data-anchor="camIn"><i class="dot"></i><i class="stem"></i><b class="pill">Camshafts</b></div>
+      <div id="tag-12" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="42.32" data-duration="1.43" data-track-index="3" data-anchor="camChain"><i class="dot"></i><i class="stem"></i><b class="pill">Cam chain</b></div>
+      <div id="tag-13" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="44.22" data-duration="6.31" data-track-index="3" data-anchor="cyl1"><i class="dot"></i><i class="stem"></i><b class="pill">1</b></div>
+      <div id="tag-14" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="44.22" data-duration="6.31" data-track-index="3" data-anchor="cyl2"><i class="dot"></i><i class="stem"></i><b class="pill">2</b></div>
+      <div id="tag-15" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="44.22" data-duration="6.31" data-track-index="3" data-anchor="cyl3"><i class="dot"></i><i class="stem"></i><b class="pill">3</b></div>
+      <div id="tag-16" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="44.22" data-duration="6.31" data-track-index="3" data-anchor="cyl4"><i class="dot"></i><i class="stem"></i><b class="pill">4</b></div>
+      <div id="tag-17" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="57.46" data-duration="3.26" data-track-index="3" data-anchor="clutch"><i class="dot"></i><i class="stem"></i><b class="pill">Clutch</b></div>
+      <div id="tag-18" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="58.03" data-duration="2.69" data-track-index="3" data-anchor="gearbox"><i class="dot"></i><i class="stem"></i><b class="pill">Gearbox</b></div>
+      <div id="tag-19" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="58.92" data-duration="1.8" data-track-index="3" data-anchor="chain"><i class="dot"></i><i class="stem"></i><b class="pill">Chain</b></div>
       <!-- overlays:end -->
     </div>
     <script>
@@ -304,6 +339,8 @@
         const hook = document.getElementById("hook");
         tl.fromTo(hook, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.05);
         tl.to(hook, { opacity: 0, duration: 0.2, ease: "power1.in" }, end(hook) - 0.2);
+        // "400 times" throbs with the opening rev
+        tl.fromTo(hook.querySelector("em"), { scale: 1 }, { scale: 1.07, duration: 0.09, ease: "power1.out", yoyo: true, repeat: 5 }, 0.45);
         document.querySelectorAll(".cap").forEach((el) => {
           tl.fromTo(el.firstElementChild, { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, at(el));
         });

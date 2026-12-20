@@ -55,7 +55,8 @@ function closedTube(points, radius, tubular = 36, radial = 18) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => [out.x, out.y, out.z]).flat(), 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+    // u runs along the pipe (0 at the start, 1 at the end), as on the tube skins
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: (pos.length / 3) * 2 }, (_, k) => (k % 2 === 0 ? end : 0)), 2));
     parts.push(g);
   }
   raw.dispose();
@@ -89,7 +90,8 @@ function pipeSolid(points, rOut, rIn, tubular = 64, radial = 20) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => [out.x, out.y, out.z]).flat(), 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+    // u runs along the pipe (0 at the start, 1 at the end), as on the tube skins
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: (pos.length / 3) * 2 }, (_, k) => (k % 2 === 0 ? end : 0)), 2));
     parts.push(g);
   }
   const merged = mergeGeometries(parts);

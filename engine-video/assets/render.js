@@ -11,8 +11,9 @@ import { buildEngine } from "./scene/engine.js";
 import { buildBike } from "./scene/bike.js";
 import { buildGas } from "./scene/gas.js";
 import { buildBlockout } from "./scene/blockout.js";
+import { lensPass, wobble, kick } from "./scene/lens.js";
 import { CYL_Z, CRANK, TILT, RIDGE, PIN_TO_CROWN, slider, PHASE } from "./scene/layout.js";
-import { EV, DESIGN, ramp, ease, shotAt, crankAt, crankSpeed, unwarp } from "./scene/timeline.js";
+import { EV, DESIGN, SHOTS, ramp, ease, shotAt, crankAt, crankSpeed, warp, unwarp } from "./scene/timeline.js";
 
 const READY_KEY = "engine-3d";
 const root = document.querySelector("[data-composition-id]");
@@ -86,6 +87,7 @@ const keepFront = (name) => setPair(name, FRONT_N, FRONT_C);
 let world = null;
 const envMats = [];
 let composer = null;
+let lens = null;
 const tagEls = [...document.querySelectorAll(".tag[data-anchor]")];
 const rpmEl = document.querySelector("#rpm b");
 const hotTags = tagEls.filter((el) => /^[1-4]$/.test(el.querySelector(".pill").textContent.trim()));
@@ -191,7 +193,105 @@ function applyState(t) {
   camera.fov = shot.fov;
   camera.updateProjectionMatrix();
   camera.lookAt(...shot.target);
+  if (final && !world.blockout) {
+    const a = shakeAt(shot, t);
+    const w = wobble(t, 1.3);
+    camera.rotateY(w[0] * a);
+    camera.rotateX(w[1] * a);
+    camera.rotateZ(w[2] * a * 0.6);
+  }
   camera.updateMatrixWorld();
+  if (final && !world.blockout) applyLens(shot, t);
+}
+
+// ---------- impacts: camera shake, lens punch, flash, speed blur ----------
+const CUTS = SHOTS.slice(1).map((s) => s.t);
+const SPARK = EV.spark[0];
+const OFF = EV.unslice[1]; // ignition off on the payoff (the sound bed's last impact)
+const HIT = 1 / 30; // the opening bass hit
+// the opening rev: 0 at idle, 1 at the 9,800 rpm peak (same shape as the sound bed)
+const BLIP = [warp(0.12), warp(0.42), warp(0.95), warp(2.1)];
+function blipAt(t) {
+  const [a, b, c, e] = BLIP;
+  if (t < a || t > warp(4.6)) return 0;
+  if (t < b) return ease((t - a) / (b - a));
+  if (t < c) return 1;
+  return Math.exp(-(t - c) / ((e - c) / 3.2));
+}
+
+function shakeAt(shot, t) {
+  let a = 0;
+  // engine vibration
+  if (shot.id === "hook" || shot.id === "slice") a += 0.0011 * blipAt(t);
+  if (shot.id === "rpm") a += 0.0017 * ease(ramp(t, EV.rpmCount));
+  if (shot.id === "powerPath") a += 0.0007;
+  if (shot.id === "end") a += 0.0007 * (1 - ramp(t, [OFF - 0.05, OFF + 0.25]));
+  // knocks
+  a += 0.002 * kick(t, HIT, 0.12);
+  a += 0.0045 * kick(t, SPARK, 0.11) * (t < SPARK + 0.8 ? 1 : 0);
+  a += 0.003 * kick(t, OFF, 0.12) * (t < OFF + 0.8 ? 1 : 0);
+  if (shot.id === "firing") {
+    for (const c of world.engine.state.cycle) if (c >= 360 && c < 460) a += 0.0013 * Math.exp(-(c - 360) / 25);
+  }
+  return a;
+}
+
+const flashCol = new THREE.Color();
+const WARM = new THREE.Color("#ffcf96");
+const COOL = new THREE.Color("#9ccfff");
+const centre = new THREE.Vector3();
+const addLight = (c, amount) => flashCol.setRGB(flashCol.r + c.r * amount, flashCol.g + c.g * amount, flashCol.b + c.b * amount);
+function applyLens(shot, t) {
+  const u = lens.uniforms;
+  const near = (at, span = 0.6) => t >= at && t < at + span;
+  let punch = 0;
+  for (const c of CUTS) if (near(c)) punch = Math.max(punch, 0.8 * kick(t, c, 0.085));
+  if (near(HIT)) punch = Math.max(punch, 0.6 * kick(t, HIT, 0.1));
+  if (near(SPARK)) punch = Math.max(punch, 1.0 * kick(t, SPARK, 0.1));
+  if (near(OFF)) punch = Math.max(punch, 0.7 * kick(t, OFF, 0.1));
+  u.uPunch.value = punch;
+
+  let blur = 0;
+  if (shot.id === "hook") blur = 0.22 * blipAt(t);
+  // speed blur peaks as the counter tops out, then eases off so the pistons read
+  if (shot.id === "rpm") blur = 0.6 * ease(ramp(t, EV.rpmCount)) - 0.42 * ease(ramp(t, [EV.rpmCount[1] + 0.2, EV.rpmCount[1] + 1.0]));
+  u.uBlur.value = blur;
+  // blur and punch toward the crank in the engine shots, the frame centre otherwise
+  if (shot.id === "rpm" || shot.id === "firing") {
+    centre.copy(world.engine.points.crankshaft).project(camera);
+    u.uCenter.value.set(0.5 + 0.5 * centre.x, 0.5 + 0.5 * centre.y);
+  } else {
+    u.uCenter.value.set(0.5, 0.5);
+  }
+
+  flashCol.setRGB(0, 0, 0);
+  if (near(SPARK)) addLight(WARM, 0.17 * kick(t, SPARK, 0.08));
+  if (near(EV.scan[0], 0.8)) addLight(COOL, 0.07 * kick(t, EV.scan[0], 0.18));
+  if (near(OFF)) addLight(WARM, 0.06 * kick(t, OFF, 0.1));
+  u.uFlashColor.value.copy(flashCol);
+  u.uFlash.value = 1;
+}
+
+// exhaust header heat, 0..1: hot from the opening rev, cooling after the payoff
+function heatAt(shot, t, d) {
+  switch (shot.id) {
+    case "hook":
+    case "slice":
+      return 0.8 + 0.3 * blipAt(t) * (1 + 0.15 * Math.sin(t * 47));
+    case "strokes":
+    case "intake":
+    case "compression":
+    case "power":
+      return 0.1;
+    case "exhaust":
+      return 0.1 + 0.8 * ease(ramp(d, DESIGN.exhaustFlow));
+    case "rpm":
+      return 0.6 + 0.5 * ease(ramp(t, EV.rpmCount));
+    case "end":
+      return 0.95 * (t < OFF ? 1 : Math.exp(-(t - OFF) / 2.2));
+    default:
+      return 0.6;
+  }
 }
 
 function applyEffects(shot, t, d, theta) {
@@ -242,11 +342,13 @@ function applyEffects(shot, t, d, theta) {
       g.spark.set(since < 0.5 ? 2.4 * Math.exp(-since / 0.07) : 0, 1 + 2 * since);
       if (c >= 540) g.setMist("#8f7867", 0.62 * Math.min(1, (c - 540) / 30) * (1 - ease(Math.min(1, (c - 560) / 160))));
     }
+    gas.ignition.set(burnt ? d - sparkAt : -1);
     gas.intakeFlow.set(ease(ramp(d, DESIGN.intakeFlow)), 1.1 * (1 - ease(ramp(d, DESIGN.intakeFlowOff))), d);
     gas.exhaustFlow.set(ease(ramp(d, DESIGN.exhaustFlow)), 1.2 * (1 - ease(ramp(d, DESIGN.exhaustFlowOff))), d);
     const sprayOn = ramp(d, [DESIGN.spray[0], DESIGN.spray[0] + 0.2]) * (1 - ramp(d, [DESIGN.spray[1] - 0.2, DESIGN.spray[1]]));
     gas.spray.set(sprayOn * (0.75 + 0.25 * Math.sin(d * 37)), d);
   } else {
+    gas.ignition.set(-1);
     gas.intakeFlow.set(0, 0, d);
     gas.exhaustFlow.set(0, 0, d);
     gas.spray.set(0, d);
@@ -279,11 +381,19 @@ function applyEffects(shot, t, d, theta) {
     el.classList.toggle("hot", shot.id === "firing" && c >= 355 && c < 470);
   }
 
-  // rpm counter
+  // rpm counter: it glows hotter and shivers as it climbs
   if (rpmEl) {
-    const v = 1200 + 10800 * ease(P("rpmCount"));
+    const k = ease(P("rpmCount"));
+    const v = 1200 + 10800 * k;
     rpmEl.textContent = (Math.round(v / 100) * 100).toLocaleString("en-US");
+    const w = wobble(t, 4.2);
+    const j = 4 * k * k;
+    rpmEl.style.transform = `translate(${(w[0] * j).toFixed(2)}px, ${(w[1] * j).toFixed(2)}px)`;
+    rpmEl.style.textShadow = `0 6px 24px rgba(0, 0, 0, 0.8), 0 0 ${Math.round(12 + 46 * k)}px rgba(255, 128, 32, ${(0.25 + 0.6 * k).toFixed(2)})`;
   }
+
+  // exhaust headers glow from the port down
+  world.lib.m.pipe.emissiveIntensity = 1.6 * heatAt(shot, t, d);
 
   // power path: the drive line glows as the power reaches each part
   const pp = shot.id === "powerPath";
@@ -386,6 +496,25 @@ async function setup() {
   hdr.dispose();
   pmrem.dispose();
 
+  if (final) {
+    // header heat: brightest at the port (u = 0), gone two thirds of the way down
+    const n = 64;
+    const ramp8 = new Uint8Array(n * 4);
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1);
+      const v = Math.round(255 * Math.max(0, 1 - u / 0.62) ** 1.6);
+      ramp8.set([v, v, v, 255], 4 * k);
+    }
+    const heatMap = new THREE.DataTexture(ramp8, n, 1);
+    heatMap.magFilter = heatMap.minFilter = THREE.LinearFilter;
+    heatMap.needsUpdate = true;
+    const pipe = lib.m.pipe;
+    pipe.emissive = new THREE.Color("#ff4310");
+    pipe.emissiveMap = heatMap;
+    pipe.emissiveIntensity = 0;
+    pipe.needsUpdate = true;
+  }
+
   const target = new THREE.WebGLRenderTarget(Math.round(width * SCALE), Math.round(height * SCALE), { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(1);
@@ -393,6 +522,10 @@ async function setup() {
   composer.addPass(new RenderPass(scene, camera));
   if (final) composer.addPass(new UnrealBloomPass(new THREE.Vector2(width * SCALE, height * SCALE), 0.4, 0.4, 2.6));
   composer.addPass(new OutputPass());
+  if (final) {
+    lens = lensPass(width / height);
+    composer.addPass(lens);
+  }
 
   applyState(0);
   await renderer.compileAsync(scene, camera);

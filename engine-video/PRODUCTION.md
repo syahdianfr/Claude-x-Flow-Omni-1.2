@@ -43,28 +43,29 @@ Simplifications, stated honestly:
 - What really happens inside a 1000cc engine?
 - One litre, four pistons, twelve thousand rpm.
 
-## 3. Voiceover script — 167 words, 60 s
+## 3. Voiceover script — 167 words, 60 s designed, 65.4 s recorded
 
-Times are where each line starts on the 60 s design grid (`DESIGN_LINES` in
-`assets/scene/timeline.js`). After recording, the whole film is retimed to the voice (section 8),
-so the read does not have to hit these times exactly.
+"Design" is where each line starts on the 60 s design grid (`DESIGN_LINES` in
+`assets/scene/timeline.js`). "Recorded" is where it starts in the voiceover (ElevenLabs, 65.4 s;
+the film runs 66.5 s). The whole film is retimed to the voice (section 8), so the read did not
+have to hit the design times.
 
-| Time | Line |
-|---|---|
-| 0:00.0 | This engine fires four hundred times a second. |
-| 0:02.8 | Let's cut it open and see how. |
-| 0:05.2 | One thousand cc means the four pistons together sweep one litre. |
-| 0:09.0 | Every cylinder repeats four strokes. |
-| 0:11.0 | Intake: the piston drops, the intake valves open, and fuel and air rush in. |
-| 0:16.0 | Compression: the valves shut, and the piston squeezes the mix about thirteen times smaller. |
-| 0:20.9 | Power: the spark plug fires, and burning gas slams the piston down. |
-| 0:25.2 | Exhaust: the piston rises and pushes the hot gas out the pipe. |
-| 0:29.4 | Each piston pushes a connecting rod, and the rods spin the crankshaft. |
-| 0:33.6 | Up top, two camshafts open each valve right on time, driven by a chain from the crank. |
-| 0:39.1 | The cylinders take turns, one, two, four, three, so a power stroke lands every half turn. |
-| 0:44.6 | At twelve thousand rpm, each piston goes up and down two hundred times a second. |
-| 0:49.9 | The crank feeds the clutch and gearbox, and a chain turns the rear wheel. |
-| 0:54.6 | Four hundred fires a second, all to turn one wheel. |
+| Design | Recorded | Line |
+|---|---|---|
+| 0:00.0 | 0:00.1 | This engine fires four hundred times a second. |
+| 0:02.8 | 0:03.5 | Let's cut it open and see how. |
+| 0:05.2 | 0:05.5 | One thousand cc means the four pistons together sweep one litre. |
+| 0:09.0 | 0:10.1 | Every cylinder repeats four strokes. |
+| 0:11.0 | 0:12.7 | Intake: the piston drops, the intake valves open, and fuel and air rush in. |
+| 0:16.0 | 0:18.4 | Compression: the valves shut, and the piston squeezes the mix about thirteen times smaller. |
+| 0:20.9 | 0:24.3 | Power: the spark plug fires, and burning gas slams the piston down. |
+| 0:25.2 | 0:29.3 | Exhaust: the piston rises and pushes the hot gas out the pipe. |
+| 0:29.4 | 0:33.8 | Each piston pushes a connecting rod, and the rods spin the crankshaft. |
+| 0:33.6 | 0:38.0 | Up top, two camshafts open each valve right on time, driven by a chain from the crank. |
+| 0:39.1 | 0:43.8 | The cylinders take turns, one, two, four, three, so a power stroke lands every half turn. |
+| 0:44.6 | 0:50.6 | At twelve thousand rpm, each piston goes up and down two hundred times a second. |
+| 0:49.9 | 0:56.5 | The crank feeds the clutch and gearbox, and a chain turns the rear wheel. |
+| 0:54.6 | 1:00.8 | Four hundred fires a second, all to turn one wheel. |
 
 Copy-paste for the voice tool:
 
@@ -158,7 +159,26 @@ the rpm counter, 200 up-and-downs a second.
      at −3 dBFS. With a voiceover, re-running `tools/sfx.mjs` lowers it to −20 LUFS and ducks it
      about 7 dB under every word.
    - **Cue sheet:** `assets/audio/sfx-cues.json` lists every placed sound with its time.
-6. Export 1440 × 2560 (2K), 30 fps, H.264.
+6. **Visual effects.** All are computed from the timeline, like the sound, so they stay in sync
+   after a retime. They appear only in the materials pass (the final look):
+   - **Camera shake:** a fine engine vibration during the opening rev, the 12,000 rpm climb, the
+     power path and the wind-down; a knock on the combustion boom, on each firing in the
+     firing-order shot, on the opening bass hit and when the ignition cuts out.
+   - **Lens punch:** on every cut and impact, a 3 % zoom kick with a colour fringe that dies away in
+     about a tenth of a second (`assets/scene/lens.js`).
+   - **Flashes:** a warm flash on the combustion boom and the ignition cut, a cool one as the X-ray
+     scan starts.
+   - **Ignition burst:** at the spark, a thin shock front grows from the plug tip and 40 sparks fly
+     out and die within 0.3 s (`assets/scene/gas.js`).
+   - **Header heat:** the exhaust headers glow orange from the port down. They are hot in the hook,
+     heat up as the exhaust gas passes in the exhaust stroke, and cool after the ignition cuts out.
+   - **Speed blur:** a radial blur centred on the crank as the counter climbs to 12,000 rpm, which
+     eases off so the pistons read while "200 up-and-downs" is on screen; a lighter one in the
+     opening rev.
+   - **Text:** "400 times" throbs with the opening rev; the rpm number glows hotter and shivers as
+     it climbs.
+   - **Vignette:** a soft darkening of the frame edges throughout.
+7. Export 1440 × 2560 (2K), 30 fps, H.264.
 
 ## 8. Timing to the voiceover, and rendering
 
@@ -169,16 +189,19 @@ are warped onto the voice:
 - each script line's design start is pinned to the moment that line starts in the recording;
 - 18 beats are pinned to single words (`buildPins`).
 
-Captions are cut from the words themselves, up to 4 words a card.
+Captions are cut from the words themselves, up to 4 words a card. The timings come from the
+recording, the words from the script: `tools/retime.mjs` pairs them one to one, so a word whisper
+mishears ("rod spins", "clutch in gearbox") still reads as written.
 
 After the voice arrives:
 
 1. Put the MP3 at `assets/audio/voiceover.mp3`.
 2. Transcribe it for word timings into `transcript.json` (`[{text, start, end}]`, seconds).
-   - This repo has whisper.cpp under `remotion-video/whisper.cpp` (model `ggml-medium.en.bin`
-     there, not committed).
-   - Run `./main -m ggml-medium.en.bin -f vo16k.wav -ml 1 -sow -dtw medium.en -ojf` on a 16 kHz
-     mono WAV, then keep each token's text and start/end.
+   - This repo has whisper.cpp under `remotion-video/whisper.cpp` (models are not committed).
+   - Run `./main -m ggml-base.en.bin -f vo16k.wav -ml 1 -sow -dtw base.en -ojf` on a 16 kHz mono
+     WAV, then keep each segment's text and start/end. The base.en model takes about 10 minutes on
+     a 4-core cloud container; medium.en did not finish in 30. The script is known, so the smaller
+     model's word timings are enough.
    - Check the last words against the waveform: whisper tends to stretch the final word past the
      end of the speech.
 3. `node tools/retime.mjs`: matches the 14 lines in `assets/scene/script.js` to the words and writes

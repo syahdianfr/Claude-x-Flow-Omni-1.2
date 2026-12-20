@@ -196,6 +196,125 @@ function sprayCone(length, radius) {
   };
 }
 
+// The moment of ignition in cylinder 1: a thin bright shock front growing from
+// the plug tip, and a burst of sparks that fly out and die within a few tenths
+// of a second. `set(since)` takes seconds since the spark (design time).
+function ignitionBurst(plane, tip) {
+  const shockMat = new THREE.ShaderMaterial({
+    uniforms: { uLevel: { value: 0 }, uColor: { value: new THREE.Color("#ffe0a6") } },
+    vertexShader: /* glsl */ `
+      #include <clipping_planes_pars_vertex>
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal);
+        vV = normalize(-mvPosition.xyz);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <clipping_planes_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <clipping_planes_pars_fragment>
+      uniform vec3 uColor;
+      uniform float uLevel;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        #include <clipping_planes_fragment>
+        float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 3.0);
+        gl_FragColor = vec4(uColor * uLevel * (0.06 + 1.5 * rim), 1.0);
+      }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    clipping: true,
+    clippingPlanes: [plane],
+    toneMapped: false,
+    fog: false,
+  });
+  const shock = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), shockMat);
+  shock.position.copy(tip);
+  shock.renderOrder = 8;
+  shock.visible = false;
+
+  // sparks: fixed directions and speeds from a seeded generator
+  let seed = 20261220;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const N = 40;
+  const dirs = [];
+  for (let k = 0; k < N; k++) {
+    const a = rnd() * Math.PI * 2;
+    const y = -0.15 - 0.85 * rnd(); // mostly down and out, away from the roof
+    const r = Math.sqrt(1 - y * y);
+    dirs.push({ d: new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)), v: 0.18 + 0.32 * rnd(), life: 0.12 + 0.2 * rnd(), hot: rnd() });
+  }
+  const pos = new Float32Array(N * 3);
+  const colr = new Float32Array(N * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(colr, 3));
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.35, "rgba(255,255,255,0.6)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const sparkMat = new THREE.PointsMaterial({
+    size: 0.0065,
+    map: new THREE.CanvasTexture(c),
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    sizeAttenuation: true,
+    clippingPlanes: [plane],
+    toneMapped: false,
+    fog: false,
+  });
+  const sparks = new THREE.Points(geo, sparkMat);
+  sparks.renderOrder = 12;
+  sparks.frustumCulled = false;
+  sparks.visible = false;
+  const hot = new THREE.Color("#fff1c4");
+  const warm = new THREE.Color("#ff8a2a");
+  const tmp = new THREE.Color();
+
+  return {
+    group: [shock, sparks],
+    set(since) {
+      const on = since >= 0 && since < 0.4;
+      shock.visible = on && since < 0.24;
+      sparks.visible = on;
+      if (!on) return;
+      const k = since / 0.24;
+      shock.scale.setScalar(0.004 + 0.05 * (1 - (1 - Math.min(1, k)) ** 3));
+      shockMat.uniforms.uLevel.value = 1.6 * (1 - Math.min(1, k)) ** 2;
+      for (let n = 0; n < N; n++) {
+        const s = dirs[n];
+        const f = Math.max(0, 1 - since / s.life);
+        const tau = 0.07;
+        const dist = s.v * tau * (1 - Math.exp(-since / tau));
+        pos[3 * n] = tip.x + s.d.x * dist;
+        pos[3 * n + 1] = tip.y + s.d.y * dist - 0.12 * since * since;
+        pos[3 * n + 2] = tip.z + s.d.z * dist;
+        tmp.copy(warm).lerp(hot, f * (0.5 + 0.5 * s.hot)).multiplyScalar(3.2 * f ** 1.3);
+        colr[3 * n] = tmp.r;
+        colr[3 * n + 1] = tmp.g;
+        colr[3 * n + 2] = tmp.b;
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.color.needsUpdate = true;
+    },
+  };
+}
+
 export function buildGas(engine, { castPlane }) {
   const group = engine.group;
   const geo = new THREE.CylinderGeometry(BORE / 2 - 0.0006, BORE / 2 - 0.0006, 1, 56, 4, false);
@@ -291,5 +410,9 @@ export function buildGas(engine, { castPlane }) {
   light.position.set(0, RIDGE - 0.01, z1);
   group.add(light);
 
-  return { cyl, intakeFlow, exhaustFlow, spray, light };
+  // the ignition burst in cylinder 1 (the four-strokes close-up)
+  const ignition = ignitionBurst(castPlane, new THREE.Vector3(0, RIDGE - 0.005, z1));
+  group.add(...ignition.group);
+
+  return { cyl, intakeFlow, exhaustFlow, spray, light, ignition };
 }

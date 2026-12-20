@@ -11,12 +11,21 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const AUDIO = "assets/audio/voiceover.mp3";
 const words = JSON.parse(readFileSync(join(root, "transcript.json"), "utf8"));
 const norm = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
+// whisper writes numbers as digits ("1000cc", "12,000"): spell the script the same way to match
+const DIGITS = [
+  [/one thousand cc/gi, "1000cc"],
+  [/twelve thousand/gi, "12000"],
+  [/four hundred/gi, "400"],
+  [/two hundred/gi, "200"],
+  [/thirteen/gi, "13"],
+];
+const canon = (text) => DIGITS.reduce((s, [re, d]) => s.replace(re, d), text);
 
 // a line starts where its first two words are next heard, in order
 const lines = [];
 let cursor = 0;
 for (const [i, text] of SCRIPT.entries()) {
-  const [w0, w1] = text.split(/\s+/).map(norm);
+  const [w0, w1] = canon(text).split(/\s+/).map(norm);
   let k = cursor;
   while (k + 1 < words.length && !(norm(words[k].text) === w0 && norm(words[k + 1].text) === w1)) k++;
   if (k + 1 >= words.length) throw new Error(`line ${i + 1} not found in the transcript: "${text}"`);
@@ -29,6 +38,21 @@ const tagged = words.map((w, k) => ({
   end: w.end,
   line: lines.filter((s) => s <= k).length - 1,
 }));
+
+// captions read the script, not whisper's spelling ("rod spins", "clutch in gearbox"):
+// with numbers as digits the two have the same words, so pair them one to one
+const scriptWords = SCRIPT.flatMap((text) => canon(text).split(/\s+/));
+const DISPLAY = { "1000cc": "1000 cc", 12000: "12,000" };
+if (scriptWords.length === tagged.length) {
+  tagged.forEach((w, k) => {
+    const said = scriptWords[k];
+    const key = norm(said);
+    if (key !== norm(w.text)) console.log(`caption: heard "${w.text}", script says "${said}"`);
+    w.text = DISPLAY[key] ? said.replace(new RegExp(key, "i"), DISPLAY[key]) : said;
+  });
+} else {
+  console.warn(`${tagged.length} words heard, ${scriptWords.length} in the script: captions keep whisper's spelling`);
+}
 
 const duration = Number(
   execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(root, AUDIO)]).toString(),
