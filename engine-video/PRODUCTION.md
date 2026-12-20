@@ -211,11 +211,22 @@ After the voice arrives:
    durations in `index.html`.
 6. `npx hyperframes check`, then look at snapshots at the beats (`npx hyperframes snapshot --at …`).
 
-Render (2K, 30 fps):
+Render (2K, 30 fps). The last render took 54 minutes for 66.5 s in a 4-core cloud container:
 
 ```
 HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_BROWSER_PATH="$PWD/tools/chrome-render.sh" \
   npx hyperframes render --fps 30 -q delivery -w 3 -o renders/engine-1000cc-2k.mp4
+```
+
+The render's mix (voice + sound bed) came out at −17.1 LUFS, true peak −1.0 dBTP. For phones it
+was raised to −15 LUFS, true peak −1.5 dBTP, by re-encoding only the audio (two-pass ffmpeg
+`loudnorm`, measured values from the first pass; the video stream is copied, not re-encoded):
+
+```
+ffmpeg -i engine-1000cc-2k.mp4 -vn -af loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json -f null -
+ffmpeg -i engine-1000cc-2k.mp4 -map 0:v -map 0:a -c:v copy \
+  -af "loudnorm=I=-15:TP=-1.5:LRA=11:measured_I=…:measured_TP=…:measured_LRA=…:measured_thresh=…:offset=…:linear=true,aresample=48000" \
+  -c:a aac -b:a 256k -movflags +faststart engine-1000cc-2k.loud.mp4
 ```
 
 Notes:
@@ -286,7 +297,8 @@ the `materials` pass.
    - Emissive mist, flame, spark and swept-volume effects with a little bloom.
    - Lit by a Poly Haven studio HDRI plus a key, rim and fill light.
 
-   Review row 5 and `review/storyboard-60s.jpg` (all 14 shots).
+   Review row 5 and `review/storyboard-60s.jpg` (all 14 shots on the design timing).
+   `review/storyboard-final.jpg` has 15 frames taken from the final render, on the voiceover timing.
 
 ## 11. Credits
 
