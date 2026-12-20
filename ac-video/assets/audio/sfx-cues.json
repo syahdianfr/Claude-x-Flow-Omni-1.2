@@ -1,0 +1,264 @@
+{
+ "duration": 60,
+ "voiceover": false,
+ "loudness": {
+  "integratedLUFS": -17.2,
+  "truePeakDBFS": -2.8,
+  "target": -17
+ },
+ "library": "HyperFrames media-use sfx (Pixabay Content License): pop, impact-bass-1, impact-bass-2",
+ "cues": [
+  [
+   0,
+   "impact: hook"
+  ],
+  [
+   0.06,
+   "indoor unit: remote beep, fan running"
+  ],
+  [
+   2.7,
+   "cut swish"
+  ],
+  [
+   3.1,
+   "heat rush, room -> outside (panned)"
+  ],
+  [
+   6,
+   "cut swish"
+  ],
+  [
+   6.2,
+   "X-ray slice sweep"
+  ],
+  [
+   7.3,
+   "refrigerant loop lights up: rising shimmer"
+  ],
+  [
+   9,
+   "cut swish"
+  ],
+  [
+   9.15,
+   "air drawn into the indoor unit"
+  ],
+  [
+   9.8,
+   "pop: Fan"
+  ],
+  [
+   11.6,
+   "coil goes cold: icy glints"
+  ],
+  [
+   11.7,
+   "pop: Cold coil"
+  ],
+  [
+   13.1,
+   "cut swish"
+  ],
+  [
+   13.7,
+   "refrigerant boils: bubbles"
+  ],
+  [
+   13.8,
+   "pop: Refrigerant"
+  ],
+  [
+   14.6,
+   "pop: card-5"
+  ],
+  [
+   15.2,
+   "heat soaked into the coil: swell"
+  ],
+  [
+   17.5,
+   "cut swish"
+  ],
+  [
+   17.6,
+   "cool air out of the louver"
+  ],
+  [
+   18.4,
+   "pop: card-13"
+  ],
+  [
+   19.6,
+   "pop: Drain pan"
+  ],
+  [
+   19.644,
+   "drip"
+  ],
+  [
+   20.09,
+   "drip"
+  ],
+  [
+   20.536,
+   "drip"
+  ],
+  [
+   20.984,
+   "drip"
+  ],
+  [
+   21.43,
+   "drip"
+  ],
+  [
+   21.6,
+   "cut swish"
+  ],
+  [
+   21.7,
+   "gas rushes down the thick pipe"
+  ],
+  [
+   24.6,
+   "pop: Thick pipe"
+  ],
+  [
+   26,
+   "cut swish"
+  ],
+  [
+   26.4,
+   "compressor squeeze"
+  ],
+  [
+   26.6,
+   "pop: Compressor"
+  ],
+  [
+   27.6,
+   "discharge puff"
+  ],
+  [
+   28.3,
+   "gas gets hotter: riser + whomp"
+  ],
+  [
+   28.3,
+   "pop: card-80"
+  ],
+  [
+   28.9,
+   "pop: card-35"
+  ],
+  [
+   29.6,
+   "discharge puff"
+  ],
+  [
+   30.4,
+   "cut swish"
+  ],
+  [
+   31,
+   "pop: Condenser coil"
+  ],
+  [
+   32,
+   "heat blown out of the condenser"
+  ],
+  [
+   32.3,
+   "pop: Fan"
+  ],
+  [
+   34.4,
+   "gas condenses: gurgle"
+  ],
+  [
+   34.6,
+   "pop: card-45"
+  ],
+  [
+   36.6,
+   "cut swish"
+  ],
+  [
+   37.2,
+   "pop: Expansion valve"
+  ],
+  [
+   37.6,
+   "expansion valve: stepper ticks + hiss"
+  ],
+  [
+   39.2,
+   "pressure drops: downward rush + thump"
+  ],
+  [
+   39.4,
+   "pop: card-drop"
+  ],
+  [
+   40.6,
+   "cold again: icy glints"
+  ],
+  [
+   42.1,
+   "cut swish"
+  ],
+  [
+   42.2,
+   "liquid runs back up the thin pipe"
+  ],
+  [
+   42.7,
+   "pop: Thin pipe"
+  ],
+  [
+   45.4,
+   "cut swish"
+  ],
+  [
+   45.6,
+   "hot air blast out of the outdoor unit"
+  ],
+  [
+   47.4,
+   "pop: card-heat"
+  ],
+  [
+   49.9,
+   "inverter: drive whine follows the frequency"
+  ],
+  [
+   49.9,
+   "cut swish"
+  ],
+  [
+   50.6,
+   "pop: Inverter board"
+  ],
+  [
+   51,
+   "compressor hum falls with the Hz counter (90 -> 35 Hz)"
+  ],
+  [
+   51.6,
+   "pop: card-room"
+  ],
+  [
+   54.4,
+   "cut swish"
+  ],
+  [
+   55,
+   "house closes: reverse sweep"
+  ],
+  [
+   57,
+   "impact: payoff (peak)"
+  ]
+ ]
+}
