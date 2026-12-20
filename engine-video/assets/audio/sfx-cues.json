@@ -1,0 +1,312 @@
+{
+ "duration": 60,
+ "voiceover": false,
+ "loudness": {
+  "integratedLUFS": -17,
+  "truePeakDBFS": -3,
+  "target": -17
+ },
+ "library": "HyperFrames media-use sfx (Pixabay Content License): pop, impact-bass-1, impact-bass-2",
+ "cues": [
+  [
+   0,
+   "impact: hook"
+  ],
+  [
+   0.12,
+   "engine: rev blip (hook)"
+  ],
+  [
+   2.8,
+   "cut swish"
+  ],
+  [
+   3,
+   "X-ray scan sweep"
+  ],
+  [
+   5.2,
+   "cut swish"
+  ],
+  [
+   6.5,
+   "pop: 250 cc"
+  ],
+  [
+   6.75,
+   "pop: 250 cc"
+  ],
+  [
+   7,
+   "pop: 250 cc"
+  ],
+  [
+   7.25,
+   "pop: 250 cc"
+  ],
+  [
+   7.5,
+   "pop: card-cc"
+  ],
+  [
+   9,
+   "cut swish"
+  ],
+  [
+   9.2,
+   "pop: card-strokes"
+  ],
+  [
+   11,
+   "cut swish"
+  ],
+  [
+   11,
+   "pop: stroke-1"
+  ],
+  [
+   12.7,
+   "intake rush"
+  ],
+  [
+   12.9,
+   "injector pulses"
+  ],
+  [
+   13.1,
+   "pop: Intake valves"
+  ],
+  [
+   16,
+   "cut swish"
+  ],
+  [
+   16,
+   "pop: stroke-2"
+  ],
+  [
+   16.3,
+   "compression squeeze"
+  ],
+  [
+   19.3,
+   "pop: card-cr"
+  ],
+  [
+   20.9,
+   "cut swish"
+  ],
+  [
+   20.9,
+   "pop: stroke-3"
+  ],
+  [
+   21.6,
+   "pop: Spark plug"
+  ],
+  [
+   22,
+   "spark snap + combustion boom"
+  ],
+  [
+   25.2,
+   "cut swish"
+  ],
+  [
+   25.2,
+   "pop: stroke-4"
+  ],
+  [
+   25.6,
+   "exhaust rush"
+  ],
+  [
+   26.5,
+   "pop: Exhaust valves"
+  ],
+  [
+   29.4,
+   "cut swish"
+  ],
+  [
+   29.9,
+   "pop: Piston"
+  ],
+  [
+   30.525,
+   "firing cyl 3"
+  ],
+  [
+   30.7,
+   "pop: Connecting rod"
+  ],
+  [
+   31.4,
+   "firing cyl 1"
+  ],
+  [
+   32.275,
+   "firing cyl 2"
+  ],
+  [
+   32.5,
+   "pop: Crankshaft"
+  ],
+  [
+   33.15,
+   "firing cyl 4"
+  ],
+  [
+   33.6,
+   "cut swish"
+  ],
+  [
+   34.025,
+   "firing cyl 3"
+  ],
+  [
+   34.6,
+   "pop: Camshafts"
+  ],
+  [
+   34.9,
+   "firing cyl 1"
+  ],
+  [
+   35.775,
+   "firing cyl 2"
+  ],
+  [
+   36.65,
+   "firing cyl 4"
+  ],
+  [
+   37.525,
+   "firing cyl 3"
+  ],
+  [
+   37.8,
+   "pop: Cam chain"
+  ],
+  [
+   38.4,
+   "firing cyl 1"
+  ],
+  [
+   39.1,
+   "cut swish"
+  ],
+  [
+   39.201,
+   "firing cyl 2"
+  ],
+  [
+   39.4,
+   "pop: card-order"
+  ],
+  [
+   39.7,
+   "pop: 1"
+  ],
+  [
+   39.701,
+   "firing cyl 4"
+  ],
+  [
+   40.201,
+   "firing cyl 3"
+  ],
+  [
+   40.701,
+   "firing cyl 1"
+  ],
+  [
+   41.201,
+   "firing cyl 2"
+  ],
+  [
+   41.701,
+   "firing cyl 4"
+  ],
+  [
+   42.201,
+   "firing cyl 3"
+  ],
+  [
+   42.701,
+   "firing cyl 1"
+  ],
+  [
+   43.201,
+   "firing cyl 2"
+  ],
+  [
+   43.701,
+   "firing cyl 4"
+  ],
+  [
+   44.201,
+   "firing cyl 3"
+  ],
+  [
+   44.6,
+   "cut swish"
+  ],
+  [
+   44.75,
+   "engine: 1,200 -> 12,000 rpm with the counter"
+  ],
+  [
+   47.6,
+   "pop: card-200"
+  ],
+  [
+   49.9,
+   "engine: clutch in, load on"
+  ],
+  [
+   49.9,
+   "cut swish"
+  ],
+  [
+   50.7,
+   "clutch clunk"
+  ],
+  [
+   50.9,
+   "pop: Clutch"
+  ],
+  [
+   51.3,
+   "gear shift click-clunk"
+  ],
+  [
+   51.5,
+   "pop: Gearbox"
+  ],
+  [
+   52.4,
+   "drive chain + tyre roll"
+  ],
+  [
+   52.6,
+   "pop: Chain"
+  ],
+  [
+   54.6,
+   "engine: winds down with the crank"
+  ],
+  [
+   54.6,
+   "cut swish"
+  ],
+  [
+   57.2,
+   "engine: ignition off"
+  ],
+  [
+   57.2,
+   "impact: payoff (peak)"
+  ]
+ ]
+}

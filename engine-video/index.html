@@ -1,0 +1,332 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"pass","type":"enum","label":"Build pass","default":"materials","options":[{"value":"blockout","label":"1 Blockout"},{"value":"model","label":"2 Model"},{"value":"color","label":"3 Color"},{"value":"texture","label":"4 Texture"},{"value":"materials","label":"5 Materials (final)"}]}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440, height=2560" />
+    <title>How a 1000cc Motorcycle Engine Works</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/lib/three/three.module.min.js",
+          "three/addons/": "./assets/lib/three/addons/",
+          "three-mesh-bvh": "./assets/lib/csg/three-mesh-bvh.module.js",
+          "three-bvh-csg": "./assets/lib/csg/three-bvh-csg.module.js"
+        }
+      }
+    </script>
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0c0e12;
+        --ink: #ffffff;
+        --amber: #ffab3d;
+        --blue: #6cc4ff;
+        --font-display: "Inter", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1440px;
+        height: 2560px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+      }
+      #engine-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+      }
+      /* review passes show the bare model */
+      #root:not([data-pass="materials"]) .overlay {
+        display: none !important;
+      }
+      /* hook title, top of the safe zone */
+      #hook {
+        position: absolute;
+        left: 160px;
+        width: 1024px;
+        top: 400px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 104px;
+        line-height: 1.05;
+        font-weight: 900;
+        letter-spacing: -1px;
+        text-shadow: 0 6px 28px rgba(0, 0, 0, 0.75);
+      }
+      #hook em,
+      .card em {
+        font-style: normal;
+        color: var(--amber);
+      }
+      /* stroke title, top of the safe zone: number badge + name */
+      #root .stroke {
+        position: absolute;
+        inset: auto;
+        left: 160px;
+        top: 400px;
+        width: 1024px;
+        height: 130px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 96px;
+        line-height: 130px;
+        font-weight: 900;
+        letter-spacing: -1px;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
+      }
+      .stroke b {
+        display: inline-block;
+        width: 116px;
+        height: 116px;
+        margin-right: 24px;
+        border-radius: 50%;
+        background: var(--amber);
+        color: #14100a;
+        font-size: 76px;
+        line-height: 116px;
+        vertical-align: 8px;
+        text-shadow: none;
+      }
+      /* fact cards: on the title line, or under it ("low") while a stroke
+         title or the rpm counter holds the title line */
+      #root .card {
+        position: absolute;
+        inset: auto;
+        left: 160px;
+        top: 410px;
+        width: 1024px;
+        height: auto;
+        text-align: center;
+        color: var(--ink);
+        font-size: 84px;
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+      }
+      #root .card.small {
+        font-size: 60px;
+        font-weight: 800;
+      }
+      #root .card.low {
+        top: 572px;
+      }
+      /* rpm counter: the number is written by render.js each frame */
+      #root .rpm {
+        position: absolute;
+        inset: auto;
+        left: 160px;
+        top: 390px;
+        width: 1024px;
+        height: 170px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 64px;
+        line-height: 170px;
+        font-weight: 800;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+      }
+      .rpm b {
+        display: inline-block;
+        min-width: 470px;
+        text-align: right;
+        margin-right: 18px;
+        font-size: 150px;
+        font-weight: 900;
+        color: var(--amber);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -2px;
+      }
+      /* captions, bottom of the safe zone */
+      .cap {
+        position: absolute;
+        left: 160px;
+        width: 880px;
+        top: 1430px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 82px;
+        line-height: 1.08;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        -webkit-text-stroke: 3px rgba(0, 0, 0, 0.85);
+        paint-order: stroke fill;
+        text-shadow: 0 6px 22px rgba(0, 0, 0, 0.8);
+      }
+      .cap span {
+        display: inline-block;
+      }
+      /* part labels pinned to the 3D scene (left/top set by render.js) */
+      /* the runtime's .clip rule makes clips full-frame boxes; a tag must stay a
+         zero-size point, and its parts hang off its top-left corner */
+      #root .tag {
+        position: absolute;
+        inset: auto;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .tag .dot {
+        position: absolute;
+        left: -11px;
+        top: -11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 0 6px rgba(255, 171, 61, 0.28);
+      }
+      .tag .stem {
+        position: absolute;
+        left: -2px;
+        top: calc(-1 * var(--stem, 120px));
+        width: 4px;
+        height: var(--stem, 120px);
+        background: rgba(255, 255, 255, 0.9);
+        transform-origin: 50% 100%;
+      }
+      .tag .pill {
+        position: absolute;
+        top: calc(-1 * var(--stem, 120px) - 93px);
+        height: 93px;
+        box-sizing: border-box;
+        line-height: 59px;
+        white-space: nowrap;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: rgba(10, 12, 16, 0.82);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        color: var(--ink);
+        font-size: 48px;
+        font-weight: 700;
+      }
+      .tag.right .pill {
+        left: -20px;
+      }
+      .tag.left .pill {
+        right: -20px;
+      }
+      /* flipped under the dot when the dot sits near the top of the frame */
+      .tag.below .stem {
+        top: 0;
+        transform-origin: 50% 0;
+      }
+      .tag.below .pill {
+        top: var(--stem, 120px);
+      }
+      /* a cylinder number lights up while that cylinder fires */
+      .tag.hot .pill {
+        background: var(--amber);
+        border-color: #fff3d6;
+        color: #14100a;
+      }
+      .tag.hot .dot {
+        box-shadow: 0 0 0 12px rgba(255, 171, 61, 0.45);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-pass="materials"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1440"
+      data-height="2560"
+    >
+      <canvas id="engine-canvas" class="clip" data-layout-allow-overflow data-start="0" data-duration="60" data-track-index="0"></canvas>
+      <div id="vignette"></div>
+      <div id="hook" class="clip overlay" data-start="0" data-duration="2.78" data-track-index="1">This engine fires <em>400 times</em> a second.</div>
+      <!-- overlays:start -->
+      <audio id="sfx" data-start="0" data-duration="60" data-track-index="6" data-volume="1" src="assets/audio/sfx.mp3"></audio>
+      <div id="card-cc" class="clip card overlay" data-start="7.5" data-duration="1.48" data-track-index="4">4 × 250 cc = <em>1000 cc</em></div>
+      <div id="card-strokes" class="clip card small overlay" data-start="9.2" data-duration="1.78" data-track-index="4">Intake · Compression · Power · Exhaust</div>
+      <div id="stroke-1" class="clip stroke overlay" data-start="11" data-duration="4.98" data-track-index="4"><b>1</b><span>Intake</span></div>
+      <div id="stroke-2" class="clip stroke overlay" data-start="16" data-duration="4.88" data-track-index="4"><b>2</b><span>Compression</span></div>
+      <div id="card-cr" class="clip card low overlay" data-start="19.3" data-duration="1.58" data-track-index="4">squeezed <em>13 : 1</em></div>
+      <div id="stroke-3" class="clip stroke overlay" data-start="20.9" data-duration="4.28" data-track-index="4"><b>3</b><span>Power</span></div>
+      <div id="stroke-4" class="clip stroke overlay" data-start="25.2" data-duration="4.18" data-track-index="4"><b>4</b><span>Exhaust</span></div>
+      <div id="card-order" class="clip card small overlay" data-start="39.4" data-duration="5.18" data-track-index="4">Firing order <em>1 · 2 · 4 · 3</em></div>
+      <div id="rpm" class="clip rpm overlay" data-start="44.7" data-duration="5.18" data-track-index="4"><b>12,000</b> rpm</div>
+      <div id="card-200" class="clip card small low overlay" data-start="47.6" data-duration="2.28" data-track-index="4"><em>200</em> up-and-downs a second</div>
+      <div id="tag-1" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="6.3" data-duration="2.65" data-track-index="3" data-anchor="cyl1"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-2" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 250px" data-stem="250" data-start="6.55" data-duration="2.4" data-track-index="3" data-anchor="cyl2"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-3" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="6.8" data-duration="2.15" data-track-index="3" data-anchor="cyl3"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-4" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 250px" data-stem="250" data-start="7.05" data-duration="1.9" data-track-index="3" data-anchor="cyl4"><i class="dot"></i><i class="stem"></i><b class="pill">250 cc</b></div>
+      <div id="tag-5" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="12.9" data-duration="3.05" data-track-index="3" data-anchor="intakeValve1"><i class="dot"></i><i class="stem"></i><b class="pill">Intake valves</b></div>
+      <div id="tag-6" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 160px" data-stem="160" data-start="21.4" data-duration="2.6" data-track-index="3" data-anchor="plug1"><i class="dot"></i><i class="stem"></i><b class="pill">Spark plug</b></div>
+      <div id="tag-7" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="26.3" data-duration="3.05" data-track-index="3" data-anchor="exhaustValve1"><i class="dot"></i><i class="stem"></i><b class="pill">Exhaust valves</b></div>
+      <div id="tag-8" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="29.7" data-duration="3.85" data-track-index="3" data-anchor="piston1"><i class="dot"></i><i class="stem"></i><b class="pill">Piston</b></div>
+      <div id="tag-9" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="30.5" data-duration="3.05" data-track-index="3" data-anchor="rod1"><i class="dot"></i><i class="stem"></i><b class="pill">Connecting rod</b></div>
+      <div id="tag-10" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="32.3" data-duration="1.25" data-track-index="3" data-anchor="crankshaft"><i class="dot"></i><i class="stem"></i><b class="pill">Crankshaft</b></div>
+      <div id="tag-11" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 150px" data-stem="150" data-start="34.4" data-duration="4.65" data-track-index="3" data-anchor="camIn"><i class="dot"></i><i class="stem"></i><b class="pill">Camshafts</b></div>
+      <div id="tag-12" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="37.6" data-duration="1.45" data-track-index="3" data-anchor="camChain"><i class="dot"></i><i class="stem"></i><b class="pill">Cam chain</b></div>
+      <div id="tag-13" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl1"><i class="dot"></i><i class="stem"></i><b class="pill">1</b></div>
+      <div id="tag-14" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl2"><i class="dot"></i><i class="stem"></i><b class="pill">2</b></div>
+      <div id="tag-15" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl3"><i class="dot"></i><i class="stem"></i><b class="pill">3</b></div>
+      <div id="tag-16" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 110px" data-stem="110" data-start="39.5" data-duration="5.05" data-track-index="3" data-anchor="cyl4"><i class="dot"></i><i class="stem"></i><b class="pill">4</b></div>
+      <div id="tag-17" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 140px" data-stem="140" data-start="50.7" data-duration="3.85" data-track-index="3" data-anchor="clutch"><i class="dot"></i><i class="stem"></i><b class="pill">Clutch</b></div>
+      <div id="tag-18" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="51.3" data-duration="3.25" data-track-index="3" data-anchor="gearbox"><i class="dot"></i><i class="stem"></i><b class="pill">Gearbox</b></div>
+      <div id="tag-19" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="52.4" data-duration="2.15" data-track-index="3" data-anchor="chain"><i class="dot"></i><i class="stem"></i><b class="pill">Chain</b></div>
+      <!-- overlays:end -->
+    </div>
+    <script>
+      // Text motion: captions, cards and labels pop in at their start and
+      // cards fade out just before their end.
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const at = (el) => Number(el.dataset.start);
+        const end = (el) => at(el) + Number(el.dataset.duration);
+        const hook = document.getElementById("hook");
+        tl.fromTo(hook, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.05);
+        tl.to(hook, { opacity: 0, duration: 0.2, ease: "power1.in" }, end(hook) - 0.2);
+        document.querySelectorAll(".cap").forEach((el) => {
+          tl.fromTo(el.firstElementChild, { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, at(el));
+        });
+        document.querySelectorAll(".stroke").forEach((el) => {
+          tl.fromTo(el.querySelector("b"), { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2)" }, at(el));
+          tl.fromTo(el, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, at(el) + 0.05);
+          tl.to(el, { opacity: 0, duration: 0.18, ease: "power1.in" }, end(el) - 0.18);
+        });
+        document.querySelectorAll(".card, .rpm").forEach((el) => {
+          tl.fromTo(el, { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at(el));
+          tl.to(el, { opacity: 0, duration: 0.18, ease: "power1.in" }, end(el) - 0.18);
+        });
+        document.querySelectorAll(".tag").forEach((el) => {
+          const t = at(el);
+          tl.fromTo(el.querySelector(".dot"), { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, t);
+          tl.fromTo(el.querySelector(".stem"), { scaleY: 0 }, { scaleY: 1, duration: 0.2, ease: "power2.out" }, t + 0.08);
+          tl.fromTo(el.querySelector(".pill"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, t + 0.2);
+        });
+        tl.set({}, {}, Number(document.getElementById("root").dataset.duration));
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+    <script type="module" src="assets/render.js"></script>
+  </body>
+</html>
