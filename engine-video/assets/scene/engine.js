@@ -235,7 +235,6 @@ const gearHole = () => hull([...circlePts(INPUT[0], INPUT[1], 0.045, 40), ...cir
 
 // ---------- build ----------
 export function buildEngine(scene, lib, { castPlane, ghostPlane, pipePlane }) {
-  const t0 = performance.now();
   const group = new THREE.Group();
   group.name = "engine";
   group.position.set(...CRANK);
@@ -639,7 +638,6 @@ export function buildEngine(scene, lib, { castPlane, ghostPlane, pipePlane }) {
   });
 
   update(0);
-  console.log(`engine built in ${(performance.now() - t0).toFixed(0)} ms`);
 
   return {
     group,
