@@ -260,6 +260,10 @@ HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_BROWSER_PATH="$PWD/tools/chrome-render.sh
   npx hyperframes render --fps 30 -q delivery -w 3 -o renders/ac-explainer-2k.mp4
 ```
 
+The final render (55.3 s, 1659 frames) took 29 min 47 s with 3 workers. It is H.264 1440 × 2560,
+30 fps, about 123 MB, with AAC 48 kHz audio at −15.0 LUFS and a true peak of −1.4 dBFS after the
+loudness pass below (`renders/ac-explainer-2k.mp4`; renders are not committed).
+
 Then raise the mix to −15 LUFS, true peak −1.5 dBTP, for phones. Re-encode only the audio with a
 two-pass ffmpeg `loudnorm`, and copy the video stream (the full commands are in
 `engine-video/PRODUCTION.md`, section 8).
