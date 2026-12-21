@@ -3,9 +3,9 @@
 // (after tools/retime.mjs whenever the voiceover changes). Before the
 // voiceover exists (VO = null) it writes the cards and labels on the design
 // timing and no audio or captions.
-// Captions: each spoken line is split into the cards written in script.js
-// (CAPTIONS), or automatically into short cards of up to four words, each shown
-// from its first word to the next card.
+// Captions: one line each. A spoken line is split into the cards written in
+// script.js (CAPTIONS) when they fit, or else cut automatically (cut() below);
+// each card shows from its first word to the next card.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -18,44 +18,59 @@ const indexPath = join(here, "..", "index.html");
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const r2 = (n) => Math.round(n * 100) / 100;
 
-// Split a spoken line into cards: break at punctuation, then cut long
-// phrases into even pieces of at most four words. A lone word joins the next
-// phrase, except a word that ends the line ("Click.") keeps a card of its own.
-function chunks(words) {
-  const phrases = [];
-  let cur = [];
-  for (const w of words) {
-    cur.push(w);
-    if (/[,.!?]$/.test(w.text)) {
-      phrases.push(cur);
-      cur = [];
-    }
-  }
-  if (cur.length) phrases.push(cur);
-  for (let i = 0; i < phrases.length - 1; i++) {
-    if (phrases[i].length === 1) {
-      phrases[i + 1] = [...phrases[i], ...phrases[i + 1]];
-      phrases.splice(i, 1);
-      i--;
+// Captions sit on one line. Text width comes from the caption font's measured character
+// widths (tools/caption-font.json, made by tools/measure-font.cjs) at the size set in
+// index.html (.cap); a card may be at most CAP.max px wide, inside the 880 px box.
+const FONT = JSON.parse(readFileSync(join(here, "caption-font.json"), "utf8"));
+const CAP = { size: 64, max: 868 };
+const textWidth = (t) => [...t].reduce((sum, ch) => sum + (FONT.widths[ch] ?? FONT.widths.M), 0) * (CAP.size / FONT.font.size);
+const cardText = (ws) => ws.map((w) => w.text).join(" ").replace(/'/g, "\u2019"); // typographic apostrophe
+// a card read too fast to take in: under 0.75 x (0.5 s + 0.3 s a word)
+const floor = (n) => 0.75 * (0.5 + 0.3 * n);
+// words that start a phrase (a good place to begin a new card) and words that should not end one
+const OPENS = new Set(["and", "so", "but", "or", "than", "through", "across", "to", "from", "up", "that", "it", "its", "it's", "then", "just", "a", "the", "as"]);
+const LEANS = new Set(["a", "an", "the", "to", "of", "your", "its", "it's", "and", "so", "than", "that", "through", "across", "from", "up", "or", "just", "back", "this"]);
+const bare = (w) => w.text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z']/g, "");
+
+// Cut one spoken line into one-line cards: the cut with the lowest cost, where every card
+// fits the width, costs 1, and costs more if it is read too fast, breaks mid-phrase, ends on
+// a word that leans on the next one, or holds a lone word.
+function cut(words, nextStart, lastOfFilm) {
+  const n = words.length;
+  const best = new Array(n + 1).fill(Infinity);
+  const from = new Array(n + 1).fill(-1);
+  best[0] = 0;
+  for (let j = 1; j <= n; j++) {
+    for (let i = j - 1; i >= 0; i--) {
+      const ws = words.slice(i, j);
+      if (j - i > 1 && textWidth(cardText(ws)) > CAP.max) break;
+      let cost = 1;
+      const start = ws[0].start - 0.04;
+      const end = j === n && lastOfFilm ? Infinity : Math.min((j < n ? words[j].start : nextStart) - 0.06, ws[ws.length - 1].end + 0.7);
+      cost += 6 * Math.max(0, floor(ws.length) - (end - start));
+      if (end - start < 0.7) cost += 4; // a flash
+      if (j < n) {
+        if (/[,.!?:;]$/.test(ws[ws.length - 1].text)) cost += 0;
+        else if (OPENS.has(bare(words[j]))) cost += 0.6;
+        else cost += 1.6;
+        if (LEANS.has(bare(ws[ws.length - 1]))) cost += 3;
+      }
+      if (ws.length === 1) cost += 1.5;
+      if (best[i] + cost < best[j]) {
+        best[j] = best[i] + cost;
+        from[j] = i;
+      }
     }
   }
   const out = [];
-  for (const p of phrases) {
-    const k = Math.ceil(p.length / 4);
-    const base = Math.floor(p.length / k);
-    let extra = p.length % k;
-    for (let i = 0; i < p.length; ) {
-      const size = base + (extra-- > 0 ? 1 : 0);
-      out.push(p.slice(i, i + size));
-      i += size;
-    }
-  }
+  for (let j = n; j > 0; j = from[j]) out.unshift(words.slice(from[j], j));
   return out;
 }
 
 // The cards written in script.js (split by "|"), matched to the spoken words. Returns null
-// when they do not spell the same words, and the line is split automatically instead.
-const squash = (t) => t.toLowerCase().replace(/[^a-z0-9']/g, "");
+// when they do not spell the same words or a card is too wide for one line, and the line is
+// cut automatically instead.
+const squash = (t) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9']/g, "");
 function byHand(words, text) {
   if (!text) return null;
   const out = [];
@@ -67,7 +82,7 @@ function byHand(words, text) {
       got.push(words[k]);
       have += squash(words[k++].text);
     }
-    if (have !== card) return null;
+    if (have !== card || textWidth(cardText(got)) > CAP.max) return null;
     out.push(got);
   }
   return k === words.length ? out : null;
@@ -84,7 +99,11 @@ if (VO) {
   // line 1 is the hook: the on-screen title carries it, so it gets no caption
   for (let i = 1; i < VO.lines.length; i++) {
     const words = VO.words.filter((w) => w.line === i);
-    for (const c of byHand(words, CAPTIONS[i]) ?? chunks(words)) cards.push(Object.assign(c, { line: i }));
+    const next = VO.words.find((w) => w.line === i + 1);
+    const last = i === VO.lines.length - 1;
+    const hand = byHand(words, CAPTIONS[i]);
+    if (CAPTIONS[i] && !hand) console.warn(`line ${i + 1}: the cards in script.js do not fit one line or the words; cut automatically`);
+    for (const c of hand ?? cut(words, next ? next.start : Infinity, last)) cards.push(Object.assign(c, { line: i }));
   }
 }
 // on screen from just before its first word to the next card, or 0.7 s past its last word in a
@@ -96,33 +115,16 @@ const span = (k) => {
   const spoken = card[card.length - 1].end;
   return [start, Math.min(cards[k + 1][0].start - 0.06, spoken + 0.7)];
 };
-// a card read too fast to take in (under 0.75 x (0.5 s + 0.3 s a word)) joins a neighbour from
-// the same line, up to seven words
-const floor = (card) => 0.75 * (0.5 + 0.3 * card.length);
-for (let changed = true; changed; ) {
-  changed = false;
-  for (let k = 0; k < cards.length; k++) {
-    const [a, b] = span(k);
-    if (b - a >= floor(cards[k])) continue;
-    const join = (i) => i >= 0 && i < cards.length && cards[i].line === cards[k].line && cards[i].length + cards[k].length <= 7;
-    // a card that ends a phrase joins the one before it; otherwise the one after
-    const ends = /[,.!?:]$/.test(cards[k][cards[k].length - 1].text);
-    const order = ends ? [k - 1, k + 1] : [k + 1, k - 1];
-    const into = order.find(join) ?? -1;
-    if (into < 0) continue;
-    const [first, second] = into > k ? [k, into] : [into, k];
-    cards.splice(first, 2, Object.assign([...cards[first], ...cards[second]], { line: cards[k].line }));
-    changed = true;
-    break;
-  }
-}
 cards.forEach((card, k) => {
   const [start, end] = span(k);
   lines.push(
-    `      <div id="cap-${k + 1}" class="clip cap overlay" data-start="${r2(start)}" data-duration="${r2(end - start)}" data-track-index="2"><span>${esc(card.map((w) => w.text).join(" "))}</span></div>`,
+    `      <div id="cap-${k + 1}" class="clip cap overlay" data-start="${r2(start)}" data-duration="${r2(end - start)}" data-track-index="2"><span>${esc(cardText(card))}</span></div>`,
   );
 });
 const n = cards.length;
+const slow = cards.filter((c, k) => { const [a, b] = span(k); return b - a < floor(c.length); }).length;
+const widest = Math.max(0, ...cards.map((c) => textWidth(cardText(c))));
+if (process.env.CAP_LIST) cards.forEach((c, k) => { const [a, b] = span(k); console.log(`${a.toFixed(2).padStart(6)} ${(b - a).toFixed(2)}s ${Math.round(textWidth(cardText(c))).toString().padStart(4)}px ${b - a < floor(c.length) ? "FAST " : "     "}${cardText(c)}`); });
 
 CARDS.forEach(([start, end, id, cls, html]) => {
   lines.push(
@@ -155,4 +157,4 @@ const b = html.indexOf(endMark);
 if (a < 0 || b < 0) throw new Error("overlay markers missing in index.html");
 const next = `${html.slice(0, a + startMark.length)}\n${lines.join("\n")}\n      ${html.slice(b)}`;
 writeFileSync(indexPath, next);
-console.log(`duration: ${DURATION}s, sound bed: ${existsSync(join(here, "..", "assets", "audio", "sfx.mp3")) ? "yes" : "no"}, voiceover: ${VO ? "yes" : "not yet"}, captions: ${n}, cards: ${CARDS.length}, tags: ${TAGS.length}`);
+console.log(`duration: ${DURATION}s, sound bed: ${existsSync(join(here, "..", "assets", "audio", "sfx.mp3")) ? "yes" : "no"}, voiceover: ${VO ? "yes" : "not yet"}, captions: ${n} (one line, widest ${Math.round(widest)} px, ${slow} under the read floor), cards: ${CARDS.length}, tags: ${TAGS.length}`);

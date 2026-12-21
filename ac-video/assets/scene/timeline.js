@@ -198,9 +198,9 @@ const DESIGN_CARDS = [
   [18.4, 21.52, "card-13", "card", "Air out <em>13 °C</em>"],
   [28.3, 30.32, "card-80", "card hot", "Hot gas <em>80 °C</em>"],
   [28.9, 30.32, "card-35", "card small low", "outside air 35 °C"],
-  [34.6, 36.52, "card-45", "card hot", "Liquid again <em>45 °C</em>"],
+  [33.6, 36.52, "card-45", "card hot", "Liquid again <em>45 °C</em>"],
   [39.4, 42.02, "card-drop", "card", "Pressure drops: <em>5 °C</em>"],
-  [47.4, 49.82, "card-heat", "card hot", "That's <em>your room's heat</em>"],
+  [47.4, 49.82, "card-heat", "card hot", "That’s <em>your room’s heat</em>"],
   [50.3, 54.32, "hz", "hz", "<b>90</b> Hz"],
   [51.6, 54.32, "card-room", "card small low", "Room <em>27 → 24 °C</em>"],
 ];

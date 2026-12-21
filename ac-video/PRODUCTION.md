@@ -2,10 +2,10 @@
 
 Faceless 3D cutaway explainer of a wall-mounted split AC. Vertical 9:16, rendered at 2K
 (1440 × 2560), 30 fps, 60 seconds on the design grid. The final length follows the recorded
-voiceover plus a short tail.
+voiceover plus a short tail: 55.3 s with the recorded voice (54.1 s of audio, speech ends at 53.4 s).
 
 - **Tools:** built in HyperFrames, with Three.js as the 3D engine inside it (no Remotion).
-- **Voiceover:** English, recorded later by the producer.
+- **Voiceover:** English, recorded by the producer in ElevenLabs (`assets/audio/voiceover.mp3`).
 - **Sound:** full sound effects, no music.
 - **Backdrops:** real Poly Haven HDRIs, a living room and a sunny courtyard, not an empty dark void.
 
@@ -57,25 +57,26 @@ Simplifications, stated honestly:
 
 ## 3. Voiceover script — 158 words, 60 s
 
-The times are on the 60 s design grid (`DESIGN_LINES` in `assets/scene/timeline.js`). The read
-does not have to hit them: after recording, the whole film is retimed to the voice (section 8).
+The design times are on the 60 s grid (`DESIGN_LINES` in `assets/scene/timeline.js`). The read
+did not have to hit them: the whole film is retimed to the voice (section 8). "Recorded" is where
+each line starts in the producer's voiceover.
 
-| Design | Line |
-|---|---|
-| 0:00.0 | Your air conditioner doesn't make cold air. |
-| 0:02.7 | It moves heat from your room to the outside. |
-| 0:06.0 | Let's open it up and follow the heat. |
-| 0:09.0 | A fan pulls warm room air across a cold metal coil. |
-| 0:13.1 | Inside, a refrigerant boils just above freezing and soaks up the heat. |
-| 0:17.5 | The air leaves cool, and its moisture drips away as water. |
-| 0:21.6 | Now a gas, it carries that heat outside through the thicker pipe. |
-| 0:26.0 | The compressor squeezes it, so it gets hotter than the air outside. |
-| 0:30.4 | In the outdoor coil, a fan blows the heat away, and the gas turns back to liquid. |
-| 0:36.6 | Then it squeezes through a tiny valve, the pressure drops, and it turns cold again. |
-| 0:42.1 | Back inside, it's ready to soak up more heat. |
-| 0:45.4 | That's why the outdoor unit blows hot air. It's your room's heat. |
-| 0:49.9 | An inverter speeds the compressor up or down to hold your temperature. |
-| 0:54.4 | Your AC never made cold. It just moved the heat outside. |
+| Design | Recorded | Line |
+|---|---|---|
+| 0:00.0 | 0:00.1 | Your air conditioner doesn't make cold air. |
+| 0:02.7 | 0:02.8 | It moves heat from your room to the outside. |
+| 0:06.0 | 0:05.8 | Let's open it up and follow the heat. |
+| 0:09.0 | 0:08.1 | A fan pulls warm room air across a cold metal coil. |
+| 0:13.1 | 0:11.8 | Inside, a refrigerant boils just above freezing and soaks up the heat. |
+| 0:17.5 | 0:16.4 | The air leaves cool, and its moisture drips away as water. |
+| 0:21.6 | 0:20.2 | Now a gas, it carries that heat outside through the thicker pipe. |
+| 0:26.0 | 0:24.3 | The compressor squeezes it, so it gets hotter than the air outside. |
+| 0:30.4 | 0:28.2 | In the outdoor coil, a fan blows the heat away, and the gas turns back to liquid. |
+| 0:36.6 | 0:33.2 | Then it squeezes through a tiny valve, the pressure drops, and it turns cold again. |
+| 0:42.1 | 0:38.4 | Back inside, it's ready to soak up more heat. |
+| 0:45.4 | 0:41.5 | That's why the outdoor unit blows hot air. It's your room's heat. |
+| 0:49.9 | 0:45.6 | An inverter speeds the compressor up or down to hold your temperature. |
+| 0:54.4 | 0:49.5 | Your AC never made cold. It just moved the heat outside. |
 
 Copy-paste for the voice tool:
 
@@ -165,8 +166,16 @@ Condenser coil, Fan (outdoor), Expansion valve, Thin pipe, Inverter board.
 2. Each shot starts on its line. Reveals land on the named word.
 3. Push-ins are camera moves in the 3D scene, not zooms on the picture.
 4. Burned-in captions are added once the voice exists:
-   - bold white with a dark outline, cut by hand at phrase breaks (`CAPTIONS` in `assets/scene/script.js`);
-   - inside the TikTok / Reels / Shorts safe zone (y 384–1664 at 2K).
+   - **always one line, never two:** each card must fit the 880 px caption box. `tools/overlays.mjs`
+     measures every card with the caption font's real character widths (`tools/caption-font.json`,
+     made by `tools/measure-font.cjs`). If a card would still overflow, the page sets that one card a
+     little smaller instead of wrapping it;
+   - cut by hand at phrase breaks (`CAPTIONS` in `assets/scene/script.js`). A line whose hand cards
+     do not fit is cut automatically, at the cheapest phrase breaks that fit;
+   - Inter ExtraBold 64 px, white, a clean black outline and a soft shadow, typographic apostrophes;
+   - low in the TikTok / Reels / Shorts safe zone: top at y 1572, bottom edge about y 1642 (the zone ends at
+     y 1664 at 2K), in the box x 160–1040 so it stays clear of the right-hand buttons;
+   - 39 cards, the widest 865 px.
 5. **Full sound effects, no music.** `tools/sfx.mjs` writes `assets/audio/sfx.mp3`, and
    `tools/overlays.mjs` places it on the timeline as one clip. Every sound has a cause on screen
    and is computed from the same timeline the picture uses, so it stays in sync after a retime.
@@ -238,6 +247,8 @@ After the voice arrives:
 5. `node tools/overlays.mjs`: rewrites the sound and voice clips, captions, cards, labels and
    durations in `index.html`.
 6. `npx hyperframes check`, then look at snapshots at the beats (`npx hyperframes snapshot --at …`).
+
+With the producer's recording (158 of 158 words matched), the film runs 55.3 s.
 
 Render (2K, 30 fps). The engine film took about 54 minutes per minute of video in a 4-core cloud container:
 

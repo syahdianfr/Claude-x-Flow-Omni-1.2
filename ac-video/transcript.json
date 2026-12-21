@@ -1,0 +1,792 @@
+[
+{
+"text": "Your",
+"start": 0.1,
+"end": 0.32
+},
+{
+"text": "air",
+"start": 0.32,
+"end": 0.55
+},
+{
+"text": "conditioner",
+"start": 0.55,
+"end": 1.38
+},
+{
+"text": "doesn't",
+"start": 1.38,
+"end": 1.91
+},
+{
+"text": "make",
+"start": 1.91,
+"end": 2.22
+},
+{
+"text": "cold",
+"start": 2.22,
+"end": 2.51
+},
+{
+"text": "air.",
+"start": 2.51,
+"end": 2.84
+},
+{
+"text": "It",
+"start": 2.84,
+"end": 2.99
+},
+{
+"text": "moves",
+"start": 2.99,
+"end": 3.36
+},
+{
+"text": "heat",
+"start": 3.36,
+"end": 3.67
+},
+{
+"text": "from",
+"start": 3.67,
+"end": 3.97
+},
+{
+"text": "your",
+"start": 3.97,
+"end": 4.27
+},
+{
+"text": "room",
+"start": 4.27,
+"end": 4.61
+},
+{
+"text": "to",
+"start": 4.61,
+"end": 4.72
+},
+{
+"text": "the",
+"start": 4.72,
+"end": 4.95
+},
+{
+"text": "outside.",
+"start": 4.95,
+"end": 5.76
+},
+{
+"text": "Let's",
+"start": 5.76,
+"end": 6.11
+},
+{
+"text": "open",
+"start": 6.11,
+"end": 6.4
+},
+{
+"text": "it",
+"start": 6.4,
+"end": 6.54
+},
+{
+"text": "up",
+"start": 6.54,
+"end": 6.7
+},
+{
+"text": "and",
+"start": 6.7,
+"end": 6.98
+},
+{
+"text": "follow",
+"start": 6.98,
+"end": 7.32
+},
+{
+"text": "the",
+"start": 7.32,
+"end": 7.53
+},
+{
+"text": "heat.",
+"start": 7.53,
+"end": 8.08
+},
+{
+"text": "A",
+"start": 8.08,
+"end": 8.17
+},
+{
+"text": "fan",
+"start": 8.17,
+"end": 8.44
+},
+{
+"text": "pulls",
+"start": 8.44,
+"end": 8.89
+},
+{
+"text": "warm",
+"start": 8.89,
+"end": 9.25
+},
+{
+"text": "room",
+"start": 9.25,
+"end": 9.61
+},
+{
+"text": "air",
+"start": 9.61,
+"end": 9.92
+},
+{
+"text": "across",
+"start": 9.92,
+"end": 10.49
+},
+{
+"text": "a",
+"start": 10.49,
+"end": 10.58
+},
+{
+"text": "cold",
+"start": 10.58,
+"end": 10.96
+},
+{
+"text": "metal",
+"start": 10.96,
+"end": 11.43
+},
+{
+"text": "coil.",
+"start": 11.43,
+"end": 11.84
+},
+{
+"text": "Inside,",
+"start": 11.84,
+"end": 12.67
+},
+{
+"text": "a",
+"start": 12.67,
+"end": 12.69
+},
+{
+"text": "refrigerant",
+"start": 12.69,
+"end": 13.46
+},
+{
+"text": "boils",
+"start": 13.46,
+"end": 13.89
+},
+{
+"text": "just",
+"start": 13.89,
+"end": 14.1
+},
+{
+"text": "above",
+"start": 14.1,
+"end": 14.42
+},
+{
+"text": "freezing",
+"start": 14.42,
+"end": 15.01
+},
+{
+"text": "and",
+"start": 15.01,
+"end": 15.16
+},
+{
+"text": "soaks",
+"start": 15.16,
+"end": 15.56
+},
+{
+"text": "up",
+"start": 15.56,
+"end": 15.74
+},
+{
+"text": "the",
+"start": 15.74,
+"end": 15.93
+},
+{
+"text": "heat.",
+"start": 15.93,
+"end": 16.44
+},
+{
+"text": "The",
+"start": 16.44,
+"end": 16.7
+},
+{
+"text": "air",
+"start": 16.7,
+"end": 16.96
+},
+{
+"text": "leaves",
+"start": 16.96,
+"end": 17.48
+},
+{
+"text": "cool",
+"start": 17.48,
+"end": 17.91
+},
+{
+"text": "and",
+"start": 17.91,
+"end": 18.05
+},
+{
+"text": "its",
+"start": 18.05,
+"end": 18.26
+},
+{
+"text": "moisture",
+"start": 18.26,
+"end": 18.84
+},
+{
+"text": "drips",
+"start": 18.84,
+"end": 19.19
+},
+{
+"text": "away",
+"start": 19.19,
+"end": 19.5
+},
+{
+"text": "as",
+"start": 19.5,
+"end": 19.62
+},
+{
+"text": "water.",
+"start": 19.62,
+"end": 20.24
+},
+{
+"text": "Now",
+"start": 20.24,
+"end": 20.57
+},
+{
+"text": "a",
+"start": 20.57,
+"end": 20.68
+},
+{
+"text": "gas,",
+"start": 20.68,
+"end": 21.33
+},
+{
+"text": "it",
+"start": 21.33,
+"end": 21.36
+},
+{
+"text": "carries",
+"start": 21.36,
+"end": 21.8
+},
+{
+"text": "that",
+"start": 21.8,
+"end": 22.05
+},
+{
+"text": "heat",
+"start": 22.05,
+"end": 22.37
+},
+{
+"text": "outside",
+"start": 22.37,
+"end": 22.74
+},
+{
+"text": "through",
+"start": 22.74,
+"end": 23.18
+},
+{
+"text": "the",
+"start": 23.18,
+"end": 23.42
+},
+{
+"text": "thicker",
+"start": 23.42,
+"end": 23.81
+},
+{
+"text": "pipe.",
+"start": 23.81,
+"end": 24.28
+},
+{
+"text": "The",
+"start": 24.28,
+"end": 24.48
+},
+{
+"text": "compressor",
+"start": 24.48,
+"end": 25.23
+},
+{
+"text": "squeezes",
+"start": 25.23,
+"end": 25.68
+},
+{
+"text": "it",
+"start": 25.68,
+"end": 25.9
+},
+{
+"text": "so",
+"start": 25.9,
+"end": 25.97
+},
+{
+"text": "it",
+"start": 25.97,
+"end": 26.1
+},
+{
+"text": "gets",
+"start": 26.1,
+"end": 26.36
+},
+{
+"text": "hotter",
+"start": 26.36,
+"end": 26.76
+},
+{
+"text": "than",
+"start": 26.76,
+"end": 27.02
+},
+{
+"text": "the",
+"start": 27.02,
+"end": 27.22
+},
+{
+"text": "air",
+"start": 27.22,
+"end": 27.42
+},
+{
+"text": "outside.",
+"start": 27.42,
+"end": 28.12
+},
+{
+"text": "In",
+"start": 28.23,
+"end": 28.27
+},
+{
+"text": "the",
+"start": 28.27,
+"end": 28.5
+},
+{
+"text": "outdoor",
+"start": 28.5,
+"end": 29.05
+},
+{
+"text": "coil,",
+"start": 29.05,
+"end": 29.51
+},
+{
+"text": "a",
+"start": 29.51,
+"end": 29.67
+},
+{
+"text": "fan",
+"start": 29.67,
+"end": 29.81
+},
+{
+"text": "blows",
+"start": 29.81,
+"end": 30.2
+},
+{
+"text": "the",
+"start": 30.2,
+"end": 30.43
+},
+{
+"text": "heat",
+"start": 30.43,
+"end": 30.74
+},
+{
+"text": "away",
+"start": 30.74,
+"end": 31.2
+},
+{
+"text": "and",
+"start": 31.2,
+"end": 31.33
+},
+{
+"text": "the",
+"start": 31.33,
+"end": 31.54
+},
+{
+"text": "gas",
+"start": 31.54,
+"end": 31.8
+},
+{
+"text": "turns",
+"start": 31.8,
+"end": 32.18
+},
+{
+"text": "back",
+"start": 32.18,
+"end": 32.41
+},
+{
+"text": "to",
+"start": 32.41,
+"end": 32.52
+},
+{
+"text": "liquid.",
+"start": 32.52,
+"end": 33.2
+},
+{
+"text": "Then",
+"start": 33.2,
+"end": 33.49
+},
+{
+"text": "it",
+"start": 33.49,
+"end": 33.67
+},
+{
+"text": "squeezes",
+"start": 33.67,
+"end": 34.21
+},
+{
+"text": "through",
+"start": 34.21,
+"end": 34.72
+},
+{
+"text": "a",
+"start": 34.72,
+"end": 34.79
+},
+{
+"text": "tiny",
+"start": 34.79,
+"end": 35.08
+},
+{
+"text": "valve,",
+"start": 35.08,
+"end": 35.76
+},
+{
+"text": "the",
+"start": 35.76,
+"end": 35.91
+},
+{
+"text": "pressure",
+"start": 35.91,
+"end": 36.31
+},
+{
+"text": "drops,",
+"start": 36.31,
+"end": 36.86
+},
+{
+"text": "and",
+"start": 36.86,
+"end": 36.97
+},
+{
+"text": "it",
+"start": 36.97,
+"end": 37.13
+},
+{
+"text": "turns",
+"start": 37.13,
+"end": 37.49
+},
+{
+"text": "cold",
+"start": 37.49,
+"end": 37.76
+},
+{
+"text": "again.",
+"start": 37.76,
+"end": 38.36
+},
+{
+"text": "Back",
+"start": 38.36,
+"end": 38.67
+},
+{
+"text": "inside,",
+"start": 38.67,
+"end": 39.4
+},
+{
+"text": "it's",
+"start": 39.4,
+"end": 39.59
+},
+{
+"text": "ready",
+"start": 39.59,
+"end": 39.98
+},
+{
+"text": "to",
+"start": 39.98,
+"end": 40.13
+},
+{
+"text": "soak",
+"start": 40.13,
+"end": 40.44
+},
+{
+"text": "up",
+"start": 40.44,
+"end": 40.6
+},
+{
+"text": "more",
+"start": 40.6,
+"end": 40.9
+},
+{
+"text": "heat.",
+"start": 40.9,
+"end": 41.52
+},
+{
+"text": "That's",
+"start": 41.52,
+"end": 41.92
+},
+{
+"text": "why",
+"start": 41.92,
+"end": 42.12
+},
+{
+"text": "the",
+"start": 42.12,
+"end": 42.32
+},
+{
+"text": "outdoor",
+"start": 42.32,
+"end": 42.8
+},
+{
+"text": "unit",
+"start": 42.8,
+"end": 43.07
+},
+{
+"text": "blows",
+"start": 43.07,
+"end": 43.41
+},
+{
+"text": "hot",
+"start": 43.41,
+"end": 43.61
+},
+{
+"text": "air.",
+"start": 43.61,
+"end": 44.08
+},
+{
+"text": "It's",
+"start": 44.08,
+"end": 44.4
+},
+{
+"text": "your",
+"start": 44.4,
+"end": 44.72
+},
+{
+"text": "room's",
+"start": 44.72,
+"end": 45.2
+},
+{
+"text": "heat.",
+"start": 45.2,
+"end": 45.56
+},
+{
+"text": "An",
+"start": 45.56,
+"end": 45.69
+},
+{
+"text": "inverter",
+"start": 45.69,
+"end": 46.2
+},
+{
+"text": "speeds",
+"start": 46.2,
+"end": 46.58
+},
+{
+"text": "the",
+"start": 46.58,
+"end": 46.77
+},
+{
+"text": "compressor",
+"start": 46.77,
+"end": 47.44
+},
+{
+"text": "up",
+"start": 47.44,
+"end": 47.54
+},
+{
+"text": "or",
+"start": 47.54,
+"end": 47.67
+},
+{
+"text": "down",
+"start": 47.67,
+"end": 47.92
+},
+{
+"text": "to",
+"start": 47.92,
+"end": 48.05
+},
+{
+"text": "hold",
+"start": 48.05,
+"end": 48.3
+},
+{
+"text": "your",
+"start": 48.3,
+"end": 48.55
+},
+{
+"text": "temperature.",
+"start": 48.55,
+"end": 49.52
+},
+{
+"text": "Your",
+"start": 49.52,
+"end": 49.91
+},
+{
+"text": "AC",
+"start": 49.91,
+"end": 50.1
+},
+{
+"text": "never",
+"start": 50.1,
+"end": 50.59
+},
+{
+"text": "made",
+"start": 50.59,
+"end": 50.98
+},
+{
+"text": "cold.",
+"start": 50.98,
+"end": 51.68
+},
+{
+"text": "It",
+"start": 51.68,
+"end": 51.8
+},
+{
+"text": "just",
+"start": 51.8,
+"end": 52.06
+},
+{
+"text": "moved",
+"start": 52.06,
+"end": 52.36
+},
+{
+"text": "the",
+"start": 52.36,
+"end": 52.54
+},
+{
+"text": "heat",
+"start": 52.54,
+"end": 52.82
+},
+{
+"text": "outside.",
+"start": 52.82,
+"end": 53.44
+}
+]
