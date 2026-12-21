@@ -146,7 +146,7 @@ const DESIGN_SHOTS = [
   { t: 26.0, id: "compressor", mode: "plan", bg: "yard", bgTurn: 0.0, a: { cam: [0.57, 0.62, 0.4], target: [0.475, 0.135, 0.3], fov: 30 }, b: { cam: [0.545, 0.52, 0.375], target: [0.475, 0.135, 0.3], fov: 30 } },
   { t: 30.4, id: "condenser", mode: "cond", bg: "yard", bgTurn: 0.0, a: { cam: [0.4, 0.46, -1.35], target: [0.46, 0.36, -0.12], fov: 32 }, b: { cam: [0.43, 0.42, -1.15], target: [0.46, 0.36, -0.12], fov: 32 } },
   { t: 36.6, id: "valve", mode: "eev", bg: "yard", bgTurn: 0.0, a: { cam: [0.37, 0.475, 0.49], target: [0.35, 0.452, 0.25], fov: 30 }, b: { cam: [0.358, 0.462, 0.42], target: [0.35, 0.452, 0.25], fov: 30 } },
-  { t: 42.1, id: "back", mode: "xray", bg: "yard", bgTurn: 0.0, a: { cam: [1.4, 0.9, 1.75], target: [0.12, 0.95, 0.18], fov: 36 }, b: { cam: [1.15, 2.0, 1.5], target: [-0.08, 1.95, 0.2], fov: 36 } },
+  { t: 42.1, id: "back", mode: "xray", bg: "yard", bgTurn: 3.14, a: { cam: [1.4, 0.9, 1.75], target: [0.12, 0.95, 0.18], fov: 36 }, b: { cam: [1.15, 2.0, 1.5], target: [-0.08, 1.95, 0.2], fov: 36 } },
   { t: 45.4, id: "hotair", mode: "none", bg: "yard", bgTurn: 0.0, a: { cam: [1.75, 0.95, 1.55], target: [0.48, 0.42, -0.12], fov: 34 }, b: { cam: [1.55, 0.85, 1.3], target: [0.48, 0.42, -0.12], fov: 34 } },
   { t: 49.9, id: "inverter", mode: "xray", bg: "yard", bgTurn: 0.0, a: { cam: [0.55, 0.42, 1.0], target: [0.46, 0.38, 0.2], fov: 32 }, b: { cam: [0.52, 0.41, 0.85], target: [0.46, 0.38, 0.2], fov: 32 } },
   { t: 54.4, id: "end", mode: "unslice", bg: "yard", bgTurn: 0.0, a: { cam: [0.0, 1.4, 4.05], target: [0.1, 1.28, 0], fov: 34 }, b: { cam: [-0.12, 1.55, 5.2], target: [0.1, 1.3, 0], fov: 34 } },
