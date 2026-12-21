@@ -187,7 +187,7 @@ const DESIGN_TAGS = [
   [30.8, 36.5, "Condenser coil", "condenser", "left", 140],
   [32.1, 36.5, "Fan", "oduFan", "right", 140],
   [37.0, 42.0, "Expansion valve", "eevBody", "left", 170],
-  [42.5, 44.2, "Thin pipe", "pipeLiquid", "left", 140],
+  [42.3, 43.4, "Thin pipe", "pipeLiquid", "left", 140],
   [50.4, 54.3, "Inverter board", "pcb", "right down", 150],
 ];
 export const TAGS = DESIGN_TAGS.map(([a, b, ...rest]) => [warp(a), warp(b), ...rest]);

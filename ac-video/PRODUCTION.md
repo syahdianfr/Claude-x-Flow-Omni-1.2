@@ -248,7 +248,10 @@ After the voice arrives:
    durations in `index.html`.
 6. `npx hyperframes check`, then look at snapshots at the beats (`npx hyperframes snapshot --at …`).
 
-With the producer's recording (158 of 158 words matched), the film runs 55.3 s.
+With the producer's recording (158 of 158 words matched), the film runs 55.3 s. The full check
+passes with no errors. Its remaining warnings: the captions follow speech at about 3 words a second,
+so some cards hold under the 0.5 s + 0.3 s-a-word read floor (the viewer also hears them), plus the
+renderer's KHR_parallel_shader_compile notice and the timeline-density lint note.
 
 Render (2K, 30 fps). The engine film took about 54 minutes per minute of video in a 4-core cloud container:
 
