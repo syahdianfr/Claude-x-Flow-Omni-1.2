@@ -143,8 +143,7 @@ Piston, Bolt carrier, Bolt, Empty case, Spring, Next round.
      sand. Typographic apostrophes; no comma, colon or full stop at the end of a card.
    - One card replaces the next without a blink, and the last one leaves 0.7 s after the voice, so the film ends on
      a clean frame.
-   - The bar runs from y 1560 to y 1654 at 2K, inside the TikTok / Reels / Shorts safe zone and clear of the
-     buttons on the right. Every part label stays above it.
+   - The bar runs from y 1560 to y 1654 at 2K, above the apps' own caption area. Every part label stays above it.
 5. **Full sound effects, no music.** `tools/sfx.mjs` writes `assets/audio/sfx.mp3`; `tools/overlays.mjs`
    places it on the timeline. Every sound has a cause on screen and is computed from the same timeline
    the picture uses, so it stays in sync after a retime.
@@ -192,12 +191,19 @@ HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_BROWSER_PATH="$PWD/tools/chrome-render.sh
 Then raise the mix to −15 LUFS, true peak −1.5 dBTP, for phones: re-encode only the audio with a
 two-pass ffmpeg `loudnorm` and copy the video stream (commands in `engine-video/PRODUCTION.md`, section 8).
 
-**Draft without a voiceover** (`renders/ak47-draft-2k.mp4`; renders are not committed): 60.0 s, 1800 frames,
-H.264 1440 × 2560, 30 fps, about 124 MB, rendered in 26 minutes with 3 workers in a 4-core cloud container.
-Its sound measures −15.1 LUFS with a true peak of −1.3 dBFS. No black frames; the picture only holds still
-for the last 0.6 s, on purpose, before the loop. The full HyperFrames check
-passes with no errors; its two warnings are the renderer's KHR_parallel_shader_compile notice and the
-timeline-density lint note.
+**Final film** (`renders/ak47-explainer-2k.mp4`; renders are not committed): 58.5 s, 1755 frames, H.264
+1440 × 2560, 30 fps, about 121 MB, rendered in 24 min 29 s with 3 workers in a 4-core cloud container. After the
+loudness pass the mix measures −15.0 LUFS with a true peak of −1.3 dBFS. A speech recogniser still reads
+every line correctly from the finished mix, except the name in line 1 (section 6).
+
+The full HyperFrames check passes with no errors. Its warnings, all reviewed:
+
+- 6 captions hold a little under the checker's read floor: they follow the voice, which the viewer also hears;
+- 3 wide captions cross the checker's own right-hand line for TikTok (x 1040). Centring was chosen over that line:
+  the widest bar ends at x 1178 of 1440, left of where the app's buttons usually start;
+- the renderer's KHR_parallel_shader_compile notice and the timeline-density lint note.
+
+`review/storyboard-final.jpg` shows the film as rendered; `review/storyboard-60s.jpg` is the draft before the voice.
 
 Notes:
 
