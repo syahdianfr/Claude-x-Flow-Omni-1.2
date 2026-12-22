@@ -56,6 +56,8 @@ export function buildRifle(lib, planes) {
   };
 
   // ---------- barrel ----------
+  // (a bevel narrows an extruded hole by its own size: the blocks round the
+  // barrel are cut that much wider, so they sit on it and not in it)
   const ch = 0.00022; // the chamber, a touch wider than the case
   add(
     latheX(
@@ -68,8 +70,8 @@ export function buildRifle(lib, planes) {
         [0.0018, BARREL.rBreech],
         [0.06, BARREL.rBreech],
         [0.082, BARREL.rMid],
-        [0.205, BARREL.rMid],
-        [0.222, BARREL.rFront],
+        [GASBLOCK.x1 - 0.003, BARREL.rMid],
+        [GASBLOCK.x1 + 0.009, BARREL.rFront],
         [BARREL.x1, BARREL.rFront],
         [BARREL.x1, BORE.r],
       ],
@@ -85,7 +87,7 @@ export function buildRifle(lib, planes) {
   const B = GASBLOCK;
   // cylinder over the barrel, closed at the front
   add(latheX([[B.x0, B.rIn], [B.x0, B.rOut], [B.x1 - 0.0012, B.rOut], [B.x1, B.rOut - 0.0012], [B.x1, 0], [B.front, 0], [B.front, B.rIn], [B.x0, B.rIn]], 56, { y: PISTON.y }), st.block, { name: "gas block" });
-  add(extrudeZY(circlePts(0, 0, 0.0125, 48), [circlePts(0, 0, BARREL.rMid + 0.0001, 48)], B.x0 + 0.004, B.x1 - 0.004, { bevel: 0.0008 }), st.block);
+  add(extrudeZY(circlePts(0, 0, 0.0125, 48), [circlePts(0, 0, BARREL.rMid + 0.0009, 48)], B.x0 + 0.004, B.x1 - 0.004, { bevel: 0.0008 }), st.block);
   add(extrudeZY([[-0.0075, 0.0085], [0.0075, 0.0085], [0.0075, PISTON.y - B.rIn - 0.0004], [-0.0075, PISTON.y - B.rIn - 0.0004]], [], B.x0 + 0.004, B.x1 - 0.004, { bevel: 0.0005 }), st.block);
   // the port: the wall of the drilled hole, seen where the cut opens it
   {
@@ -100,14 +102,14 @@ export function buildRifle(lib, planes) {
 
   // rear sight block, clamping the gas tube to the barrel
   const sightOutline = [[-0.0125, -0.0115], [0.0125, -0.0115], [0.0138, -0.002], [0.0132, 0.024], [0.0102, 0.0355], [-0.0102, 0.0355], [-0.0132, 0.024], [-0.0138, -0.002]];
-  add(extrudeZY(sightOutline, [circlePts(0, 0, BARREL.rBreech + 0.0001, 48), circlePts(0, PISTON.y, 0.0085, 40)], 0.0362, 0.087, { bevel: 0.0012 }), st.block, { name: "sight block" });
+  add(extrudeZY(sightOutline, [circlePts(0, 0, BARREL.rBreech + 0.0013, 48), circlePts(0, PISTON.y, 0.0085, 40)], 0.0362, 0.087, { bevel: 0.0012 }), st.block, { name: "sight block" });
   add(extrudeZY([[-0.0134, 0.0166], [0.0134, 0.0166], [0.0132, 0.024], [0.0102, 0.0355], [-0.0102, 0.0355], [-0.0132, 0.024]], [circlePts(0, PISTON.y, 0.0085, 40)], 0.0068, 0.0361, { bevel: 0.0008 }), st.block);
   add(extrudeXY([[0.028, 0.0355], [0.092, 0.0355], [0.09, 0.0405], [0.072, 0.0418], [0.03, 0.0432], [0.028, 0.0425]], [], -0.0062, 0.0062, { bevel: 0.0007 }), st.sheet, { name: "sight leaf" });
   add(extrudeXY([[0.028, 0.042], [0.0315, 0.042], [0.0315, 0.0475], [0.028, 0.0475]], [], 0.0014, 0.0062, { bevel: 0.0004 }), st.sheet);
   add(extrudeXY([[0.028, 0.042], [0.0315, 0.042], [0.0315, 0.0475], [0.028, 0.0475]], [], -0.0062, -0.0014, { bevel: 0.0004 }), st.sheet);
 
   // front sight tower
-  add(extrudeZY(circlePts(0, 0, 0.0112, 40), [circlePts(0, 0, BARREL.rFront + 0.0001, 40)], 0.342, 0.382, { bevel: 0.0008 }), st.block, { name: "front sight" });
+  add(extrudeZY(circlePts(0, 0, 0.0112, 40), [circlePts(0, 0, BARREL.rFront + 0.0009, 40)], 0.342, 0.382, { bevel: 0.0008 }), st.block, { name: "front sight" });
   add(extrudeXY([[0.345, 0.008], [0.379, 0.008], [0.372, 0.034], [0.3555, 0.034]], [], -0.0048, 0.0048, { bevel: 0.0008 }), st.block);
   for (const s of [-1, 1])
     add(extrudeXY([[0.3555, 0.032], [0.372, 0.032], [0.3712, 0.0475], [0.367, 0.0515], [0.3605, 0.0515], [0.3565, 0.0475]], [], s > 0 ? 0.0058 : -0.0078, s > 0 ? 0.0078 : -0.0058, { bevel: 0.0005 }), st.block);
@@ -276,7 +278,7 @@ export function buildRifle(lib, planes) {
     }
     add(loftSolid(up), wood, { name: "upper handguard" });
     // steel retainer at the front of the wood
-    add(extrudeZY([[-0.0205, 0.0128], [-0.0205, -0.012], [-0.012, -0.0252], [0.012, -0.0252], [0.0205, -0.012], [0.0205, 0.0128]], [circlePts(0, 0, BARREL.rMid + 0.0001, 40)], 0.2045, 0.2115, { bevel: 0.0008 }), st.block, { name: "retainer" });
+    add(extrudeZY([[-0.0205, 0.0128], [-0.0205, -0.012], [-0.012, -0.0252], [0.012, -0.0252], [0.0205, -0.012], [0.0205, 0.0128]], [circlePts(0, 0, BARREL.rMid + 0.0009, 40)], 0.2045, 0.2115, { bevel: 0.0008 }), st.block, { name: "retainer" });
   }
 
   // ---------- magazine shell ----------

@@ -26,7 +26,7 @@ const wedge = (r0, r1, a, half, n = 6) => {
 
 // a coil along X that can be squeezed: the wire keeps its thickness
 class Coil {
-  constructor(material, { r, wire, turns, y, per = 14, radial = 6 }) {
+  constructor(material, { r, wire, turns, y, per = 24, radial = 10 }) {
     Object.assign(this, { r, wire, turns, y, per, radial });
     const rows = turns * per + 1;
     this.rows = rows;
@@ -144,8 +144,8 @@ export function buildAction(lib, planes, steels) {
     });
   const over = [...top(), [-0.0126, 0.0085], [0.0126, 0.0085]];
   const full = [...top(), [-0.0126, -0.006], [-0.0085, -0.0112], [0.0085, -0.0112], [0.0126, -0.006]];
-  add(carrier, extrudeZY(over, [circlePts(0, SPRING.y, 0.0058, 32)], -0.1, -0.06202, {}), m.carrier, { name: "carrier rear" });
-  add(carrier, extrudeZY(over, [], -0.062, SLEEVE.x0 - 0.00002, {}), m.carrier);
+  add(carrier, extrudeZY(over, [circlePts(0, SPRING.y, 0.0058, 32)], -0.1, -0.0619, {}), m.carrier, { name: "carrier rear" });
+  add(carrier, extrudeZY(over, [], -0.062, SLEEVE.x0 + 0.0001, {}), m.carrier);
   add(carrier, extrudeZY(full, [circlePts(0, 0, SLEEVE.rIn, 40)], SLEEVE.x0, SLEEVE.x1, {}), m.carrier, { name: "carrier front" });
   add(carrier, latheX([[-0.016, 0], [-0.016, 0.0072], [-0.004, 0.0072], [0.002, PISTON.r], [0.002, 0]], 32, { y: PISTON.y }), m.carrier);
   add(carrier, latheX([[-0.002, 0], [-0.002, PISTON.r], [PISTON.head0, PISTON.r], [PISTON.head0 + 0.001, PISTON.rHead], [PISTON.head0 + 0.0045, PISTON.rHead], [PISTON.head0 + 0.0048, PISTON.rHead - 0.001], [PISTON.head0 + 0.0062, PISTON.rHead - 0.001], [PISTON.head0 + 0.0065, PISTON.rHead], [PISTON.head0 + 0.0095, PISTON.rHead], [PISTON.head0 + 0.0098, PISTON.rHead - 0.001], [PISTON.head0 + 0.0112, PISTON.rHead - 0.001], [PISTON.head0 + 0.0115, PISTON.rHead], [PISTON.head1 - 0.0008, PISTON.rHead], [PISTON.head1, PISTON.rHead - 0.0008], [PISTON.head1, 0]], 40, { y: PISTON.y, crease: 20 }), m.piston, { name: "piston" });

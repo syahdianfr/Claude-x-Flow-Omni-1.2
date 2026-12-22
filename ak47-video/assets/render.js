@@ -238,7 +238,8 @@ function applyEffects(shot, t, d, s, z, burst) {
   // hot gas on the cut face
   const bu = blast.bore.material.uniforms;
   const base = BULLET.x0 + s.s;
-  const boreOn = cut && s.burn > 0 && s.gas > 0.01;
+  // (the pressure is gone by the time the case is drawn out: no fire left in the chamber)
+  const boreOn = cut && s.burn > 0 && s.gas > 0.01 && id !== "eject" && id !== "feed";
   blast.bore.visible = boreOn;
   if (boreOn) {
     bu.uFront.value = s.s > 0 ? Math.min(base, MUZZLE.x1) : 0.0038 + (BULLET.x0 - 0.0038) * Math.min(1, s.burn * 1.05);
@@ -456,7 +457,7 @@ function anchorPoint(name) {
   const s = state;
   const a = Math.PI / 2 + s.hammerAngle;
   switch (name) {
-    case "bulletTip": return A.set(BULLET.x0 + BULLET.len * 0.6 + s.s, 0, 0.0036);
+    case "bulletTip": return A.set(BULLET.x0 + BULLET.len * 0.25 + s.s, 0, 0.0036);
     case "powder": return A.set(0.017, -0.001, 0.0005);
     case "primer": return A.set(0.0012, 0.0004, 0.0004);
     case "trigger": {
@@ -465,14 +466,14 @@ function anchorPoint(name) {
     }
     case "hammer": return A.set(HAMMER.x + 0.026 * Math.cos(a), HAMMER.y + 0.026 * Math.sin(a), 0.0048);
     case "pin": return A.set(-0.018 - s.bolt, 0, 0.0015);
-    case "groove": return A.set(BULLET.x0 + s.s - 0.012, -0.0042, 0);
+    case "groove": return A.set(BULLET.x0 + BULLET.len + s.s + 0.016, -0.0012, -0.004);
     case "port": return A.set((PORT.from[0] + PORT.to[0]) / 2, (PORT.from[1] + PORT.to[1]) / 2, 0.0004);
     case "pistonHead": return A.set(PISTON.head0 + 0.008 - s.c, PISTON.y + 0.002, PISTON.rHead * 0.8);
-    case "carrier": return A.set(-0.045 - s.c, 0.024, 0);
+    case "carrier": return A.set(-0.013 - s.c, 0.0255, 0);
     case "boltHead": return A.set(-0.024 - s.bolt, -0.003, 0.0085);
     case "case": return A.set(0.02, 0, 0.0055).applyQuaternion(world.action.spent.quaternion).add(world.action.spent.position);
     case "spring": return A.set((SPRING.x0 - 0.0635 - s.c) / 2, SPRING.y, 0.005);
-    case "feed": return A.set(0.02, 0, 0.0055).applyQuaternion(world.action.next.quaternion).add(world.action.next.position);
+    case "feed": return A.set(0.008, 0, 0.0055).applyQuaternion(world.action.next.quaternion).add(world.action.next.position);
     default: return null;
   }
 }

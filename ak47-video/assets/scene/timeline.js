@@ -157,15 +157,15 @@ void pOfBullet;
 const DESIGN_SHOTS = [
   { t: 0.0, id: "hook", mode: "none", a: { cam: [1.44, 0.0, 0.66], target: [0.215, -0.045, 0], fov: 30 }, b: { cam: [1.28, 0.05, 0.82], target: [0.17, -0.035, 0.02], fov: 30 } },
   { t: 3.2, id: "slice", mode: "slice", a: { cam: [1.42, 0.3, 1.26], target: [-0.005, -0.05, 0], fov: 34 }, b: { cam: [0.74, 0.26, 1.3], target: [-0.01, -0.045, 0], fov: 32 } },
-  { t: 8.2, id: "cartridge", mode: "cut", a: { cam: [0.07, 0.07, 0.24], target: [0.018, -0.002, 0], fov: 30 }, b: { cam: [0.045, 0.04, 0.19], target: [0.026, 0, 0], fov: 30 } },
-  { t: 13.2, id: "trigger", mode: "cut", a: { cam: [-0.02, 0.03, 0.34], target: [-0.085, -0.028, 0], fov: 32 }, b: { cam: [-0.05, 0.02, 0.27], target: [-0.08, -0.02, 0], fov: 32 } },
+  { t: 8.2, id: "cartridge", mode: "cut", a: { cam: [0.07, 0.07, 0.24], target: [0.018, -0.002, 0], fov: 30 }, b: { cam: [0.041, 0.04, 0.19], target: [0.022, 0, 0], fov: 30 } },
+  { t: 13.2, id: "trigger", mode: "cut", a: { cam: [-0.02, 0.005, 0.34], target: [-0.085, -0.053, 0], fov: 32 }, b: { cam: [-0.05, -0.005, 0.27], target: [-0.08, -0.045, 0], fov: 32 } },
   { t: 17.5, id: "primer", mode: "cut", a: { cam: [-0.008, 0.03, 0.17], target: [-0.016, 0, 0], fov: 30 }, b: { cam: [0.02, 0.025, 0.12], target: [0.006, 0, 0], fov: 30 } },
   { t: 21.4, id: "burn", mode: "cut", a: { cam: [0.0, 0.045, 0.2], target: [0.028, 0, 0], fov: 30 }, b: { cam: [0.095, 0.04, 0.2], target: [0.076, 0, 0], fov: 30 } },
   { t: 26.0, id: "rifling", mode: "cut", track: "bullet", a: { cam: [0.1, 0.05, 0.155], target: [0.026, 0, 0], fov: 30 }, b: { cam: [0.075, 0.036, 0.13], target: [0.026, 0, 0], fov: 30 } },
-  { t: 30.3, id: "port", mode: "cut", a: { cam: [0.27, 0.06, 0.24], target: [0.225, 0.012, 0], fov: 30 }, b: { cam: [0.2, 0.05, 0.22], target: [0.215, 0.014, 0], fov: 30 } },
-  { t: 36.0, id: "unlock", mode: "cut", a: { cam: [0.13, 0.13, 0.27], target: [0.03, 0.01, 0], fov: 32 }, b: { cam: [0.06, 0.09, 0.17], target: [-0.022, 0.003, 0], fov: 32 } },
+  { t: 30.3, id: "port", mode: "cut", a: { cam: [0.27, 0.055, 0.24], target: [0.225, 0.007, 0], fov: 30 }, b: { cam: [0.206, 0.045, 0.22], target: [0.221, 0.009, 0], fov: 30 } },
+  { t: 36.0, id: "unlock", mode: "cut", a: { cam: [0.13, 0.125, 0.27], target: [0.03, 0.005, 0], fov: 32 }, b: { cam: [0.06, 0.085, 0.17], target: [-0.022, -0.002, 0], fov: 32 } },
   { t: 40.6, id: "eject", mode: "cut", a: { cam: [0.09, 0.09, 0.3], target: [-0.03, 0.004, 0], fov: 32 }, b: { cam: [0.12, 0.1, 0.36], target: [-0.03, 0.02, 0.02], fov: 34 } },
-  { t: 45.1, id: "feed", mode: "cut", a: { cam: [-0.18, 0.07, 0.36], target: [-0.155, -0.006, 0], fov: 32 }, b: { cam: [0.0, 0.05, 0.27], target: [-0.02, -0.01, 0], fov: 32 } },
+  { t: 45.1, id: "feed", mode: "cut", a: { cam: [-0.18, 0.07, 0.36], target: [-0.155, -0.006, 0], fov: 32 }, b: { cam: [0.006, 0.05, 0.27], target: [-0.014, -0.01, 0], fov: 32 } },
   { t: 49.4, id: "flight", mode: "none", a: { cam: [0.075, 0.03, 0.1], target: [0.0, 0, 0], fov: 32 }, b: { cam: [0.1, 0.02, 0.06], target: [-0.012, 0, 0], fov: 34 } },
   { t: 52.9, id: "burst", mode: "unslice", a: { cam: [0.78, 0.26, 1.34], target: [0.0, -0.05, 0], fov: 34 }, b: { cam: [1.44, 0.0, 0.66], target: [0.215, -0.045, 0], fov: 30 } },
 ];
@@ -199,20 +199,20 @@ export const metresAt = (t) => Math.round(70 * ramp(t, [EV.fly[0], EV.seventy[1]
 
 // ---------- labels pinned to parts: [start, end, text, anchor, side, stem], design time ----------
 const DESIGN_TAGS = [
-  [10.6, 13.1, "Bullet", "bulletTip", "right", 170],
-  [11.3, 13.1, "Powder", "powder", "right down", 170],
+  [10.6, 13.1, "Bullet", "bulletTip", "right", 200],
+  [11.3, 13.1, "Powder", "powder", "right down", 150],
   [12.3, 13.1, "Primer", "primer", "left", 170],
-  [13.6, 17.4, "Trigger", "trigger", "right down", 90],
+  [13.6, 16.4, "Trigger", "trigger", "right down", 60],
   [15.0, 17.4, "Hammer", "hammer", "left", 170],
-  [17.8, 21.3, "Firing pin", "pin", "left", 170],
+  [17.8, 19.9, "Firing pin", "pin", "left", 170],
   [28.3, 30.2, "Grooves", "groove", "right down", 170],
-  [32.2, 35.9, "Gas port", "port", "right down", 260],
+  [32.2, 35.9, "Gas port", "port", "right down", 150],
   [34.7, 35.9, "Piston", "pistonHead", "left", 160],
   [36.7, 39.65, "Bolt carrier", "carrier", "left", 150],
-  [38.5, 40.5, "Bolt", "boltHead", "right down", 190],
-  [41.0, 43.1, "Empty case", "case", "right down", 170],
+  [38.5, 40.5, "Bolt", "boltHead", "right down", 95],
+  [41.0, 43.1, "Empty case", "case", "right down", 65],
   [45.3, 46.6, "Spring", "spring", "left", 170],
-  [47.7, 49.3, "Next round", "feed", "right down", 170],
+  [47.7, 49.3, "Next round", "feed", "right", 120],
 ];
 export const TAGS = DESIGN_TAGS.map(([a, b, ...rest]) => [warp(a), warp(b), ...rest]);
 
