@@ -1,0 +1,312 @@
+{
+ "duration": 60,
+ "voiceover": false,
+ "loudness": {
+  "integratedLUFS": -19,
+  "truePeakDBFS": -1.7,
+  "target": -17
+ },
+ "library": "HyperFrames media-use sfx (Pixabay Content License): pop, impact-bass-1, impact-bass-2",
+ "cues": [
+  [
+   0.3,
+   "slow-motion shot, echo off the hills"
+  ],
+  [
+   0.3,
+   "impact: hook"
+  ],
+  [
+   0.35,
+   "bullet whips past (panned right)"
+  ],
+  [
+   1.52,
+   "case pings out"
+  ],
+  [
+   3.2,
+   "cut swish"
+  ],
+  [
+   3.5,
+   "pop: card-time"
+  ],
+  [
+   3.85,
+   "clock ticks, slowing down"
+  ],
+  [
+   6,
+   "X-ray slice sweep"
+  ],
+  [
+   8.2,
+   "cut swish"
+  ],
+  [
+   10.8,
+   "pop: Bullet"
+  ],
+  [
+   11.3,
+   "powder grains rattle"
+  ],
+  [
+   11.5,
+   "pop: Powder"
+  ],
+  [
+   12.5,
+   "pop: Primer"
+  ],
+  [
+   13.2,
+   "cut swish"
+  ],
+  [
+   13.5,
+   "trigger pull: spring creaks"
+  ],
+  [
+   13.8,
+   "pop: Trigger"
+  ],
+  [
+   14.9,
+   "hammer released: click, spring rings"
+  ],
+  [
+   14.9,
+   "hammer swings up: rising whoosh"
+  ],
+  [
+   15.2,
+   "pop: Hammer"
+  ],
+  [
+   17.2,
+   "hammer hits the firing pin"
+  ],
+  [
+   17.5,
+   "cut swish"
+  ],
+  [
+   18,
+   "pop: Firing pin"
+  ],
+  [
+   18.75,
+   "primer snaps"
+  ],
+  [
+   18.78,
+   "primer flame fizzes"
+  ],
+  [
+   20.2,
+   "powder catches: fire builds, crackle"
+  ],
+  [
+   21.4,
+   "cut swish"
+  ],
+  [
+   22.8,
+   "gas pressure rises"
+  ],
+  [
+   23,
+   "pop: card-bar"
+  ],
+  [
+   24.6,
+   "gas shoves the bullet: boom and rush"
+  ],
+  [
+   26,
+   "bullet whirrs along the rifling"
+  ],
+  [
+   26,
+   "cut swish"
+  ],
+  [
+   28.4,
+   "pop: card-spin"
+  ],
+  [
+   28.5,
+   "pop: Grooves"
+  ],
+  [
+   30.3,
+   "cut swish"
+  ],
+  [
+   32,
+   "gas hisses up through the port"
+  ],
+  [
+   32.4,
+   "pop: Gas port"
+  ],
+  [
+   34.6,
+   "piston is shoved back: thump, steel slides"
+  ],
+  [
+   34.9,
+   "pop: Piston"
+  ],
+  [
+   36,
+   "cut swish"
+  ],
+  [
+   36.6,
+   "bolt carrier slides"
+  ],
+  [
+   36.9,
+   "pop: Bolt carrier"
+  ],
+  [
+   38.4,
+   "bolt twists"
+  ],
+  [
+   38.7,
+   "pop: Bolt"
+  ],
+  [
+   39.8,
+   "bolt unlocked: clack"
+  ],
+  [
+   39.8,
+   "pop: card-open"
+  ],
+  [
+   40.6,
+   "cut swish"
+  ],
+  [
+   40.8,
+   "case drawn out of the chamber"
+  ],
+  [
+   41.2,
+   "pop: Empty case"
+  ],
+  [
+   43.2,
+   "case kicked out: brass ping"
+  ],
+  [
+   45.1,
+   "cut swish"
+  ],
+  [
+   45.5,
+   "pop: Spring"
+  ],
+  [
+   46.1,
+   "recoil spring throws the carrier forward"
+  ],
+  [
+   47.6,
+   "next round stripped from the magazine, slides in"
+  ],
+  [
+   47.9,
+   "pop: Next round"
+  ],
+  [
+   49.1,
+   "bolt locks: heavy clack"
+  ],
+  [
+   49.4,
+   "bullet in flight: supersonic wind"
+  ],
+  [
+   49.4,
+   "cut swish"
+  ],
+  [
+   51.4,
+   "pop: card-speed"
+  ],
+  [
+   52.9,
+   "cut swish"
+  ],
+  [
+   53.1,
+   "rifle closes: reverse sweep"
+  ],
+  [
+   54.4,
+   "impact: payoff (peak)"
+  ],
+  [
+   55.9,
+   "burst: round 1"
+  ],
+  [
+   56,
+   "burst: round 2"
+  ],
+  [
+   56.1,
+   "burst: round 3"
+  ],
+  [
+   56.1,
+   "pop: card-rpm"
+  ],
+  [
+   56.2,
+   "burst: round 4"
+  ],
+  [
+   56.3,
+   "burst: round 5"
+  ],
+  [
+   56.4,
+   "burst: round 6"
+  ],
+  [
+   56.5,
+   "burst: round 7"
+  ],
+  [
+   56.52,
+   "cases tinkle on the ground"
+  ],
+  [
+   56.6,
+   "burst: round 8"
+  ],
+  [
+   56.7,
+   "burst: round 9"
+  ],
+  [
+   56.8,
+   "burst: round 10"
+  ],
+  [
+   56.9,
+   "burst: round 11"
+  ],
+  [
+   57,
+   "burst: round 12"
+  ]
+ ]
+}

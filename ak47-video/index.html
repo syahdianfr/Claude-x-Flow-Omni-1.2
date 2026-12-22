@@ -1,0 +1,300 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"pass","type":"enum","label":"Build pass","default":"materials","options":[{"value":"blockout","label":"1 Blockout"},{"value":"model","label":"2 Model"},{"value":"color","label":"3 Color"},{"value":"texture","label":"4 Texture"},{"value":"materials","label":"5 Materials (final)"}]}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440, height=2560" />
+    <title>How an AK-47 Fires</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/lib/three/three.module.min.js",
+          "three/addons/": "./assets/lib/three/addons/"
+        }
+      }
+    </script>
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #1a1d21;
+        --ink: #ffffff;
+        --amber: #ffab3d;
+        --blue: #ffb347;
+        --hot: #ff7a4a;
+        --font-display: "Inter", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1440px;
+        height: 2560px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+      }
+      #gun-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.42) 100%);
+      }
+      /* review passes show the bare model */
+      #root:not([data-pass="materials"]) .overlay {
+        display: none !important;
+      }
+      /* hook title, top of the safe zone */
+      #hook {
+        position: absolute;
+        left: 160px;
+        width: 1024px;
+        top: 400px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 104px;
+        line-height: 1.05;
+        font-weight: 900;
+        letter-spacing: -1px;
+        text-shadow: 0 6px 28px rgba(0, 0, 0, 0.75);
+      }
+      #hook em,
+      .card em {
+        font-style: normal;
+        color: var(--blue);
+      }
+      #hook em {
+        display: inline-block;
+      }
+      /* fire and gas read hot */
+      .card.hot em {
+        color: var(--hot);
+      }
+      /* fact cards: on the title line, or under it ("low") while another
+         card or the counter holds the title line */
+      #root .card {
+        position: absolute;
+        inset: auto;
+        left: 160px;
+        top: 410px;
+        width: 1024px;
+        height: auto;
+        text-align: center;
+        color: var(--ink);
+        font-size: 84px;
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+      }
+      #root .card.small {
+        font-size: 60px;
+        font-weight: 800;
+      }
+      #root .card.low {
+        top: 590px;
+      }
+      /* distance counter: the number is written by render.js each frame */
+      #root .hz {
+        position: absolute;
+        inset: auto;
+        left: 160px;
+        top: 404px;
+        width: 1024px;
+        height: 170px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 64px;
+        line-height: 170px;
+        font-weight: 800;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+      }
+      .hz b {
+        display: inline-block;
+        min-width: 230px;
+        text-align: right;
+        margin-right: 18px;
+        font-size: 150px;
+        font-weight: 900;
+        color: var(--blue);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -2px;
+      }
+      /* captions: one line, low in the safe zone (its bottom edge stays above y 1664);
+         tools/overlays.mjs cuts each card to fit 880 px at this size */
+      .cap {
+        position: absolute;
+        left: 160px;
+        width: 880px;
+        top: 1572px;
+        text-align: center;
+        white-space: nowrap;
+        color: var(--ink);
+        font-size: 64px;
+        line-height: 1.1;
+        font-weight: 800;
+        letter-spacing: 0;
+        -webkit-text-stroke: 7px rgba(0, 0, 0, 0.92);
+        paint-order: stroke fill;
+        text-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      }
+      .cap span {
+        display: inline-block;
+      }
+      /* part labels pinned to the 3D scene (left/top set by render.js) */
+      /* the runtime's .clip rule makes clips full-frame boxes; a tag must stay a
+         zero-size point, and its parts hang off its top-left corner */
+      #root .tag {
+        position: absolute;
+        inset: auto;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .tag .dot {
+        position: absolute;
+        left: -11px;
+        top: -11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 0 6px rgba(255, 171, 61, 0.28);
+      }
+      .tag .stem {
+        position: absolute;
+        left: -2px;
+        top: calc(-1 * var(--stem, 120px));
+        width: 4px;
+        height: var(--stem, 120px);
+        background: rgba(255, 255, 255, 0.9);
+        transform-origin: 50% 100%;
+      }
+      .tag .pill {
+        position: absolute;
+        top: calc(-1 * var(--stem, 120px) - 93px);
+        height: 93px;
+        box-sizing: border-box;
+        line-height: 59px;
+        white-space: nowrap;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: rgba(10, 12, 16, 0.82);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        color: var(--ink);
+        font-size: 48px;
+        font-weight: 700;
+      }
+      .tag.right .pill {
+        left: -20px;
+      }
+      .tag.left .pill {
+        right: -20px;
+      }
+      /* flipped under the dot when the dot sits near the top of the frame */
+      .tag.below .stem {
+        top: 0;
+        transform-origin: 50% 0;
+      }
+      .tag.below .pill {
+        top: var(--stem, 120px);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-pass="materials"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1440"
+      data-height="2560"
+    >
+      <canvas id="gun-canvas" class="clip" data-layout-allow-overflow data-start="0" data-duration="60" data-track-index="0"></canvas>
+      <div id="vignette"></div>
+      <div id="hook" class="clip overlay" data-start="0" data-duration="3.18" data-track-index="1">What happens inside an <em>AK-47</em>?</div>
+      <!-- overlays:start -->
+      <audio id="sfx" data-start="0" data-duration="60" data-track-index="6" data-volume="1" src="assets/audio/sfx.mp3"></audio>
+      <div id="card-time" class="clip card overlay" data-start="3.5" data-duration="2.4" data-track-index="4">1 shot = <em>0.1 second</em></div>
+      <div id="card-bar" class="clip card hot overlay" data-start="23" data-duration="2.92" data-track-index="4"><em>3,500×</em> air pressure</div>
+      <div id="card-spin" class="clip card overlay" data-start="28.4" data-duration="1.82" data-track-index="4"><em>3,000</em> spins a second</div>
+      <div id="card-open" class="clip card overlay" data-start="39.8" data-duration="0.72" data-track-index="4"><em>Unlocked</em></div>
+      <div id="dist" class="clip hz overlay" data-start="49.5" data-duration="3.32" data-track-index="4"><b>0</b> m</div>
+      <div id="card-speed" class="clip card small low overlay" data-start="51.4" data-duration="1.42" data-track-index="4">after <em>0.1 second</em></div>
+      <div id="card-rpm" class="clip card overlay" data-start="56.1" data-duration="3.3" data-track-index="4"><em>600</em> rounds a minute</div>
+      <div id="tag-1" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="10.6" data-duration="2.5" data-track-index="3" data-anchor="bulletTip"><i class="dot"></i><i class="stem"></i><b class="pill">Bullet</b></div>
+      <div id="tag-2" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="11.3" data-duration="1.8" data-track-index="3" data-anchor="powder"><i class="dot"></i><i class="stem"></i><b class="pill">Powder</b></div>
+      <div id="tag-3" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="12.3" data-duration="0.8" data-track-index="3" data-anchor="primer"><i class="dot"></i><i class="stem"></i><b class="pill">Primer</b></div>
+      <div id="tag-4" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 90px" data-stem="90" data-start="13.6" data-duration="3.8" data-track-index="3" data-anchor="trigger"><i class="dot"></i><i class="stem"></i><b class="pill">Trigger</b></div>
+      <div id="tag-5" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="15" data-duration="2.4" data-track-index="3" data-anchor="hammer"><i class="dot"></i><i class="stem"></i><b class="pill">Hammer</b></div>
+      <div id="tag-6" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="17.8" data-duration="3.5" data-track-index="3" data-anchor="pin"><i class="dot"></i><i class="stem"></i><b class="pill">Firing pin</b></div>
+      <div id="tag-7" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="28.3" data-duration="1.9" data-track-index="3" data-anchor="groove"><i class="dot"></i><i class="stem"></i><b class="pill">Grooves</b></div>
+      <div id="tag-8" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 260px" data-stem="260" data-start="32.2" data-duration="3.7" data-track-index="3" data-anchor="port"><i class="dot"></i><i class="stem"></i><b class="pill">Gas port</b></div>
+      <div id="tag-9" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 160px" data-stem="160" data-start="34.7" data-duration="1.2" data-track-index="3" data-anchor="pistonHead"><i class="dot"></i><i class="stem"></i><b class="pill">Piston</b></div>
+      <div id="tag-10" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 150px" data-stem="150" data-start="36.7" data-duration="2.95" data-track-index="3" data-anchor="carrier"><i class="dot"></i><i class="stem"></i><b class="pill">Bolt carrier</b></div>
+      <div id="tag-11" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 190px" data-stem="190" data-start="38.5" data-duration="2" data-track-index="3" data-anchor="boltHead"><i class="dot"></i><i class="stem"></i><b class="pill">Bolt</b></div>
+      <div id="tag-12" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="41" data-duration="2.1" data-track-index="3" data-anchor="case"><i class="dot"></i><i class="stem"></i><b class="pill">Empty case</b></div>
+      <div id="tag-13" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="45.3" data-duration="1.3" data-track-index="3" data-anchor="spring"><i class="dot"></i><i class="stem"></i><b class="pill">Spring</b></div>
+      <div id="tag-14" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 170px" data-stem="170" data-start="47.7" data-duration="1.6" data-track-index="3" data-anchor="feed"><i class="dot"></i><i class="stem"></i><b class="pill">Next round</b></div>
+      <!-- overlays:end -->
+    </div>
+    <script>
+      // Text motion: captions, cards and labels pop in at their start and
+      // cards fade out just before their end.
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const at = (el) => Number(el.dataset.start);
+        const end = (el) => at(el) + Number(el.dataset.duration);
+        const hook = document.getElementById("hook");
+        tl.fromTo(hook, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.05);
+        tl.to(hook, { opacity: 0, duration: 0.2, ease: "power1.in" }, end(hook) - 0.2);
+        // the name lands with a small pop, on the shot
+        tl.fromTo(hook.querySelector("em"), { scale: 1 }, { scale: 1.08, duration: 0.14, ease: "power1.out", yoyo: true, repeat: 1 }, 0.5);
+        // a caption stays on one line: should one be wider than its 880 px box after all,
+        // set it a little smaller (measured with the caption font, so seeking is unaffected)
+        const ctx = document.createElement("canvas").getContext("2d");
+        document.querySelectorAll(".cap").forEach((el) => {
+          const size = 64;
+          ctx.font = `800 ${size}px Inter`;
+          const width = ctx.measureText(el.textContent).width;
+          if (width > 872) el.style.fontSize = `${Math.floor((size * 872) / width)}px`;
+        });
+        document.querySelectorAll(".cap").forEach((el) => {
+          tl.fromTo(el.firstElementChild, { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, at(el));
+        });
+        document.querySelectorAll(".card, .hz").forEach((el) => {
+          tl.fromTo(el, { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at(el));
+          tl.to(el, { opacity: 0, duration: 0.18, ease: "power1.in" }, end(el) - 0.18);
+        });
+        document.querySelectorAll(".tag").forEach((el) => {
+          const t = at(el);
+          tl.fromTo(el.querySelector(".dot"), { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, t);
+          tl.fromTo(el.querySelector(".stem"), { scaleY: 0 }, { scaleY: 1, duration: 0.2, ease: "power2.out" }, t + 0.08);
+          tl.fromTo(el.querySelector(".pill"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, t + 0.2);
+        });
+        tl.set({}, {}, Number(document.getElementById("root").dataset.duration));
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+    <script type="module" src="assets/render.js"></script>
+  </body>
+</html>
