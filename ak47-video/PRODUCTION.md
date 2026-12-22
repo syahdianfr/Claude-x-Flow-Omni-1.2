@@ -2,10 +2,10 @@
 
 Faceless 3D cutaway explainer of one firing cycle, in slow motion. Vertical 9:16, rendered at 2K
 (1440 × 2560), 30 fps, 60 seconds on the design grid. The final length follows the recorded
-voiceover plus a short tail.
+voiceover plus a short tail: 58.5 s with the recorded voice (56.7 s of audio, speech ends at 55.9 s).
 
 - **Tools:** built in HyperFrames, with Three.js as the 3D engine inside it (no Remotion).
-- **Voiceover:** English, to be recorded by the producer (`assets/audio/voiceover.mp3`). The draft has none yet.
+- **Voiceover:** English, recorded by the producer in ElevenLabs (`assets/audio/voiceover.mp3`).
 - **Sound:** full sound effects, no music.
 - **Backdrop:** a real Poly Haven HDRI, a rocky desert hillside, in every shot. No empty void.
 - **Scope:** a general "how it works" explanation, like a museum cutaway. It is not a guide to making,
@@ -52,28 +52,29 @@ Simplifications, stated honestly:
 ## 3. Voiceover script — 161 words, 60 s
 
 The design times are on the 60 s grid (`DESIGN_LINES` in `assets/scene/timeline.js`). The read does
-not have to hit them: the film is retimed to the voice (section 8).
+not have to hit them: the film is retimed to the voice (section 8). "Recorded" is where each line starts in
+the producer's voiceover.
 
-| Design | Line |
-|---|---|
-| 0:00.0 | Here's what happens inside an AK-47 when it fires. |
-| 0:03.2 | One shot takes a tenth of a second, so let's slow it way down. |
-| 0:08.2 | A cartridge sits locked in the chamber: a bullet, some powder, and a primer. |
-| 0:13.2 | Pull the trigger, and a hammer swings up into the firing pin. |
-| 0:17.5 | The pin hits the primer, and its spark lights the powder. |
-| 0:21.4 | Burning powder turns into hot gas, and that gas shoves the bullet forward. |
-| 0:26.0 | Spiral grooves in the barrel make it spin, so it flies straight. |
-| 0:30.3 | Partway down the barrel, some gas escapes through a small hole and pushes a piston back. |
-| 0:36.0 | The piston drives the bolt carrier, which twists the bolt until it unlocks. |
-| 0:40.6 | The bolt pulls out the empty case and kicks it out the side. |
-| 0:45.1 | Then a spring throws everything forward, and the next round slides in. |
-| 0:49.4 | By now, the bullet is already about seventy meters away. |
-| 0:52.9 | That was one shot. It can repeat that ten times a second. |
+| Design | Recorded | Line |
+|---|---|---|
+| 0:00.0 | 0:00.1 | Here's what happens inside an AK-47 when it fires. |
+| 0:03.2 | 0:04.5 | One shot takes a tenth of a second, so let's slow it way down. |
+| 0:08.2 | 0:09.5 | A cartridge sits locked in the chamber: a bullet, some powder, and a primer. |
+| 0:13.2 | 0:14.5 | Pull the trigger, and a hammer swings up into the firing pin. |
+| 0:17.5 | 0:18.1 | The pin hits the primer, and its spark lights the powder. |
+| 0:21.4 | 0:21.5 | Burning powder turns into hot gas, and that gas shoves the bullet forward. |
+| 0:26.0 | 0:26.4 | Spiral grooves in the barrel make it spin, so it flies straight. |
+| 0:30.3 | 0:30.2 | Partway down the barrel, some gas escapes through a small hole and pushes a piston back. |
+| 0:36.0 | 0:35.6 | The piston drives the bolt carrier, which twists the bolt until it unlocks. |
+| 0:40.6 | 0:39.9 | The bolt pulls out the empty case and kicks it out the side. |
+| 0:45.1 | 0:43.3 | Then a spring throws everything forward, and the next round slides in. |
+| 0:49.4 | 0:47.9 | By now, the bullet is already about seventy meters away. |
+| 0:52.9 | 0:51.8 | That was one shot. It can repeat that ten times a second. |
 
-Copy-paste for the voice tool:
+Copy-paste for the voice tool (the name is spelled out so the tool reads it in English):
 
 ```
-Here's what happens inside an AK-47 when it fires. One shot takes a tenth of a second, so let's slow it way down. A cartridge sits locked in the chamber: a bullet, some powder, and a primer. Pull the trigger, and a hammer swings up into the firing pin. The pin hits the primer, and its spark lights the powder. Burning powder turns into hot gas, and that gas shoves the bullet forward. Spiral grooves in the barrel make it spin, so it flies straight. Partway down the barrel, some gas escapes through a small hole and pushes a piston back. The piston drives the bolt carrier, which twists the bolt until it unlocks. The bolt pulls out the empty case and kicks it out the side. Then a spring throws everything forward, and the next round slides in. By now, the bullet is already about seventy meters away. That was one shot. It can repeat that ten times a second.
+Here's what happens inside an A K forty-seven when it fires. One shot takes a tenth of a second, so let's slow it way down. A cartridge sits locked in the chamber: a bullet, some powder, and a primer. Pull the trigger, and a hammer swings up into the firing pin. The pin hits the primer, and its spark lights the powder. Burning powder turns into hot gas, and that gas shoves the bullet forward. Spiral grooves in the barrel make it spin, so it flies straight. Partway down the barrel, some gas escapes through a small hole and pushes a piston back. The piston drives the bolt carrier, which twists the bolt until it unlocks. The bolt pulls out the empty case and kicks it out the side. Then a spring throws everything forward, and the next round slides in. By now, the bullet is already about seventy meters away. That was one shot. It can repeat that ten times a second.
 ```
 
 ## 4. Master frame (replaces the AI image prompt)
@@ -113,7 +114,7 @@ burst on "ten").
 | 10 | 0:40.6–0:45.1 | Eject | The bolt draws the case from the chamber and it tumbles out in a wisp of smoke | scrape, brass ping, tumbling air |
 | 11 | 0:45.1–0:49.4 | Feed | The squeezed spring lets go; the bolt strips the top round and pushes it home; the bolt locks | spring zing, slide, lock clack |
 | 12 | 0:49.4–0:52.9 | Flight | The bullet in the air with its shock cones and wake; the counter runs 0 → 70 m; "after *0.1 second*" | supersonic wind |
-| 13 | 0:52.9–1:00 | Burst | The rifle closes, the camera swings back to the first view, and a 12-round burst runs in real time; "*600* rounds a minute". The last frame matches the first, so the video loops | reverse sweep, burst at 10 a second, echo, cases tinkling |
+| 13 | 0:52.9–1:00 | Burst | The rifle closes, the camera swings back to the first view, and an 18-round burst runs in real time; "*600* rounds a minute". The last frame matches the first, so the video loops | reverse sweep, burst at 10 a second, echo, cases tinkling |
 
 On-screen part labels: Bullet, Powder, Primer, Trigger, Hammer, Firing pin, Grooves, Gas port,
 Piston, Bolt carrier, Bolt, Empty case, Spring, Next round.
@@ -125,7 +126,9 @@ Piston, Bolt carrier, Bolt, Empty case, Spring, Next round.
 - **Pace:** about 160 words a minute. One MP3 for the whole script, about 60 s (55–65 s is fine).
 - **Pauses:** a short pause after the hook line, and after "That was one shot."
 - **Emphasis:** lean a little on "slow", "hot gas", "spin", "twists" and "ten times a second".
-- **Name:** read "AK-47" as "A K forty-seven".
+- **Name:** type "A K forty-seven", not "AK-47". In the first recording the voice tool read the digits in
+  Indonesian ("empat puluh tujuh"). The first line has no caption (the title carries it), so a new take of that
+  one sentence, up to 4.3 s long, can replace it in the audio without rendering the picture again.
 - **File:** name it anything; it goes to `assets/audio/voiceover.mp3`.
 
 ## 7. Edit and sound (in HyperFrames instead of CapCut)
@@ -133,11 +136,15 @@ Piston, Bolt carrier, Bolt, Empty case, Spring, Next round.
 1. The voiceover goes on the timeline first. Shots, events, labels and sounds follow its word timings.
 2. Each shot starts on its line. Reveals land on the named word.
 3. Push-ins are camera moves in the 3D scene, not zooms on the picture.
-4. Burned-in captions are added once the voice exists: **always one line, low on the screen**.
-   - Cut by hand at phrase breaks (`CAPTIONS` in `assets/scene/script.js`). `tools/overlays.mjs` measures
-     each card with the caption font's real widths. All 43 cards fit: the widest is 822 px of the 868 px allowed.
-   - Inter ExtraBold 64 px, white, a clean black outline and a soft shadow, bottom edge about y 1642 at 2K,
-     inside the TikTok / Reels / Shorts safe zone. Every part label stays above the caption line.
+4. Burned-in captions: **always one line, low on the screen, centred on the frame**.
+   - 41 cards of 2 to 5 words, cut by hand at phrase breaks (`CAPTIONS` in `assets/scene/script.js`).
+     `tools/overlays.mjs` measures each card with the caption font's real widths: the widest is 851 px of the 868 px allowed.
+   - Inter ExtraBold 64 px, white, on a quiet dark rounded bar, so the words read the same over brass, steel and
+     sand. Typographic apostrophes; no comma, colon or full stop at the end of a card.
+   - One card replaces the next without a blink, and the last one leaves 0.7 s after the voice, so the film ends on
+     a clean frame.
+   - The bar runs from y 1560 to y 1654 at 2K, inside the TikTok / Reels / Shorts safe zone and clear of the
+     buttons on the right. Every part label stays above it.
 5. **Full sound effects, no music.** `tools/sfx.mjs` writes `assets/audio/sfx.mp3`; `tools/overlays.mjs`
    places it on the timeline. Every sound has a cause on screen and is computed from the same timeline
    the picture uses, so it stays in sync after a retime.
@@ -151,9 +158,10 @@ Piston, Bolt carrier, Bolt, Empty case, Spring, Next round.
    - **Bullet:** a whirr that pulses with the grooves it turns past, then supersonic wind in flight.
    - **X-ray, camera, desert:** scan sweeps, wind that follows the camera's speed, a swish on each cut, open wind.
    - **Hits:** pops on labels and cards and two bass impacts, from the HyperFrames sound library.
-   - **Levels:** about −19 LUFS on its own. With a voiceover, re-run `tools/sfx.mjs`: it aims for −20 LUFS and
-     ducks under every word.
-   - **Cue sheet:** `assets/audio/sfx-cues.json`, 75 cues.
+   - **Levels:** the voice always leads. Under it the bed sits near −25 LUFS and ducks about 9 dB under every
+     word, 11 to 23 dB below the voice in every line (median per word). The burst holds back under the last
+     words, then has the sound to itself.
+   - **Cue sheet:** `assets/audio/sfx-cues.json`, 81 cues.
 6. **Visual effects**, only in the materials pass:
    - muzzle flash, sparks and drifting smoke; rifle recoil and camera knock on every shot;
    - animated glowing gas in the case, bore, port and cylinder; primer jet and embers in the powder;

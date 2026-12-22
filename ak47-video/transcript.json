@@ -1,0 +1,807 @@
+[
+{
+"text": "Here's",
+"start": 0.08,
+"end": 0.43
+},
+{
+"text": "what",
+"start": 0.43,
+"end": 0.72
+},
+{
+"text": "happens",
+"start": 0.72,
+"end": 1.23
+},
+{
+"text": "inside",
+"start": 1.23,
+"end": 1.67
+},
+{
+"text": "an",
+"start": 1.67,
+"end": 1.8
+},
+{
+"text": "AK-47",
+"start": 1.8,
+"end": 3.23
+},
+{
+"text": "when",
+"start": 3.23,
+"end": 3.64
+},
+{
+"text": "it",
+"start": 3.64,
+"end": 3.87
+},
+{
+"text": "fires.",
+"start": 3.87,
+"end": 4.46
+},
+{
+"text": "One",
+"start": 4.46,
+"end": 4.72
+},
+{
+"text": "shot",
+"start": 4.72,
+"end": 5.06
+},
+{
+"text": "takes",
+"start": 5.06,
+"end": 5.48
+},
+{
+"text": "a",
+"start": 5.48,
+"end": 5.61
+},
+{
+"text": "tenth",
+"start": 5.61,
+"end": 6.0
+},
+{
+"text": "of",
+"start": 6.0,
+"end": 6.17
+},
+{
+"text": "a",
+"start": 6.17,
+"end": 6.25
+},
+{
+"text": "second,",
+"start": 6.25,
+"end": 7.01
+},
+{
+"text": "so",
+"start": 7.01,
+"end": 7.21
+},
+{
+"text": "let's",
+"start": 7.21,
+"end": 7.75
+},
+{
+"text": "slow",
+"start": 7.75,
+"end": 8.18
+},
+{
+"text": "it",
+"start": 8.18,
+"end": 8.39
+},
+{
+"text": "way",
+"start": 8.39,
+"end": 8.71
+},
+{
+"text": "down.",
+"start": 8.71,
+"end": 9.5
+},
+{
+"text": "A",
+"start": 9.5,
+"end": 9.56
+},
+{
+"text": "cartridge",
+"start": 9.56,
+"end": 10.17
+},
+{
+"text": "sits",
+"start": 10.17,
+"end": 10.48
+},
+{
+"text": "locked",
+"start": 10.48,
+"end": 10.86
+},
+{
+"text": "in",
+"start": 10.86,
+"end": 10.97
+},
+{
+"text": "the",
+"start": 10.97,
+"end": 11.17
+},
+{
+"text": "chamber,",
+"start": 11.17,
+"end": 11.89
+},
+{
+"text": "a",
+"start": 11.89,
+"end": 11.91
+},
+{
+"text": "bullet,",
+"start": 11.91,
+"end": 12.59
+},
+{
+"text": "some",
+"start": 12.59,
+"end": 12.84
+},
+{
+"text": "powder,",
+"start": 12.84,
+"end": 13.43
+},
+{
+"text": "and",
+"start": 13.43,
+"end": 13.69
+},
+{
+"text": "a",
+"start": 13.69,
+"end": 13.7
+},
+{
+"text": "primer.",
+"start": 13.7,
+"end": 14.46
+},
+{
+"text": "Pull",
+"start": 14.46,
+"end": 14.73
+},
+{
+"text": "the",
+"start": 14.73,
+"end": 14.93
+},
+{
+"text": "trigger,",
+"start": 14.93,
+"end": 15.53
+},
+{
+"text": "and",
+"start": 15.53,
+"end": 15.73
+},
+{
+"text": "a",
+"start": 15.73,
+"end": 15.79
+},
+{
+"text": "hammer",
+"start": 15.79,
+"end": 16.19
+},
+{
+"text": "swings",
+"start": 16.19,
+"end": 16.59
+},
+{
+"text": "up",
+"start": 16.59,
+"end": 16.72
+},
+{
+"text": "into",
+"start": 16.72,
+"end": 17.09
+},
+{
+"text": "the",
+"start": 17.09,
+"end": 17.19
+},
+{
+"text": "firing",
+"start": 17.19,
+"end": 17.59
+},
+{
+"text": "pin.",
+"start": 17.59,
+"end": 18.08
+},
+{
+"text": "The",
+"start": 18.08,
+"end": 18.3
+},
+{
+"text": "pin",
+"start": 18.3,
+"end": 18.48
+},
+{
+"text": "hits",
+"start": 18.48,
+"end": 18.74
+},
+{
+"text": "the",
+"start": 18.74,
+"end": 18.99
+},
+{
+"text": "primer,",
+"start": 18.99,
+"end": 19.59
+},
+{
+"text": "and",
+"start": 19.59,
+"end": 19.69
+},
+{
+"text": "its",
+"start": 19.69,
+"end": 19.89
+},
+{
+"text": "spark",
+"start": 19.89,
+"end": 20.23
+},
+{
+"text": "lights",
+"start": 20.23,
+"end": 20.64
+},
+{
+"text": "the",
+"start": 20.64,
+"end": 20.85
+},
+{
+"text": "powder.",
+"start": 20.85,
+"end": 21.52
+},
+{
+"text": "Burning",
+"start": 21.52,
+"end": 22.08
+},
+{
+"text": "powder",
+"start": 22.08,
+"end": 22.56
+},
+{
+"text": "turns",
+"start": 22.56,
+"end": 22.96
+},
+{
+"text": "into",
+"start": 22.96,
+"end": 23.32
+},
+{
+"text": "hot",
+"start": 23.32,
+"end": 23.52
+},
+{
+"text": "gas,",
+"start": 23.52,
+"end": 24.02
+},
+{
+"text": "and",
+"start": 24.02,
+"end": 24.14
+},
+{
+"text": "that",
+"start": 24.14,
+"end": 24.41
+},
+{
+"text": "gas",
+"start": 24.41,
+"end": 24.61
+},
+{
+"text": "shoves",
+"start": 24.61,
+"end": 25.01
+},
+{
+"text": "the",
+"start": 25.01,
+"end": 25.21
+},
+{
+"text": "bullet",
+"start": 25.21,
+"end": 25.66
+},
+{
+"text": "forward.",
+"start": 25.66,
+"end": 26.36
+},
+{
+"text": "Spiral",
+"start": 26.42,
+"end": 26.77
+},
+{
+"text": "grooves",
+"start": 26.77,
+"end": 27.23
+},
+{
+"text": "in",
+"start": 27.23,
+"end": 27.37
+},
+{
+"text": "the",
+"start": 27.37,
+"end": 27.57
+},
+{
+"text": "barrel",
+"start": 27.57,
+"end": 27.98
+},
+{
+"text": "make",
+"start": 27.98,
+"end": 28.25
+},
+{
+"text": "it",
+"start": 28.25,
+"end": 28.45
+},
+{
+"text": "spin,",
+"start": 28.45,
+"end": 28.83
+},
+{
+"text": "so",
+"start": 28.83,
+"end": 28.91
+},
+{
+"text": "it",
+"start": 28.91,
+"end": 29.04
+},
+{
+"text": "flies",
+"start": 29.04,
+"end": 29.38
+},
+{
+"text": "straight.",
+"start": 29.38,
+"end": 30.24
+},
+{
+"text": "Partway",
+"start": 30.24,
+"end": 30.71
+},
+{
+"text": "down",
+"start": 30.71,
+"end": 30.98
+},
+{
+"text": "the",
+"start": 30.98,
+"end": 31.18
+},
+{
+"text": "barrel,",
+"start": 31.18,
+"end": 31.72
+},
+{
+"text": "some",
+"start": 31.72,
+"end": 31.99
+},
+{
+"text": "gas",
+"start": 31.99,
+"end": 32.18
+},
+{
+"text": "escapes",
+"start": 32.18,
+"end": 32.67
+},
+{
+"text": "through",
+"start": 32.67,
+"end": 33.16
+},
+{
+"text": "a",
+"start": 33.16,
+"end": 33.21
+},
+{
+"text": "small",
+"start": 33.21,
+"end": 33.55
+},
+{
+"text": "hole",
+"start": 33.55,
+"end": 33.96
+},
+{
+"text": "and",
+"start": 33.96,
+"end": 34.14
+},
+{
+"text": "pushes",
+"start": 34.14,
+"end": 34.63
+},
+{
+"text": "a",
+"start": 34.63,
+"end": 34.66
+},
+{
+"text": "piston",
+"start": 34.66,
+"end": 35.06
+},
+{
+"text": "back.",
+"start": 35.06,
+"end": 35.6
+},
+{
+"text": "The",
+"start": 35.6,
+"end": 35.81
+},
+{
+"text": "piston",
+"start": 35.81,
+"end": 36.18
+},
+{
+"text": "drives",
+"start": 36.18,
+"end": 36.57
+},
+{
+"text": "the",
+"start": 36.57,
+"end": 36.76
+},
+{
+"text": "bolt",
+"start": 36.76,
+"end": 37.07
+},
+{
+"text": "carrier,",
+"start": 37.07,
+"end": 37.69
+},
+{
+"text": "which",
+"start": 37.69,
+"end": 37.92
+},
+{
+"text": "twists",
+"start": 37.92,
+"end": 38.31
+},
+{
+"text": "the",
+"start": 38.31,
+"end": 38.5
+},
+{
+"text": "bolt",
+"start": 38.5,
+"end": 38.79
+},
+{
+"text": "until",
+"start": 38.79,
+"end": 39.08
+},
+{
+"text": "it",
+"start": 39.08,
+"end": 39.21
+},
+{
+"text": "unlocks.",
+"start": 39.21,
+"end": 39.92
+},
+{
+"text": "The",
+"start": 39.92,
+"end": 40.15
+},
+{
+"text": "bolt",
+"start": 40.15,
+"end": 40.49
+},
+{
+"text": "pulls",
+"start": 40.49,
+"end": 40.72
+},
+{
+"text": "out",
+"start": 40.72,
+"end": 40.94
+},
+{
+"text": "the",
+"start": 40.94,
+"end": 41.12
+},
+{
+"text": "empty",
+"start": 41.12,
+"end": 41.45
+},
+{
+"text": "case",
+"start": 41.45,
+"end": 41.71
+},
+{
+"text": "and",
+"start": 41.71,
+"end": 42.01
+},
+{
+"text": "kicks",
+"start": 42.01,
+"end": 42.25
+},
+{
+"text": "it",
+"start": 42.25,
+"end": 42.38
+},
+{
+"text": "out",
+"start": 42.38,
+"end": 42.58
+},
+{
+"text": "the",
+"start": 42.58,
+"end": 42.78
+},
+{
+"text": "side.",
+"start": 42.78,
+"end": 43.32
+},
+{
+"text": "Then,",
+"start": 43.32,
+"end": 43.74
+},
+{
+"text": "a",
+"start": 43.74,
+"end": 43.9
+},
+{
+"text": "spring",
+"start": 43.9,
+"end": 44.24
+},
+{
+"text": "throws",
+"start": 44.24,
+"end": 44.67
+},
+{
+"text": "everything",
+"start": 44.67,
+"end": 45.38
+},
+{
+"text": "forward,",
+"start": 45.38,
+"end": 46.02
+},
+{
+"text": "and",
+"start": 46.02,
+"end": 46.23
+},
+{
+"text": "the",
+"start": 46.23,
+"end": 46.44
+},
+{
+"text": "next",
+"start": 46.44,
+"end": 46.72
+},
+{
+"text": "round",
+"start": 46.72,
+"end": 47.07
+},
+{
+"text": "slides",
+"start": 47.07,
+"end": 47.49
+},
+{
+"text": "in.",
+"start": 47.49,
+"end": 47.92
+},
+{
+"text": "By",
+"start": 47.92,
+"end": 48.07
+},
+{
+"text": "now,",
+"start": 48.07,
+"end": 48.45
+},
+{
+"text": "the",
+"start": 48.45,
+"end": 48.71
+},
+{
+"text": "bullet",
+"start": 48.71,
+"end": 49.15
+},
+{
+"text": "is",
+"start": 49.15,
+"end": 49.39
+},
+{
+"text": "already",
+"start": 49.39,
+"end": 49.85
+},
+{
+"text": "about",
+"start": 49.85,
+"end": 50.24
+},
+{
+"text": "70",
+"start": 50.24,
+"end": 50.71
+},
+{
+"text": "meters",
+"start": 50.71,
+"end": 51.17
+},
+{
+"text": "away.",
+"start": 51.17,
+"end": 51.8
+},
+{
+"text": "That",
+"start": 51.8,
+"end": 52.2
+},
+{
+"text": "was",
+"start": 52.2,
+"end": 52.5
+},
+{
+"text": "one",
+"start": 52.5,
+"end": 52.8
+},
+{
+"text": "shot.",
+"start": 52.8,
+"end": 53.52
+},
+{
+"text": "It",
+"start": 53.58,
+"end": 53.68
+},
+{
+"text": "can",
+"start": 53.68,
+"end": 53.87
+},
+{
+"text": "repeat",
+"start": 53.87,
+"end": 54.3
+},
+{
+"text": "that",
+"start": 54.3,
+"end": 54.67
+},
+{
+"text": "ten",
+"start": 54.67,
+"end": 54.8
+},
+{
+"text": "times",
+"start": 54.8,
+"end": 55.16
+},
+{
+"text": "a",
+"start": 55.16,
+"end": 55.23
+},
+{
+"text": "second.",
+"start": 55.23,
+"end": 55.92
+}
+]

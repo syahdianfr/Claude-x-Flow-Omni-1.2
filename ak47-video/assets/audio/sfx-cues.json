@@ -1,312 +1,336 @@
 {
- "duration": 60,
- "voiceover": false,
+ "duration": 58.5,
+ "voiceover": true,
  "loudness": {
-  "integratedLUFS": -19,
-  "truePeakDBFS": -1.7,
-  "target": -17
+  "integratedLUFS": -25.3,
+  "truePeakDBFS": -2.1,
+  "target": -24
  },
  "library": "HyperFrames media-use sfx (Pixabay Content License): pop, impact-bass-1, impact-bass-2",
  "cues": [
   [
-   0.3,
+   0.418,
    "slow-motion shot, echo off the hills"
   ],
   [
-   0.3,
+   0.418,
    "impact: hook"
   ],
   [
-   0.35,
+   0.468,
    "bullet whips past (panned right)"
   ],
   [
-   1.52,
+   2.119,
    "case pings out"
   ],
   [
-   3.2,
+   4.46,
    "cut swish"
   ],
   [
-   3.5,
+   4.768,
    "pop: card-time"
   ],
   [
-   3.85,
+   5.118,
    "clock ticks, slowing down"
   ],
   [
-   6,
+   7.339,
    "X-ray slice sweep"
   ],
   [
-   8.2,
+   9.5,
    "cut swish"
   ],
   [
-   10.8,
+   12.11,
    "pop: Bullet"
   ],
   [
-   11.3,
+   12.84,
    "powder grains rattle"
   ],
   [
-   11.5,
+   13.04,
    "pop: Powder"
   ],
   [
-   12.5,
+   13.642,
    "pop: Primer"
   ],
   [
-   13.2,
+   14.46,
    "cut swish"
   ],
   [
-   13.5,
+   14.695,
    "trigger pull: spring creaks"
   ],
   [
-   13.8,
+   14.973,
    "pop: Trigger"
   ],
   [
-   14.9,
+   15.79,
    "hammer released: click, spring rings"
   ],
   [
-   14.9,
+   15.79,
    "hammer swings up: rising whoosh"
   ],
   [
-   15.2,
+   16.078,
    "pop: Hammer"
   ],
   [
-   17.2,
+   17.816,
    "hammer hits the firing pin"
   ],
   [
-   17.5,
+   18.08,
    "cut swish"
   ],
   [
-   18,
+   18.413,
    "pop: Firing pin"
   ],
   [
-   18.75,
+   18.82,
    "primer snaps"
   ],
   [
-   18.78,
+   18.85,
    "primer flame fizzes"
   ],
   [
-   20.2,
+   20.23,
    "powder catches: fire builds, crackle"
   ],
   [
-   21.4,
+   21.52,
    "cut swish"
   ],
   [
-   22.8,
+   23.32,
    "gas pressure rises"
   ],
   [
-   23,
+   23.463,
    "pop: card-bar"
   ],
   [
-   24.6,
+   24.61,
    "gas shoves the bullet: boom and rush"
   ],
   [
-   26,
+   26.42,
    "bullet whirrs along the rifling"
   ],
   [
-   26,
+   26.42,
    "cut swish"
   ],
   [
-   28.4,
+   28.62,
    "pop: card-spin"
   ],
   [
-   28.5,
+   28.735,
    "pop: Grooves"
   ],
   [
-   30.3,
+   30.24,
    "cut swish"
   ],
   [
-   32,
+   31.976,
    "gas hisses up through the port"
   ],
   [
-   32.4,
+   32.38,
    "pop: Gas port"
   ],
   [
-   34.6,
+   34.14,
    "piston is shoved back: thump, steel slides"
   ],
   [
-   34.9,
+   34.444,
    "pop: Piston"
   ],
   [
-   36,
+   35.6,
    "cut swish"
   ],
   [
-   36.6,
+   36.18,
    "bolt carrier slides"
   ],
   [
-   36.9,
+   36.477,
    "pop: Bolt carrier"
   ],
   [
-   38.4,
+   37.92,
    "bolt twists"
   ],
   [
-   38.7,
+   38.212,
    "pop: Bolt"
   ],
   [
-   39.8,
-   "bolt unlocked: clack"
-  ],
-  [
-   39.8,
+   39.072,
    "pop: card-open"
   ],
   [
-   40.6,
+   39.21,
+   "bolt unlocked: clack"
+  ],
+  [
+   39.92,
    "cut swish"
   ],
   [
-   40.8,
+   40.081,
    "case drawn out of the chamber"
   ],
   [
-   41.2,
+   40.442,
    "pop: Empty case"
   ],
   [
-   43.2,
+   42.01,
    "case kicked out: brass ping"
   ],
   [
-   45.1,
+   43.32,
    "cut swish"
   ],
   [
-   45.5,
+   43.704,
    "pop: Spring"
   ],
   [
-   46.1,
+   44.24,
    "recoil spring throws the carrier forward"
   ],
   [
-   47.6,
+   46.44,
    "next round stripped from the magazine, slides in"
   ],
   [
-   47.9,
+   46.722,
    "pop: Next round"
   ],
   [
-   49.1,
+   47.673,
    "bolt locks: heavy clack"
   ],
   [
-   49.4,
+   47.92,
    "bullet in flight: supersonic wind"
   ],
   [
-   49.4,
+   47.92,
    "cut swish"
   ],
   [
-   51.4,
+   50.338,
    "pop: card-speed"
   ],
   [
-   52.9,
+   51.8,
    "cut swish"
   ],
   [
-   53.1,
+   51.991,
    "rifle closes: reverse sweep"
   ],
   [
-   54.4,
+   53.235,
    "impact: payoff (peak)"
   ],
   [
-   55.9,
+   54.67,
    "burst: round 1"
   ],
   [
-   56,
+   54.77,
    "burst: round 2"
   ],
   [
-   56.1,
-   "burst: round 3"
-  ],
-  [
-   56.1,
+   54.857,
    "pop: card-rpm"
   ],
   [
-   56.2,
+   54.87,
+   "burst: round 3"
+  ],
+  [
+   54.97,
    "burst: round 4"
   ],
   [
-   56.3,
+   55.07,
    "burst: round 5"
   ],
   [
-   56.4,
+   55.17,
    "burst: round 6"
   ],
   [
-   56.5,
+   55.27,
    "burst: round 7"
   ],
   [
-   56.52,
+   55.29,
    "cases tinkle on the ground"
   ],
   [
-   56.6,
+   55.37,
    "burst: round 8"
   ],
   [
-   56.7,
+   55.47,
    "burst: round 9"
   ],
   [
-   56.8,
+   55.57,
    "burst: round 10"
   ],
   [
-   56.9,
+   55.67,
    "burst: round 11"
   ],
   [
-   57,
+   55.77,
    "burst: round 12"
+  ],
+  [
+   55.87,
+   "burst: round 13"
+  ],
+  [
+   55.97,
+   "burst: round 14"
+  ],
+  [
+   56.07,
+   "burst: round 15"
+  ],
+  [
+   56.17,
+   "burst: round 16"
+  ],
+  [
+   56.27,
+   "burst: round 17"
+  ],
+  [
+   56.37,
+   "burst: round 18"
   ]
  ]
 }

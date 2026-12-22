@@ -24,7 +24,9 @@ const r2 = (n) => Math.round(n * 100) / 100;
 const FONT = JSON.parse(readFileSync(join(here, "caption-font.json"), "utf8"));
 const CAP = { size: 64, max: 868 };
 const textWidth = (t) => [...t].reduce((sum, ch) => sum + (FONT.widths[ch] ?? FONT.widths.M), 0) * (CAP.size / FONT.font.size);
-const cardText = (ws) => ws.map((w) => w.text).join(" ").replace(/'/g, "\u2019"); // typographic apostrophe
+// typographic apostrophe; a comma, colon or full stop at the end of a card is dropped: the
+// line break already says it, and the row of captions looks cleaner
+const cardText = (ws) => ws.map((w) => w.text).join(" ").replace(/'/g, "\u2019").replace(/[,.:;]$/, "");
 // a card read too fast to take in: under 0.75 x (0.5 s + 0.3 s a word)
 const floor = (n) => 0.75 * (0.5 + 0.3 * n);
 // words that start a phrase (a good place to begin a new card) and words that should not end one
@@ -107,13 +109,13 @@ if (VO) {
   }
 }
 // on screen from just before its first word to the next card, or 0.7 s past its last word in a
-// long pause; the last card holds to the end of the film
+// long pause (the last card too, so the film ends on a clean frame and loops)
 const span = (k) => {
   const card = cards[k];
   const start = Math.max(0, card[0].start - 0.04);
-  if (k === cards.length - 1) return [start, DURATION];
   const spoken = card[card.length - 1].end;
-  return [start, Math.min(cards[k + 1][0].start - 0.06, spoken + 0.7)];
+  if (k === cards.length - 1) return [start, Math.min(DURATION, spoken + 0.7)];
+  return [start, Math.min(cards[k + 1][0].start - 0.04, spoken + 0.7)];
 };
 cards.forEach((card, k) => {
   const [start, end] = span(k);

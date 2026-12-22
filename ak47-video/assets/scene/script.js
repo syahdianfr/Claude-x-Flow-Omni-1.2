@@ -20,12 +20,12 @@ export const SCRIPT = [
 // The hook has none: the on-screen title carries it.
 export const CAPTIONS = [
   "",
-  "One shot takes | a tenth of a second, | so let's slow it | way down.",
+  "One shot takes | a tenth of a second, | so let's slow it way down.",
   "A cartridge sits locked | in the chamber: | a bullet, some powder, | and a primer.",
   "Pull the trigger, | and a hammer swings up | into the firing pin.",
-  "The pin hits the primer, | and its spark | lights the powder.",
+  "The pin hits the primer, | and its spark lights | the powder.",
   "Burning powder | turns into hot gas, | and that gas shoves | the bullet forward.",
-  "Spiral grooves | in the barrel | make it spin, | so it flies straight.",
+  "Spiral grooves in the barrel | make it spin, | so it flies straight.",
   "Partway down the barrel, | some gas escapes | through a small hole | and pushes a piston back.",
   "The piston drives | the bolt carrier, | which twists the bolt | until it unlocks.",
   "The bolt pulls out | the empty case | and kicks it out the side.",

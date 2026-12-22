@@ -34,7 +34,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const project = join(here, "..");
 const SR = 48000;
 const N = Math.ceil(DURATION * SR);
-const TARGET_LUFS = VO ? -20 : -17; // under a voiceover / on its own
+const TARGET_LUFS = VO ? -24 : -17; // under a voiceover / on its own
 const CEILING = 10 ** (-3 / 20); // sample peak ceiling, -3 dBFS, so the mp3 stays under -1 dBTP
 
 // ---------- small DSP kit ----------
@@ -454,14 +454,16 @@ cue(EV.unslice[0], "rifle closes: reverse sweep");
   const r = prng(909);
   shotTimes.forEach((t, i) => {
     const last = i === shotTimes.length - 1;
-    gunshot(t, 1.0 * (0.92 + 0.12 * r()), { slow: 1, echoes: last ? 2.4 : 0.22, pan: 0.2, seed: 20 + i });
+    // under the last words the burst holds back, then it has the sound to itself
+    const level = VO && t < VO.speechEnd ? 0.62 : 1.5;
+    gunshot(t, level * (0.92 + 0.12 * r()), { slow: 1, echoes: last ? 2.4 : 0.22, pan: 0.2, seed: 20 + i });
     struck(t + 0.028, 0.16, 760 + 60 * r(), { tau: 0.022, pan: -0.15, seed: i + 1 });
     struck(t + 0.071, 0.2, 560 + 50 * r(), { tau: 0.026, pan: -0.15, seed: i + 31 });
     ping(t + 0.05, 0.07, 3000 + 500 * r(), -0.4, 0.09);
     cue(t, `burst: round ${i + 1}`);
   });
   // cases landing on the stony ground, out of frame
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < BURST.shots - 1; i++) {
     const t = BURST.start + 0.62 + 0.1 * i + 0.05 * r();
     ping(t, 0.09 + 0.05 * r(), 3400 + 1500 * r(), -0.7 + 0.5 * r(), 0.07);
     ping(t + 0.09 + 0.04 * r(), 0.05, 3900 + 1500 * r(), -0.7 + 0.5 * r(), 0.05);
@@ -628,7 +630,7 @@ const duck = new Float32Array(N).fill(1);
 if (VO) {
   const words = VO.words;
   const target = new Float32Array(N).fill(1);
-  for (const w of words) for (let n = S(w.start - 0.05); n < Math.min(N, S(w.end + 0.15)); n++) if (n >= 0) target[n] = 0.45;
+  for (const w of words) for (let n = S(w.start - 0.05); n < Math.min(N, S(w.end + 0.15)); n++) if (n >= 0) target[n] = 0.34;
   let g = 1;
   for (let n = 0; n < N; n++) {
     const tg = target[n];
@@ -642,7 +644,7 @@ const mixR = new Float32Array(N);
 const G = { shot: 0.9, wind: 11, ref: 1.0, boom: 0.9, air: 0.3, swish: 0.6, hit: 1 };
 for (let n = 0; n < N; n++) {
   const d = duck[n];
-  const hitDuck = 0.5 + 0.5 * d;
+  const hitDuck = 0.3 + 0.7 * d;
   const centre = d * (G.swish * L.swish[n] + G.wind * L.wind[n]) + hitDuck * G.boom * L.boom[n];
   mixL[n] = centre + d * (G.ref * L.refL[n] + G.air * L.airL[n]) + hitDuck * G.shot * L.shotL[n] + hitDuck * G.hit * L.hitL[n];
   mixR[n] = centre + d * (G.ref * L.refR[n] + G.air * L.airR[n]) + hitDuck * G.shot * L.shotR[n] + hitDuck * G.hit * L.hitR[n];

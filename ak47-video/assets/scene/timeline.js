@@ -113,7 +113,7 @@ export function phaseAt(shot, d) {
 export const ejectFlight = (d) => (d < 43.2 ? -1 : (d - 43.2) * 0.016);
 
 // ---------- the burst, in real time: ten rounds a second ----------
-export const BURST = { start: warp(55.9), shots: 12, period: 0.1 };
+export const BURST = { start: warp(55.9), shots: 18, period: 0.1 };
 BURST.end = BURST.start + BURST.shots * BURST.period;
 // real seconds since each round of the burst was fired (its bullet left the muzzle)
 export const shotTimes = Array.from({ length: BURST.shots }, (_, k) => BURST.start + k * BURST.period);
@@ -200,17 +200,17 @@ export const metresAt = (t) => Math.round(70 * ramp(t, [EV.fly[0], EV.seventy[1]
 // ---------- labels pinned to parts: [start, end, text, anchor, side, stem], design time ----------
 const DESIGN_TAGS = [
   [10.6, 13.1, "Bullet", "bulletTip", "right", 200],
-  [11.3, 13.1, "Powder", "powder", "right down", 150],
-  [12.3, 13.1, "Primer", "primer", "left", 170],
-  [13.6, 16.4, "Trigger", "trigger", "right down", 60],
+  [11.3, 13.1, "Powder", "powder", "right down", 125],
+  [12.0, 13.1, "Primer", "primer", "left", 170],
+  [13.6, 16.4, "Trigger", "trigger", "right down", 38],
   [15.0, 17.4, "Hammer", "hammer", "left", 170],
   [17.8, 19.9, "Firing pin", "pin", "left", 170],
-  [28.3, 30.2, "Grooves", "groove", "right down", 170],
+  [28.3, 30.2, "Grooves", "groove", "right down", 120],
   [32.2, 35.9, "Gas port", "port", "right down", 150],
   [34.7, 35.9, "Piston", "pistonHead", "left", 160],
   [36.7, 39.65, "Bolt carrier", "carrier", "left", 150],
   [38.5, 40.5, "Bolt", "boltHead", "right down", 95],
-  [41.0, 43.1, "Empty case", "case", "right down", 65],
+  [41.0, 43.1, "Empty case", "case", "right down", 40],
   [45.3, 46.6, "Spring", "spring", "left", 170],
   [47.7, 49.3, "Next round", "feed", "right", 120],
 ];
@@ -221,7 +221,7 @@ const DESIGN_CARDS = [
   [3.5, 5.9, "card-time", "card", "1 shot = <em>0.1 second</em>"],
   [23.0, 25.92, "card-bar", "card hot", "<em>3,500×</em> air pressure"],
   [28.4, 30.22, "card-spin", "card", "<em>3,000</em> spins a second"],
-  [39.8, 40.52, "card-open", "card", "<em>Unlocked</em>"],
+  [39.65, 40.52, "card-open", "card", "<em>Unlocked</em>"],
   [49.5, 52.82, "dist", "hz", "<b>0</b> m"],
   [51.4, 52.82, "card-speed", "card small low", "after <em>0.1 second</em>"],
   [56.1, 59.4, "card-rpm", "card", "<em>600</em> rounds a minute"],

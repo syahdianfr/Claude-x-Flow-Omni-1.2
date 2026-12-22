@@ -18,14 +18,15 @@ const norm = (w) => {
   return NUMBERS[key] ?? key;
 };
 
-// a line starts where its first two words are next heard, in order
+// a line starts where its first three words are next heard, in order (two are not
+// enough: "the bolt" opens one line and also turns up inside the line before it)
 const lines = [];
 let cursor = 0;
 for (const [i, text] of SCRIPT.entries()) {
-  const [w0, w1] = text.split(/\s+/).map(norm);
+  const head = text.split(/\s+/).slice(0, 3).map(norm);
   let k = cursor;
-  while (k + 1 < words.length && !(norm(words[k].text) === w0 && norm(words[k + 1].text) === w1)) k++;
-  if (k + 1 >= words.length) throw new Error(`line ${i + 1} not found in the transcript: "${text}"`);
+  while (k < words.length && !head.every((w, j) => k + j < words.length && norm(words[k + j].text) === w)) k++;
+  if (k >= words.length) throw new Error(`line ${i + 1} not found in the transcript: "${text}"`);
   lines.push(k);
   cursor = k + 1;
 }
