@@ -137,7 +137,7 @@ Piston, Bolt carrier, Bolt, Empty case, Spring, Next round.
    - Cut by hand at phrase breaks (`CAPTIONS` in `assets/scene/script.js`). `tools/overlays.mjs` measures
      each card with the caption font's real widths. All 43 cards fit: the widest is 822 px of the 868 px allowed.
    - Inter ExtraBold 64 px, white, a clean black outline and a soft shadow, bottom edge about y 1642 at 2K,
-     inside the TikTok / Reels / Shorts safe zone.
+     inside the TikTok / Reels / Shorts safe zone. Every part label stays above the caption line.
 5. **Full sound effects, no music.** `tools/sfx.mjs` writes `assets/audio/sfx.mp3`; `tools/overlays.mjs`
    places it on the timeline. Every sound has a cause on screen and is computed from the same timeline
    the picture uses, so it stays in sync after a retime.
@@ -184,7 +184,12 @@ HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_BROWSER_PATH="$PWD/tools/chrome-render.sh
 Then raise the mix to −15 LUFS, true peak −1.5 dBTP, for phones: re-encode only the audio with a
 two-pass ffmpeg `loudnorm` and copy the video stream (commands in `engine-video/PRODUCTION.md`, section 8).
 
-@@QA@@
+**Draft without a voiceover** (`renders/ak47-draft-2k.mp4`; renders are not committed): 60.0 s, 1800 frames,
+H.264 1440 × 2560, 30 fps, about 124 MB, rendered in 26 minutes with 3 workers in a 4-core cloud container.
+Its sound measures −15.1 LUFS with a true peak of −1.3 dBFS. No black frames; the picture only holds still
+for the last 0.6 s, on purpose, before the loop. The full HyperFrames check
+passes with no errors; its two warnings are the renderer's KHR_parallel_shader_compile notice and the
+timeline-density lint note.
 
 Notes:
 
