@@ -1,0 +1,328 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"pass","type":"enum","label":"Build pass","default":"materials","options":[{"value":"blockout","label":"1 Blockout"},{"value":"model","label":"2 Model"},{"value":"color","label":"3 Color"},{"value":"texture","label":"4 Texture"},{"value":"materials","label":"5 Materials (final)"}]}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1440, height=2560" />
+    <title>How a Writing Automaton Works</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/lib/three/three.module.min.js",
+          "three/addons/": "./assets/lib/three/addons/"
+        }
+      }
+    </script>
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #1a1d21;
+        --ink: #ffffff;
+        --amber: #ffab3d;
+        --blue: #ffb347;
+        --font-display: "Inter", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1440px;
+        height: 2560px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+      }
+      #machine-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.42) 100%);
+      }
+      /* review passes show the bare model */
+      #root:not([data-pass="materials"]) .overlay {
+        display: none !important;
+      }
+      /* hook title, top of the safe zone */
+      #hook {
+        position: absolute;
+        left: 208px;
+        width: 1024px;
+        top: 400px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 104px;
+        line-height: 1.05;
+        font-weight: 900;
+        letter-spacing: -1px;
+        text-shadow: 0 6px 28px rgba(0, 0, 0, 0.75);
+      }
+      #hook em,
+      .card em {
+        font-style: normal;
+        color: var(--blue);
+      }
+      #hook em {
+        display: inline-block;
+      }
+      /* the first disc is copper, the second blued steel, the third brass */
+      .card.one em {
+        color: #ff9a3d;
+      }
+      .card.two em {
+        color: #6fcaff;
+      }
+      .card.three em {
+        color: #c4f27c;
+      }
+      /* fact cards: on the title line, or under it ("low") while another
+         card or the counter holds the title line */
+      #root .card {
+        position: absolute;
+        inset: auto;
+        left: 208px;
+        top: 410px;
+        width: 1024px;
+        height: auto;
+        text-align: center;
+        color: var(--ink);
+        font-size: 84px;
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        word-spacing: 6px;
+        isolation: isolate;
+        text-shadow:
+          0 2px 4px rgba(0, 0, 0, 0.75),
+          0 0 26px rgba(0, 0, 0, 0.7);
+      }
+      /* a soft shade behind the words: the candles and the bright wall sit right there */
+      #root .card::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -190px -200px;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(8, 9, 12, 0.58) 0%, rgba(8, 9, 12, 0.5) 22%, rgba(8, 9, 12, 0.3) 48%, rgba(8, 9, 12, 0.1) 76%, rgba(8, 9, 12, 0) 100%);
+      }
+      #root .card.small {
+        font-size: 60px;
+        font-weight: 800;
+      }
+      #root .card.low {
+        top: 590px;
+      }
+      /* titles and captions are centred on the frame. captions: one line, low in the safe
+         zone (its bottom edge stays above y 1664, the widest bar ends at x 1178);
+         tools/overlays.mjs cuts each card to fit 880 px at this size */
+      .cap {
+        position: absolute;
+        left: 200px;
+        width: 1040px;
+        top: 1560px;
+        text-align: center;
+        white-space: nowrap;
+        color: var(--ink);
+        font-size: 64px;
+        line-height: 70px;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+      /* a quiet dark bar, so the words read the same over brass, steel and paper */
+      .cap span {
+        display: inline-block;
+        padding: 11px 32px 13px;
+        border-radius: 22px;
+        background: rgba(12, 13, 16, 0.74);
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      }
+      /* part labels pinned to the 3D scene (left/top set by render.js) */
+      /* the runtime's .clip rule makes clips full-frame boxes; a tag must stay a
+         zero-size point, and its parts hang off its top-left corner */
+      #root .tag {
+        position: absolute;
+        inset: auto;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .tag .dot {
+        position: absolute;
+        left: -11px;
+        top: -11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 0 6px rgba(255, 171, 61, 0.28);
+      }
+      .tag .stem {
+        position: absolute;
+        left: -2px;
+        top: calc(-1 * var(--stem, 120px));
+        width: 4px;
+        height: var(--stem, 120px);
+        background: rgba(255, 255, 255, 0.9);
+        transform-origin: 50% 100%;
+      }
+      .tag .pill {
+        position: absolute;
+        top: calc(-1 * var(--stem, 120px) - 93px);
+        height: 93px;
+        box-sizing: border-box;
+        line-height: 59px;
+        white-space: nowrap;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: rgba(10, 12, 16, 0.82);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        color: var(--ink);
+        font-size: 48px;
+        font-weight: 700;
+      }
+      .tag.right .pill {
+        left: -20px;
+      }
+      .tag.left .pill {
+        right: -20px;
+      }
+      /* flipped under the dot when the dot sits near the top of the frame */
+      .tag.below .stem {
+        top: 0;
+        transform-origin: 50% 0;
+      }
+      .tag.below .pill {
+        top: var(--stem, 120px);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-pass="materials"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1440"
+      data-height="2560"
+    >
+      <canvas id="machine-canvas" class="clip" data-layout-allow-overflow data-start="0" data-duration="60" data-track-index="0"></canvas>
+      <div id="vignette"></div>
+      <div id="hook" class="clip overlay" data-start="0" data-duration="3.58" data-track-index="1">How does this machine <em>write by itself</em>?</div>
+      <!-- overlays:start -->
+      <audio id="sfx" data-start="0" data-duration="60" data-track-index="6" data-volume="1" src="assets/audio/sfx.mp3"></audio>
+      <div id="cap-1" class="clip cap overlay" data-start="3.56" data-duration="1.46" data-track-index="2"><span>It’s called an automaton</span></div>
+      <div id="cap-2" class="clip cap overlay" data-start="5.02" data-duration="1.28" data-track-index="2"><span>and people were building</span></div>
+      <div id="cap-3" class="clip cap overlay" data-start="6.3" data-duration="0.97" data-track-index="2"><span>machines like this</span></div>
+      <div id="cap-4" class="clip cap overlay" data-start="7.27" data-duration="1.14" data-track-index="2"><span>two hundred and fifty</span></div>
+      <div id="cap-5" class="clip cap overlay" data-start="8.4" data-duration="0.96" data-track-index="2"><span>years ago</span></div>
+      <div id="cap-6" class="clip cap overlay" data-start="9.36" data-duration="1.59" data-track-index="2"><span>It starts with a key</span></div>
+      <div id="cap-7" class="clip cap overlay" data-start="10.95" data-duration="1.27" data-track-index="2"><span>Winding it coils up</span></div>
+      <div id="cap-8" class="clip cap overlay" data-start="12.21" data-duration="1.75" data-track-index="2"><span>a long steel spring</span></div>
+      <div id="cap-9" class="clip cap overlay" data-start="13.96" data-duration="1.07" data-track-index="2"><span>The spring wants</span></div>
+      <div id="cap-10" class="clip cap overlay" data-start="15.03" data-duration="2.08" data-track-index="2"><span>to unwind, and as it does</span></div>
+      <div id="cap-11" class="clip cap overlay" data-start="17.11" data-duration="2.05" data-track-index="2"><span>it turns a set of gears</span></div>
+      <div id="cap-12" class="clip cap overlay" data-start="19.16" data-duration="1.24" data-track-index="2"><span>A tiny spinning fan</span></div>
+      <div id="cap-13" class="clip cap overlay" data-start="20.4" data-duration="1.09" data-track-index="2"><span>slows it down</span></div>
+      <div id="cap-14" class="clip cap overlay" data-start="21.49" data-duration="2.07" data-track-index="2"><span>so the speed stays steady</span></div>
+      <div id="cap-15" class="clip cap overlay" data-start="23.56" data-duration="1.05" data-track-index="2"><span>Now look at these</span></div>
+      <div id="cap-16" class="clip cap overlay" data-start="24.61" data-duration="1.22" data-track-index="2"><span>three metal discs</span></div>
+      <div id="cap-17" class="clip cap overlay" data-start="25.83" data-duration="1.02" data-track-index="2"><span>Their bumpy edges</span></div>
+      <div id="cap-18" class="clip cap overlay" data-start="26.84" data-duration="1.32" data-track-index="2"><span>are the memory</span></div>
+      <div id="cap-19" class="clip cap overlay" data-start="28.16" data-duration="1.2" data-track-index="2"><span>A small steel wheel</span></div>
+      <div id="cap-20" class="clip cap overlay" data-start="29.36" data-duration="1.53" data-track-index="2"><span>rides along each edge</span></div>
+      <div id="cap-21" class="clip cap overlay" data-start="30.89" data-duration="0.9" data-track-index="2"><span>and every bump</span></div>
+      <div id="cap-22" class="clip cap overlay" data-start="31.79" data-duration="1.37" data-track-index="2"><span>pushes a lever</span></div>
+      <div id="cap-23" class="clip cap overlay" data-start="33.16" data-duration="1.35" data-track-index="2"><span>The first disc moves</span></div>
+      <div id="cap-24" class="clip cap overlay" data-start="34.51" data-duration="2.05" data-track-index="2"><span>the hand left and right</span></div>
+      <div id="cap-25" class="clip cap overlay" data-start="36.56" data-duration="1.31" data-track-index="2"><span>The second moves it</span></div>
+      <div id="cap-26" class="clip cap overlay" data-start="37.87" data-duration="1.89" data-track-index="2"><span>up and down the page</span></div>
+      <div id="cap-27" class="clip cap overlay" data-start="39.76" data-duration="1.29" data-track-index="2"><span>And the third lifts</span></div>
+      <div id="cap-28" class="clip cap overlay" data-start="41.05" data-duration="1.44" data-track-index="2"><span>the pen off the paper</span></div>
+      <div id="cap-29" class="clip cap overlay" data-start="42.49" data-duration="1.47" data-track-index="2"><span>between strokes</span></div>
+      <div id="cap-30" class="clip cap overlay" data-start="43.96" data-duration="1.47" data-track-index="2"><span>Put all three together</span></div>
+      <div id="cap-31" class="clip cap overlay" data-start="45.43" data-duration="1.17" data-track-index="2"><span>and those bumps turn</span></div>
+      <div id="cap-32" class="clip cap overlay" data-start="46.6" data-duration="1.36" data-track-index="2"><span>into handwriting</span></div>
+      <div id="cap-33" class="clip cap overlay" data-start="47.96" data-duration="1.84" data-track-index="2"><span>One full turn of the discs</span></div>
+      <div id="cap-34" class="clip cap overlay" data-start="49.8" data-duration="1.96" data-track-index="2"><span>and the word is finished</span></div>
+      <div id="cap-35" class="clip cap overlay" data-start="51.76" data-duration="1.08" data-track-index="2"><span>Swap the discs</span></div>
+      <div id="cap-36" class="clip cap overlay" data-start="52.84" data-duration="1.32" data-track-index="2"><span>and it draws something</span></div>
+      <div id="cap-37" class="clip cap overlay" data-start="54.15" data-duration="1.61" data-track-index="2"><span>completely different</span></div>
+      <div id="cap-38" class="clip cap overlay" data-start="55.76" data-duration="0.95" data-track-index="2"><span>No computer</span></div>
+      <div id="cap-39" class="clip cap overlay" data-start="56.71" data-duration="2.35" data-track-index="2"><span>Just metal that remembers</span></div>
+      <div id="card-name" class="clip card overlay" data-start="4" data-duration="2.9" data-track-index="4"><em>Automaton</em></div>
+      <div id="card-year" class="clip card overlay" data-start="7.1" data-duration="2.1" data-track-index="4">Since the <em>1700s</em></div>
+      <div id="card-memory" class="clip card overlay" data-start="26.3" data-duration="1.7" data-track-index="4">The edge = <em>memory</em></div>
+      <div id="card-one" class="clip card one overlay" data-start="33.4" data-duration="3.1" data-track-index="4">Disc 1: <em>left, right</em></div>
+      <div id="card-two" class="clip card two overlay" data-start="36.8" data-duration="2.9" data-track-index="4">Disc 2: <em>up, down</em></div>
+      <div id="card-three" class="clip card three overlay" data-start="40" data-duration="3.9" data-track-index="4">Disc 3: <em>pen off</em></div>
+      <div id="card-turn" class="clip card overlay" data-start="48.3" data-duration="3.4" data-track-index="4">1 turn = <em>1 word</em></div>
+      <div id="card-end" class="clip card overlay" data-start="57.2" data-duration="2.2" data-track-index="4"><em>0</em> computers</div>
+      <div id="tag-1" class="clip tag overlay left" data-layout-allow-overflow style="--stem: 150px" data-stem="150" data-start="9.7" data-duration="4.1" data-track-index="3" data-anchor="key"><i class="dot"></i><i class="stem"></i><b class="pill">Key</b></div>
+      <div id="tag-2" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 190px" data-stem="190" data-start="11.6" data-duration="2.2" data-track-index="3" data-anchor="spring"><i class="dot"></i><i class="stem"></i><b class="pill">Spring</b></div>
+      <div id="tag-3" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 210px" data-stem="210" data-start="16.4" data-duration="2.6" data-track-index="3" data-anchor="gear"><i class="dot"></i><i class="stem"></i><b class="pill">Gears</b></div>
+      <div id="tag-4" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 130px" data-stem="130" data-start="21.2" data-duration="2.2" data-track-index="3" data-anchor="fan"><i class="dot"></i><i class="stem"></i><b class="pill">Fan</b></div>
+      <div id="tag-5" class="clip tag overlay right" data-layout-allow-overflow style="--stem: 210px" data-stem="210" data-start="24.2" data-duration="1.9" data-track-index="3" data-anchor="discs"><i class="dot"></i><i class="stem"></i><b class="pill">Metal discs</b></div>
+      <div id="tag-6" class="clip tag overlay left down" data-layout-allow-overflow style="--stem: 150px" data-stem="150" data-start="28.9" data-duration="4.1" data-track-index="3" data-anchor="roller"><i class="dot"></i><i class="stem"></i><b class="pill">Small wheel</b></div>
+      <div id="tag-7" class="clip tag overlay right down" data-layout-allow-overflow style="--stem: 120px" data-stem="120" data-start="31.2" data-duration="1.8" data-track-index="3" data-anchor="lever"><i class="dot"></i><i class="stem"></i><b class="pill">Lever</b></div>
+      <!-- overlays:end -->
+    </div>
+    <script>
+      // Text motion: captions, cards and labels pop in at their start and
+      // cards fade out just before their end.
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const at = (el) => Number(el.dataset.start);
+        const end = (el) => at(el) + Number(el.dataset.duration);
+        const hook = document.getElementById("hook");
+        tl.fromTo(hook, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.05);
+        tl.to(hook, { opacity: 0, duration: 0.2, ease: "power1.in" }, end(hook) - 0.2);
+        // the question lands with a small pop
+        tl.fromTo(hook.querySelector("em"), { scale: 1 }, { scale: 1.08, duration: 0.14, ease: "power1.out", yoyo: true, repeat: 1 }, 0.5);
+        // a caption stays on one line: should one be wider than its 880 px box after all,
+        // set it a little smaller (measured with the caption font, so seeking is unaffected)
+        const ctx = document.createElement("canvas").getContext("2d");
+        document.querySelectorAll(".cap").forEach((el) => {
+          const size = 64;
+          ctx.font = `800 ${size}px Inter`;
+          const width = ctx.measureText(el.textContent).width;
+          if (width > 872) el.style.fontSize = `${Math.floor((size * 872) / width)}px`;
+        });
+        document.querySelectorAll(".cap").forEach((el) => {
+          // one card replaces the next without a blink; only a small settle marks the change
+          tl.fromTo(el.firstElementChild, { scale: 0.97 }, { scale: 1, duration: 0.12, ease: "power2.out" }, at(el));
+        });
+        document.querySelectorAll(".card").forEach((el) => {
+          tl.fromTo(el, { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(1.6)" }, at(el));
+          tl.to(el, { opacity: 0, duration: 0.18, ease: "power1.in" }, end(el) - 0.18);
+        });
+        document.querySelectorAll(".tag").forEach((el) => {
+          const t = at(el);
+          tl.fromTo(el.querySelector(".dot"), { scale: 0 }, { scale: 1, duration: 0.18, ease: "back.out(2)" }, t);
+          tl.fromTo(el.querySelector(".stem"), { scaleY: 0 }, { scaleY: 1, duration: 0.2, ease: "power2.out" }, t + 0.08);
+          tl.fromTo(el.querySelector(".pill"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, t + 0.2);
+        });
+        tl.set({}, {}, Number(document.getElementById("root").dataset.duration));
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+    <script type="module" src="assets/render.js"></script>
+  </body>
+</html>

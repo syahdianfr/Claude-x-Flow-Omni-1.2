@@ -1,0 +1,216 @@
+{
+ "duration": 60,
+ "voiceover": false,
+ "loudness": {
+  "integratedLUFS": -17.1,
+  "truePeakDBFS": -2.5,
+  "target": -17
+ },
+ "library": "HyperFrames media-use sfx (Pixabay Content License): pop, impact-bass-1, impact-bass-2",
+ "cues": [
+  [
+   0,
+   "pen scratch follows the nib; 35 taps and lifts, 433 gear ticks, 243 follower knocks"
+  ],
+  [
+   0,
+   "room hush, candles"
+  ],
+  [
+   0.1,
+   "impact: hook title"
+  ],
+  [
+   3.6,
+   "cut swish"
+  ],
+  [
+   4,
+   "pop: card-name"
+  ],
+  [
+   7,
+   "X-ray slice sweeps left to right"
+  ],
+  [
+   7.1,
+   "pop: card-year"
+  ],
+  [
+   9.4,
+   "cut swish"
+  ],
+  [
+   9.9,
+   "pop: Key"
+  ],
+  [
+   10.9,
+   "key turned three times: 30 ratchet clicks, spring creaks"
+  ],
+  [
+   11.8,
+   "pop: Spring"
+  ],
+  [
+   14,
+   "cut swish"
+  ],
+  [
+   14.6,
+   "spring lets go: clack and twang, gears start"
+  ],
+  [
+   16.6,
+   "pop: Gears"
+  ],
+  [
+   19.2,
+   "fan beats the air"
+  ],
+  [
+   19.2,
+   "cut swish"
+  ],
+  [
+   21.4,
+   "pop: Fan"
+  ],
+  [
+   23.6,
+   "cut swish"
+  ],
+  [
+   24.4,
+   "pop: Metal discs"
+  ],
+  [
+   26.2,
+   "disc 1 lights up"
+  ],
+  [
+   26.3,
+   "pop: card-memory"
+  ],
+  [
+   26.36,
+   "disc 2 lights up"
+  ],
+  [
+   26.52,
+   "disc 3 lights up"
+  ],
+  [
+   28.2,
+   "cut swish"
+  ],
+  [
+   29.1,
+   "pop: Small wheel"
+  ],
+  [
+   31,
+   "bump pushes the lever: steel slides"
+  ],
+  [
+   31.4,
+   "pop: Lever"
+  ],
+  [
+   33.2,
+   "first disc: glint"
+  ],
+  [
+   33.2,
+   "cut swish"
+  ],
+  [
+   33.4,
+   "pop: card-one"
+  ],
+  [
+   36.6,
+   "second disc: glint"
+  ],
+  [
+   36.6,
+   "cut swish"
+  ],
+  [
+   36.8,
+   "pop: card-two"
+  ],
+  [
+   39.8,
+   "third disc: glint"
+  ],
+  [
+   39.8,
+   "cut swish"
+  ],
+  [
+   40,
+   "pop: card-three"
+  ],
+  [
+   41.3,
+   "cut swish"
+  ],
+  [
+   44,
+   "all three together: three glints"
+  ],
+  [
+   44,
+   "cut swish"
+  ],
+  [
+   48,
+   "cut swish"
+  ],
+  [
+   48.3,
+   "pop: card-turn"
+  ],
+  [
+   51,
+   "word finished: small chime"
+  ],
+  [
+   51.8,
+   "cut swish"
+  ],
+  [
+   51.9,
+   "discs slide off the shaft"
+  ],
+  [
+   53.1,
+   "new discs seat on the shaft: clack"
+  ],
+  [
+   53.2,
+   "cut swish"
+  ],
+  [
+   56.6,
+   "drawing finished: small chime"
+  ],
+  [
+   57,
+   "cut swish"
+  ],
+  [
+   57,
+   "impact: payoff (peak)"
+  ],
+  [
+   57.2,
+   "pop: card-end"
+  ],
+  [
+   58.5,
+   "paper slides off"
+  ]
+ ]
+}
