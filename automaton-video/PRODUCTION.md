@@ -35,9 +35,13 @@ practice, not taken from a drawing of either machine. Simplified: three discs in
 the fan turns slower than its gear ratio would give, so the eye can follow it.
 
 **It works in the 3D scene, too.** The cams are not decoration. `path.js` turns "Hello" and the sailing boat into a pen
-path, `mech.js` runs the arm backwards from the paper to the levers, and that gives the edge of each cam. Run forwards
-again, the followers on those edges put the nib back on the path with an error of 0.00000 mm, for both sets of discs.
-The ink on the paper is drawn from the same path.
+path, `mech.js` runs the arm backwards from the paper to the levers, and that gives the edge of each cam. The ink on the
+paper is drawn from the same path. `node tools/mechtest.mjs` checks it:
+
+- the arm's joints put the nib on the path with no measurable error (0.000 mm);
+- the wheels sit on the edges of the "Hello" discs to within 0.06 mm while the pen writes, 0.35 mm while it hops;
+- on the boat's discs they are up to 1.1 mm off for a moment at sharp corners, where a wheel of this size cannot follow
+  the edge exactly. Those discs are only seen standing still, while they are swapped.
 
 ## 2. Hook (under 8 words)
 
@@ -132,7 +136,7 @@ Negative prompt: `no people, no human skin, no doll, no face, no text, no waterm
 | 12 | 0:44.0 | all | all three together, from the machine up to the paper | everything at once |
 | 13 | 0:48.0 | turn | from above: "Hello" is finished | scratch, small chime |
 | 14 | 0:51.8 | swap | the discs slide off, a new set slides on | slides, seating clack |
-| 15 | 0:53.2 | ship | the same machine draws a sailing boat | scratch, small chime |
+| 15 | 0:53.2 | ship | the same machine draws a sailing boat, the right-hand sail last | scratch, small chime |
 | 16 | 0:57.0 | close | back to the opening view; the sheet slides off a clean one | paper slide, bass hit |
 
 The last frame matches the first, so the video loops.
@@ -183,7 +187,16 @@ HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 HYPERFRAMES_BROWSER_PATH="$PWD/tools/c
   npx hyperframes render --fps 30 -q delivery -w 3 -o renders/automaton.mp4
 ```
 
-The draft is a silent-voice version: picture, captions, effects and sound on the design timing.
+**Draft, before the voiceover** (`review/storyboard-60s.jpg`): 1440 × 2560, 30 fps, 1800 frames, 60.0 s, −15.2 LUFS, true
+peak −1.3 dBFS. No black or frozen stretch; the last frame matches the first. After this draft the boat's strokes were
+put in a new order, so the hand no longer covers the finished drawing; the final render has it.
+
+`hyperframes check` on the draft: 0 errors. Known warnings, accepted:
+
+- 5 wide captions cross the checker's right-hand line for TikTok (x 1040), because captions are centred on the frame;
+- 5 captions and the last card hold a little under the checker's read floor: they follow the pace of the voice;
+- the renderer's KHR_parallel_shader_compile notice, the timeline-density note, and a z-index note for the shade behind
+  the cards (it sits in its own stacking context, as the note asks).
 
 Notes:
 

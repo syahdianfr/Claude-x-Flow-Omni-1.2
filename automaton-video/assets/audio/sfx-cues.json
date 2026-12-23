@@ -3,7 +3,7 @@
  "voiceover": false,
  "loudness": {
   "integratedLUFS": -17.1,
-  "truePeakDBFS": -2.5,
+  "truePeakDBFS": -2.4,
   "target": -17
  },
  "library": "HyperFrames media-use sfx (Pixabay Content License): pop, impact-bass-1, impact-bass-2",

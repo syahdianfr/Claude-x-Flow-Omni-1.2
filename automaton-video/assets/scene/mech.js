@@ -141,17 +141,15 @@ export function camProfiles(program, step = 6) {
   }
   const out = {};
   for (const [k, pts] of Object.entries(centres)) {
-    out[k] = pts.map((p, i) => {
+    const normals = pts.map((_, i) => {
       const a = pts[(i - 1 + n) % n];
       const b = pts[(i + 1) % n];
-      let nx = b[1] - a[1];
-      let ny = a[0] - b[0];
-      const l = hypot(nx, ny);
-      nx /= l;
-      ny /= l;
-      if (nx * p[0] + ny * p[1] > 0) [nx, ny] = [-nx, -ny];
-      return [p[0] + nx * ROLLER, p[1] + ny * ROLLER];
-    })
+      const l = hypot(b[0] - a[0], b[1] - a[1]);
+      return [(b[1] - a[1]) / l, (a[0] - b[0]) / l];
+    });
+    // towards the shaft: the same side of the path all the way round, also where it runs steeply
+    const side = normals.reduce((sum, m, i) => sum + m[0] * pts[i][0] + m[1] * pts[i][1], 0) > 0 ? -1 : 1;
+    out[k] = pts.map((p, i) => [p[0] + side * normals[i][0] * ROLLER, p[1] + side * normals[i][1] * ROLLER])
       // where the path bends tighter than the roller, the roller itself would cut the metal away
       .filter((q) => pts.every((p) => hypot(p[0] - q[0], p[1] - q[1]) > ROLLER - 0.00006));
   }

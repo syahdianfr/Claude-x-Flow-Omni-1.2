@@ -56,17 +56,21 @@ function word(text) {
 }
 
 // the second set of cams draws a little sailing ship (own drawing, 100 x 62 units)
+// The sea comes first and the right-hand sail last: when the drawing is finished, the hand
+// stands to the right of it and hides nothing.
 const SHIP = [
+  [[97, 60], [90, 63], [82, 61], [74, 65], [66, 63.5], [58, 61.5], [50, 65], [41, 62.5], [33, 60], [25, 63], [17, 60.5], [10, 57], [3, 60]], // sea
   [[14, 42], [20, 52], [34, 56], [54, 56.5], [72, 55], [82, 49], [88, 40]], // hull
   [[88, 40], [70, 43], [50, 44], [30, 43.5], [14, 42]], // deck
+  [[21, 38], [25, 30], [34, 20], [46, 12], [44, 25], [46, 38], [33, 37], [21, 38]], // jib
   [[49, 43], [49, 30], [49, 16], [49, 4]], // mast
   [[49, 4], [56, 2], [62, 5], [68, 2.5], [61, 9], [49, 9]], // pennant
-  [[46, 12], [34, 20], [25, 30], [21, 38], [33, 37], [46, 38], [44, 25], [46, 12]], // jib
-  [[52, 13], [66, 18], [76, 27], [79, 37], [66, 36], [52, 38], [56, 25], [52, 13]], // mainsail
-  [[3, 60], [10, 57], [17, 60.5], [25, 63], [33, 60], [41, 62.5], [50, 65], [58, 61.5], [66, 63.5], [74, 65], [82, 61], [90, 63], [97, 60]], // sea
+  [[79, 37], [76, 27], [66, 18], [52, 13], [56, 25], [52, 38], [66, 36], [79, 37]], // mainsail
 ];
 
-function build(strokes, width) {
+// `reach`: extra degrees for each metre of a hop. A long hop in a short part of the turn would
+// need an edge too steep for the follower's wheel. `soft`: how much sharp corners are rounded.
+function build(strokes, width, { rest = 14, reach = 0, home = 46, soft = 1 } = {}) {
   // to metres, centred on the writing area
   const all = strokes.flat();
   const [x0, x1] = [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0]))];
@@ -77,9 +81,11 @@ function build(strokes, width) {
   const total = lengths.reduce((a, b) => a + b, 0);
 
   // share the turn out: strokes by length, a short hop between them, a longer way home
-  const home = 46;
-  const hop = 14;
-  const free = 360 - home - hop * (lines.length - 1);
+  const hops = lines.slice(1).map((l, i) => {
+    const from = lines[i][lines[i].length - 1];
+    return rest + reach * Math.hypot(l[0][0] - from[0], l[0][1] - from[1]);
+  });
+  const free = 360 - home - hops.reduce((a, b) => a + b, 0);
   const pos = [];
   const put = (deg, x, z, lift) => pos.push([deg, x, z, lift]);
   const ease = (t) => t * t * (3 - 2 * t);
@@ -98,7 +104,7 @@ function build(strokes, width) {
     l.forEach((p, j) => put(deg + (span * j) / (l.length - 1), p[0], p[1], 0));
     deg += span;
     const next = lines[(i + 1) % lines.length][0];
-    const d = i === lines.length - 1 ? home : hop;
+    const d = i === lines.length - 1 ? home : hops[i];
     move(l[l.length - 1], next, deg, deg + d, i === lines.length - 1 ? LIFT * 1.15 : LIFT);
     deg += d;
   });
@@ -121,14 +127,14 @@ function build(strokes, width) {
     const sum = w.reduce((p, q) => p + q, 0);
     return arr.map((_, i) => w.reduce((acc, g, m) => acc + g * arr[(i + m - r + STEPS) % STEPS], 0) / sum);
   };
-  const x = blur(raw.x, 11);
-  const z = blur(raw.z, 9);
+  const x = blur(raw.x, 11 * soft);
+  const z = blur(raw.z, 9 * soft);
   const lift = blur(raw.lift, 8);
   const down = Array.from(lift, (v) => v < 0.0005);
   return { x, z, lift, down, strokes: lines.length, inkEnd: (360 - home) };
 }
 
-export const PROGRAMS = { hello: build(word("Hello"), 0.1), ship: build(SHIP, 0.098) };
+export const PROGRAMS = { hello: build(word("Hello"), 0.1), ship: build(SHIP, 0.098, { rest: 12, reach: 450, soft: 1.3 }) };
 
 // the pen point at a cam angle in degrees (any turn)
 export function penAt(program, deg) {
